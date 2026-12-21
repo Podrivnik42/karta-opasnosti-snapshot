@@ -16,7 +16,7 @@ TZ = timezone(timedelta(hours=3))
 
 CHANNELS = {
     "mchs31": {
-        "region_code": "31",
+                "region_code": "RU-BEL",
         "source": "ГУ МЧС по Белгородской области (@mchs31)",
     },
     # добавляй каналы по регионам: "mchs46": {"region_code": "46", "source": "..."}
