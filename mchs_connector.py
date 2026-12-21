@@ -33,6 +33,11 @@ ISO_MAP = ("01 RU-AD,02 RU-BA,03 RU-BU,04 RU-AL,05 RU-DA,06 RU-IN,07 RU-KB,08 RU
            "77 RU-MOW,78 RU-SPE,79 RU-YEV,83 RU-NEN,86 RU-KHM,87 RU-YAN,89 RU-CHU,91 RU-CR,92 RU-SEV")
 ISO_BY_CODE = dict(pair.split() for pair in ISO_MAP.split(","))
 
+# Все регионы, для которых есть полигон в assets/regions.json APK (85 кодов):
+# 84 кода ISO_MAP + RU-KK. Записи с кодами без полигона (RU-KHER, RU-ZAP, RU-DNR, RU-LNR)
+# в снапшот не попадают: строгий парсер APK при неизвестном region_code отбрасывает всю ленту.
+ALLOWED_REGIONS = set(ISO_BY_CODE.values()) | {"RU-KK"}
+
 # Особые имена каналов (не mchs<код>); mode=names — мульти-парсер по названиям регионов
 CHANNELS_SPECIAL = {
     "radar_russia_monitor": {"mode": "names", "source": "Радар⚡️Россия (@radar_russia_monitor)"},
@@ -251,6 +256,11 @@ def build_snapshot(channels=None, out="snapshot.json", report=None):
         report_rows.append(entry)
         print(f"[{entry['status'].upper():9}] @{ch:22} {entry['mode']:6} постов {entry['posts']:3} "
               f"событий {entry['events']:3} регионов {entry['regions']:2} {entry.get('error', '')}")
+    dropped = [it for it in items if it.get("region_code") not in ALLOWED_REGIONS]
+    if dropped:
+        codes = sorted({it["region_code"] for it in dropped if it["region_code"]})
+        print(f"[SKIP] скрыто {len(dropped)} записей без полигона в regions.json: {', '.join(codes)}")
+    items = [it for it in items if it.get("region_code") in ALLOWED_REGIONS]
     dedup_items = dedup(items)
     with open(out, "w", encoding="utf-8") as f:
         json.dump(dedup_items, f, ensure_ascii=False, indent=2)
