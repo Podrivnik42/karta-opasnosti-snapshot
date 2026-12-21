@@ -78,9 +78,13 @@ def consolidate(events, cfg):
         else:
             state[e["danger_type"]] = e
     now = datetime.now(TZ).isoformat(timespec="seconds")
-    return [{"region_code": cfg["region_code"], "danger_type": d, "level": e["level"],
-             "status": "active", "updated_at": now, "source": cfg["source"],
-             "note": e["regions_raw"]} for d, e in state.items()]
+    r    out = []
+    for d, e in state.items():
+        level = e["level"] or "attack"
+        out.append({"region_code": cfg["region_code"], "danger_type": d, "level": level,
+                    "status": "active", "updated_at": now, "source": cfg["source"],
+                    "note": e["regions_raw"]})
+    return out
 
 
 def build_snapshot(channels=None, out="snapshot.json"):
@@ -97,11 +101,10 @@ def build_snapshot(channels=None, out="snapshot.json"):
             events.extend(parse_post(t))
         items.extend(consolidate(events, cfg))
         print(f"[INFO] @{ch}: постов {len(texts)}, событий {len(events)}")
-    snap = {"generated_at": datetime.now(TZ).isoformat(timespec="seconds"), "items": items}
     with open(out, "w", encoding="utf-8") as f:
-        json.dump(snap, f, ensure_ascii=False, indent=2)
-    print(f"[OK] {out}: активных сигналов {len(items)}")
-    return snap
+        json.dump(items, f, ensure_ascii=False, indent=2)
+    print(f"[OK] {out}: активных сигналов {len(items)} (формат: массив записей)")
+    return items
 
 
 if __name__ == "__main__":
