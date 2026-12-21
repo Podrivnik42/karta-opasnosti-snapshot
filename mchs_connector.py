@@ -77,7 +77,7 @@ def consolidate(events, cfg):
             state.pop(e["danger_type"], None)
         else:
             state[e["danger_type"]] = e
-    now = datetime.now(TZ).isoformat(timespec="seconds")
+        now = datetime.now(TZ).isoformat(timespec="seconds")
         out = []
     for d, e in state.items():
         level = e["level"] or "attack"
