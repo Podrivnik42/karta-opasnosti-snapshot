@@ -185,8 +185,8 @@ def consolidate(events, cfg):
             continue  # событие без региона не попадает в снапшот
         level = e["level"] or "attack"  # missile/aviation: канона уровней нет -> максимальный
         out.append({"region_code": rc, "danger_type": e["danger_type"], "level": level,
-                    "status": "active", "updated_at": now, "source": cfg["source"],
-                    "note": e["regions_raw"]})
+                    "status": "active", "updated_at": now, "activated_at": e["time"],
+                    "source": cfg["source"], "note": e["regions_raw"]})
     return out
 
 
