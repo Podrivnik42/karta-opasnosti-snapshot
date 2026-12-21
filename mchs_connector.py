@@ -78,7 +78,7 @@ def consolidate(events, cfg):
         else:
             state[e["danger_type"]] = e
     now = datetime.now(TZ).isoformat(timespec="seconds")
-    r    out = []
+        out = []
     for d, e in state.items():
         level = e["level"] or "attack"
         out.append({"region_code": cfg["region_code"], "danger_type": d, "level": level,
