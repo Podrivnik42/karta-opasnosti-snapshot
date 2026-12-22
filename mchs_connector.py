@@ -109,6 +109,14 @@ IN_RE = re.compile(r"\bв\s+([А-ЯЁ][^.,!:]{4,120}?)(?=\s+\d{1,2}:\d{2}\b|\s*[
 
 SCAN_DELAY_SEC = 1.5   # пауза между каналами в разведочном прогоне
 
+# TTL сигнала (минуты): если последний активный пост по региону старше этого срока,
+# сигнал исключается из снапшота (отбой мог вылететь из окна последних постов).
+# Посты-напоминания («опасность сохраняется») обновляют время жизни.
+TTL_MIN = 120
+
+MSG_WRAP = "tgme_widget_message_wrap"
+TIME_RE = re.compile(r'datetime="([^"]+)"')
+
 
 def _build_alive_mchs():
     """Живые каналы ГУ МЧС: подтверждены разведкой 21-22.12.2026 (есть посты в t.me/s).
@@ -159,33 +167,56 @@ def parse_post(text, default_region=None):
     return events
 
 
-def fetch_channel_posts(channel):
+def fetch_channel_messages(channel):
+    """Список (datetime|None, текст) по постам в веб-превью канала."""
     url = f"https://t.me/s/{channel}"
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
     try:
         html = urllib.request.urlopen(req, timeout=20).read().decode("utf-8", "ignore")
     except urllib.error.HTTPError as e:
         raise RuntimeError(f"HTTP {e.code}")
-    return [TAG_RE.sub(" ", m).strip() for m in DIV_RE.findall(html)]
+    msgs = []
+    for block in html.split(MSG_WRAP)[1:]:  # каждый пост — свой блок разметки
+        m_text = DIV_RE.search(block)
+        if not m_text:
+            continue
+        text = TAG_RE.sub(" ", m_text.group(1)).strip()
+        dt = None
+        m_time = TIME_RE.search(block)
+        if m_time:
+            try:
+                dt = datetime.fromisoformat(m_time.group(1))
+            except ValueError:
+                dt = None
+        msgs.append((dt, text))
+    return msgs
 
 
-def consolidate(events, cfg):
-    """Активные/отбой -> активное состояние. Отбой снимает парный активный сигнал того же типа."""
+def fetch_channel_posts(channel):
+    return [text for _, text in fetch_channel_messages(channel)]
+
+
+def consolidate(events, cfg, now=None):
+    """Активные/отбой -> активное состояние. Отбой снимает парный активный сигнал того же типа.
+    Сигнал со временем поста старше TTL_MIN исключается (отбой мог вылететь из окна постов)."""
+    now = now or datetime.now(TZ)
     state = {}
-    for e in events:
+    for dt, e in events:
         key = e["region_code"]
         if e["status"] == "cancel":
             state.pop(key, None)
         else:
-            state[key] = e
-    now = datetime.now(TZ).isoformat(timespec="seconds")
+            state[key] = (dt, e)
     out = []
-    for rc, e in state.items():
+    for rc, (dt, e) in state.items():
         if rc is None:
             continue  # событие без региона не попадает в снапшот
+        if dt is not None and (now - dt).total_seconds() > TTL_MIN * 60:
+            continue  # сигнал истёк: активный пост старше TTL, отбоя не дождались
         level = e["level"] or "attack"  # missile/aviation: канона уровней нет -> максимальный
         out.append({"region_code": rc, "danger_type": e["danger_type"], "level": level,
-                    "status": "active", "updated_at": now, "activated_at": e["time"],
+                    "status": "active", "updated_at": now.isoformat(timespec="seconds"),
+                    "activated_at": dt.isoformat(timespec="seconds") if dt else e["time"],
                     "source": cfg["source"], "note": e["regions_raw"]})
     return out
 
@@ -200,8 +231,9 @@ def scan_channel(channel, cfg):
         return [], entry
     entry["posts"] = len(texts)
     events = []
-    for t in texts:
-        events.extend(parse_post(t, default_region=cfg.get("region_code")))
+    for dt, text in fetch_channel_messages(channel):
+        for e in parse_post(text, default_region=cfg.get("region_code")):
+            events.append((dt, e))
     items = consolidate(events, cfg)
     entry["events"] = len(events)
     entry["regions"] = len(items)
