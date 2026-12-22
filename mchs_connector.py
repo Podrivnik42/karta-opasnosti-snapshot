@@ -216,7 +216,7 @@ def consolidate(events, cfg, now=None):
         level = e["level"] or "attack"  # missile/aviation: канона уровней нет -> максимальный
         out.append({"region_code": rc, "danger_type": e["danger_type"], "level": level,
                     "status": "active", "updated_at": now.isoformat(timespec="seconds"),
-                    "activated_at": dt.isoformat(timespec="seconds") if dt else e["time"],
+                    "activated_at": dt.astimezone(TZ).strftime("%H:%M") if dt else e["time"],
                     "source": cfg["source"], "note": e["regions_raw"]})
     return out
 
