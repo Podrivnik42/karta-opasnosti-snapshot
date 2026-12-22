@@ -143,8 +143,18 @@ def _detect_regions(text):
     return seen
 
 
+# Маркеры оккупированных территорий (Запорожская/Херсонская обл.): пост с таким маркером
+# пропускается целиком до маппинга по словарю: имена населённых пунктов (Приморск и т.п.)
+# совпадают с названиями российских регионов -> ложные срабатывания.
+OCCLUDED_MARKERS = ("Мелитополь", "Бердянск", "Акимовка", "Геническ", "Токмак", "Энергодар",
+                    "Мариуполь", "Каменка-Днепровская", "Запорожск")
+
 def parse_post(text, default_region=None):
     """Пост -> события. Для single-канала события без региона получают default_region."""
+    marker_hit = next((m for m in OCCLUDED_MARKERS if m in text), None)
+    if marker_hit:
+        print(f"      [SKIP-OCCLUDED] маркер: {marker_hit} — пост про оккуп. территорию, пропущен")
+        return []
     events = []
     for seg in re.split(r"(?<=[.!?])\s+|\n+", text.strip()):
         if not seg.strip() or NOISE.search(seg):
