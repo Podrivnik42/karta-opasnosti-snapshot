@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Поддержать проект — Карта опасности</title>
+<style>
+  :root{
+    --bg:#0f1117; --panel:#1a1d27; --panel2:#232735; --line:#2e3345;
+    --text:#e8eaf2; --muted:#9aa0b5; --accent:#f5a524; --accent2:#4caf50;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+       display:flex;justify-content:center;padding:24px 16px;line-height:1.55}
+  .card{max-width:560px;width:100%}
+  header{text-align:center;margin-bottom:20px}
+  .logo{font-size:15px;letter-spacing:3px;color:var(--muted);text-transform:uppercase}
+  h1{font-size:26px;margin:6px 0 4px}
+  .sub{color:var(--muted);font-size:14px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:14px}
+  .tag{display:inline-block;font-size:12px;letter-spacing:1px;text-transform:uppercase;
+       padding:3px 10px;border-radius:20px;margin-bottom:10px}
+  .tag-main{background:rgba(76,175,80,.15);color:var(--accent2)}
+  .tag-alt{background:rgba(245,165,36,.15);color:var(--accent)}
+  .num{font-size:26px;font-weight:700;letter-spacing:1px;margin:8px 0;user-select:all}
+  .who{color:var(--muted);font-size:14px}
+  .steps{margin:14px 0 0;padding-left:20px;color:var(--text);font-size:14px}
+  .steps li{margin-bottom:6px}
+  .btn{display:inline-block;margin-top:14px;padding:10px 18px;border-radius:10px;
+       background:var(--panel2);border:1px solid var(--line);color:var(--text);
+       text-decoration:none;font-size:14px}
+  .btn:hover{border-color:var(--accent);color:var(--accent)}
+  .copied{display:none;margin-top:10px;color:var(--accent2);font-size:13px}
+  .note{color:var(--muted);font-size:13px;margin-top:12px}
+  .disclaimer{background:var(--panel);border:1px solid var(--line);border-radius:14px;
+       padding:16px;color:var(--muted);font-size:12.5px}
+  .disclaimer b{color:var(--text)}
+</style>
+</head>
+<body>
+<div class="card">
+  <header>
+    <div class="logo">Карта опасности</div>
+    <h1>Поддержать проект</h1>
+    <div class="sub">Мониторинг тревог МЧС и агрегаторов · некоммерческий проект</div>
+  </header>
+
+  <div class="panel">
+    <span class="tag tag-main">Способ 1 · СБП — самый простой</span>
+    <p>Перевод по номеру телефона из приложения вашего банка. Карта вводить нигде не нужно.</p>
+    <div class="num" id="phone">+7 909 548-66-22</div>
+    <div class="who">Получатель: <b>Турист</b></div>
+    <ol class="steps">
+      <li>Откройте приложение своего банка.</li>
+      <li>Выберите «Перевести» → «По номеру телефона» (СБП).</li>
+      <li>Введите номер и сумму — она подставится получателю «Турист».</li>
+      <li>В комментарии можно написать «на развитие проекта» — это поможет сохранить статус добровольной поддержки.</li>
+    </ol>
+    <a class="btn" href="#" onclick="copyPhone();return false;">Скопировать номер</a>
+    <div class="copied" id="copied">Номер скопирован ✔</div>
+  </div>
+
+  <div class="panel">
+    <span class="tag tag-alt">Способ 2 · ЮMoney — запасной</span>
+    <p>Перевод с любой карты. Карта нигде не сохраняется, регистрация не требуется.</p>
+    <a class="btn" href="https://yoomoney.ru/to/410015962875822">Открыть страницу перевода ЮMoney</a>
+  </div>
+
+  <div class="disclaimer">
+    <b>Поддержка проекта — добровольное безвозмездное пожертвование.</b>
+    Средства направляются на развитие проекта (хостинг, домены, инструменты). Пожертвование не является
+    оплатой каких-либо услуг и не подлежит возврату. Проект не является официальным источником информации
+    об опасностях; предназначен для личных и учебных целей. При emergencies доверьтесь официальным
+    источникам: сайтам и каналам МЧС России.
+  </div>
+</div>
+<script>
+function copyPhone(){
+  var t=document.getElementById('phone').innerText.replace(/\s/g,'');
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t);}
+  else{var i=document.createElement('input');i.value=t;document.body.appendChild(i);i.select();document.execCommand('copy');document.body.removeChild(i);}
+  var c=document.getElementById('copied');c.style.display='block';setTimeout(function(){c.style.display='none';},2500);
+}
+</script>
+</body>
+</html>
