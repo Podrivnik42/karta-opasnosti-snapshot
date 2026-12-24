@@ -25,6 +25,24 @@ from datetime import datetime, timezone, timedelta
 
 TZ = timezone(timedelta(hours=3))
 
+
+def _canonical_activated_at(dt, time_text, now):
+    """activated_at снапшота: ISO-8601 с явным +03:00 (время каналов)."""
+    if dt is not None:
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=TZ)
+        return dt.astimezone(TZ).isoformat(timespec="seconds")
+    if time_text:
+        try:
+            hour, minute = (int(part) for part in time_text.split(":"))
+            candidate = now.astimezone(TZ).replace(hour=hour, minute=minute, second=0, microsecond=0)
+            if candidate > now:
+                candidate -= timedelta(days=1)
+            return candidate.isoformat(timespec="seconds")
+        except (TypeError, ValueError):
+            return None
+    return None
+
 # Код ОКАТО -> ISO-код полигона в regions.json (для каналов mchs<код>)
 ISO_MAP = ("01 RU-AD,02 RU-BA,03 RU-BU,04 RU-AL,05 RU-DA,06 RU-IN,07 RU-KB,08 RU-KL,09 RU-KC,"
            "10 RU-KR,11 RU-KO,12 RU-ME,13 RU-MO,14 RU-SA,15 RU-SE,16 RU-TA,17 RU-TY,18 RU-UD,"
@@ -508,6 +526,8 @@ def fetch_channel_messages(channel):
         if m_time:
             try:
                 dt = datetime.fromisoformat(m_time.group(1))
+                if dt.tzinfo is None:
+                    dt = dt.replace(tzinfo=TZ)
             except ValueError:
                 dt = None
         msgs.append((dt, text))
@@ -527,6 +547,10 @@ def consolidate(events, cfg, now=None):
     События должны приходить в хронологическом порядке (старые -> новые).
     """
     now = now or datetime.now(TZ)
+    if now.tzinfo is None:
+        now = now.replace(tzinfo=TZ)
+    now = now.astimezone(TZ)
+    now_utc = now.astimezone(timezone.utc)
     state = {}
     for dt, e in events:
         place = e.get("place")
@@ -544,12 +568,12 @@ def consolidate(events, cfg, now=None):
     for (rc, _dtype, place), (dt, e) in state.items():
         if rc is None:
             continue  # событие без региона не попадает в снапшот
-        if dt is not None and (now - dt).total_seconds() > TTL_MIN * 60:
+        if dt is not None and (now_utc - dt.astimezone(timezone.utc)).total_seconds() > TTL_MIN * 60:
             continue  # сигнал истёк: активный пост старше TTL, отбоя не дождались
         level = e["level"] or "attack"  # missile/aviation: канона уровней нет -> максимальный
         out.append({"region_code": rc, "danger_type": e["danger_type"], "level": level,
                     "status": "active", "updated_at": now.isoformat(timespec="seconds"),
-                    "activated_at": dt.astimezone(TZ).strftime("%H:%M") if dt else e["time"],
+                    "activated_at": _canonical_activated_at(dt, e["time"], now),
                     "place": place, "source": cfg["source"], "note": e["regions_raw"]})
     return out
 
