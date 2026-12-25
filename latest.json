@@ -1,8 +1,8 @@
 {
-  "code": 55,
-  "versionName": "0.10.25",
-  "url": "https://github.com/Podrivnik42/karta-opasnosti-snapshot/releases/download/v0.10.25/karta-opasnosti_v25_2026-12-25.apk",
-  "sha256": "5f62c0cf448ecc40bdae95268554fd6713f0c7af4b77d1cd1a5f1facf93d4afa",
+  "code": 56,
+  "versionName": "0.10.26",
+  "url": "https://github.com/Podrivnik42/karta-opasnosti-snapshot/releases/download/v0.10.26/karta-opasnosti_v26_2026-12-25.apk",
+  "sha256": "42bcfa770c8afe959af5e85e90be2e5bd138a41e3d33279bf78701c857a97978",
   "size_bytes": 2710360,
-  "notes": "Fit по видимой высоте (PHONE landscape)\n\n- Только PHONE landscape: overviewRect = ScreenRect(0,0,W,Hvis), где Hvis — фактический верх ленты из onGloballyPositioned/positionInRoot. overviewScale = min(W/worldW, Hvis/worldH) × 0.96, центр по видимой области. Карта остаётся полноэкранным нижним слоем; portrait и TABLET — прежний полный экран. Возврат 1.2с и прерывание тревогой сохранены. Свёрнута/развёрнута лента — Hvis и overview пересчитываются.\n\nПлашка в зоне блока (все профили)\n\n- PHONE: блок чипов получил фактическую ширину 184dp; плашка живёт внутри колонки блока (не full-width экрана), высота по контенту, полный текст с переносом. TABLET: прежняя зона 208×78dp. Худший случай «Чувашская Республика — Чувашия» без обрезки.\n\n- R8 release, 207 тестов; apksigner EXIT=0; zipalign EXIT=0; фактический скан секретов APK — 0. SHA-256 APK: 5F62C0CF448ECC40BDAE95268554FD6713F0C7AF4B77D1CD1A5F1FACF93D4AFA\ncode=55"
+  "notes": "Comfort fit PHONE landscape\n\n- Причина заниженного масштаба: onGloballyPositioned стоял до offset и передавал камере верх полной панели до сдвига свёртки (864px вместо видимых 1248px на AVD POCO 3200×1440 d526). Перемещён после offset — Hvis фактический. overviewScale=min(W/worldW,Hvis/worldH)×0.96: 1734.24 вместо 1200.63; проекция мира занимает 96% Hvis, юг выше ленты. Portrait/TABLET без изменений. Тот же дефект замера существовал на 2400×1080 d420 (648→фактический ~927), поэтому там карта тоже стала комфортно крупнее.\n\nЛоготип в одну строку\n\n- Единый MapHeader с параметрами compact: «ИНФОРМ БЮРО» всегда одна строка (PHONE 12sp, TABLET 13sp ExtraBold, softWrap=false); «МОНИТОРИНГ РЕГИОНОВ» — в стиле счётчика (PHONE 9sp, TABLET 11sp SemiBold, letterSpacing 0.1sp), одна строка, без maxLines/Ellipsis. Ширины чипов 184dp/208dp не изменены.\n\n- R8 release, 214 тестов; apksigner EXIT=0; zipalign EXIT=0; фактический скан секретов APK — 0. SHA-256 APK: 42BCFA770C8AFE959AF5E85E90BE2E5BD138A41E3D33279BF78701C857A97978\ncode=56"
 }
