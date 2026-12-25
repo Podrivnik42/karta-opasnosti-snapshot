@@ -1,0 +1,8 @@
+{
+  "code": 53,
+  "versionName": "0.10.23",
+  "url": "https://github.com/Podrivnik42/karta-opasnosti-snapshot/releases/download/v0.10.23/app-release.apk",
+  "sha256": "5a8d6add091f9f457c309bf4f8386b8eddbda55f7cd3775d2c9f6c4a19c054eb",
+  "size_bytes": 2710360,
+  "notes": "Демо-чередование и канал обновлений через манифест на Pages\n\nДемо-конвейер:\n- DEMO-события чередуются: нечётное — случайный регион как раньше, чётное — Новосибирская область (RU-NVS), фиксированно drone/attack/active, place=Новосибирск.\n- Счётчик SharedPreferences переживает смену DEMO↔REMOTE и сбрасывается при полном перезапуске процесса.\n- Новосибирская область в демо-наборе с корректной геометрией, без дубля «X — X» в плашке и ленте.\n\nКанал обновлений: манифест на Pages\n- Основной источник проверки обновлений и фонового WorkManager: https://podrivnik42.github.io/karta-opasnosti-snapshot/latest.json (code, versionName, url, sha256, size_bytes, notes). Скачивание APK по прямой ссылке releases/download; SHA-256 из манифеста проверяется.\n- Если latest.json недоступен — автоматический fallback на api.github.com/releases/latest. Токены в приложении не используются.\n- Workflow обновляет latest.json только после публикации релиза и проверки скачанного asset по digest GitHub; commit latest.json выполняется после asset.\n\nR8 release, 196 тестов. SHA-256 APK: 5A8D6ADD091F9F457C309BF4F8386B8EDDBDA55F7CD3775D2C9F6C4A19C054EB\ncode=53"
+}
