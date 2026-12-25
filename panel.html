@@ -186,6 +186,7 @@ async function loadSnapshot() {
   } finally { clearTimeout(timer); }
 }
 $("retryBtn").addEventListener("click", loadSnapshot);
+$("clearFilter").addEventListener("click", () => { selectedCode = null; updateView(); });
 setInterval(loadSnapshot, REFRESH_MS);
 setInterval(() => {
   if (lastFetchAt) { const sec = Math.floor((Date.now() - lastFetchAt) / 1000); $("lastFetch").textContent = sec < 60 ? sec + " с" : ageText(sec * 1000); }
