@@ -3,10 +3,18 @@ on:
   schedule:
     - cron: "*/5 * * * *"
   workflow_dispatch:
+    inputs:
+      manifest_only:
+        description: "Только пересобрать latest.json по уже опубликованному релизу"
+        type: boolean
+        default: false
+  release:
+    types: [published]
 permissions:
   contents: write
 jobs:
   update:
+    if: github.event_name != 'release' && inputs.manifest_only != true
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -15,3 +23,56 @@ jobs:
       - run: python mchs_connector.py --out snapshot.json
       - uses: stefanzweifel/git-auto-commit-action@v5
         with: {commit_message: "update snapshot"}
+  latest-manifest:
+    if: github.event_name == 'release' || inputs.manifest_only == true
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build latest.json only from a verified published APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="${RELEASE_TAG:-$(gh api "repos/${GITHUB_REPOSITORY}/releases/latest" --jq .tag_name)}"
+          gh api "repos/${GITHUB_REPOSITORY}/releases/tags/${TAG}" > release.json
+          mkdir -p release_asset
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern '*.apk' --dir release_asset --clobber
+          python3 - <<'PY'
+          import hashlib, json, os, re
+          from pathlib import Path
+          release = json.loads(Path('release.json').read_text(encoding='utf-8'))
+          tag = release['tag_name']
+          assets = [a for a in release['assets'] if a['name'].endswith('.apk')]
+          if len(assets) != 1:
+              raise SystemExit(f'Expected one APK asset, got {len(assets)}')
+          asset = assets[0]
+          apk = Path('release_asset') / asset['name']
+          if not apk.is_file() or apk.stat().st_size != asset['size']:
+              raise SystemExit('Published APK asset is missing or incomplete')
+          digest = asset.get('digest') or ''
+          actual = hashlib.sha256(apk.read_bytes()).hexdigest()
+          if digest.lower() != 'sha256:' + actual:
+              raise SystemExit('Published APK digest mismatch')
+          notes = release.get('body') or ''
+          match = re.search(r'(?:^|\s)code=(\d+)(?:\s|$)', notes)
+          if not match:
+              raise SystemExit('Release notes have no code=N')
+          version = tag[1:] if tag.startswith('v') else tag
+          manifest = {
+              'code': int(match.group(1)),
+              'versionName': version,
+              'url': asset['browser_download_url'],
+              'sha256': actual,
+              'size_bytes': asset['size'],
+              'notes': notes,
+          }
+          Path('latest.json').write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+          print('latest.json ->', manifest['versionName'], manifest['code'], actual)
+          PY
+          rm -rf release.json release_asset
+      - uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: "Update latest.json for verified published release"
+          file_pattern: latest.json
