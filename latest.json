@@ -1,8 +1,8 @@
 {
-  "code": 54,
-  "versionName": "0.10.24",
-  "url": "https://github.com/Podrivnik42/karta-opasnosti-snapshot/releases/download/v0.10.24/karta-opasnosti_v24_2026-12-25.apk",
-  "sha256": "51a34e56a6ce1102d8cdfa19098e7e2e71324af97c5d4e84496439f30687b8a4",
+  "code": 55,
+  "versionName": "0.10.25",
+  "url": "https://github.com/Podrivnik42/karta-opasnosti-snapshot/releases/download/v0.10.25/karta-opasnosti_v25_2026-12-25.apk",
+  "sha256": "5f62c0cf448ecc40bdae95268554fd6713f0c7af4b77d1cd1a5f1facf93d4afa",
   "size_bytes": 2710360,
-  "notes": "Мой регион в демо, классы экрана TABLET/PHONE и фикс fit телефона в landscape\n\n- A0: «Мой регион» из настроек хранится в SharedPreferences my_region_code; DEMO: нечётное событие случайное, чётное — выбранный регион (drone/attack/active, place из RegionCatalog, полный ISO offset, без дубля X — X). Если регион не выбран — чётное ведёт себя как случайное. Константа RU-NVS из демо удалена.\n- A1: класс по короткой стороне: TABLET ≥600dp, PHONE <600dp. На планшете размеры прежние. На телефоне логотип-чип wrap по контенту без усечений, счётчик и панель зума компактнее ×0.8, зона плашки по контенту, шапка ленты ×0.8. Камера/fit общие: полный экран, OVERVIEW_FILL=0.96.\n- A2: при повороте/изменении размеров MapCameraState.configure теперь всегда пересчитывает новый полноэкранный overview вместо сохранения старого центра/масштаба. Южная граница России на телефоне landscape больше не уходит за экран.\n- R8 release, 201 тест; apksigner EXIT=0; zipalign EXIT=0; фактический скан APK на секреты — 0.\n- SHA-256 APK: 51A34E56A6CE1102D8CDFA19098E7E2E71324AF97C5D4E84496439F30687B8A4\n\nКанал обновлений: манифест на Pages\n- Основной источник latest.json на Pages; fallback releases/latest API; SHA-256 из манифеста; workflow обновляет latest.json после публикации asset.\ncode=54"
+  "notes": "Fit по видимой высоте (PHONE landscape)\n\n- Только PHONE landscape: overviewRect = ScreenRect(0,0,W,Hvis), где Hvis — фактический верх ленты из onGloballyPositioned/positionInRoot. overviewScale = min(W/worldW, Hvis/worldH) × 0.96, центр по видимой области. Карта остаётся полноэкранным нижним слоем; portrait и TABLET — прежний полный экран. Возврат 1.2с и прерывание тревогой сохранены. Свёрнута/развёрнута лента — Hvis и overview пересчитываются.\n\nПлашка в зоне блока (все профили)\n\n- PHONE: блок чипов получил фактическую ширину 184dp; плашка живёт внутри колонки блока (не full-width экрана), высота по контенту, полный текст с переносом. TABLET: прежняя зона 208×78dp. Худший случай «Чувашская Республика — Чувашия» без обрезки.\n\n- R8 release, 207 тестов; apksigner EXIT=0; zipalign EXIT=0; фактический скан секретов APK — 0. SHA-256 APK: 5F62C0CF448ECC40BDAE95268554FD6713F0C7AF4B77D1CD1A5F1FACF93D4AFA\ncode=55"
 }
