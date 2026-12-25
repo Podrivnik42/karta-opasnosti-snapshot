@@ -1,8 +1,8 @@
 {
-  "code": 56,
-  "versionName": "0.10.26",
-  "url": "https://github.com/Podrivnik42/karta-opasnosti-snapshot/releases/download/v0.10.26/karta-opasnosti_v26_2026-12-25.apk",
-  "sha256": "42bcfa770c8afe959af5e85e90be2e5bd138a41e3d33279bf78701c857a97978",
+  "code": 57,
+  "versionName": "0.10.27",
+  "url": "https://github.com/Podrivnik42/karta-opasnosti-snapshot/releases/download/v0.10.27/karta-opasnosti_v27_2026-12-25.apk",
+  "sha256": "1587812222256b492f14811ef556fbb6af7e0fd7da3a0364d627d6987a2e918a",
   "size_bytes": 2710360,
-  "notes": "Comfort fit PHONE landscape\n\n- Причина заниженного масштаба: onGloballyPositioned стоял до offset и передавал камере верх полной панели до сдвига свёртки (864px вместо видимых 1248px на AVD POCO 3200×1440 d526). Перемещён после offset — Hvis фактический. overviewScale=min(W/worldW,Hvis/worldH)×0.96: 1734.24 вместо 1200.63; проекция мира занимает 96% Hvis, юг выше ленты. Portrait/TABLET без изменений. Тот же дефект замера существовал на 2400×1080 d420 (648→фактический ~927), поэтому там карта тоже стала комфортно крупнее.\n\nЛоготип в одну строку\n\n- Единый MapHeader с параметрами compact: «ИНФОРМ БЮРО» всегда одна строка (PHONE 12sp, TABLET 13sp ExtraBold, softWrap=false); «МОНИТОРИНГ РЕГИОНОВ» — в стиле счётчика (PHONE 9sp, TABLET 11sp SemiBold, letterSpacing 0.1sp), одна строка, без maxLines/Ellipsis. Ширины чипов 184dp/208dp не изменены.\n\n- R8 release, 214 тестов; apksigner EXIT=0; zipalign EXIT=0; фактический скан секретов APK — 0. SHA-256 APK: 42BCFA770C8AFE959AF5E85E90BE2E5BD138A41E3D33279BF78701C857A97978\ncode=56"
+  "notes": "Логотип: автоподбор и тонкая подпись\n\n- TextMeasurer измеряет «ИНФОРМ БЮРО» и «МОНИТОРИНГ РЕГИОНОВ» по доступной ширине чипа (ширина профиля − паддинги − иконка − промежуток): PHONE120dp, TABLET144dp. При нехватке ширина уменьшается шагами0.5sp: заголовок ExtraBold 12→6sp; подпись Light PHONE8→4sp / TABLET10→4sp. На обоих профилях при базовых размерах обе строки влезают.\n- Обе строки всегда в одну линию, без переноса, maxLines, Ellipsis и клиппинга. Ширины чипов не изменены: PHONE184dp, TABLET208dp. Карта/fit, плашка, лента и тревожный конвейер не менялись.\n- Добавлены проверки автоподбора/типографики; всего217 тестов. R8 release, apksigner EXIT=0, zipalign EXIT=0, фактический скан секретов финального APK — 0. SHA-256 APK: 1587812222256B492F14811EF556FBB6AF7E0FD7DA3A0364D627D6987A2E918A\ncode=57"
 }
