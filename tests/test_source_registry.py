@@ -16,9 +16,38 @@ class SourceRegistryTest(unittest.TestCase):
 
     def test_registry_is_valid(self):
         self.assertEqual([], sr.validate_registry(self.data))
-        self.assertEqual(53, len(self.data["sources"]))
-        self.assertEqual(46, sum(s["role"] == "primary" for s in self.data["sources"]))
-        self.assertEqual(7, sum(s["role"] == "control" for s in self.data["sources"]))
+        self.assertEqual(55, len(self.data["sources"]))
+        self.assertEqual(25, sum(s["role"] == "official" for s in self.data["sources"]))
+        self.assertEqual(12, sum(s["role"] == "primary" for s in self.data["sources"]))
+        self.assertEqual(12, sum(s["role"] == "aggregator" for s in self.data["sources"]))
+        self.assertEqual(6, sum(s["role"] == "control" for s in self.data["sources"]))
+
+    def test_every_source_has_role_and_trust_score_with_initial_values(self):
+        for s in self.data["sources"]:
+            self.assertIn(s["role"], {"primary", "official", "aggregator", "control"}, s["id"])
+            self.assertIsInstance(s["trust_score"], int, s["id"])
+            self.assertNotIsInstance(s["trust_score"], bool, s["id"])
+            self.assertTrue(0 <= s["trust_score"] <= 100, s["id"])
+            if s["role"] == "official":
+                self.assertEqual(70, s["trust_score"], s["id"])
+        for sid in ("lpr1Bryansk_alarm", "Lpr1LDPR_alarm", "lpr1Kherson_alarm",
+                    "lpr1_Belgorod_alarm", "lpr1_Kursk_alarm", "lpr1_LDPR_alarm",
+                    "lpr1_Kherson_alarm", "lpr1_Crimea_Alarm", "LPRalarm"):
+            self.assertEqual("primary", self.by_id[sid]["role"], sid)
+            self.assertEqual(80, self.by_id[sid]["trust_score"], sid)
+        for sid in ("radar_russia_monitor", "bplarussiaru", "radarrussiia", "radar_plus_bpla",
+                    "radar_ru_russiaa", "radar_moscoww", "radar_peterburg", "radar_rostovv",
+                    "radar_bryanskk", "radar_ru_smolensk", "radarb31"):
+            self.assertEqual("aggregator", self.by_id[sid]["role"], sid)
+            self.assertEqual(0, self.by_id[sid]["trust_score"], sid)
+        self.assertEqual("aggregator", self.by_id["locatorru"]["role"])
+        self.assertEqual(50, self.by_id["locatorru"]["trust_score"])
+        for sid in ("bplarussia_web", "maxln_web", "bplaalert_web", "bpla911_web",
+                    "nc1_airports", "nc2_map_aggregator"):
+            self.assertEqual("control", self.by_id[sid]["role"], sid)
+            self.assertEqual(50, self.by_id[sid]["trust_score"], sid)
+        self.assertEqual(50, self.by_id["BelgorodDRONE"]["trust_score"])
+        self.assertEqual(0, sum(s["role"] == "official" and s["trust_score"] != 70 for s in self.data["sources"]))
 
     def test_ids_and_urls_unique(self):
         ids = [s["id"] for s in self.data["sources"]]
@@ -37,37 +66,62 @@ class SourceRegistryTest(unittest.TestCase):
             self.assertEqual(60, self.by_id[sid]["poll_seconds"], sid)
         self.assertEqual(120, self.by_id["lpr1Bryansk_alarm"]["poll_seconds"])
 
-    def test_control_aggregators_are_control_only(self):
-        expected = {
-            "radarrussiia",
-            "radar_plus_bpla",
-            "locatorru",
-            "bplarussia_web",
-            "maxln_web",
-            "bplaalert_web",
-            "bpla911_web",
-        }
+    def test_control_role_and_control_layers_are_control_only(self):
         controls = {s["id"] for s in self.data["sources"] if s["role"] == "control"}
-        self.assertEqual(expected, controls)
-        for sid in expected:
+        self.assertEqual(
+            {"bplarussia_web", "maxln_web", "bplaalert_web", "bpla911_web",
+             "nc1_airports", "nc2_map_aggregator"},
+            controls,
+        )
+        control_only = {s["id"] for s in self.data["sources"] if s["layers"] == ["control"]}
+        self.assertEqual(
+            controls | {"radarrussiia", "radar_plus_bpla", "locatorru"},
+            control_only,
+        )
+        for sid in control_only:
             s = self.by_id[sid]
             self.assertEqual(["control"], s["layers"])
             self.assertEqual(21600, s["poll_seconds"])
             self.assertNotIn("battle", s["layers"])
             self.assertNotIn("early", s["layers"])
-            self.assertNotEqual("official", s["source_type"])
+        for sid in ("radarrussiia", "radar_plus_bpla", "locatorru"):
+            self.assertEqual("aggregator", self.by_id[sid]["role"], sid)
+
+    def test_nc1_and_nc2_registered_as_control_corroboration_sources(self):
+        nc1 = self.by_id["nc1_airports"]
+        nc2 = self.by_id["nc2_map_aggregator"]
+        for s in (nc1, nc2):
+            self.assertEqual("control", s["role"])
+            self.assertEqual(["control"], s["layers"])
+            self.assertEqual(21600, s["poll_seconds"])
+            self.assertNotIn("battle", s["layers"])
+            self.assertNotIn("early", s["layers"])
+            self.assertIn("корроборац", s["notes"])
+            self.assertIn("самостоятельных событий не создаёт", s["notes"])
+        self.assertIn("±60", nc1["notes"])
+        self.assertIn("квант 5 мин", nc2["notes"])
+        self.assertEqual("https://gdeletit.ru/", nc2["url"])
+        self.assertIn("gdeletit.ru", nc2["display_name"])
+        # Верификация волны 3 не начиналась: добавлены только два NC-* control.
+        self.assertEqual(2, len([s for s in self.data["sources"] if s["id"].startswith("nc")]))
+        for wave3_id in ("vrv_radar", "info_bpla_borisovka", "info_bpla_grayvoron",
+                         "CHUrazovo", "p_volokonovka", "info_bpla_yaruga_rakitnoe",
+                         "Info_bpla_Shebekino", "info_bpla_volokonovka"):
+            self.assertNotIn(wave3_id, self.by_id)
 
     def test_poll_policy_and_layer_invariants(self):
         for s in self.data["sources"]:
-            if s["role"] == "control":
+            if "control" in s["layers"]:
                 self.assertEqual(21600, s["poll_seconds"], s["id"])
             elif s["source_type"] == "official":
                 self.assertEqual(60, s["poll_seconds"], s["id"])
             else:
                 self.assertEqual(120, s["poll_seconds"], s["id"])
             self.assertEqual(set(s["layers"]), set(s["parser_profiles"]), s["id"])
-            if s["role"] == "primary":
+            if s["role"] in {"primary", "official"}:
                 self.assertTrue(set(s["layers"]) <= {"battle", "early"}, s["id"])
+            if s["role"] == "control":
+                self.assertEqual(["control"], s["layers"], s["id"])
 
     def test_legacy_connector_and_early_pool_are_covered(self):
         for sid in mc.build_candidates():
@@ -109,9 +163,24 @@ class SourceRegistryTest(unittest.TestCase):
 
     def test_validator_rejects_control_in_battle_layer(self):
         bad = copy.deepcopy(self.data)
-        next(s for s in bad["sources"] if s["id"] == "radarrussiia")["layers"] = ["battle"]
+        next(s for s in bad["sources"] if s["id"] == "nc1_airports")["layers"] = ["battle"]
         errors = sr.validate_registry(bad)
         self.assertTrue(any("control role must have exactly" in e for e in errors), errors)
+
+    def test_validator_rejects_missing_or_invalid_role_and_trust_score(self):
+        bad = copy.deepcopy(self.data)
+        del bad["sources"][0]["role"]
+        del bad["sources"][1]["trust_score"]
+        bad["sources"][2]["role"] = "boss"
+        bad["sources"][3]["trust_score"] = 101
+        bad["sources"][4]["trust_score"] = -1
+        bad["sources"][5]["trust_score"] = "70"
+        bad["sources"][6]["trust_score"] = True
+        errors = sr.validate_registry(bad)
+        self.assertTrue(any("missing required field role" in e for e in errors), errors)
+        self.assertTrue(any("missing required field trust_score" in e for e in errors), errors)
+        self.assertTrue(any("unknown role 'boss'" in e for e in errors), errors)
+        self.assertGreaterEqual(sum("trust_score must be integer 0..100" in e for e in errors), 4, errors)
 
     def test_validator_rejects_bad_poll_interval(self):
         bad = copy.deepcopy(self.data)

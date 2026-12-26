@@ -1,0 +1,22 @@
+{
+  "schema_version": 2,
+  "generated_at": "2026-12-27T04:50:00+07:00",
+  "events": [
+    {
+      "region_code": "RU-MOW",
+      "danger_type": "drone",
+      "level": "warning",
+      "status": "active",
+      "updated_at": "2026-12-27T04:48:00+07:00",
+      "activated_at": "2026-12-27T04:47:00+07:00",
+      "place": null,
+      "source": "aggregator-1 (static fixture)",
+      "note": "static fixture: 20 echo aggregators are one role",
+      "source_type": "community",
+      "corroboration": {
+        "types": ["aggregator"],
+        "strength": "none"
+      }
+    }
+  ]
+}

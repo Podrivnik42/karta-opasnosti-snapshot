@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-27T01:20:00+07:00",
-  "notes": "Единый реестр источников TZ-MULTISRC-V3-6601 (MS-1). Целевые классификации; runtime-проводка в mchs_connector/early_signals — последующие подшаги. official > community; role=control только контроль полноты, не генерирует события ленты.",
+  "updated_at": "2026-12-27T04:50:00+07:00",
+  "notes": "Единый реестр источников TZ-MULTISRC-V3-6601 (MS-1) + волна 3 «Конвейер доверия» (27.12.2026 04:21). role: primary|official|aggregator|control; trust_score 0–100 — стартовые значения (official 70, lpr1 80, aggregators 50, marketly Radar 0; прочие community-primary 50, control 50). control/aggregator с layers=['control'] — только корроборация/контроль, самостоятельных событий не создают. runtime-проводка и суточный trust-job — последующие подшаги; верификация волны 3 не начиналась.",
   "poll_policy_seconds": {
     "official": 60,
     "community": 120,
@@ -17,7 +17,7 @@
         "RU-KO"
       ],
       "source_type": "official",
-      "role": "primary",
+      "role": "official",
       "layers": [
         "battle"
       ],
@@ -32,7 +32,8 @@
       "legacy": {
         "battle_source": "ГУ МЧС @mchs11 (автопоиск)",
         "battle_source_type": "official"
-      }
+      },
+      "trust_score": 70
     },
     {
       "id": "mchs28",
@@ -43,7 +44,7 @@
         "RU-AMU"
       ],
       "source_type": "official",
-      "role": "primary",
+      "role": "official",
       "layers": [
         "battle"
       ],
@@ -58,7 +59,8 @@
       "legacy": {
         "battle_source": "ГУ МЧС @mchs28 (автопоиск)",
         "battle_source_type": "official"
-      }
+      },
+      "trust_score": 70
     },
     {
       "id": "mchs29",
@@ -69,7 +71,7 @@
         "RU-ARK"
       ],
       "source_type": "official",
-      "role": "primary",
+      "role": "official",
       "layers": [
         "battle"
       ],
@@ -84,7 +86,8 @@
       "legacy": {
         "battle_source": "ГУ МЧС @mchs29 (автопоиск)",
         "battle_source_type": "official"
-      }
+      },
+      "trust_score": 70
     },
     {
       "id": "mchs30",
@@ -95,7 +98,7 @@
         "RU-AST"
       ],
       "source_type": "official",
-      "role": "primary",
+      "role": "official",
       "layers": [
         "battle"
       ],
@@ -110,7 +113,8 @@
       "legacy": {
         "battle_source": "ГУ МЧС @mchs30 (автопоиск)",
         "battle_source_type": "official"
-      }
+      },
+      "trust_score": 70
     },
     {
       "id": "mchs31",
@@ -121,7 +125,7 @@
         "RU-BEL"
       ],
       "source_type": "official",
-      "role": "primary",
+      "role": "official",
       "layers": [
         "battle"
       ],
@@ -136,7 +140,8 @@
       "legacy": {
         "battle_source": "ГУ МЧС @mchs31 (автопоиск)",
         "battle_source_type": "official"
-      }
+      },
+      "trust_score": 70
     },
     {
       "id": "mchs32",
@@ -147,7 +152,7 @@
         "RU-BRY"
       ],
       "source_type": "official",
-      "role": "primary",
+      "role": "official",
       "layers": [
         "battle"
       ],
@@ -162,7 +167,8 @@
       "legacy": {
         "battle_source": "ГУ МЧС @mchs32 (автопоиск)",
         "battle_source_type": "official"
-      }
+      },
+      "trust_score": 70
     },
     {
       "id": "mchs33",
@@ -173,7 +179,7 @@
         "RU-VLA"
       ],
       "source_type": "official",
-      "role": "primary",
+      "role": "official",
       "layers": [
         "battle"
       ],
@@ -188,7 +194,8 @@
       "legacy": {
         "battle_source": "ГУ МЧС @mchs33 (автопоиск)",
         "battle_source_type": "official"
-      }
+      },
+      "trust_score": 70
     },
     {
       "id": "mchs34",
@@ -199,7 +206,7 @@
         "RU-VGG"
       ],
       "source_type": "official",
-      "role": "primary",
+      "role": "official",
       "layers": [
         "battle"
       ],
@@ -214,7 +221,8 @@
       "legacy": {
         "battle_source": "ГУ МЧС @mchs34 (автопоиск)",
         "battle_source_type": "official"
-      }
+      },
+      "trust_score": 70
     },
     {
       "id": "mchs35",
@@ -225,7 +233,7 @@
         "RU-VLG"
       ],
       "source_type": "official",
-      "role": "primary",
+      "role": "official",
       "layers": [
         "battle"
       ],
@@ -240,7 +248,8 @@
       "legacy": {
         "battle_source": "ГУ МЧС @mchs35 (автопоиск)",
         "battle_source_type": "official"
-      }
+      },
+      "trust_score": 70
     },
     {
       "id": "mchs36",
@@ -251,7 +260,7 @@
         "RU-VOR"
       ],
       "source_type": "official",
-      "role": "primary",
+      "role": "official",
       "layers": [
         "battle"
       ],
@@ -266,7 +275,8 @@
       "legacy": {
         "battle_source": "ГУ МЧС @mchs36 (автопоиск)",
         "battle_source_type": "official"
-      }
+      },
+      "trust_score": 70
     },
     {
       "id": "mchs39",
@@ -277,7 +287,7 @@
         "RU-KGD"
       ],
       "source_type": "official",
-      "role": "primary",
+      "role": "official",
       "layers": [
         "battle"
       ],
@@ -292,7 +302,8 @@
       "legacy": {
         "battle_source": "ГУ МЧС @mchs39 (автопоиск)",
         "battle_source_type": "official"
-      }
+      },
+      "trust_score": 70
     },
     {
       "id": "mchs40",
@@ -303,7 +314,7 @@
         "RU-KLU"
       ],
       "source_type": "official",
-      "role": "primary",
+      "role": "official",
       "layers": [
         "battle"
       ],
@@ -318,7 +329,8 @@
       "legacy": {
         "battle_source": "ГУ МЧС @mchs40 (автопоиск)",
         "battle_source_type": "official"
-      }
+      },
+      "trust_score": 70
     },
     {
       "id": "mchs46",
@@ -329,7 +341,7 @@
         "RU-KRS"
       ],
       "source_type": "official",
-      "role": "primary",
+      "role": "official",
       "layers": [
         "battle"
       ],
@@ -344,7 +356,8 @@
       "legacy": {
         "battle_source": "ГУ МЧС @mchs46 (автопоиск)",
         "battle_source_type": "official"
-      }
+      },
+      "trust_score": 70
     },
     {
       "id": "mchs51",
@@ -355,7 +368,7 @@
         "RU-MUR"
       ],
       "source_type": "official",
-      "role": "primary",
+      "role": "official",
       "layers": [
         "battle"
       ],
@@ -370,7 +383,8 @@
       "legacy": {
         "battle_source": "ГУ МЧС @mchs51 (автопоиск)",
         "battle_source_type": "official"
-      }
+      },
+      "trust_score": 70
     },
     {
       "id": "mchs52",
@@ -381,7 +395,7 @@
         "RU-NIZ"
       ],
       "source_type": "official",
-      "role": "primary",
+      "role": "official",
       "layers": [
         "battle"
       ],
@@ -396,7 +410,8 @@
       "legacy": {
         "battle_source": "ГУ МЧС @mchs52 (автопоиск)",
         "battle_source_type": "official"
-      }
+      },
+      "trust_score": 70
     },
     {
       "id": "mchs54",
@@ -407,7 +422,7 @@
         "RU-NVS"
       ],
       "source_type": "official",
-      "role": "primary",
+      "role": "official",
       "layers": [
         "battle"
       ],
@@ -422,7 +437,8 @@
       "legacy": {
         "battle_source": "ГУ МЧС @mchs54 (автопоиск)",
         "battle_source_type": "official"
-      }
+      },
+      "trust_score": 70
     },
     {
       "id": "mchs55",
@@ -433,7 +449,7 @@
         "RU-OMS"
       ],
       "source_type": "official",
-      "role": "primary",
+      "role": "official",
       "layers": [
         "battle"
       ],
@@ -448,7 +464,8 @@
       "legacy": {
         "battle_source": "ГУ МЧС @mchs55 (автопоиск)",
         "battle_source_type": "official"
-      }
+      },
+      "trust_score": 70
     },
     {
       "id": "mchs58",
@@ -459,7 +476,7 @@
         "RU-PNZ"
       ],
       "source_type": "official",
-      "role": "primary",
+      "role": "official",
       "layers": [
         "battle"
       ],
@@ -474,7 +491,8 @@
       "legacy": {
         "battle_source": "ГУ МЧС @mchs58 (автопоиск)",
         "battle_source_type": "official"
-      }
+      },
+      "trust_score": 70
     },
     {
       "id": "mchs66",
@@ -485,7 +503,7 @@
         "RU-SVE"
       ],
       "source_type": "official",
-      "role": "primary",
+      "role": "official",
       "layers": [
         "battle"
       ],
@@ -500,7 +518,8 @@
       "legacy": {
         "battle_source": "ГУ МЧС @mchs66 (автопоиск)",
         "battle_source_type": "official"
-      }
+      },
+      "trust_score": 70
     },
     {
       "id": "mchs77",
@@ -511,7 +530,7 @@
         "RU-MOW"
       ],
       "source_type": "official",
-      "role": "primary",
+      "role": "official",
       "layers": [
         "battle"
       ],
@@ -526,7 +545,8 @@
       "legacy": {
         "battle_source": "ГУ МЧС @mchs77 (автопоиск)",
         "battle_source_type": "official"
-      }
+      },
+      "trust_score": 70
     },
     {
       "id": "mchs86",
@@ -537,7 +557,7 @@
         "RU-KHM"
       ],
       "source_type": "official",
-      "role": "primary",
+      "role": "official",
       "layers": [
         "battle"
       ],
@@ -552,7 +572,8 @@
       "legacy": {
         "battle_source": "ГУ МЧС @mchs86 (автопоиск)",
         "battle_source_type": "official"
-      }
+      },
+      "trust_score": 70
     },
     {
       "id": "radar_russia_monitor",
@@ -563,7 +584,7 @@
         "*"
       ],
       "source_type": "community",
-      "role": "primary",
+      "role": "aggregator",
       "layers": [
         "battle"
       ],
@@ -579,7 +600,8 @@
         "battle_source": "Радар⚡️Россия (@radar_russia_monitor)",
         "battle_source_type": "aggregator"
       },
-      "notes": "Текущий runtime помечает как aggregator; целевая классификация TZ 2.1 — community primary."
+      "notes": "Текущий runtime помечает как aggregator; целевая классификация TZ 2.1 — community primary.",
+      "trust_score": 0
     },
     {
       "id": "bplarussiaru",
@@ -590,7 +612,7 @@
         "*"
       ],
       "source_type": "community",
-      "role": "primary",
+      "role": "aggregator",
       "layers": [
         "battle"
       ],
@@ -606,7 +628,8 @@
         "battle_source": "БПЛА Россия (@bplarussiaru)",
         "battle_source_type": "aggregator"
       },
-      "notes": "Текущий runtime помечает как aggregator; целевая классификация TZ 2.1 — community primary."
+      "notes": "Текущий runtime помечает как aggregator; целевая классификация TZ 2.1 — community primary.",
+      "trust_score": 0
     },
     {
       "id": "radarrussiia",
@@ -617,7 +640,7 @@
         "*"
       ],
       "source_type": "community",
-      "role": "control",
+      "role": "aggregator",
       "layers": [
         "control"
       ],
@@ -633,7 +656,8 @@
         "battle_source": "Радар Россия (@radarrussiia)",
         "battle_source_type": "aggregator"
       },
-      "notes": "Только контроль полноты (решение владельца 27.12); в боевую FIFO не входит. В текущем runtime ещё присутствует в боевом снапшоте — вывод при внедрении MS-3/MS-5."
+      "notes": "Только контроль полноты (решение владельца 27.12); в боевую FIFO не входит. В текущем runtime ещё присутствует в боевом снапшоте — вывод при внедрении MS-3/MS-5.",
+      "trust_score": 0
     },
     {
       "id": "radar_plus_bpla",
@@ -644,7 +668,7 @@
         "*"
       ],
       "source_type": "community",
-      "role": "control",
+      "role": "aggregator",
       "layers": [
         "control"
       ],
@@ -660,7 +684,8 @@
         "battle_source": "Радар+ БПЛА (@radar_plus_bpla)",
         "battle_source_type": "aggregator"
       },
-      "notes": "Только контроль полноты (решение владельца 27.12); в боевую FIFO не входит. В текущем runtime ещё присутствует в боевом снапшоте — вывод при внедрении MS-3/MS-5."
+      "notes": "Только контроль полноты (решение владельца 27.12); в боевую FIFO не входит. В текущем runtime ещё присутствует в боевом снапшоте — вывод при внедрении MS-3/MS-5.",
+      "trust_score": 0
     },
     {
       "id": "radar_ru_russiaa",
@@ -671,7 +696,7 @@
         "*"
       ],
       "source_type": "community",
-      "role": "primary",
+      "role": "aggregator",
       "layers": [
         "battle"
       ],
@@ -687,7 +712,8 @@
         "battle_source": "Радар Россия (@radar_ru_russiaa)",
         "battle_source_type": "aggregator"
       },
-      "notes": "Текущий runtime помечает как aggregator; целевая классификация TZ 2.1 — community primary."
+      "notes": "Текущий runtime помечает как aggregator; целевая классификация TZ 2.1 — community primary.",
+      "trust_score": 0
     },
     {
       "id": "radar_moscoww",
@@ -698,7 +724,7 @@
         "*"
       ],
       "source_type": "community",
-      "role": "primary",
+      "role": "aggregator",
       "layers": [
         "battle"
       ],
@@ -714,7 +740,8 @@
         "battle_source": "Радар Москва (@radar_moscoww)",
         "battle_source_type": "aggregator"
       },
-      "notes": "Текущий runtime помечает как aggregator; целевая классификация TZ 2.1 — community primary."
+      "notes": "Текущий runtime помечает как aggregator; целевая классификация TZ 2.1 — community primary.",
+      "trust_score": 0
     },
     {
       "id": "radar_peterburg",
@@ -725,7 +752,7 @@
         "*"
       ],
       "source_type": "community",
-      "role": "primary",
+      "role": "aggregator",
       "layers": [
         "battle"
       ],
@@ -741,7 +768,8 @@
         "battle_source": "Радар СПб (@radar_peterburg)",
         "battle_source_type": "aggregator"
       },
-      "notes": "Текущий runtime помечает как aggregator; целевая классификация TZ 2.1 — community primary."
+      "notes": "Текущий runtime помечает как aggregator; целевая классификация TZ 2.1 — community primary.",
+      "trust_score": 0
     },
     {
       "id": "radar_rostovv",
@@ -752,7 +780,7 @@
         "*"
       ],
       "source_type": "community",
-      "role": "primary",
+      "role": "aggregator",
       "layers": [
         "battle"
       ],
@@ -768,7 +796,8 @@
         "battle_source": "Радар Ростов (@radar_rostovv)",
         "battle_source_type": "aggregator"
       },
-      "notes": "Текущий runtime помечает как aggregator; целевая классификация TZ 2.1 — community primary."
+      "notes": "Текущий runtime помечает как aggregator; целевая классификация TZ 2.1 — community primary.",
+      "trust_score": 0
     },
     {
       "id": "radar_bryanskk",
@@ -779,7 +808,7 @@
         "*"
       ],
       "source_type": "community",
-      "role": "primary",
+      "role": "aggregator",
       "layers": [
         "battle"
       ],
@@ -795,7 +824,8 @@
         "battle_source": "Радар Брянск (@radar_bryanskk)",
         "battle_source_type": "aggregator"
       },
-      "notes": "Текущий runtime помечает как aggregator; целевая классификация TZ 2.1 — community primary."
+      "notes": "Текущий runtime помечает как aggregator; целевая классификация TZ 2.1 — community primary.",
+      "trust_score": 0
     },
     {
       "id": "radar_ru_smolensk",
@@ -806,7 +836,7 @@
         "*"
       ],
       "source_type": "community",
-      "role": "primary",
+      "role": "aggregator",
       "layers": [
         "battle"
       ],
@@ -822,7 +852,8 @@
         "battle_source": "Радар Смоленск (@radar_ru_smolensk)",
         "battle_source_type": "aggregator"
       },
-      "notes": "Текущий runtime помечает как aggregator; целевая классификация TZ 2.1 — community primary."
+      "notes": "Текущий runtime помечает как aggregator; целевая классификация TZ 2.1 — community primary.",
+      "trust_score": 0
     },
     {
       "id": "radarb31",
@@ -833,7 +864,7 @@
         "*"
       ],
       "source_type": "community",
-      "role": "primary",
+      "role": "aggregator",
       "layers": [
         "battle"
       ],
@@ -849,7 +880,8 @@
         "battle_source": "Радар Брянск (@radarb31)",
         "battle_source_type": "aggregator"
       },
-      "notes": "Текущий runtime помечает как aggregator; целевая классификация TZ 2.1 — community primary."
+      "notes": "Текущий runtime помечает как aggregator; целевая классификация TZ 2.1 — community primary.",
+      "trust_score": 0
     },
     {
       "id": "operativno31",
@@ -860,7 +892,7 @@
         "RU-BEL"
       ],
       "source_type": "official",
-      "role": "primary",
+      "role": "official",
       "layers": [
         "battle",
         "early"
@@ -880,7 +912,8 @@
         "early_label": "Белгородская область",
         "early_source_type": null
       },
-      "notes": "Целевой source_type=official по TZ 2.1; текущий runtime до миграции — aggregator."
+      "notes": "Целевой source_type=official по TZ 2.1; текущий runtime до миграции — aggregator.",
+      "trust_score": 70
     },
     {
       "id": "gusev_36",
@@ -891,7 +924,7 @@
         "RU-VOR"
       ],
       "source_type": "official",
-      "role": "primary",
+      "role": "official",
       "layers": [
         "battle"
       ],
@@ -907,7 +940,8 @@
         "battle_source": "Гусев Воронеж (@gusev_36)",
         "battle_source_type": "aggregator"
       },
-      "notes": "Целевой source_type=official по TZ 2.1; текущий runtime до миграции — aggregator."
+      "notes": "Целевой source_type=official по TZ 2.1; текущий runtime до миграции — aggregator.",
+      "trust_score": 70
     },
     {
       "id": "gubernator_46",
@@ -918,7 +952,7 @@
         "RU-KRS"
       ],
       "source_type": "official",
-      "role": "primary",
+      "role": "official",
       "layers": [
         "battle",
         "early"
@@ -937,7 +971,8 @@
         "battle_source_type": "official",
         "early_label": "Курская область",
         "early_source_type": "official"
-      }
+      },
+      "trust_score": 70
     },
     {
       "id": "tularegion71",
@@ -948,7 +983,7 @@
         "RU-TUL"
       ],
       "source_type": "official",
-      "role": "primary",
+      "role": "official",
       "layers": [
         "battle"
       ],
@@ -964,7 +999,8 @@
         "battle_source": "Тульская область (@tularegion71)",
         "battle_source_type": "aggregator"
       },
-      "notes": "Целевой source_type=official по TZ 2.1; текущий runtime до миграции — aggregator."
+      "notes": "Целевой source_type=official по TZ 2.1; текущий runtime до миграции — aggregator.",
+      "trust_score": 70
     },
     {
       "id": "lpr1Bryansk_alarm",
@@ -996,7 +1032,8 @@
       "aliases": [
         "lpr1_Bryansk_alarm"
       ],
-      "notes": "Запрошенное имя lpr1_Bryansk_alarm; фактический публичный канал после переименования — lpr1Bryansk_alarm (см. mchs_connector.py). community; включается также в ранний слой по ревью Алисы."
+      "notes": "Запрошенное имя lpr1_Bryansk_alarm; фактический публичный канал после переименования — lpr1Bryansk_alarm (см. mchs_connector.py). community; включается также в ранний слой по ревью Алисы.",
+      "trust_score": 80
     },
     {
       "id": "Lpr1LDPR_alarm",
@@ -1024,7 +1061,8 @@
         "battle_source": "ЛНР/ДНР оповещения (@Lpr1LDPR_alarm)",
         "battle_source_type": "aggregator"
       },
-      "notes": "Текущий runtime помечает как aggregator; целевая классификация TZ 2.1 — community primary."
+      "notes": "Текущий runtime помечает как aggregator; целевая классификация TZ 2.1 — community primary.",
+      "trust_score": 80
     },
     {
       "id": "lpr1Kherson_alarm",
@@ -1052,7 +1090,8 @@
         "battle_source": "Херсон/Запорожье оповещения (@lpr1Kherson_alarm)",
         "battle_source_type": "aggregator"
       },
-      "notes": "Текущий runtime помечает как aggregator; целевая классификация TZ 2.1 — community primary."
+      "notes": "Текущий runtime помечает как aggregator; целевая классификация TZ 2.1 — community primary.",
+      "trust_score": 80
     },
     {
       "id": "lpr1_Belgorod_alarm",
@@ -1078,7 +1117,8 @@
       "legacy": {
         "early_label": "Белгородская область",
         "early_source_type": null
-      }
+      },
+      "trust_score": 80
     },
     {
       "id": "BelgorodDRONE",
@@ -1104,7 +1144,8 @@
       "legacy": {
         "early_label": "Белгородская область",
         "early_source_type": null
-      }
+      },
+      "trust_score": 50
     },
     {
       "id": "lpr1_Kursk_alarm",
@@ -1130,7 +1171,8 @@
       "legacy": {
         "early_label": "Курская область",
         "early_source_type": null
-      }
+      },
+      "trust_score": 80
     },
     {
       "id": "lpr1_LDPR_alarm",
@@ -1157,7 +1199,8 @@
       "legacy": {
         "early_label": "ЛНР / ДНР",
         "early_source_type": null
-      }
+      },
+      "trust_score": 80
     },
     {
       "id": "lpr1_Kherson_alarm",
@@ -1184,7 +1227,8 @@
       "legacy": {
         "early_label": "Херсонская / Запорожская область",
         "early_source_type": null
-      }
+      },
+      "trust_score": 80
     },
     {
       "id": "lpr1_Crimea_Alarm",
@@ -1211,7 +1255,8 @@
       "legacy": {
         "early_label": "Крым / Севастополь",
         "early_source_type": null
-      }
+      },
+      "trust_score": 80
     },
     {
       "id": "LPRalarm",
@@ -1238,7 +1283,8 @@
         "early_label": "ЛНР",
         "early_source_type": null
       },
-      "notes": "Telegram LPRalarm; MAX-зеркало — тест будущего парсинга MAX"
+      "notes": "Telegram LPRalarm; MAX-зеркало — тест будущего парсинга MAX",
+      "trust_score": 80
     },
     {
       "id": "radar_lnr",
@@ -1264,7 +1310,8 @@
       "legacy": {
         "early_label": "ЛНР",
         "early_source_type": null
-      }
+      },
+      "trust_score": 50
     },
     {
       "id": "crimea_radar82",
@@ -1292,7 +1339,8 @@
         "early_label": "Крым / Севастополь",
         "early_source_type": null
       },
-      "notes": "MAX; источник указывает LPRalarm"
+      "notes": "MAX; источник указывает LPRalarm",
+      "trust_score": 50
     },
     {
       "id": "locatorru",
@@ -1303,7 +1351,7 @@
         "*"
       ],
       "source_type": "community",
-      "role": "control",
+      "role": "aggregator",
       "layers": [
         "control"
       ],
@@ -1315,7 +1363,8 @@
       "poll_seconds": 21600,
       "added_at": null,
       "first_post_at": null,
-      "notes": "Контрольный агрегатор (решение владельца 27.12): только сверка полноты/латентности, в боевую FIFO не входит, резервом не назначается."
+      "notes": "Контрольный агрегатор (решение владельца 27.12): только сверка полноты/латентности, в боевую FIFO не входит, резервом не назначается.",
+      "trust_score": 50
     },
     {
       "id": "bplarussia_web",
@@ -1338,7 +1387,8 @@
       "poll_seconds": 21600,
       "added_at": null,
       "first_post_at": null,
-      "notes": "Контрольный агрегатор (решение владельца 27.12): только сверка полноты/латентности, в боевую FIFO не входит, резервом не назначается."
+      "notes": "Контрольный агрегатор (решение владельца 27.12): только сверка полноты/латентности, в боевую FIFO не входит, резервом не назначается.",
+      "trust_score": 50
     },
     {
       "id": "maxln_web",
@@ -1361,7 +1411,8 @@
       "poll_seconds": 21600,
       "added_at": null,
       "first_post_at": null,
-      "notes": "Контрольный агрегатор (решение владельца 27.12): только сверка полноты/латентности, в боевую FIFO не входит, резервом не назначается."
+      "notes": "Контрольный агрегатор (решение владельца 27.12): только сверка полноты/латентности, в боевую FIFO не входит, резервом не назначается.",
+      "trust_score": 50
     },
     {
       "id": "bplaalert_web",
@@ -1384,7 +1435,8 @@
       "poll_seconds": 21600,
       "added_at": null,
       "first_post_at": null,
-      "notes": "Контрольный агрегатор (решение владельца 27.12): только сверка полноты/латентности, в боевую FIFO не входит, резервом не назначается."
+      "notes": "Контрольный агрегатор (решение владельца 27.12): только сверка полноты/латентности, в боевую FIFO не входит, резервом не назначается.",
+      "trust_score": 50
     },
     {
       "id": "bpla911_web",
@@ -1407,7 +1459,56 @@
       "poll_seconds": 21600,
       "added_at": null,
       "first_post_at": null,
-      "notes": "Контрольный агрегатор (решение владельца 27.12): только сверка полноты/латентности, в боевую FIFO не входит, резервом не назначается."
+      "notes": "Контрольный агрегатор (решение владельца 27.12): только сверка полноты/латентности, в боевую FIFO не входит, резервом не назначается.",
+      "trust_score": 50
+    },
+    {
+      "id": "nc1_airports",
+      "display_name": "NC-1 airports — NOTAM/статусы аэропортов",
+      "network": "web",
+      "url": "https://www.favt.gov.ru/",
+      "regions": [
+        "*"
+      ],
+      "source_type": "official",
+      "role": "control",
+      "trust_score": 50,
+      "layers": [
+        "control"
+      ],
+      "parser_profiles": {
+        "control": "notam_airport_status"
+      },
+      "clear_rule": "not_applicable",
+      "enabled": true,
+      "poll_seconds": 21600,
+      "added_at": "2026-12-27T04:50:00+07:00",
+      "first_post_at": null,
+      "notes": "NC-1 airports: NOTAM/статусы аэропортов; окно сопоставления ±60 мин к событию. Только корроборация, самостоятельных событий не создаёт; парсинг — MS-5. trust_score 50 — стартовое значение control до суточного scoring."
+    },
+    {
+      "id": "nc2_map_aggregator",
+      "display_name": "NC-2 map-aggregator — gdeletit.ru",
+      "network": "web",
+      "url": "https://gdeletit.ru/",
+      "regions": [
+        "*"
+      ],
+      "source_type": "community",
+      "role": "control",
+      "trust_score": 50,
+      "layers": [
+        "control"
+      ],
+      "parser_profiles": {
+        "control": "map_aggregator_5min"
+      },
+      "clear_rule": "not_applicable",
+      "enabled": true,
+      "poll_seconds": 21600,
+      "added_at": "2026-12-27T04:50:00+07:00",
+      "first_post_at": null,
+      "notes": "NC-2 map-aggregator: выбран gdeletit.ru — HTML/JS с JSON fetch-клиентом (удобнее для кванта 5 мин); квант 5 мин. Только корроборация, самостоятельных событий не создаёт; парсинг — MS-5. trust_score 50 — стартовое значение control до суточного scoring."
     }
   ]
 }

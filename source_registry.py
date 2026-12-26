@@ -1,4 +1,4 @@
-"""Валидатор единого реестра источников TZ-MULTISRC-V3-6601 (MS-1).
+"""Валидатор единого реестра источников TZ-MULTISRC-V3-6601 (MS-1 + волна 3 «Конвейер доверия»).
 
 Только стандартная библиотека; runtime-коннекторы этот модуль пока не используют.
 """
@@ -15,7 +15,8 @@ DEFAULT_PATH = ROOT / "source_registry.json"
 
 ALLOWED_NETWORKS = {"tg", "max", "web"}
 ALLOWED_SOURCE_TYPES = {"official", "community"}
-ALLOWED_ROLES = {"primary", "control"}
+ALLOWED_ROLES = {"primary", "official", "aggregator", "control"}
+ROLE_PRIORITY = {"official": 0, "primary": 1, "aggregator": 2, "control": 3}
 ALLOWED_LAYERS = {"battle", "early", "control"}
 POLL_POLICY = {"official": 60, "community": 120, "control": 21600}
 ID_RE = re.compile(r"^[A-Za-z0-9_]+$")
@@ -34,6 +35,7 @@ REQUIRED_FIELDS = (
     "poll_seconds",
     "added_at",
     "first_post_at",
+    "trust_score",
 )
 
 
@@ -124,6 +126,15 @@ def validate_registry(data: dict) -> list[str]:
             errors.append(f"{prefix}: unknown source_type {source_type!r}")
         if role not in ALLOWED_ROLES:
             errors.append(f"{prefix}: unknown role {role!r}")
+        trust_score = entry.get("trust_score")
+        if (
+            isinstance(trust_score, bool)
+            or not isinstance(trust_score, int)
+            or not 0 <= trust_score <= 100
+        ):
+            errors.append(f"{prefix}: trust_score must be integer 0..100, got {trust_score!r}")
+        if role == "official" and source_type != "official":
+            errors.append(f"{prefix}: official role requires source_type=official")
         layers = entry.get("layers")
         if not isinstance(layers, list) or not layers:
             errors.append(f"{prefix}: layers must be non-empty")
@@ -135,8 +146,8 @@ def validate_registry(data: dict) -> list[str]:
                 errors.append(f"{prefix}: duplicate layer")
             if role == "control" and layers != ["control"]:
                 errors.append(f"{prefix}: control role must have exactly layers=['control']")
-            if role == "primary" and (set(layers) - {"battle", "early"}):
-                errors.append(f"{prefix}: primary role may only have battle/early layers")
+            if role in {"primary", "official"} and (set(layers) - {"battle", "early"}):
+                errors.append(f"{prefix}: {role} role may only have battle/early layers")
         parsers = entry.get("parser_profiles")
         if not isinstance(parsers, dict) or set(parsers) != set(layers):
             errors.append(f"{prefix}: parser_profiles keys must equal layers")
@@ -146,11 +157,7 @@ def validate_registry(data: dict) -> list[str]:
             errors.append(f"{prefix}: clear_rule must be non-empty")
         if not isinstance(entry.get("enabled"), bool):
             errors.append(f"{prefix}: enabled must be boolean")
-        expected_poll = (
-            POLL_POLICY["control"]
-            if role == "control"
-            else POLL_POLICY.get(source_type)
-        )
+        expected_poll = POLL_POLICY["control"] if "control" in layers else POLL_POLICY.get(source_type)
         if entry.get("poll_seconds") != expected_poll:
             errors.append(
                 f"{prefix}: poll_seconds={entry.get('poll_seconds')!r}, expected {expected_poll}"
@@ -176,10 +183,11 @@ def main() -> int:
             print("ERROR:", error)
         return 1
     sources = data["sources"]
+    role_counts = {role: sum(e["role"] == role for e in sources) for role in ROLE_PRIORITY}
     print(
         f"OK sources={len(sources)} "
-        f"primary={sum(e['role'] == 'primary' for e in sources)} "
-        f"control={sum(e['role'] == 'control' for e in sources)}"
+        + " ".join(f"{role}={count}" for role, count in role_counts.items())
+        + f" trust_scored={sum(isinstance(e.get('trust_score'), int) for e in sources)}"
     )
     return 0
 

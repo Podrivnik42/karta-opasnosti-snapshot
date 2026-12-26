@@ -1,0 +1,22 @@
+{
+  "schema_version": 2,
+  "generated_at": "2026-12-27T04:50:00+07:00",
+  "events": [
+    {
+      "region_code": "RU-KRS",
+      "danger_type": "drone",
+      "level": "warning",
+      "status": "active",
+      "updated_at": "2026-12-27T04:46:00+07:00",
+      "activated_at": "2026-12-27T04:45:00+07:00",
+      "place": null,
+      "source": "primary-канал (static fixture)",
+      "note": "static fixture: primary + aggregator",
+      "source_type": "community",
+      "corroboration": {
+        "types": ["primary", "aggregator"],
+        "strength": "weak"
+      }
+    }
+  ]
+}
