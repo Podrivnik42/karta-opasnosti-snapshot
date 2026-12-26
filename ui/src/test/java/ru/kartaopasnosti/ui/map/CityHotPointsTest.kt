@@ -17,8 +17,8 @@ class CityHotPointsTest {
     }
 
     @Test
-    fun assetContains54CitiesWithLatLonFields() {
-        assertEquals(54, directory.all.size)
+    fun assetContainsExpandedCityDirectoryWithLatLonFields() {
+        assertEquals(184, directory.all.size)
         directory.all.forEach { city ->
             assertEquals(true, city.lat in 40.0..60.0)
             assertEquals(true, city.lon in 30.0..45.0)
@@ -101,7 +101,8 @@ class CityHotPointsTest {
         assertEquals("Кировск", directory.find("Голубовка")?.name)
         assertEquals("RU-ZAP", directory.find("Урзуф")?.regionCode)
         assertEquals("RU-LPR", directory.find("Голубовка")?.regionCode)
-        assertNull("Первомайск не подтверждён и не добавлен", directory.find("Первомайск"))
+        assertEquals("Первомайск", directory.find("Первомайск")?.name)
+        assertEquals("RU-LNR", directory.find("Первомайск")?.regionCode)
     }
 
     @Test
