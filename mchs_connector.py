@@ -21,6 +21,7 @@ TODO(v0.4): официальные MAX-каналы новых территор�
 Зависимости: только стандартная библиотека Python 3.8+.
 """
 import re, json, sys, argparse, urllib.request, urllib.error
+from pathlib import Path
 from datetime import datetime, timezone, timedelta
 
 TZ = timezone(timedelta(hours=3))
@@ -76,7 +77,7 @@ CHANNELS_SPECIAL = {
     "radarb31": {"mode": "names", "source": "Радар Брянск (@radarb31)"},
     "operativno31": {"mode": "names", "source": "Оперштаб Белгородской области (@operativno31)"},
     "gusev_36": {"mode": "names", "source": "Гусев Воронеж (@gusev_36)"},
-    "gubernator_46": {"mode": "names", "source": "Губернатор Курской области (@gubernator_46)"},
+    "gubernator_46": {"mode": "names", "source": "Губернатор Курской области (@gubernator_46)", "source_type": "official"},
     "tularegion71": {"mode": "names", "source": "Тульская область (@tularegion71)"},
     # LPR1 22.12.2026 перешёл на имена без подчёркивания после lpr1.
     # Старый lpr1_bryansk_alarm формально отвечал HTTP 200, но владелец сети
@@ -599,6 +600,10 @@ def scan_channel(channel, cfg):
         ):
             events.append((dt, e))
     items = consolidate(events, cfg)
+    # Решение владельца RSV-OK-2312: official для всех mchsNN и gubernator_46; остальные — aggregator.
+    source_type = "official" if channel.startswith("mchs") or cfg.get("source_type") == "official" else "aggregator"
+    for item in items:
+        item["source_type"] = source_type
     entry["events"] = len(events)
     entry["regions"] = len(items)
     if entry["posts"] == 0:
@@ -681,6 +686,28 @@ def build_snapshot(channels=None, out="snapshot.json", report=None):
         json.dump(dedup_items, f, ensure_ascii=False, indent=2)
     print(f"[OK] {out}: активных сигналов {len(dedup_items)} после дедупликации "
           f"(до: {len(items)}, формат: массив записей)")
+    # Слой 2 «Ранний сигнал»: отдельный sidecar + versioned enriched snapshot.
+    # snapshot.json остаётся прежним массивом официальных событий для старых клиентов.
+    try:
+        import early_signals as es
+        import tempfile
+        root = Path(__file__).resolve().parent
+        sources, filters = es.load_config(root)
+        places = json.loads((root / "cities-hot-points.json").read_text(encoding="utf-8"))["cities"]
+        with tempfile.TemporaryDirectory() as store:
+            for source in sources["sources"]:
+                if source.get("enabled"):
+                    es.collect_source(source, Path(store))
+            early = es.build_from_store(Path(store), sources["sources"], filters, places, official=dedup_items)
+        out_dir = Path(out).resolve().parent
+        (out_dir / "r_signals.json").write_text(json.dumps(early, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        enriched = {"schema_version": 2, "generated_at": early["generated_at"], "events": dedup_items,
+                    "r_signals": early["r_signals"], "stats": early["stats"]}
+        (out_dir / "snapshot_v2.json").write_text(json.dumps(enriched, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        print(f"[EARLY] r_signals={len(early['r_signals'])}; snapshot_v2.json + r_signals.json")
+    except Exception as ex:
+        # Ошибка слоя 2 не должна ронять официальный боевой снапшот.
+        print(f"[EARLY] слой 2 не опубликован: {type(ex).__name__}: {ex}")
     if report:
         rep = {"generated_at": datetime.now(TZ).isoformat(timespec="seconds"), "channels": report_rows}
         with open(report, "w", encoding="utf-8") as f:
