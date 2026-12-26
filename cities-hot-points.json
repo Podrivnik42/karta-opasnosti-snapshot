@@ -1,0 +1,1560 @@
+{
+  "meta": {
+    "purpose": "Справочник точек-маркеров городов для APK «Карта опасности» v0.9.5 (городские события)",
+    "date": "2026-12-26",
+    "source": "OpenStreetMap через Nominatim (открытые геоданные); для городов ДНР/ЛНР/Шебекино — центры городских общин (тип administrative), для остальных — узлы place",
+    "coordinate_order": "[lat, lon] в полях lat/lon — НЕ GeoJSON-порядок",
+    "cities_count": 196,
+    "note": "Алиасы — варианты написания в постах каналов; пополняются по мере разбора постов",
+    "layer2_expansion": "Районные центры и крупные НП активных регионов; координаты OSM Nominatim 26.12.2026; сомнительные сопоставления исключены; алиасы Скакдовск→Скадовск, Олешки, Чаплинка/Нижние Серогозы. Добавлены падежные/прилагательные алиасы районов по реальным постам 26.12. Добор по разметке RSV-OK-2312:12 НП (ЛНР6, Крым3, Курская3); Поды не геокодирован → geo_missing; алиасы Кореневского/Хомутовского районов. Ивановка (ЛНР) добавлена квалифицированным именем из-за совпадения с RU-KHER."
+  },
+  "cities": [
+    {
+      "name": "Мелитополь",
+      "aliases": [
+        "Мелитопольский",
+        "Мелитопольском",
+        "Мелитопольского"
+      ],
+      "region_code": "RU-ZAP",
+      "lat": 46.8467,
+      "lon": 35.3827
+    },
+    {
+      "name": "Бердянск",
+      "aliases": [],
+      "region_code": "RU-ZAP",
+      "lat": 46.7557,
+      "lon": 36.7888
+    },
+    {
+      "name": "Акимовка",
+      "aliases": [
+        "Акимовский",
+        "Акимовском",
+        "Акимовского"
+      ],
+      "region_code": "RU-ZAP",
+      "lat": 46.6964,
+      "lon": 35.1552
+    },
+    {
+      "name": "Приморск",
+      "aliases": [],
+      "region_code": "RU-ZAP",
+      "lat": 46.7343,
+      "lon": 36.3472
+    },
+    {
+      "name": "Токмак",
+      "aliases": [],
+      "region_code": "RU-ZAP",
+      "lat": 47.255,
+      "lon": 35.7092
+    },
+    {
+      "name": "Васильевка",
+      "aliases": [],
+      "region_code": "RU-ZAP",
+      "lat": 47.4432,
+      "lon": 35.2803
+    },
+    {
+      "name": "Энергодар",
+      "aliases": [],
+      "region_code": "RU-ZAP",
+      "lat": 47.4901,
+      "lon": 34.6603
+    },
+    {
+      "name": "Новая Каховка",
+      "aliases": [],
+      "region_code": "RU-KHER",
+      "lat": 46.7583,
+      "lon": 33.3567
+    },
+    {
+      "name": "Геническ",
+      "aliases": [],
+      "region_code": "RU-KHER",
+      "lat": 46.1662,
+      "lon": 34.8089
+    },
+    {
+      "name": "Каховка",
+      "aliases": [],
+      "region_code": "RU-KHER",
+      "lat": 46.8055,
+      "lon": 33.4818
+    },
+    {
+      "name": "Скадовск",
+      "aliases": [
+        "Скакдовск"
+      ],
+      "region_code": "RU-KHER",
+      "lat": 46.1204,
+      "lon": 32.9103
+    },
+    {
+      "name": "Олешки",
+      "aliases": [
+        "Алешки",
+        "Цюрупинск"
+      ],
+      "region_code": "RU-KHER",
+      "lat": 46.6261,
+      "lon": 32.722
+    },
+    {
+      "name": "Чонгар",
+      "aliases": [],
+      "region_code": "RU-KHER",
+      "lat": 46.0312,
+      "lon": 34.5454
+    },
+    {
+      "name": "Ясиноватая",
+      "aliases": [],
+      "region_code": "RU-DNR",
+      "lat": 48.1271,
+      "lon": 37.859
+    },
+    {
+      "name": "Снежное",
+      "aliases": [],
+      "region_code": "RU-DNR",
+      "lat": 48.0221,
+      "lon": 38.7635
+    },
+    {
+      "name": "Шахтёрск",
+      "aliases": [],
+      "region_code": "RU-DNR",
+      "lat": 48.055,
+      "lon": 38.4459
+    },
+    {
+      "name": "Дебальцево",
+      "aliases": [],
+      "region_code": "RU-DNR",
+      "lat": 48.3397,
+      "lon": 38.3999
+    },
+    {
+      "name": "Волноваха",
+      "aliases": [],
+      "region_code": "RU-DNR",
+      "lat": 47.6015,
+      "lon": 37.4934
+    },
+    {
+      "name": "Харцызск",
+      "aliases": [],
+      "region_code": "RU-DNR",
+      "lat": 48.034,
+      "lon": 38.1498
+    },
+    {
+      "name": "Красный Луч",
+      "aliases": [
+        "Хрустальный"
+      ],
+      "region_code": "RU-LPR",
+      "lat": 48.1351471,
+      "lon": 38.9198948,
+      "osm_type": "relation",
+      "osm_id": 2910703,
+      "type": "town",
+      "status": "confirmed"
+    },
+    {
+      "name": "Ровеньки",
+      "aliases": [],
+      "region_code": "RU-LNR",
+      "lat": 49.9147,
+      "lon": 38.892
+    },
+    {
+      "name": "Счастье",
+      "aliases": [],
+      "region_code": "RU-LNR",
+      "lat": 48.7377,
+      "lon": 39.235
+    },
+    {
+      "name": "Белгород",
+      "aliases": [
+        "Белгородский",
+        "Белгородском",
+        "Белгородского",
+        "Белгородской"
+      ],
+      "region_code": "RU-BEL",
+      "lat": 50.5956,
+      "lon": 36.5873
+    },
+    {
+      "name": "Курск",
+      "aliases": [],
+      "region_code": "RU-KUR",
+      "lat": 51.727,
+      "lon": 36.1922
+    },
+    {
+      "name": "Брянск",
+      "aliases": [],
+      "region_code": "RU-BRY",
+      "lat": 53.2424,
+      "lon": 34.3668
+    },
+    {
+      "name": "Шебекино",
+      "aliases": [
+        "Шебекинский ГО",
+        "Шебекинский городской округ",
+        "Шебекинский муниципальный округ",
+        "Шебекинский",
+        "Шебекинском",
+        "Шебекинского",
+        "Шебекинскому"
+      ],
+      "region_code": "RU-BEL",
+      "lat": 50.4049,
+      "lon": 36.8797
+    },
+    {
+      "name": "Новая Таволжанка",
+      "aliases": [
+        "Таволжанка"
+      ],
+      "region_code": "RU-BEL",
+      "lat": 50.354,
+      "lon": 36.8279
+    },
+    {
+      "name": "Донецк",
+      "aliases": [],
+      "region_code": "RU-DNR",
+      "lat": 48.0158,
+      "lon": 37.8023
+    },
+    {
+      "name": "Макеевка",
+      "aliases": [],
+      "region_code": "RU-DNR",
+      "lat": 48.0448,
+      "lon": 37.9635
+    },
+    {
+      "name": "Мариуполь",
+      "aliases": [],
+      "region_code": "RU-DNR",
+      "lat": 47.0958,
+      "lon": 37.55
+    },
+    {
+      "name": "Горловка",
+      "aliases": [],
+      "region_code": "RU-DNR",
+      "lat": 48.3059,
+      "lon": 38.0028
+    },
+    {
+      "name": "Чистяково",
+      "aliases": [
+        "Торез"
+      ],
+      "region_code": "RU-DNR",
+      "lat": 48.0261,
+      "lon": 38.6181
+    },
+    {
+      "name": "Луганск",
+      "aliases": [],
+      "region_code": "RU-LNR",
+      "lat": 48.5717,
+      "lon": 39.2973
+    },
+    {
+      "name": "Алчевск",
+      "aliases": [],
+      "region_code": "RU-LNR",
+      "lat": 48.4702,
+      "lon": 38.801
+    },
+    {
+      "name": "Кадиевка",
+      "aliases": [
+        "Стаханов"
+      ],
+      "region_code": "RU-LNR",
+      "lat": 48.5596,
+      "lon": 38.65
+    },
+    {
+      "name": "Антрацит",
+      "aliases": [],
+      "region_code": "RU-LNR",
+      "lat": 48.1164,
+      "lon": 39.0886
+    },
+    {
+      "name": "Должанск",
+      "aliases": [
+        "Свердловск"
+      ],
+      "region_code": "RU-LNR",
+      "lat": 48.0811,
+      "lon": 39.6426
+    },
+    {
+      "name": "Сватово",
+      "aliases": [],
+      "region_code": "RU-LNR",
+      "lat": 49.4177,
+      "lon": 38.1457
+    },
+    {
+      "name": "Кременная",
+      "aliases": [],
+      "region_code": "RU-LNR",
+      "lat": 49.0463,
+      "lon": 38.2179
+    },
+    {
+      "name": "Тарасовка",
+      "aliases": [],
+      "region_code": "RU-LPR",
+      "lat": 49.665859,
+      "lon": 38.392475
+    },
+    {
+      "name": "Новотроицкое",
+      "aliases": [],
+      "region_code": "RU-KHER",
+      "lat": 46.355812,
+      "lon": 34.336358
+    },
+    {
+      "name": "Новоалексеевка",
+      "aliases": [],
+      "region_code": "RU-KHER",
+      "lat": 46.227749,
+      "lon": 34.641387
+    },
+    {
+      "name": "Геническая Горка",
+      "aliases": [
+        "Генгорка",
+        "Генгорск"
+      ],
+      "region_code": "RU-KHER",
+      "lat": 46.095402,
+      "lon": 34.827013
+    },
+    {
+      "name": "Приазовское",
+      "aliases": [],
+      "region_code": "RU-ZAP",
+      "lat": 46.73,
+      "lon": 35.63896
+    },
+    {
+      "name": "Инзовка",
+      "aliases": [],
+      "region_code": "RU-ZAP",
+      "lat": 46.751122,
+      "lon": 36.080421,
+      "osm_type": "way",
+      "osm_id": 242333772,
+      "type": "village",
+      "status": "confirmed"
+    },
+    {
+      "name": "Молочанск",
+      "aliases": [],
+      "region_code": "RU-ZAP",
+      "lat": 47.20653,
+      "lon": 35.59742,
+      "osm_type": "relation",
+      "osm_id": 18292229,
+      "type": "town",
+      "status": "confirmed"
+    },
+    {
+      "name": "Терпенье",
+      "aliases": [],
+      "region_code": "RU-ZAP",
+      "lat": 46.974974,
+      "lon": 35.423318,
+      "osm_type": "way",
+      "osm_id": 144377556,
+      "type": "village",
+      "status": "confirmed"
+    },
+    {
+      "name": "Хорлы",
+      "aliases": [],
+      "region_code": "RU-KHER",
+      "lat": 46.078507,
+      "lon": 33.296967,
+      "osm_type": "way",
+      "osm_id": 184896952,
+      "type": "village",
+      "status": "confirmed"
+    },
+    {
+      "name": "Брянка",
+      "aliases": [],
+      "region_code": "RU-LPR",
+      "lat": 48.50361,
+      "lon": 38.66432,
+      "osm_type": "relation",
+      "osm_id": 4716256,
+      "type": "town",
+      "status": "confirmed"
+    },
+    {
+      "name": "Попасная",
+      "aliases": [],
+      "region_code": "RU-LPR",
+      "lat": 48.632269,
+      "lon": 38.377703,
+      "osm_type": "relation",
+      "osm_id": 2509154,
+      "type": "town",
+      "status": "confirmed"
+    },
+    {
+      "name": "Старобельск",
+      "aliases": [],
+      "region_code": "RU-LPR",
+      "lat": 49.282242,
+      "lon": 38.897386,
+      "osm_type": "relation",
+      "osm_id": 12636384,
+      "type": "town",
+      "status": "confirmed"
+    },
+    {
+      "name": "Урзуф",
+      "aliases": [],
+      "region_code": "RU-ZAP",
+      "lat": 46.915359,
+      "lon": 37.09849,
+      "osm_type": "relation",
+      "osm_id": 2675168,
+      "type": "village",
+      "status": "confirmed"
+    },
+    {
+      "name": "Кировск",
+      "aliases": [
+        "Голубовка"
+      ],
+      "region_code": "RU-LPR",
+      "lat": 48.641412,
+      "lon": 38.647865,
+      "osm_type": "relation",
+      "osm_id": 2581952,
+      "type": "town",
+      "status": "confirmed"
+    },
+    {
+      "name": "Новая Полтавка",
+      "aliases": [
+        "Нова Полтавка"
+      ],
+      "region_code": "RU-DNR",
+      "lat": 48.3645151,
+      "lon": 37.4890555,
+      "osm_type": "relation",
+      "osm_id": 3942302,
+      "type": "village",
+      "status": "confirmed"
+    },
+    {
+      "name": "Алексеевка",
+      "aliases": [
+        "Алексеевский",
+        "Алексеевском",
+        "Алексеевского"
+      ],
+      "region_code": "RU-BEL",
+      "lat": 50.6299,
+      "lon": 38.6867
+    },
+    {
+      "name": "Бирюч",
+      "aliases": [],
+      "region_code": "RU-BEL",
+      "lat": 50.6488,
+      "lon": 38.3964
+    },
+    {
+      "name": "Борисовка",
+      "aliases": [
+        "Борисовский",
+        "Борисовском",
+        "Борисовского"
+      ],
+      "region_code": "RU-BEL",
+      "lat": 50.6089,
+      "lon": 36.0125
+    },
+    {
+      "name": "Валуйки",
+      "aliases": [
+        "Валуйский",
+        "Валуйском",
+        "Валуйского"
+      ],
+      "region_code": "RU-BEL",
+      "lat": 50.2113,
+      "lon": 38.1002
+    },
+    {
+      "name": "Вейделевка",
+      "aliases": [
+        "Вейделевский",
+        "Вейделевском",
+        "Вейделевского"
+      ],
+      "region_code": "RU-BEL",
+      "lat": 50.1519,
+      "lon": 38.4453
+    },
+    {
+      "name": "Волоконовка",
+      "aliases": [
+        "Волоконовский",
+        "Волоконовском",
+        "Волоконовского"
+      ],
+      "region_code": "RU-BEL",
+      "lat": 50.4862,
+      "lon": 37.8411
+    },
+    {
+      "name": "Грайворон",
+      "aliases": [
+        "Грайворонский",
+        "Грайворонском",
+        "Грайворонского"
+      ],
+      "region_code": "RU-BEL",
+      "lat": 50.4838,
+      "lon": 35.6712
+    },
+    {
+      "name": "Губкин",
+      "aliases": [],
+      "region_code": "RU-BEL",
+      "lat": 51.2837,
+      "lon": 37.5347
+    },
+    {
+      "name": "Ивня",
+      "aliases": [
+        "Ивнянский",
+        "Ивнянском",
+        "Ивнянского"
+      ],
+      "region_code": "RU-BEL",
+      "lat": 51.0623,
+      "lon": 36.1374
+    },
+    {
+      "name": "Короча",
+      "aliases": [],
+      "region_code": "RU-BEL",
+      "lat": 50.8107,
+      "lon": 37.1953
+    },
+    {
+      "name": "Красная Яруга",
+      "aliases": [
+        "Краснояружский",
+        "Краснояружском",
+        "Краснояружского"
+      ],
+      "region_code": "RU-BEL",
+      "lat": 50.8007,
+      "lon": 35.6552
+    },
+    {
+      "name": "Красное",
+      "aliases": [
+        "Красненский",
+        "Красненском",
+        "Краснеском"
+      ],
+      "region_code": "RU-BEL",
+      "lat": 51.0081,
+      "lon": 36.8
+    },
+    {
+      "name": "Красногвардейское",
+      "aliases": [
+        "Красногвардейский",
+        "Красногвардейском",
+        "Красногвардейского"
+      ],
+      "region_code": "RU-BEL",
+      "lat": 50.6233,
+      "lon": 38.3944
+    },
+    {
+      "name": "Новый Оскол",
+      "aliases": [
+        "Новооскольский",
+        "Новооскольском",
+        "Новооскольского"
+      ],
+      "region_code": "RU-BEL",
+      "lat": 50.7645,
+      "lon": 37.8632
+    },
+    {
+      "name": "Прохоровка",
+      "aliases": [
+        "Прохоровский",
+        "Прохоровском",
+        "Прохоровского"
+      ],
+      "region_code": "RU-BEL",
+      "lat": 51.0345,
+      "lon": 36.7325
+    },
+    {
+      "name": "Ракитное",
+      "aliases": [
+        "Ракитянский",
+        "Ракитянском",
+        "Ракитянского"
+      ],
+      "region_code": "RU-BEL",
+      "lat": 50.8343,
+      "lon": 35.832
+    },
+    {
+      "name": "Старый Оскол",
+      "aliases": [],
+      "region_code": "RU-BEL",
+      "lat": 51.298,
+      "lon": 37.8332
+    },
+    {
+      "name": "Строитель",
+      "aliases": [
+        "Яковлевский",
+        "Яковлевском",
+        "Яковлевского"
+      ],
+      "region_code": "RU-BEL",
+      "lat": 50.7852,
+      "lon": 36.4854
+    },
+    {
+      "name": "Чернянка",
+      "aliases": [],
+      "region_code": "RU-BEL",
+      "lat": 50.9409,
+      "lon": 37.8042
+    },
+    {
+      "name": "Белая",
+      "aliases": [],
+      "region_code": "RU-KUR",
+      "lat": 51.0556,
+      "lon": 35.7101
+    },
+    {
+      "name": "Большое Солдатское",
+      "aliases": [],
+      "region_code": "RU-KUR",
+      "lat": 51.334,
+      "lon": 35.5103
+    },
+    {
+      "name": "Горшечное",
+      "aliases": [],
+      "region_code": "RU-KUR",
+      "lat": 51.5208,
+      "lon": 38.0379
+    },
+    {
+      "name": "Глушково",
+      "aliases": [],
+      "region_code": "RU-KUR",
+      "lat": 51.334,
+      "lon": 34.6429
+    },
+    {
+      "name": "Дмитриев",
+      "aliases": [],
+      "region_code": "RU-KUR",
+      "lat": 52.1285,
+      "lon": 35.0754
+    },
+    {
+      "name": "Железногорск",
+      "aliases": [],
+      "region_code": "RU-KUR",
+      "lat": 52.3389,
+      "lon": 35.3512
+    },
+    {
+      "name": "Золотухино",
+      "aliases": [],
+      "region_code": "RU-KUR",
+      "lat": 52.0848,
+      "lon": 36.3799
+    },
+    {
+      "name": "Касторное",
+      "aliases": [],
+      "region_code": "RU-KUR",
+      "lat": 51.8292,
+      "lon": 38.1314
+    },
+    {
+      "name": "Конышевка",
+      "aliases": [],
+      "region_code": "RU-KUR",
+      "lat": 51.8463,
+      "lon": 35.293
+    },
+    {
+      "name": "Коренево",
+      "aliases": [
+        "Кореневский",
+        "Кореневском",
+        "Кореневского"
+      ],
+      "region_code": "RU-KUR",
+      "lat": 51.4097,
+      "lon": 34.8935
+    },
+    {
+      "name": "Курчатов",
+      "aliases": [],
+      "region_code": "RU-KUR",
+      "lat": 51.6595,
+      "lon": 35.6589
+    },
+    {
+      "name": "Кшенский",
+      "aliases": [],
+      "region_code": "RU-KUR",
+      "lat": 51.849,
+      "lon": 37.7242
+    },
+    {
+      "name": "Льгов",
+      "aliases": [],
+      "region_code": "RU-KUR",
+      "lat": 51.6907,
+      "lon": 35.284
+    },
+    {
+      "name": "Мантурово",
+      "aliases": [],
+      "region_code": "RU-KUR",
+      "lat": 51.4525,
+      "lon": 37.1307
+    },
+    {
+      "name": "Медвенка",
+      "aliases": [],
+      "region_code": "RU-KUR",
+      "lat": 51.4177,
+      "lon": 36.118
+    },
+    {
+      "name": "Обоянь",
+      "aliases": [
+        "Обоянский",
+        "Обоянском",
+        "Обоянского"
+      ],
+      "region_code": "RU-KUR",
+      "lat": 51.2111,
+      "lon": 36.2762
+    },
+    {
+      "name": "Поныри",
+      "aliases": [],
+      "region_code": "RU-KUR",
+      "lat": 52.3192,
+      "lon": 36.3021
+    },
+    {
+      "name": "Пристень",
+      "aliases": [],
+      "region_code": "RU-KUR",
+      "lat": 51.236,
+      "lon": 36.6941
+    },
+    {
+      "name": "Прямицыно",
+      "aliases": [],
+      "region_code": "RU-KUR",
+      "lat": 51.6539,
+      "lon": 35.9372
+    },
+    {
+      "name": "Рыльск",
+      "aliases": [],
+      "region_code": "RU-KUR",
+      "lat": 51.5705,
+      "lon": 34.6835
+    },
+    {
+      "name": "Советский",
+      "aliases": [],
+      "region_code": "RU-KUR",
+      "lat": 51.8039,
+      "lon": 37.6009
+    },
+    {
+      "name": "Солнцево",
+      "aliases": [
+        "Солнцевский",
+        "Солнцевском",
+        "Солнцевского"
+      ],
+      "region_code": "RU-KUR",
+      "lat": 51.4196,
+      "lon": 36.7499
+    },
+    {
+      "name": "Суджа",
+      "aliases": [
+        "Суджанский",
+        "Суджанском",
+        "Суджанского"
+      ],
+      "region_code": "RU-KUR",
+      "lat": 51.1906,
+      "lon": 35.2709
+    },
+    {
+      "name": "Тим",
+      "aliases": [],
+      "region_code": "RU-KUR",
+      "lat": 51.6217,
+      "lon": 37.1226
+    },
+    {
+      "name": "Фатеж",
+      "aliases": [],
+      "region_code": "RU-KUR",
+      "lat": 52.0893,
+      "lon": 35.8595
+    },
+    {
+      "name": "Хомутовка",
+      "aliases": [
+        "Хомутовский",
+        "Хомутовском",
+        "Хомутовского"
+      ],
+      "region_code": "RU-KUR",
+      "lat": 51.9214,
+      "lon": 34.5555
+    },
+    {
+      "name": "Черемисиново",
+      "aliases": [],
+      "region_code": "RU-KUR",
+      "lat": 51.8877,
+      "lon": 37.2624
+    },
+    {
+      "name": "Щигры",
+      "aliases": [],
+      "region_code": "RU-KUR",
+      "lat": 51.8708,
+      "lon": 36.9132
+    },
+    {
+      "name": "Александровка",
+      "aliases": [],
+      "region_code": "RU-DNR",
+      "lat": 48.7074,
+      "lon": 36.9208
+    },
+    {
+      "name": "Амвросиевка",
+      "aliases": [],
+      "region_code": "RU-DNR",
+      "lat": 47.7953,
+      "lon": 38.4798
+    },
+    {
+      "name": "Володарское",
+      "aliases": [],
+      "region_code": "RU-DNR",
+      "lat": 47.2004,
+      "lon": 37.3162
+    },
+    {
+      "name": "Старобешево",
+      "aliases": [],
+      "region_code": "RU-DNR",
+      "lat": 47.7498,
+      "lon": 38.0252
+    },
+    {
+      "name": "Тельманово",
+      "aliases": [],
+      "region_code": "RU-DNR",
+      "lat": 47.4125,
+      "lon": 38.0187
+    },
+    {
+      "name": "Новоазовск",
+      "aliases": [],
+      "region_code": "RU-DNR",
+      "lat": 47.1139,
+      "lon": 38.0831
+    },
+    {
+      "name": "Мангуш",
+      "aliases": [],
+      "region_code": "RU-DNR",
+      "lat": 47.0568,
+      "lon": 37.3078
+    },
+    {
+      "name": "Никольское",
+      "aliases": [],
+      "region_code": "RU-DNR",
+      "lat": 47.7503,
+      "lon": 37.3026
+    },
+    {
+      "name": "Ждановка",
+      "aliases": [],
+      "region_code": "RU-DNR",
+      "lat": 48.157,
+      "lon": 38.2565
+    },
+    {
+      "name": "Енакиево",
+      "aliases": [],
+      "region_code": "RU-DNR",
+      "lat": 48.2305,
+      "lon": 38.185
+    },
+    {
+      "name": "Селидово",
+      "aliases": [],
+      "region_code": "RU-DNR",
+      "lat": 48.1478,
+      "lon": 37.3018
+    },
+    {
+      "name": "Угледар",
+      "aliases": [],
+      "region_code": "RU-DNR",
+      "lat": 47.781,
+      "lon": 37.2461
+    },
+    {
+      "name": "Курахово",
+      "aliases": [],
+      "region_code": "RU-DNR",
+      "lat": 47.9835,
+      "lon": 37.2826
+    },
+    {
+      "name": "Покровск",
+      "aliases": [],
+      "region_code": "RU-DNR",
+      "lat": 48.2771,
+      "lon": 37.1772
+    },
+    {
+      "name": "Мироновский",
+      "aliases": [],
+      "region_code": "RU-DNR",
+      "lat": 48.4621,
+      "lon": 38.2755
+    },
+    {
+      "name": "Светлодарск",
+      "aliases": [],
+      "region_code": "RU-DNR",
+      "lat": 48.438,
+      "lon": 38.2235
+    },
+    {
+      "name": "Иловайск",
+      "aliases": [],
+      "region_code": "RU-DNR",
+      "lat": 47.9248,
+      "lon": 38.1976
+    },
+    {
+      "name": "Зугрэс",
+      "aliases": [],
+      "region_code": "RU-DNR",
+      "lat": 48.0181,
+      "lon": 38.2699
+    },
+    {
+      "name": "Беловодск",
+      "aliases": [],
+      "region_code": "RU-LNR",
+      "lat": 49.2068,
+      "lon": 39.5912
+    },
+    {
+      "name": "Белокуракино",
+      "aliases": [],
+      "region_code": "RU-LNR",
+      "lat": 49.5264,
+      "lon": 38.7354
+    },
+    {
+      "name": "Марковка",
+      "aliases": [],
+      "region_code": "RU-LNR",
+      "lat": 49.5239,
+      "lon": 39.5682
+    },
+    {
+      "name": "Меловое",
+      "aliases": [],
+      "region_code": "RU-LNR",
+      "lat": 49.3801,
+      "lon": 40.1255
+    },
+    {
+      "name": "Новопсков",
+      "aliases": [],
+      "region_code": "RU-LNR",
+      "lat": 49.5384,
+      "lon": 39.1022
+    },
+    {
+      "name": "Троицкое",
+      "aliases": [],
+      "region_code": "RU-LNR",
+      "lat": 49.9074,
+      "lon": 38.2868
+    },
+    {
+      "name": "Славяносербск",
+      "aliases": [],
+      "region_code": "RU-LNR",
+      "lat": 48.6947,
+      "lon": 38.9863
+    },
+    {
+      "name": "Перевальск",
+      "aliases": [],
+      "region_code": "RU-LNR",
+      "lat": 48.4374,
+      "lon": 38.8078
+    },
+    {
+      "name": "Лутугино",
+      "aliases": [],
+      "region_code": "RU-LNR",
+      "lat": 48.4008,
+      "lon": 39.1981
+    },
+    {
+      "name": "Молодогвардейск",
+      "aliases": [],
+      "region_code": "RU-LNR",
+      "lat": 48.3459,
+      "lon": 39.6524
+    },
+    {
+      "name": "Суходольск",
+      "aliases": [],
+      "region_code": "RU-LNR",
+      "lat": 48.3532,
+      "lon": 39.7248
+    },
+    {
+      "name": "Петровское",
+      "aliases": [],
+      "region_code": "RU-LNR",
+      "lat": 48.2942,
+      "lon": 38.8662
+    },
+    {
+      "name": "Станица Луганская",
+      "aliases": [],
+      "region_code": "RU-LNR",
+      "lat": 48.643,
+      "lon": 39.4957
+    },
+    {
+      "name": "Новоайдар",
+      "aliases": [],
+      "region_code": "RU-LNR",
+      "lat": 48.9596,
+      "lon": 38.9938
+    },
+    {
+      "name": "Миусинск",
+      "aliases": [],
+      "region_code": "RU-LNR",
+      "lat": 48.0904,
+      "lon": 38.893
+    },
+    {
+      "name": "Краснодон",
+      "aliases": [],
+      "region_code": "RU-LNR",
+      "lat": 48.2951,
+      "lon": 39.7297
+    },
+    {
+      "name": "Первомайск",
+      "aliases": [],
+      "region_code": "RU-LNR",
+      "lat": 48.6252,
+      "lon": 38.5373
+    },
+    {
+      "name": "Голая Пристань",
+      "aliases": [],
+      "region_code": "RU-KHER",
+      "lat": 46.532,
+      "lon": 32.5345
+    },
+    {
+      "name": "Каланчак",
+      "aliases": [],
+      "region_code": "RU-KHER",
+      "lat": 46.2572,
+      "lon": 33.2844
+    },
+    {
+      "name": "Ивановка",
+      "aliases": [],
+      "region_code": "RU-KHER",
+      "lat": 46.7084,
+      "lon": 34.5448
+    },
+    {
+      "name": "Верхний Рогачик",
+      "aliases": [],
+      "region_code": "RU-KHER",
+      "lat": 47.2569,
+      "lon": 34.3339
+    },
+    {
+      "name": "Великая Лепетиха",
+      "aliases": [],
+      "region_code": "RU-KHER",
+      "lat": 47.1786,
+      "lon": 33.9428
+    },
+    {
+      "name": "Горностаевка",
+      "aliases": [],
+      "region_code": "RU-KHER",
+      "lat": 47.0071,
+      "lon": 33.7317
+    },
+    {
+      "name": "Берислав",
+      "aliases": [],
+      "region_code": "RU-KHER",
+      "lat": 46.8358,
+      "lon": 33.4167
+    },
+    {
+      "name": "Херсон",
+      "aliases": [],
+      "region_code": "RU-KHER",
+      "lat": 46.6401,
+      "lon": 32.6144
+    },
+    {
+      "name": "Днепряны",
+      "aliases": [],
+      "region_code": "RU-KHER",
+      "lat": 46.7492,
+      "lon": 33.2632
+    },
+    {
+      "name": "Таврийск",
+      "aliases": [],
+      "region_code": "RU-KHER",
+      "lat": 46.755,
+      "lon": 33.4248
+    },
+    {
+      "name": "Новая Маячка",
+      "aliases": [],
+      "region_code": "RU-KHER",
+      "lat": 46.5966,
+      "lon": 33.2214
+    },
+    {
+      "name": "Запорожье",
+      "aliases": [],
+      "region_code": "RU-ZAP",
+      "lat": 47.8508,
+      "lon": 35.1183
+    },
+    {
+      "name": "Вольнянск",
+      "aliases": [],
+      "region_code": "RU-ZAP",
+      "lat": 47.9433,
+      "lon": 35.4316
+    },
+    {
+      "name": "Орехов",
+      "aliases": [],
+      "region_code": "RU-ZAP",
+      "lat": 47.5754,
+      "lon": 35.7855
+    },
+    {
+      "name": "Гуляйполе",
+      "aliases": [],
+      "region_code": "RU-ZAP",
+      "lat": 47.6655,
+      "lon": 36.2657
+    },
+    {
+      "name": "Пологи",
+      "aliases": [],
+      "region_code": "RU-ZAP",
+      "lat": 47.4785,
+      "lon": 36.2531
+    },
+    {
+      "name": "Черниговка",
+      "aliases": [],
+      "region_code": "RU-ZAP",
+      "lat": 47.1949,
+      "lon": 36.2075
+    },
+    {
+      "name": "Михайловка",
+      "aliases": [],
+      "region_code": "RU-ZAP",
+      "lat": 47.2657,
+      "lon": 35.2217
+    },
+    {
+      "name": "Весёлое",
+      "aliases": [],
+      "region_code": "RU-ZAP",
+      "lat": 47.0179,
+      "lon": 34.9211
+    },
+    {
+      "name": "Днепрорудное",
+      "aliases": [],
+      "region_code": "RU-ZAP",
+      "lat": 47.3899,
+      "lon": 35.0028
+    },
+    {
+      "name": "Каменка-Днепровская",
+      "aliases": [],
+      "region_code": "RU-ZAP",
+      "lat": 47.4901,
+      "lon": 34.4109
+    },
+    {
+      "name": "Степногорск",
+      "aliases": [],
+      "region_code": "RU-ZAP",
+      "lat": 47.5869,
+      "lon": 35.356
+    },
+    {
+      "name": "Константиновка",
+      "aliases": [],
+      "region_code": "RU-ZAP",
+      "lat": 46.8339,
+      "lon": 35.4252
+    },
+    {
+      "name": "Розовка",
+      "aliases": [],
+      "region_code": "RU-ZAP",
+      "lat": 47.3867,
+      "lon": 37.0676
+    },
+    {
+      "name": "Новониколаевка",
+      "aliases": [],
+      "region_code": "RU-ZAP",
+      "lat": 47.9759,
+      "lon": 35.906
+    },
+    {
+      "name": "Симферополь",
+      "aliases": [],
+      "region_code": "RU-CR",
+      "lat": 44.9503,
+      "lon": 34.098
+    },
+    {
+      "name": "Керчь",
+      "aliases": [],
+      "region_code": "RU-CR",
+      "lat": 45.3562,
+      "lon": 36.47
+    },
+    {
+      "name": "Феодосия",
+      "aliases": [],
+      "region_code": "RU-CR",
+      "lat": 45.0262,
+      "lon": 35.3867
+    },
+    {
+      "name": "Ялта",
+      "aliases": [],
+      "region_code": "RU-CR",
+      "lat": 44.4796,
+      "lon": 34.1549
+    },
+    {
+      "name": "Евпатория",
+      "aliases": [],
+      "region_code": "RU-CR",
+      "lat": 45.1824,
+      "lon": 33.3357
+    },
+    {
+      "name": "Алушта",
+      "aliases": [],
+      "region_code": "RU-CR",
+      "lat": 44.6789,
+      "lon": 34.411
+    },
+    {
+      "name": "Джанкой",
+      "aliases": [],
+      "region_code": "RU-CR",
+      "lat": 45.7083,
+      "lon": 34.3968
+    },
+    {
+      "name": "Красноперекопск",
+      "aliases": [],
+      "region_code": "RU-CR",
+      "lat": 45.9556,
+      "lon": 33.7976
+    },
+    {
+      "name": "Саки",
+      "aliases": [],
+      "region_code": "RU-CR",
+      "lat": 45.1326,
+      "lon": 33.5949
+    },
+    {
+      "name": "Черноморское",
+      "aliases": [],
+      "region_code": "RU-CR",
+      "lat": 45.5099,
+      "lon": 32.7009
+    },
+    {
+      "name": "Первомайское",
+      "aliases": [],
+      "region_code": "RU-CR",
+      "lat": 45.7175,
+      "lon": 33.8558
+    },
+    {
+      "name": "Севастополь",
+      "aliases": [],
+      "region_code": "RU-SEV",
+      "lat": 44.5991,
+      "lon": 33.4882
+    },
+    {
+      "name": "Чаплинка",
+      "aliases": [
+        "Чаплынка"
+      ],
+      "region_code": "RU-KHER",
+      "lat": 46.3618,
+      "lon": 33.538
+    },
+    {
+      "name": "Нижние Серогозы",
+      "aliases": [
+        "Нижние Серогозки"
+      ],
+      "region_code": "RU-KHER",
+      "lat": 46.8457,
+      "lon": 34.3772
+    },
+    {
+      "name": "Бахчисарай",
+      "aliases": [],
+      "region_code": "RU-CR",
+      "lat": 44.7452,
+      "lon": 33.8487
+    },
+    {
+      "name": "Белогорск",
+      "aliases": [],
+      "region_code": "RU-CR",
+      "lat": 45.0584,
+      "lon": 34.595
+    },
+    {
+      "name": "Кировское (Крым)",
+      "aliases": [
+        "Кировское"
+      ],
+      "region_code": "RU-CR",
+      "lat": 45.2306,
+      "lon": 35.2011
+    },
+    {
+      "name": "Армянск",
+      "aliases": [],
+      "region_code": "RU-CR",
+      "lat": 46.1133,
+      "lon": 33.6904
+    },
+    {
+      "name": "Судак",
+      "aliases": [],
+      "region_code": "RU-CR",
+      "lat": 44.8488,
+      "lon": 34.9711
+    },
+    {
+      "name": "Раздольное",
+      "aliases": [],
+      "region_code": "RU-CR",
+      "lat": 45.7703,
+      "lon": 33.488
+    },
+    {
+      "name": "Ленино",
+      "aliases": [],
+      "region_code": "RU-CR",
+      "lat": 45.2957,
+      "lon": 35.7738
+    },
+    {
+      "name": "Советский (Крым)",
+      "aliases": [
+        "Советский"
+      ],
+      "region_code": "RU-CR",
+      "lat": 45.3425,
+      "lon": 34.9256
+    },
+    {
+      "name": "Нижнегорский",
+      "aliases": [],
+      "region_code": "RU-CR",
+      "lat": 45.4472,
+      "lon": 34.7381
+    },
+    {
+      "name": "Малониколаевка",
+      "aliases": [],
+      "region_code": "RU-LNR",
+      "lat": 48.3093,
+      "lon": 39.019
+    },
+    {
+      "name": "Успенка",
+      "aliases": [],
+      "region_code": "RU-LNR",
+      "lat": 48.3938,
+      "lon": 39.1568
+    },
+    {
+      "name": "Щётово",
+      "aliases": [
+        "Щетово"
+      ],
+      "region_code": "RU-LNR",
+      "lat": 48.1737,
+      "lon": 39.1233
+    },
+    {
+      "name": "Зоринск",
+      "aliases": [],
+      "region_code": "RU-LNR",
+      "lat": 48.413,
+      "lon": 38.6279
+    },
+    {
+      "name": "Ломоватка",
+      "aliases": [],
+      "region_code": "RU-LNR",
+      "lat": 48.4515,
+      "lon": 38.5629
+    },
+    {
+      "name": "Межводное",
+      "aliases": [],
+      "region_code": "RU-CR",
+      "lat": 45.5877,
+      "lon": 32.8454
+    },
+    {
+      "name": "Зайцево",
+      "aliases": [],
+      "region_code": "RU-CR",
+      "lat": 45.5399,
+      "lon": 32.8829
+    },
+    {
+      "name": "Водопойное",
+      "aliases": [],
+      "region_code": "RU-CR",
+      "lat": 45.5909,
+      "lon": 32.936
+    },
+    {
+      "name": "Колячек",
+      "aliases": [],
+      "region_code": "RU-KUR",
+      "lat": 51.9245,
+      "lon": 34.4581
+    },
+    {
+      "name": "Колычевка",
+      "aliases": [],
+      "region_code": "RU-KUR",
+      "lat": 51.4331,
+      "lon": 34.8749
+    },
+    {
+      "name": "Долгое",
+      "aliases": [],
+      "region_code": "RU-KUR",
+      "lat": 51.7209,
+      "lon": 36.3538
+    },
+    {
+      "name": "Ивановка (ЛНР)",
+      "aliases": [
+        "Ивановка"
+      ],
+      "region_code": "RU-LNR",
+      "lat": 48.2379,
+      "lon": 38.9352
+    }
+  ]
+}
