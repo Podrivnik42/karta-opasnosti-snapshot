@@ -1,6 +1,6 @@
 # ОТЧЁТ №2 · FIX-CHIP-HIERARCHY (v0.10.33)
 
-Дата: 27.12.2026. Маркер: **FIX-CHIP-HIERARCHY**. Версия подготовлена: `versionCode 63` / `versionName "0.10.33"`. **Сборка не запускалась.**
+Дата: 27.12.2026. Маркер: **FIX-CHIP-HIERARCHY**. Версия: `versionCode 63` / `versionName "0.10.33"`. **Сборка v0.10.33 выполнена, проверки пройдены, APK установлен на a3da2329 (adb Success, INSTALL_EXIT=0); см. `reports/v01033-build-install.md`. Публикация не выполнялась.**
 
 ## Стили чипов (общий `MapChip`)
 

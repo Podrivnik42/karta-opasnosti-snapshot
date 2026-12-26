@@ -1,6 +1,6 @@
 # ОТЧЁТ №3 · FIX-MAP-FLIGHT-REMOVE (v0.10.33)
 
-Дата: 27.12.2026. Маркер: **FIX-MAP-FLIGHT-REMOVE**. Версия подготовлена: `versionCode 63` / `versionName "0.10.33"`. **Сборка не запускалась.**
+Дата: 27.12.2026. Маркер: **FIX-MAP-FLIGHT-REMOVE**. Версия: `versionCode 63` / `versionName "0.10.33"`. **Сборка v0.10.33 выполнена, проверки пройдены, APK установлен на a3da2329 (adb Success, INSTALL_EXIT=0); см. `reports/v01033-build-install.md`. Публикация не выполнялась.**
 
 ## Что удалено с карты
 
