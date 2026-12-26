@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "poll_seconds": 60,
+  "sources": [
+    {"id":"lpr1_Belgorod_alarm","url":"https://t.me/s/lpr1_Belgorod_alarm","label":"Белгородская область","regions":["RU-BEL"],"enabled":true,"parser":"lpr1"},
+    {"id":"BelgorodDRONE","url":"https://t.me/s/BelgorodDRONE","label":"Белгородская область","regions":["RU-BEL"],"enabled":true,"parser":"belgorod_drone"},
+    {"id":"operativno31","url":"https://t.me/s/operativno31","label":"Белгородская область","regions":["RU-BEL"],"enabled":true,"parser":"lpr1"},
+    {"id":"lpr1_Kursk_alarm","url":"https://t.me/s/lpr1_Kursk_alarm","label":"Курская область","regions":["RU-KUR"],"enabled":true,"parser":"lpr1"},
+    {"id":"gubernator_46","url":"https://t.me/s/gubernator_46","label":"Курская область","regions":["RU-KUR"],"enabled":true,"parser":"lpr1","source_type":"official"},
+    {"id":"lpr1_LDPR_alarm","url":"https://t.me/s/lpr1_LDPR_alarm","label":"ЛНР / ДНР","regions":["RU-LNR","RU-DNR"],"enabled":true,"parser":"lpr1"},
+    {"id":"lpr1_Kherson_alarm","url":"https://t.me/s/lpr1_Kherson_alarm","label":"Херсонская / Запорожская область","regions":["RU-KHER","RU-ZAP"],"enabled":true,"parser":"lpr1"},
+    {"id":"lpr1_Crimea_Alarm","url":"https://t.me/s/lpr1_Crimea_Alarm","label":"Крым / Севастополь","regions":["RU-CR","RU-SEV"],"enabled":true,"parser":"lpr1"},
+    {"id":"LPRalarm","url":"https://max.ru/LPRalarm","label":"ЛНР","regions":["RU-LNR"],"enabled":false,"parser":"max_html","note":"Telegram LPRalarm; MAX-зеркало — тест будущего парсинга MAX"},
+    {"id":"radar_lnr","url":"https://t.me/s/radar_lnr","label":"ЛНР","nsource":"181 Обстановка | Тревоги и опасности ЛНР","regions":["RU-LNR"],"enabled":false,"parser":"lpr1"},
+    {"id":"crimea_radar82","url":"https://max.ru/crimea_radar82","label":"Крым / Севастополь","regions":["RU-CR","RU-SEV"],"enabled":false,"parser":"max_html","note":"MAX; источник указывает LPRalarm"}
+  ]
+}
