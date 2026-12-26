@@ -2,7 +2,7 @@
 
 Сессия №2 «КАРТА ОПАСНОСТИ 2» · 26.12.2026 · маркеры `TZ-LAYER2-OK-7413`, `TZ-BRANDING-V2-5501`.
 
-**Статус:** локальная сборка и локальные тесты выполнены. **Публикация не выполнялась** — по рамкам владельца: ни GitHub Release, ни `latest.json`, ни RuStore, ни `02_Релизы`, ни Pages. Панель v02.4 не изменялась. Ожидается решение владельца о публикации/приёмке.
+**Статус:** локальная сборка и локальные тесты выполнены; по команде владельца «продолжай» **публикация Release v0.10.29 и latest.json выполнена** (26.12.2026 17:27 UTC), Pages обновился, ассет скачан и сверен по SHA-256. Панель v02.4 не изменялась. Следующее — живая приёмка владельца (Шаг 6); архив-синхронизация (Шаг 7) не начата.
 
 ## Артефакт
 
@@ -48,6 +48,15 @@
 - Секреты: сканирование APK байт (gh/github_pat/AIza/AKIA/private key/Bearer/sk-) — **0**; сканирование 236 tracked исходников — **0**; внешних `<script src>` в APK — 0.
 - `apksigner` exit 0; `zipalign` exit 0; `aapt dump badging` versionCode 59 / versionName 0.10.29.
 
+## Публикация Release + latest.json (выполнено по команде «продолжай»)
+
+- GitHub Release **v0.10.29** (title `v0.10.29 (code 59)`, prerelease=false, draft=false), published_at **2026-12-26T17:27:06Z**: https://github.com/Podrivnik42/karta-opasnosti-snapshot/releases/tag/v0.10.29
+- Asset: **`karta-opasnosti_v29_2026-12-26.apk`**, 2 848 603 Б, digest GitHub `sha256:c0ee2ea90b28756a5710144fb905dadaec9512133d586c32ef0b826b0d2acdeb`, URL `https://github.com/Podrivnik42/karta-opasnosti-snapshot/releases/download/v0.10.29/karta-opasnosti_v29_2026-12-26.apk`; локальная копия для загрузки `dist/karta-opasnosti_v29_2026-12-26.apk` (тот же SHA).
+- Workflow `release` run **51982483873** — success; job `latest-manifest` success, шаг «Build latest.json only from a verified published APK» success; auto-commit main **`f5b3a2179d8365c70c8ff15daf5e889516639454`**; Pages build `built` **2026-12-26T17:28:05Z** (commit f5b3a217).
+- Pages `latest.json` (2578 Б, SHA-256 `7752CF9B47825E4AE7BFA9556BBB89B44E90600CB7093D8F555C1EF1F9F4E7B5`, GET с cache-buster): `code=59`, `versionName=0.10.29`, `sha256=c0ee2ea90b28756a5710144fb905dadaec9512133d586c32ef0b826b0d2acdeb`, `size_bytes=2848603`, URL совпадает с release asset.
+- Скачивание release asset по URL из `latest.json`: 2 848 603 Б, SHA-256 `c0ee2ea9…acdeb` → **verifyApkSha256 = true** (размер и sha256 совпали). `gh release latest` = v0.10.29. Лог `.tooling/v01029-publish-verify.log`.
+- RuStore не выполнялся; `02_Релизы`/архив-синхронизация — Шаг 7 после приёмки.
+
 ## Тесты
 
 - Всего **240 тестов, 0 failures, 0 skipped**: `:data:testDebugUnitTest` 61, `:ui:testDebugUnitTest` 174, `:bootstrap:testDebugUnitTest` 5.
@@ -62,10 +71,10 @@
 
 ## Токены
 
-DSH `tokenUsage` сессии №2 на снимке seq 2295 (turn=2, steps=337): uncached input **3 486 727**, cache read **149 386 496**, output **344 664**, cache write 0; всего **153 217 887** (накопленно за сессию, включая Шаг 4).
+DSH `tokenUsage` сессии №2 на снимке seq 2519 (turn=3, steps=367): uncached input **4 769 196**, cache read **166 357 888**, output **373 679**, cache write 0; всего **171 500 763** (накопленно за сессию, включая Шаги 4–5).
 
 ## Осталось / следующий пункт
 
-- Публикация/выпуск v0.10.29 (GitHub Release, `latest.json`, копия в `02_Релизы`) **не выполнялась** — только после явного одобрения владельца. RuStore — не выполнялся.
-- Живая приёмка APK владельцем на устройстве (установка, иконка «Страж» на лаунчере/уведомлении, переключатель раннего слоя, экран источников, звук) — после возвращения владельца.
-- Шаг 6/7 ТЗ слоя 2 и Шаг B брендирования (панель v02.5) — не начаты.
+- Публикация v0.10.29 (Release + latest.json) выполнена; RuStore не выполнялся.
+- Живая приёмка APK владельцем на устройстве (установка, иконка «Страж» на лаунчере/уведомлении, переключатель раннего слоя, экран источников, звук) — **Шаг 6**, ожидается.
+- Шаг 7 (архив-синхронизация: исходники в 01_Исходники, APK в 02_Релизы, дневник, манифест 1.13, ENTRY) и Шаг B брендирования (панель v02.5) — не начаты; после приёмки.
