@@ -1,0 +1,31 @@
+name: fetch-early-signal-fixtures
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read public Telegram channel pages directly
+        shell: bash
+        run: |
+          mkdir -p fixtures/early-signal
+          : > fixtures/early-signal/status.txt
+          for ch in lpr1_Belgorod_alarm BelgorodDRONE operativno31 lpr1_Kursk_alarm gubernator_46 lpr1_LDPR_alarm lpr1_Kherson_alarm lpr1_Crimea_Alarm; do
+            code=$(curl -sS -L --retry 1 --retry-delay 2 --max-time 45 -A 'Mozilla/5.0 (compatible; KartaOpasnostiFixtureAudit/1.0)' -w '%{http_code}' -o "fixtures/early-signal/$ch.html" "https://t.me/s/$ch" || true)
+            bytes=$(wc -c < "fixtures/early-signal/$ch.html" || echo 0)
+            echo "$ch $code $bytes" | tee -a fixtures/early-signal/status.txt
+            sleep 1
+          done
+          du -ch fixtures/early-signal/* | tail -1
+          test "$(du -sb fixtures/early-signal | cut -f1)" -le 3145728
+      - name: Upload raw HTML artifacts only, no Pages publish
+        uses: actions/upload-artifact@v4
+        with:
+          name: early-signal-fixtures
+          path: fixtures/early-signal/
+          retention-days: 1
+          if-no-files-found: error
