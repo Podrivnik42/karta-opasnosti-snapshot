@@ -58,6 +58,8 @@ data class DangerScreenState(
     val earlySources: List<EarlySource> = emptyList(),
     val earlyLastSuccessAt: Long? = null,
     val earlyError: String? = null,
+    /** Текущая ранняя on-screen плашка (отдельный planned=10с FIFO; не боевой bannerEvent). */
+    val earlyBannerSignal: EarlySignal? = null,
 )
 
 private data class AlertOverlayState(
@@ -75,6 +77,7 @@ private data class ExtraOverlayState(
     val earlySources: List<EarlySource> = emptyList(),
     val earlyLastSuccessAt: Long? = null,
     val earlyError: String? = null,
+    val earlyBannerSignal: EarlySignal? = null,
 )
 
 /**
@@ -121,7 +124,10 @@ class DangerViewModel(private val engine: MonitoringEngine) : ViewModel() {
         val earlyUi = combine(
             engine.earlyState,
             engine.earlySources,
-        ) { earlyState, earlySources -> earlyState to earlySources }
+            engine.earlyBannerEvent,
+        ) { earlyState, earlySources, earlyBannerSignal ->
+            Triple(earlyState, earlySources, earlyBannerSignal)
+        }
         val extraOverlays = combine(
             engine.supportConfig,
             engine.refreshState,
@@ -138,6 +144,7 @@ class DangerViewModel(private val engine: MonitoringEngine) : ViewModel() {
                 earlySources = early.second,
                 earlyLastSuccessAt = early.first.lastSuccessAt,
                 earlyError = early.first.lastError,
+                earlyBannerSignal = early.third,
             )
         }
 
@@ -173,6 +180,7 @@ class DangerViewModel(private val engine: MonitoringEngine) : ViewModel() {
                 earlySources = extras.earlySources,
                 earlyLastSuccessAt = extras.earlyLastSuccessAt,
                 earlyError = extras.earlyError,
+                earlyBannerSignal = extras.earlyBannerSignal,
             )
         }.stateIn(
             scope = viewModelScope,

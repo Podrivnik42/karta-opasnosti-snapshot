@@ -89,8 +89,11 @@ class EarlySignalEffects(
                 }
                 EarlySoundDecision.WEAK_BEEP -> {
                     vibrate(300)
-                    runCatching { toneGenerator?.startTone(ToneGenerator.TONE_PROP_BEEP, 120) }
+                    val sent = runCatching {
+                        toneGenerator?.startTone(ToneGenerator.TONE_PROP_BEEP, 120) == true
+                    }.getOrDefault(false)
                     eventLog.log("R-SIGNAL", "sound_weak id=${signal.id} beepMs=120 gain=quiet")
+                    eventLog.log("R-SIGNAL", "beep_sent id=${signal.id} ms=120 sent=$sent")
                 }
                 EarlySoundDecision.CONFIDENT_TTS -> {
                     vibrate(300)

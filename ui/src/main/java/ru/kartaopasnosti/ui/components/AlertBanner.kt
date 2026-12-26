@@ -45,6 +45,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ru.kartaopasnosti.data.model.DangerEvent
 import ru.kartaopasnosti.data.model.DangerLevel
+import ru.kartaopasnosti.data.model.DangerType
+import ru.kartaopasnosti.data.model.EarlySignal
 import ru.kartaopasnosti.ui.ALERT_BANNER_ALPHA
 
 /**
@@ -87,11 +89,90 @@ fun AlertBannerHost(
     }
 }
 
+/**
+ * Ранняя on-screen плашка. Геометрия/позиция/типографика — тот же BannerCard,
+ * что у боевого AlertBannerHost; родитель задаёт ту же фиксированную ширину
+ * блока (не fillMaxWidth экрана). Отдельный planned-таймер ведёт
+ * EarlyBannerController; TTL 15 минут к этой плашке отношения не имеет.
+ */
+@Composable
+fun EarlyAlertBannerHost(
+    signal: EarlySignal?,
+    modifier: Modifier = Modifier,
+) {
+    var lastShownSignal by remember { mutableStateOf<EarlySignal?>(null) }
+    SideEffect {
+        if (signal != null) lastShownSignal = signal
+    }
+    val displayed = signal ?: lastShownSignal
+    AnimatedVisibility(
+        visible = signal != null,
+        enter = fadeIn(tween(220)) +
+            expandVertically(tween(300), expandFrom = Alignment.Top) +
+            slideInVertically(tween(300)) { -it / 3 },
+        exit = fadeOut(tween(220)) +
+            shrinkVertically(tween(300), shrinkTowards = Alignment.Top) +
+            slideOutVertically(tween(300)) { -it / 4 },
+        modifier = modifier,
+    ) {
+        if (displayed != null) EarlyAlertBannerContent(signal = displayed)
+    }
+}
+
+internal fun earlyAlertBannerTitle(signal: EarlySignal): String {
+    val place = signal.place?.trim()?.takeIf { it.isNotEmpty() }
+    val prefix = if (!place.isNullOrBlank() && !place.equals(signal.regionName.trim(), ignoreCase = true)) {
+        "$place — ${signal.regionName}"
+    } else {
+        signal.regionName
+    }
+    return "⚡ $prefix: ${signal.type.displayTitle}"
+}
+
+internal fun earlyAlertBannerCaption(signal: EarlySignal): String =
+    "РАННИЙ СИГНАЛ · НЕПОДТВЕРЖДЕНО · ${if (signal.confident) "УВЕРЕННЫЙ" else "СЛАБЫЙ"}"
+
+@Composable
+private fun EarlyAlertBannerContent(signal: EarlySignal) {
+    val title = earlyAlertBannerTitle(signal)
+    val caption = earlyAlertBannerCaption(signal)
+    // Тот же визуальный стиль, что у боевого Banner предупредительного уровня:
+    // золотая палитра отличает ранний слой, геометрия/типографика — общий BannerCard.
+    val style = dangerVisualStyle(DangerType.DRONE, DangerLevel.WARNING)
+    BannerCard(
+        title = title,
+        caption = caption,
+        gradientStart = style.gradientStart.copy(alpha = ALERT_BANNER_ALPHA),
+        gradientEnd = style.gradientEnd.copy(alpha = ALERT_BANNER_ALPHA),
+        isAttack = false,
+        contentDescription = "$title. $caption",
+    )
+}
+
 @Composable
 private fun AlertBannerContent(event: DangerEvent, cityName: String?) {
     val title = alertBannerTitle(event, cityName)
     val isAttack = event.level == DangerLevel.ATTACK
     val style = dangerVisualStyle(event.dangerType, event.level)
+    BannerCard(
+        title = title,
+        caption = event.level.bannerCaption,
+        gradientStart = style.gradientStart.copy(alpha = ALERT_BANNER_ALPHA),
+        gradientEnd = style.gradientEnd.copy(alpha = ALERT_BANNER_ALPHA),
+        isAttack = isAttack,
+        contentDescription = title,
+    )
+}
+
+@Composable
+private fun BannerCard(
+    title: String,
+    caption: String,
+    gradientStart: Color,
+    gradientEnd: Color,
+    isAttack: Boolean,
+    contentDescription: String,
+) {
     val shape = RoundedCornerShape(16.dp)
 
     Column(
@@ -100,10 +181,7 @@ private fun AlertBannerContent(event: DangerEvent, cityName: String?) {
             .clip(shape)
             .background(
                 Brush.linearGradient(
-                    colors = listOf(
-                        style.gradientStart.copy(alpha = ALERT_BANNER_ALPHA),
-                        style.gradientEnd.copy(alpha = ALERT_BANNER_ALPHA),
-                    ),
+                    colors = listOf(gradientStart, gradientEnd),
                     start = Offset.Zero,
                     end = Offset.Infinite,
                 ),
@@ -111,7 +189,7 @@ private fun AlertBannerContent(event: DangerEvent, cityName: String?) {
             .border(1.dp, Color.White.copy(alpha = if (isAttack) 0.38f else 0.26f), shape)
             .semantics {
                 liveRegion = LiveRegionMode.Assertive
-                contentDescription = title
+                this.contentDescription = contentDescription
             },
     ) {
         // v0.10.20: компактная карточка для зоны 208dp. Крупная иконка убрана,
@@ -129,7 +207,7 @@ private fun AlertBannerContent(event: DangerEvent, cityName: String?) {
                 Box(Modifier.size(4.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.9f)))
                 Spacer(Modifier.width(4.dp))
                 Text(
-                    text = event.level.bannerCaption,
+                    text = caption,
                     color = Color.White.copy(alpha = 0.92f),
                     fontSize = 8.sp,
                     lineHeight = 10.sp,

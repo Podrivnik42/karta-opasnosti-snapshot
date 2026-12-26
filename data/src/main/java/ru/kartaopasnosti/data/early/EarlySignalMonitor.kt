@@ -184,7 +184,10 @@ class EarlySignalMonitor(private val clock: () -> Long = System::currentTimeMill
 
     private fun advance(signal: EarlySignal, now: Long): EarlySignal? {
         var next = signal
-        if (next.status == EarlySignalStatus.ACTIVE && now >= next.displayUntil) {
+        // TTL уведомления в ленте — строго 15 минут от activated_at (first_at),
+        // а не от времени последнего поста/серверного display_until. first_at/last_at
+        // уже разобраны строгим OffsetDateTime/Instant, поэтому TZ устройства не участвует.
+        if (next.status == EarlySignalStatus.ACTIVE && now >= next.notificationExpiresAt) {
             next = next.copy(status = EarlySignalStatus.EXPIRED_DISPLAY)
         }
         if (next.status == EarlySignalStatus.EXPIRED_DISPLAY && now >= next.linkUntil) {

@@ -78,6 +78,39 @@ data class EarlySignal(
 
     val visibleOnMap: Boolean
         get() = status == EarlySignalStatus.ACTIVE
+
+    /** Момент активации раннего сигнала (first_at, уже абсолютный epoch после строгого разбора TZ). */
+    val activatedAt: Long
+        get() = firstAt
+
+    /**
+     * TTL системного уведомления слоя 2 в ленте: 15 минут от activated_at,
+     * а не от последнего поста/display_until сервера. Абсолютный epoch, без
+     * локального времени устройства.
+     */
+    val notificationExpiresAt: Long
+        get() = activatedAt + EARLY_NOTIFICATION_TTL_MS
+
+    /** Бейдж подтверждённого уведомления; null — уведомление ещё не подтверждено. */
+    val notificationBadge: String?
+        get() = if (status == EarlySignalStatus.CONFIRMED_OFFICIAL) {
+            delayMinutes?.let { "подтверждено через ${it.roundToInt()} мин" } ?: "подтверждено официально"
+        } else {
+            null
+        }
+}
+
+/** TTL системного уведомления слоя 2 (с момента activated_at). */
+const val EARLY_NOTIFICATION_TTL_MS = 15L * 60_000L
+
+/**
+ * Видимость системного уведомления слоя 2 в ленте. Баннеры on-screen к этой
+ * функции не относятся: у них отдельный planned-таймер 10 секунд.
+ */
+fun earlyNotificationVisible(signal: EarlySignal, now: Long): Boolean = when (signal.status) {
+    EarlySignalStatus.ACTIVE -> now < signal.notificationExpiresAt
+    EarlySignalStatus.CONFIRMED_OFFICIAL -> true
+    else -> false
 }
 
 /** Публичный источник раннего слоя из early_sources.json. */

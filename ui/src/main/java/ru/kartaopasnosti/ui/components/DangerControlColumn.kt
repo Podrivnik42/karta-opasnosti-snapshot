@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import ru.kartaopasnosti.data.model.ConnectionStatus
 import ru.kartaopasnosti.data.model.DangerEvent
 import ru.kartaopasnosti.data.model.DataSourceMode
+import ru.kartaopasnosti.data.model.EarlySignal
 import ru.kartaopasnosti.ui.BANNER_ZONE_HEIGHT_DP
 import ru.kartaopasnosti.ui.CHIP_BACKGROUND_ALPHA
 import ru.kartaopasnosti.ui.theme.DangerColors
@@ -51,6 +52,7 @@ fun DangerControlColumn(
     onRefresh: () -> Unit,
     modifier: Modifier = Modifier,
     compact: Boolean = false,
+    earlyBannerSignal: EarlySignal? = null,
 ) {
     Column(
         modifier = modifier.statusBarsPadding().padding(top = 6.dp, bottom = 6.dp),
@@ -116,6 +118,10 @@ fun DangerControlColumn(
                 .then(if (compact) Modifier else Modifier.height(BANNER_ZONE_HEIGHT_DP.dp)),
             contentAlignment = Alignment.TopStart,
         ) {
+            EarlyAlertBannerHost(
+                signal = earlyBannerSignal.takeIf { bannerEvent == null },
+                modifier = Modifier.fillMaxWidth(),
+            )
             AlertBannerHost(
                 event = bannerEvent,
                 cityName = bannerCityName,

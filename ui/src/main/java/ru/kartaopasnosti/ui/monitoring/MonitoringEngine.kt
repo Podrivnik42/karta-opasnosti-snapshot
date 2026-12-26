@@ -62,6 +62,8 @@ import ru.kartaopasnosti.ui.alerts.AlertEffects
 import ru.kartaopasnosti.ui.alerts.AndroidTextToSpeechAnnouncer
 import ru.kartaopasnosti.ui.alerts.BellBlinkController
 import ru.kartaopasnosti.ui.alerts.EarlySignalEffects
+import ru.kartaopasnosti.ui.alerts.EarlyBannerController
+import ru.kartaopasnosti.ui.alerts.EarlyNotificationLog
 import ru.kartaopasnosti.ui.alerts.EventSpeechAnnouncer
 import ru.kartaopasnosti.ui.alerts.ThreatBannerController
 import ru.kartaopasnosti.ui.alerts.ToneAlertNotifier
@@ -121,6 +123,9 @@ class MonitoringEngine private constructor(context: Context) {
     private val _earlySources = MutableStateFlow<List<EarlySource>>(emptyList())
     val earlySources: StateFlow<List<EarlySource>> = _earlySources.asStateFlow()
     private val earlyEffects = EarlySignalEffects(appContext, eventLog)
+    private val earlyBannerController = EarlyBannerController(scope, eventLog = eventLog)
+    val earlyBannerEvent: StateFlow<EarlySignal?> = earlyBannerController.event
+    private val earlyNotificationLog = EarlyNotificationLog(eventLog)
     private var earlySourcesJob: Job? = null
     private val statisticsJournal = StatisticsJournal(appContext)
     private val speechAnnouncer: EventSpeechAnnouncer = AndroidTextToSpeechAnnouncer(appContext, eventLog)
@@ -200,7 +205,11 @@ class MonitoringEngine private constructor(context: Context) {
         monitorState = merge(pollingUpdates, manualUpdates)
             .onEach { update ->
                 when (update) {
-                    DangerUpdate.Reset -> earlyMonitor.reset()
+                    DangerUpdate.Reset -> {
+                        earlyMonitor.reset()
+                        earlyBannerController.reset("source_reset")
+                        earlyNotificationLog.reset()
+                    }
                     is DangerUpdate.Snapshot -> {
                         lastSuccessfulSignature = snapshotSignature(update.records)
                         _diagnostics.value = _diagnostics.value.copy(lastSuccessAt = update.receivedAt)
@@ -265,15 +274,23 @@ class MonitoringEngine private constructor(context: Context) {
         }
         scope.launch {
             settingsRepository.settings.map { it.earlySignalsEnabled }.distinctUntilChanged()
-                .collect { enabled -> if (!enabled) earlyMonitor.reset() }
+                .collect { enabled ->
+                    if (!enabled) {
+                        earlyMonitor.reset()
+                        earlyBannerController.reset("early_disabled")
+                        earlyNotificationLog.reset()
+                    }
+                }
         }
         scope.launch {
             while (true) {
                 delay(1_000L)
-                val changes = earlyMonitor.tick(System.currentTimeMillis())
+                val now = System.currentTimeMillis()
+                val changes = earlyMonitor.tick(now)
                 changes.forEach { change ->
                     eventLog.log("R-SIGNAL", "status id=${change.id} ${change.from.wireValue}->${change.to.wireValue}")
                 }
+                earlyNotificationLog.sync(earlyMonitor.state.value.signals, now)
             }
         }
         scope.launch {
@@ -282,10 +299,14 @@ class MonitoringEngine private constructor(context: Context) {
                 if (linked.isNotEmpty()) {
                     eventLog.log("R-SIGNAL", "official_link count=${linked.size} delay=${linked.mapNotNull { it.delayMinutes }}")
                 }
+                earlyNotificationLog.sync(earlyMonitor.state.value.signals, System.currentTimeMillis())
             }
         }
         scope.launch {
-            bannerEvent.collect { event -> if (event != null) earlyEffects.yieldToBattle() }
+            bannerEvent.collect { event ->
+                earlyBannerController.onBattleBannerVisible(event != null)
+                if (event != null) earlyEffects.yieldToBattle()
+            }
         }
 
         // config.json загружается при старте приложения, а не вшивается в APK.
@@ -318,7 +339,16 @@ class MonitoringEngine private constructor(context: Context) {
                 result.changes.forEach { change ->
                     eventLog.log("R-SIGNAL", "status id=${change.id} ${change.from.wireValue}->${change.to.wireValue}")
                 }
+                result.added.forEach { signal ->
+                    eventLog.log(
+                        "R-SIGNAL",
+                        "получен сигнал id=${signal.id} region=${signal.regionCode} type=${signal.type.wireValue} " +
+                            "status=${signal.status.wireValue}",
+                    )
+                }
+                earlyNotificationLog.sync(earlyMonitor.state.value.signals, update.receivedAt)
                 if (result.newlyActive.isNotEmpty()) {
+                    earlyBannerController.onNewSignals(result.newlyActive)
                     earlyEffects.onNewActiveSignals(result.newlyActive, settingsRepository.settings.value.earlySoundEnabled)
                 }
             }

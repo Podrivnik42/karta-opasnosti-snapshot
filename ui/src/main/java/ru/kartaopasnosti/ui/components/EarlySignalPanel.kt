@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import ru.kartaopasnosti.data.model.EarlySignal
 import ru.kartaopasnosti.data.model.EarlySignalStatus
+import ru.kartaopasnosti.data.model.earlyNotificationVisible
 import ru.kartaopasnosti.ui.monitoring.formatLocalTime
 import ru.kartaopasnosti.ui.theme.DangerColors
 
@@ -37,8 +38,10 @@ private val EARLY_TEXT = Color(0xFFFFF4C2)
 private val EARLY_DIM = Color(0xFFC9B97C)
 
 /**
- * Отдельная от боевого FIFO секция ранних сигналов. Показывает только active
- * (до TTL отображения 15 минут); подтверждённые/снятые/истёкшие сюда не попадают.
+ * Системные уведомления слоя 2 в ленте (отдельно от боевой EventFeed).
+ * TTL 15 минут от activated_at: неподтверждённое уведомление снимается по TTL;
+ * подтверждённое официально остаётся с бейджем «подтверждено через N мин».
+ * Это не on-screen баннер: он живёт в DangerControlColumn и показывается 10 секунд.
  */
 @Composable
 fun EarlySignalPanel(
@@ -50,7 +53,8 @@ fun EarlySignalPanel(
 ) {
     if (!enabled) return
     val visible = remember(signals) {
-        signals.filter { it.status == EarlySignalStatus.ACTIVE }.sortedByDescending { it.lastAt }
+        val now = System.currentTimeMillis()
+        signals.filter { earlyNotificationVisible(it, now) }.sortedByDescending { it.lastAt }
     }
     if (visible.isEmpty()) return
     Column(
@@ -65,7 +69,7 @@ fun EarlySignalPanel(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
             Text(
-                text = "⚡ РАННИЕ СИГНАЛЫ · НЕПОДТВЕРЖДЕНО",
+                text = "⚡ РАННИЕ СИГНАЛЫ · 15 МИН",
                 color = EARLY_GOLD,
                 fontSize = if (compact) 8.sp else 9.sp,
                 lineHeight = if (compact) 10.sp else 12.sp,
@@ -91,6 +95,8 @@ fun EarlySignalPanel(
                 if (index > 0) {
                     HorizontalDivider(thickness = 0.5.dp, color = Color(0xFF7B6520).copy(alpha = 0.55f))
                 }
+                val confirmed = signal.status == EarlySignalStatus.CONFIRMED_OFFICIAL
+                val statusLabel = if (confirmed) "ПОДТВЕРЖДЕНО ОФИЦИАЛЬНО" else "НЕПОДТВЕРЖДЕНО"
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -99,7 +105,7 @@ fun EarlySignalPanel(
                 ) {
                     Text(
                         text = "⚡ РАННИЙ · ${signal.regionName} · ${signal.type.displayTitle} · " +
-                            "${formatLocalTime(signal.lastAt, pattern = "HH:mm")} · НЕПОДТВЕРЖДЕНО",
+                            "${formatLocalTime(signal.lastAt, pattern = "HH:mm")} · $statusLabel",
                         color = EARLY_TEXT,
                         fontSize = if (compact) 9.sp else 11.sp,
                         lineHeight = if (compact) 12.sp else 15.sp,
@@ -116,6 +122,17 @@ fun EarlySignalPanel(
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
+                    signal.notificationBadge?.let { badge ->
+                        Text(
+                            text = badge,
+                            color = EARLY_GOLD,
+                            fontSize = if (compact) 8.sp else 10.sp,
+                            lineHeight = if (compact) 10.sp else 13.sp,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
                 }
             }
         }
@@ -125,6 +142,7 @@ fun EarlySignalPanel(
 /** Карточка раннего сигнала (по клику на точку карты или строку ранней секции). */
 @Composable
 fun EarlySignalCardDialog(signal: EarlySignal, onDismiss: () -> Unit) {
+    val confirmed = signal.status == EarlySignalStatus.CONFIRMED_OFFICIAL
     Dialog(onDismissRequest = onDismiss) {
         Column(
             modifier = Modifier
@@ -136,7 +154,8 @@ fun EarlySignalCardDialog(signal: EarlySignal, onDismiss: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(7.dp),
         ) {
             Text(
-                text = "⚡ РАННИЙ СИГНАЛ · НЕПОДТВЕРЖДЕНО",
+                text = if (confirmed) "⚡ РАННИЙ СИГНАЛ · ПОДТВЕРЖДЕНО ОФИЦИАЛЬНО"
+                else "⚡ РАННИЙ СИГНАЛ · НЕПОДТВЕРЖДЕНО",
                 color = EARLY_GOLD,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.ExtraBold,
@@ -154,6 +173,14 @@ fun EarlySignalCardDialog(signal: EarlySignal, onDismiss: () -> Unit) {
                 fontSize = 13.sp,
                 fontWeight = FontWeight.SemiBold,
             )
+            signal.notificationBadge?.let { badge ->
+                Text(
+                    text = badge,
+                    color = EARLY_GOLD,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
             Text(
                 text = "Источники: ${signal.sourceIds.joinToString(", ").ifBlank { "—" }}",
                 color = DangerColors.TextSecondary,
@@ -161,7 +188,9 @@ fun EarlySignalCardDialog(signal: EarlySignal, onDismiss: () -> Unit) {
             )
             Text(
                 text = "Время: ${formatLocalTime(signal.firstAt, pattern = "dd.MM HH:mm")} · " +
-                    "до ${formatLocalTime(signal.displayUntil, pattern = "HH:mm")} · окно связки 3 ч",
+                    (if (confirmed) "подтверждено официально"
+                    else "до ${formatLocalTime(signal.notificationExpiresAt, pattern = "HH:mm")}") +
+                    " · окно связки 3 ч",
                 color = DangerColors.TextSecondary,
                 fontSize = 11.sp,
             )

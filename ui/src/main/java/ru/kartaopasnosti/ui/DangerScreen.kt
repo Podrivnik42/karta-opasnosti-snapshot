@@ -379,6 +379,7 @@ fun DangerScreen(
                 onRefresh = refreshAction,
                 modifier = Modifier.width(screenProfile.chipWidthDp.dp),
                 compact = screenProfile.compact,
+                earlyBannerSignal = state.earlyBannerSignal,
             )
         }
         Box(
@@ -457,7 +458,7 @@ fun DangerScreen(
             // под левым блоком чипов (DangerControlColumn), а не над лентой.
             Column(modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
                 EarlySignalPanel(
-                    signals = earlyActive,
+                    signals = state.earlySignals,
                     enabled = state.settings.earlySignalsEnabled,
                     onSignalClick = { signal -> earlyCardSignal = signal },
                     compact = screenProfile.compact,
