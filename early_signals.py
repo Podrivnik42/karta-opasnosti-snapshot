@@ -17,6 +17,8 @@ TTL_DISPLAY = timedelta(minutes=15)
 CLUSTER_WINDOW = timedelta(minutes=15)
 LINK_WINDOW = timedelta(hours=3)
 MAX_POSTS_PER_CHANNEL = 200
+SIGNAL_RETENTION = timedelta(hours=24)
+MAX_R_SIGNALS = 500
 TYPE_PRIORITY = [("missile", r"ракет"), ("aviation", r"авиац|самол[её]т"), ("fpv", r"фпв|fpv"), ("recon", r"фиксац|активност|разведк"), ("drone", r"бпла|беспилот|дрон|летит ударн")]
 TYPE_LABEL = {"drone": "БПЛА", "fpv": "ФПВ", "missile": "ракетная опасность", "aviation": "авиационная опасность", "recon": "разведка"}
 
@@ -147,6 +149,9 @@ def make_signals(events, official=None, now=None):
     for c in cluster_events(events, now):
         if c["kind"] != "ALERT":
             continue
+        # Гигиена объёма: храним только сигналы не старше24ч и не более500 (что сработает раньше).
+        if c["first_at"] < now - SIGNAL_RETENTION:
+            continue
         sig = {"id": f'{c["region"]}:{c["type"]}:{int(c["first_at"].timestamp())}', "region": c["region"], "type": c["type"], "place": c["place"], "source_ids": c["sources"], "confirmations": len(c["sources"]), "confidence": "confident" if len(c["sources"]) >= 2 else "weak", "first_at": c["first_at"], "last_at": c["last_at"], "display_until": c["last_at"] + TTL_DISPLAY, "link_until": c["first_at"] + LINK_WINDOW, "status": "active", "confirmed_by": None, "confirmed_at": None, "delay_minutes": None}
         for ce in cluster_events(events):
             if ce["kind"] == "CANCEL" and ce["key"] == c["key"] and c["first_at"] <= ce["first_at"] <= sig["display_until"]:
@@ -168,7 +173,7 @@ def make_signals(events, official=None, now=None):
         if now >= sig["link_until"] and sig["status"] == "expired_display":
             sig["status"] = "expired_unconfirmed"
         result.append(sig)
-    return result
+    return sorted(result, key=lambda s: s["first_at"], reverse=True)[:MAX_R_SIGNALS]
 
 def to_jsonable(signals):
     out = []
