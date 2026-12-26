@@ -1,6 +1,6 @@
 # ОТЧЁТ №1 · FIX-MAP-RETURN (v0.10.34)
 
-Дата: 27.12.2026. Маркер: **FIX-MAP-RETURN** (+ ДОПОЛНЕНИЕ-1 владельца 04:02). Версия: `versionCode 64` / `versionName "0.10.34"`. **Сборка v0.10.34 выполнена, проверки пройдены, APK установлен на a3da2329 (adb Success, INSTALL_EXIT=0); см. `reports/v01034-build-install.md`. Публикация не выполнялась.**
+Дата: 27.12.2026. Маркер: **FIX-MAP-RETURN** (+ ДОПОЛНЕНИЕ-1 владельца 04:02). Версия: `versionCode 64` / `versionName "0.10.34"`. **Сборка v0.10.34 выполнена, проверки пройдены, APK установлен на a3da2329 (adb Success, INSTALL_EXIT=0); см. `reports/v01034-build-install.md`. Публикация v0.10.34 выполнена 27.12.2026 — см. `reports/v01034-publication.md`.**
 
 ## Что сделано
 
