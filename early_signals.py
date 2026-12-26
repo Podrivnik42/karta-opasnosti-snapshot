@@ -11,6 +11,7 @@ import json
 import re
 import urllib.request
 import urllib.error
+import time
 
 TTL_DISPLAY = timedelta(minutes=15)
 CLUSTER_WINDOW = timedelta(minutes=15)
@@ -168,3 +169,74 @@ def to_jsonable(signals):
                 x[k] = x[k].astimezone(timezone.utc).isoformat()
         out.append(x)
     return out
+
+def log_rsignal(callback, level, event, **fields):
+    if callback is not None:
+        callback(level, "R-SIGNAL", event, fields)
+
+def load_store(directory: Path, source_id: str, keep=MAX_POSTS_PER_CHANNEL):
+    path = directory / (re.sub(r"[^A-Za-z0-9_.-]", "_", source_id) + ".json")
+    if not path.exists():
+        return []
+    try:
+        rows = json.loads(path.read_text(encoding="utf-8"))
+    except (ValueError, OSError):
+        return []
+    out = []
+    for p in rows if isinstance(rows, list) else []:
+        try:
+            out.append({"post_id": str(p["post_id"]), "at": parse_timestamp(p["at"]).astimezone(timezone.utc), "text": str(p["text"])})
+        except (KeyError, ValueError, TypeError):
+            continue
+    return sorted(out, key=lambda p: p["at"])[-keep:]
+
+def save_store(directory: Path, source_id: str, posts):
+    directory.mkdir(parents=True, exist_ok=True)
+    path = directory / (re.sub(r"[^A-Za-z0-9_.-]", "_", source_id) + ".json")
+    tmp = path.with_suffix(".tmp")
+    rows = [{"post_id": p["post_id"], "at": p["at"].astimezone(timezone.utc).isoformat(), "text": p["text"]} for p in posts[-MAX_POSTS_PER_CHANNEL:]]
+    tmp.write_text(json.dumps(rows, ensure_ascii=False, indent=1), encoding="utf-8")
+    tmp.replace(path)
+
+def collect_source(source, directory: Path, fetch=fetch_public, sleep=time.sleep, log=None, attempts=4):
+    """GET одной публичной страницы, только новые посты по timestamp; 429/сеть — backoff канала."""
+    old = load_store(directory, source["id"])
+    last_at = max((p["at"] for p in old), default=None)
+    last_ids = {p["post_id"] for p in old}
+    for attempt in range(attempts):
+        try:
+            page = fetch(source["url"])
+            posts = parse_max_html(page) if source.get("parser") == "max_html" or "/max.ru/" in source["url"] else parse_telegram_html(page)
+            fresh = [p for p in posts if (last_at is None or p["at"] > last_at) and p["post_id"] not in last_ids]
+            if last_at is not None:
+                # Пост с тем же timestamp, но новым id может быть уточнением/дублем; текст изменений не создаёт сигнал.
+                fresh = [p for p in fresh if p["at"] > last_at]
+            merged = sorted(old + fresh, key=lambda p: p["at"])[-MAX_POSTS_PER_CHANNEL:]
+            save_store(directory, source["id"], merged)
+            log_rsignal(log, "INFO", "poll_ok", source=source["id"], fetched=len(posts), fresh=len(fresh), stored=len(merged))
+            return fresh, merged
+        except urllib.error.HTTPError as e:
+            if e.code == 429 or 500 <= e.code < 600:
+                delay = min(300, 2 ** attempt)
+                log_rsignal(log, "WARN", "rate_limit_backoff", source=source["id"], status=e.code, delay_seconds=delay)
+                if attempt + 1 < attempts:
+                    sleep(delay)
+                    continue
+            log_rsignal(log, "ERROR", "fetch_error", source=source["id"], status=e.code)
+            break
+        except (urllib.error.URLError, TimeoutError, OSError) as e:
+            delay = min(300, 2 ** attempt)
+            log_rsignal(log, "WARN", "network_backoff", source=source["id"], error=type(e).__name__, delay_seconds=delay)
+            if attempt + 1 < attempts:
+                sleep(delay)
+                continue
+            break
+    return [], old
+
+def record_stats(signals):
+    return {"total": len(signals), "confident": sum(s["confidence"] == "confident" for s in signals),
+            "weak": sum(s["confidence"] == "weak" for s in signals),
+            "confirmed_official": sum(s["status"] == "confirmed_official" for s in signals),
+            "cleared_by_source": sum(s["status"] == "cleared_by_source" for s in signals),
+            "expired_unconfirmed": sum(s["status"] == "expired_unconfirmed" for s in signals),
+            "active": sum(s["status"] == "active" for s in signals)}

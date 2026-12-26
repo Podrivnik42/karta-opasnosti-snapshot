@@ -1,4 +1,6 @@
 import unittest
+import tempfile
+import urllib.error
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import early_signals as es
@@ -53,5 +55,20 @@ class EarlySignalsTest(unittest.TestCase):
         page = '<div class="tgme_widget_message" data-post="c/1"><div class="tgme_widget_message_text js-message_text">Опасность БПЛА,<br>Шебекино</div><time datetime="2026-12-26T12:00:00+00:00"></time></div>'
         posts = es.parse_telegram_html(page)
         self.assertEqual(1, len(posts)); self.assertIn("Опасность БПЛА", posts[0]["text"]); self.assertEqual(NOW, posts[0]["at"])
+    def test_real_fixture_eight_channels_at_least_five_posts(self):
+        for sid in ("lpr1_Belgorod_alarm","BelgorodDRONE","operativno31","lpr1_Kursk_alarm","gubernator_46","lpr1_LDPR_alarm","lpr1_Kherson_alarm","lpr1_Crimea_Alarm"):
+            page=(ROOT/"fixtures/early-signal"/(sid+".html")).read_text(encoding="utf-8")
+            self.assertGreaterEqual(len(es.parse_telegram_html(page)),5,sid)
+    def test_collector_429_backoff_then_persist_only_new(self):
+        calls=[]
+        def fetch(url):
+            calls.append(url)
+            if len(calls)<3: raise urllib.error.HTTPError(url,429,"Too Many",{},None)
+            return '<div class="tgme_widget_message" data-post="c/1"><div class="tgme_widget_message_text">Опасность БПЛА</div><time datetime="2026-12-26T12:00:00+00:00"></time></div>'
+        with tempfile.TemporaryDirectory() as d:
+            fresh, stored=es.collect_source(self.cfg["lpr1_Belgorod_alarm"],Path(d),fetch=fetch,sleep=lambda x:None)
+            self.assertEqual(3,len(calls)); self.assertEqual(1,len(fresh)); self.assertEqual(1,len(stored))
+            fresh2,stored2=es.collect_source(self.cfg["lpr1_Belgorod_alarm"],Path(d),fetch=fetch,sleep=lambda x:None)
+            self.assertEqual([],fresh2); self.assertEqual(1,len(stored2))
 
 if __name__ == "__main__": unittest.main()
