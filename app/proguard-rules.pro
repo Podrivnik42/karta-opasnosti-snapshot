@@ -9,3 +9,8 @@
 -keep,allowobfuscation class ru.kartaopasnosti.ui.statistics.StatisticsRecord { *; }
 # WorkManager создаёт воркер по имени через рефлексию.
 -keep class ru.kartaopasnosti.ui.updates.ReleaseNotificationWorker { *; }
+# FIX-MAP-RETURN: runtime-поля таймера должны оставаться в mapping для аудита возврата.
+-keepclassmembers,allowobfuscation class ru.kartaopasnosti.ui.alerts.PipelineConstants {
+    public static final long MAP_IDLE_RETURN_MILLIS;
+    public static final long MAP_RETURN_ANIMATION_MILLIS;
+}

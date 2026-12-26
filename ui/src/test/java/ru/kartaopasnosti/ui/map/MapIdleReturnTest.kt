@@ -19,7 +19,7 @@ class MapIdleReturnTest {
         assertEquals(10_000L, PipelineConstants.MAP_IDLE_RETURN_MILLIS)
         assertEquals(10_000L, MapIdleReturnPolicy.IDLE_MILLIS)
         val constants = source("ui/src/main/java/ru/kartaopasnosti/ui/alerts/PipelineConstants.kt")
-        assertTrue(constants.contains("const val MAP_IDLE_RETURN_MILLIS = 10_000L"))
+        assertTrue(constants.contains("val MAP_IDLE_RETURN_MILLIS = 10_000L"))
     }
 
     @Test

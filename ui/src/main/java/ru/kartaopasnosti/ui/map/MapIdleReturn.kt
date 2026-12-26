@@ -8,8 +8,8 @@ import ru.kartaopasnosti.ui.alerts.PipelineConstants
  * текущей анимации зума он не тикает. Возврат всегда в overview (Z0).
  */
 object MapIdleReturnPolicy {
-    const val IDLE_MILLIS = PipelineConstants.MAP_IDLE_RETURN_MILLIS
-    const val RETURN_ANIMATION_MILLIS = PipelineConstants.MAP_RETURN_ANIMATION_MILLIS
+    val IDLE_MILLIS = PipelineConstants.MAP_IDLE_RETURN_MILLIS
+    val RETURN_ANIMATION_MILLIS = PipelineConstants.MAP_RETURN_ANIMATION_MILLIS
 
     fun shouldReturn(
         lastTouchEndAt: Long?,
