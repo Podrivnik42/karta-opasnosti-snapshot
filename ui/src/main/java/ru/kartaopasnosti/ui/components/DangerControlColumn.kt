@@ -1,0 +1,126 @@
+package ru.kartaopasnosti.ui.components
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.unit.dp
+import ru.kartaopasnosti.data.model.ConnectionStatus
+import ru.kartaopasnosti.data.model.DangerEvent
+import ru.kartaopasnosti.data.model.DataSourceMode
+import ru.kartaopasnosti.ui.BANNER_ZONE_HEIGHT_DP
+import ru.kartaopasnosti.ui.CHIP_BACKGROUND_ALPHA
+import ru.kartaopasnosti.ui.theme.DangerColors
+
+/**
+ * v0.10.20: блок без общей непрозрачной колонки. Между отдельными полупрозрачными
+ * чипами фон полностью прозрачен — там живая карта, принимающая тапы/пинч.
+ * Под чипами зарезервирована постоянная зона плашки тех же габаритов.
+ * Чипы: заголовок → счётчик → панель управления; плашка независима и живёт в своей зоне.
+ */
+@Composable
+fun DangerControlColumn(
+    sourceMode: DataSourceMode,
+    connection: ConnectionStatus,
+    errorMessage: String?,
+    activeCount: Int,
+    bannerEvent: DangerEvent?,
+    bannerCityName: String?,
+    refreshing: Boolean,
+    onSettingsClick: () -> Unit,
+    onZoomIn: () -> Unit,
+    onZoomOut: () -> Unit,
+    onOverview: () -> Unit,
+    onRefresh: () -> Unit,
+    modifier: Modifier = Modifier,
+    compact: Boolean = false,
+) {
+    Column(
+        modifier = modifier.statusBarsPadding().padding(top = 6.dp, bottom = 6.dp),
+        horizontalAlignment = Alignment.Start,
+    ) {
+        // Чип 1: шлем + название. Без общей колонки — только собственный rounded-фон ~88%.
+        Column(
+            modifier = Modifier
+                .then(if (compact) Modifier.wrapContentWidth() else Modifier.fillMaxWidth())
+                .clip(RoundedCornerShape(18.dp))
+                .background(DangerColors.Panel.copy(alpha = CHIP_BACKGROUND_ALPHA))
+                .border(1.dp, DangerColors.BorderBright.copy(alpha = 0.55f), RoundedCornerShape(18.dp))
+                .padding(horizontal = 8.dp, vertical = 2.dp),
+        ) {
+            MapHeader(
+                sourceMode = sourceMode,
+                connection = connection,
+                onSettingsClick = onSettingsClick,
+                showRightControls = false,
+                compact = compact,
+                logoTextMaxWidth = (
+                    (if (compact) ru.kartaopasnosti.ui.PHONE_CHIP_WIDTH_DP else ru.kartaopasnosti.ui.LAYER_COLUMN_WIDTH_DP) -
+                        LOGO_CHIP_HORIZONTAL_PADDING_DP * 2f - LOGO_ICON_SIZE_DP - LOGO_ICON_TEXT_GAP_DP
+                    ).dp,
+                modifier = Modifier,
+            )
+        }
+        Spacer(Modifier.height(4.dp))
+        // Чип 2: компактный счётчик по содержимому (полупрозрачный фон уже внутри MapStatusChip).
+        MapStatusChip(
+            status = activeThreatCounter(activeCount),
+            modifier = Modifier.widthIn(min = if (compact) 116.dp else 144.dp),
+            compact = compact,
+        )
+        Spacer(Modifier.height(4.dp))
+        // Чип 3: панель сразу под счётчиком (полупрозрачный контейнер уже внутри MapControls).
+        MapControls(
+            onZoomIn = onZoomIn,
+            onZoomOut = onZoomOut,
+            onOverview = onOverview,
+            onRefresh = onRefresh,
+            refreshing = refreshing,
+            horizontal = true,
+            compact = compact,
+        )
+        AnimatedVisibility(
+            visible = connection == ConnectionStatus.ERROR && errorMessage != null,
+            enter = fadeIn() + expandVertically(),
+            exit = fadeOut() + shrinkVertically(),
+        ) {
+            if (errorMessage != null) {
+                Column(Modifier.fillMaxWidth()) {
+                    Spacer(Modifier.height(5.dp))
+                    SourceErrorNotice(message = errorMessage)
+                }
+            }
+        }
+        // НЕЗАВИСИМАЯ зона плашки: постоянное место/размер под блоком; анимация внутри.
+        Spacer(Modifier.height(4.dp))
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .then(if (compact) Modifier else Modifier.height(BANNER_ZONE_HEIGHT_DP.dp)),
+            contentAlignment = Alignment.TopStart,
+        ) {
+            AlertBannerHost(
+                event = bannerEvent,
+                cityName = bannerCityName,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+    }
+}

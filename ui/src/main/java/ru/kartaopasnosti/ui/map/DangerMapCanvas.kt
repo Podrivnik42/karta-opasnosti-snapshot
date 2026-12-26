@@ -1,0 +1,566 @@
+package ru.kartaopasnosti.ui.map
+
+import android.graphics.Paint
+import android.graphics.Typeface
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.detectTransformGestures
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathFillType
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Fill
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import java.util.Locale
+import ru.kartaopasnosti.ui.theme.DangerColors
+
+/**
+ * Регионы, которым положена тревожная заливка/пульс. monitored относится только
+ * к базовому мониторингу и исходной заливке; активная тревога подсвечивает
+ * геометрию любого региона из regions.json, включая ДНР, ЛНР, Херсонскую и Запорожскую.
+ */
+internal fun activeHighlightRegionCodes(
+    activeRegionCodes: List<String>,
+    knownRegionCodes: Collection<String>,
+): List<String> {
+    val known = knownRegionCodes.toHashSet()
+    return activeRegionCodes.distinct().filter { it in known }
+}
+
+/**
+ * Интерактивная офлайн-карта: полигоны регионов, сетка параллелей и меридианов,
+ * пульсирующая красная заливка активных регионов и подписи-маячки.
+ *
+ * Отрисовка полностью локальная: координаты уже спроецированы в [WorldMap],
+ * пути кэшируются в мировых координатах и переиспользуются при каждом кадре.
+ */
+@Composable
+fun DangerMapCanvas(
+    world: WorldMap,
+    camera: MapCameraState,
+    activeRegionCodes: List<String>,
+    selectedRegionCode: String?,
+    cityMarkers: List<CityHotPoint>,
+    onUserGesture: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val regionPaths = remember(world) {
+        world.regions.associate { region -> region.code to buildRegionPath(region) }
+    }
+    val graticulePaths = remember { buildGraticulePaths() }
+    val activeHighlightCodes = remember(activeRegionCodes, world) {
+        activeHighlightRegionCodes(activeRegionCodes, world.regions.map { it.code })
+    }
+    val activePaths = remember(activeHighlightCodes, regionPaths) {
+        activeHighlightCodes.mapNotNull { code -> regionPaths[code] }
+    }
+    val activeShapes = remember(activeHighlightCodes, world) {
+        activeHighlightCodes.mapNotNull { world.region(it) }
+    }
+    val partLabels = remember(activeShapes) {
+        activeShapes.flatMap { region -> polygonPartLabels(region) }
+    }
+    val selectedPath = remember(selectedRegionCode, regionPaths) {
+        selectedRegionCode?.let { regionPaths[it] }
+    }
+    val borderPath = remember(world.rfBorder) { world.rfBorder?.let(::buildBorderPath) }
+    val landFills = remember {
+        listOf(
+            Color(0xFF122A3E),
+            Color(0xFF10273A),
+            Color(0xFF142D42),
+            Color(0xFF11293D),
+        )
+    }
+
+    val infiniteTransition = rememberInfiniteTransition(label = "Пульс активных регионов")
+    val pulseState = infiniteTransition.animateFloat(
+        initialValue = 0.12f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 500, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse,
+        ),
+        label = "Яркость красной заливки",
+    )
+    val markerPulseState = infiniteTransition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 2_000, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart,
+        ),
+        label = "Пульс городских маркеров",
+    )
+    val currentOnUserGesture by rememberUpdatedState(onUserGesture)
+
+    Canvas(
+        modifier = modifier.pointerInput(camera) {
+            detectTransformGestures { centroid, pan, zoom, _ ->
+                camera.stopAnimation()
+                camera.applyGesture(centroid, pan, zoom)
+                currentOnUserGesture()
+            }
+        },
+    ) {
+        drawMapBackdrop()
+        val currentModel = camera.model ?: return@Canvas
+        val currentPose = camera.pose ?: return@Canvas
+        val scale = currentModel.scale(currentPose).toFloat()
+        if (scale <= 0f) return@Canvas
+
+        withTransform({
+            translate(
+                left = size.width / 2f - currentPose.centerX.toFloat() * scale,
+                top = size.height / 2f + currentPose.centerY.toFloat() * scale,
+            )
+            scale(scaleX = scale, scaleY = -scale, pivot = Offset.Zero)
+        }) {
+            // Сначала едва заметная координатная сетка, затем заливки и контуры субъектов.
+            graticulePaths.forEach { path ->
+                drawPath(
+                    path = path,
+                    color = Color(0xFF6DA9CE).copy(alpha = 0.085f),
+                    style = Stroke(width = 0.6.dp.toPx() / scale),
+                )
+            }
+            world.regions.forEachIndexed { index, region ->
+                val path = regionPaths[region.code] ?: return@forEachIndexed
+                drawPath(
+                    path = path,
+                    color = if (region.monitored) {
+                        landFills[index % landFills.size]
+                    } else {
+                        // Мониторируемые территории — обычная заливка; новые — сдержанная оливковая 10%.
+                        DangerColors.UnmonitoredFill.copy(alpha = 0.10f)
+                    },
+                    style = Fill,
+                )
+            }
+            world.regions.forEach { region ->
+                val path = regionPaths[region.code] ?: return@forEach
+                drawPath(
+                    path = path,
+                    color = if (region.monitored) {
+                        DangerColors.LandOutline.copy(alpha = 0.78f)
+                    } else {
+                        DangerColors.UnmonitoredOutline.copy(alpha = 0.86f)
+                    },
+                    style = Stroke(
+                        width = (if (region.monitored) 0.7f else 0.85f).dp.toPx() / scale,
+                        join = StrokeJoin.Round,
+                        cap = StrokeCap.Round,
+                    ),
+                )
+            }
+
+            if (activePaths.isNotEmpty()) {
+                val pulse = pulseState.value
+                val fillAlpha = 0.22f + 0.68f * pulse
+                val glowAlpha = (1f - pulse) * 0.34f
+                val glowWidth = (8f + (1f - pulse) * 8f).dp.toPx() / scale
+                val borderWidth = (1.2f + pulse * 0.8f).dp.toPx() / scale
+                activePaths.forEach { path ->
+                    drawPath(
+                        path = path,
+                        color = DangerColors.DangerBright.copy(alpha = glowAlpha),
+                        style = Stroke(width = glowWidth, join = StrokeJoin.Round),
+                    )
+                    drawPath(
+                        path = path,
+                        color = DangerColors.Danger.copy(alpha = fillAlpha),
+                        style = Fill,
+                    )
+                    drawPath(
+                        path = path,
+                        color = DangerColors.DangerBright.copy(alpha = 0.58f + 0.42f * pulse),
+                        style = Stroke(
+                            width = borderWidth,
+                            join = StrokeJoin.Round,
+                            cap = StrokeCap.Round,
+                        ),
+                    )
+                }
+            }
+
+            // v0.9.4: государственная граница РФ — золотистая линия с тёмной подложкой
+            // по внешним кольцам всех 31 частей; не красная, поверх заливок регионов.
+            if (borderPath != null) {
+                drawPath(
+                    path = borderPath,
+                    color = DangerColors.StateBorderShadow.copy(alpha = 0.92f),
+                    style = Stroke(
+                        width = 4.8.dp.toPx() / scale,
+                        join = StrokeJoin.Round,
+                        cap = StrokeCap.Round,
+                    ),
+                )
+                drawPath(
+                    path = borderPath,
+                    color = DangerColors.StateBorder,
+                    style = Stroke(
+                        width = 2.4.dp.toPx() / scale,
+                        join = StrokeJoin.Round,
+                        cap = StrokeCap.Round,
+                    ),
+                )
+            }
+
+            // Городские маркеры: красный кружок с белой обводкой и пульсом ~2 с.
+            // Размеры делятся на scale, поэтому маркер читается и на всей карте,
+            // и при zoom на одну область. Слой — поверх границы, под зелёным контуром.
+            if (cityMarkers.isNotEmpty()) {
+                val markerPulse = markerPulseState.value
+                cityMarkers.forEach { city ->
+                    val point = AlbersRussia.project(city.lon, city.lat)
+                    val center = Offset(point.x.toFloat(), point.y.toFloat())
+                    val coreRadius = 4.8.dp.toPx() / scale
+                    val haloRadius = coreRadius + (2f + 10f * markerPulse).dp.toPx() / scale
+                    drawCircle(
+                        color = DangerColors.DangerBright.copy(alpha = 0.48f * (1f - markerPulse)),
+                        radius = haloRadius,
+                        center = center,
+                    )
+                    drawCircle(
+                        color = Color.White.copy(alpha = 0.96f),
+                        radius = coreRadius + 1.6.dp.toPx() / scale,
+                        center = center,
+                    )
+                    drawCircle(
+                        color = DangerColors.Danger,
+                        radius = coreRadius,
+                        center = center,
+                    )
+                }
+            }
+
+        }
+
+        // Общий список занятых прямоугольников: областные плашки, подписи городов
+        // и подписи островных частей сдвигаются при наложении друг на друга.
+        val placedLabels = ArrayList<LabelRect>()
+
+        // Маячки и областные подписи рисуются в экранных координатах.
+        if (activeShapes.isNotEmpty()) {
+            val pulse = pulseState.value
+            activeShapes.forEach { region ->
+                drawActiveBeacon(
+                    model = currentModel,
+                    pose = currentPose,
+                    region = region,
+                    pulse = pulse,
+                    collisionAware = true,
+                    placedLabels = placedLabels,
+                )
+            }
+        }
+
+        // Единый стиль подписей карты: белый текст с тонкой тёмной обводкой,
+        // постоянный экранный размер. Порядок слоёв: маркеры → города → части → контур.
+        if (cityMarkers.isNotEmpty() || partLabels.isNotEmpty()) {
+            val fillPaint = mapLabelFillPaint()
+            val strokePaint = mapLabelStrokePaint(fillPaint)
+            val metrics = fillPaint.fontMetrics
+
+            // 1. Подписи городов — канонические name из справочника.
+            cityMarkers.forEach { city ->
+                val screen = currentModel.worldToScreen(
+                    AlbersRussia.project(city.lon, city.lat),
+                    currentPose,
+                )
+                drawOutlinedMapLabel(screen, city.name, fillPaint, strokePaint, metrics, placedLabels)
+            }
+
+            // 2. Подписи островных частей — «Название части (Область)».
+            partLabels.forEach { part ->
+                val screen = currentModel.worldToScreen(part.anchor, currentPose)
+                drawOutlinedMapLabel(screen, part.text, fillPaint, strokePaint, metrics, placedLabels)
+            }
+        }
+
+        // 3. Контур «Мой регион» — самый верхний слой, поверх всех подписей.
+        // Ширина делится на scale, поэтому контур одинаково заметен в любом зуме.
+        if (selectedPath != null) {
+            withTransform({
+                translate(
+                    left = size.width / 2f - currentPose.centerX.toFloat() * scale,
+                    top = size.height / 2f + currentPose.centerY.toFloat() * scale,
+                )
+                scale(scaleX = scale, scaleY = -scale, pivot = Offset.Zero)
+            }) {
+                drawPath(
+                    path = selectedPath,
+                    color = DangerColors.SelectedRegionOutline,
+                    style = Stroke(
+                        width = 2.6.dp.toPx() / scale,
+                        join = StrokeJoin.Round,
+                        cap = StrokeCap.Round,
+                    ),
+                )
+            }
+        }
+    }
+}
+
+private fun DrawScope.mapLabelFillPaint(): Paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+    color = Color.White.toArgb()
+    textSize = 10.5.sp.toPx()
+    typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
+    textAlign = Paint.Align.LEFT
+}
+
+private fun DrawScope.mapLabelStrokePaint(fillPaint: Paint): Paint =
+    Paint(fillPaint).apply {
+        color = Color(0xFF06111D).toArgb()
+        style = Paint.Style.STROKE
+        strokeWidth = 2.6.dp.toPx()
+        strokeJoin = Paint.Join.ROUND
+        strokeCap = Paint.Cap.ROUND
+    }
+
+/** Рисует подпись у экранного якоря; при наложении на занятые места — сдвигает. */
+private fun DrawScope.drawOutlinedMapLabel(
+    anchor: ScreenPoint,
+    text: String,
+    fillPaint: Paint,
+    strokePaint: Paint,
+    metrics: Paint.FontMetrics,
+    placedLabels: MutableList<LabelRect>,
+) {
+    if (anchor.x < -40f || anchor.x > size.width + 40f ||
+        anchor.y < -40f || anchor.y > size.height + 40f
+    ) {
+        return
+    }
+    val textWidth = fillPaint.measureText(text)
+    val textHeight = metrics.descent - metrics.ascent
+    val edge = 8.dp.toPx()
+    val placed = LabelPlacement.placeLabel(
+        centerX = anchor.x,
+        centerY = anchor.y,
+        pillWidth = textWidth,
+        pillHeight = textHeight,
+        canvasWidth = size.width,
+        canvasHeight = size.height,
+        edgeMargin = edge,
+        beaconOffset = 12.dp.toPx(),
+        gap = 3.dp.toPx(),
+        occupied = placedLabels,
+    ) ?: run {
+        val maxLeft = (size.width - edge - textWidth).coerceAtLeast(edge)
+        val maxTop = (size.height - edge - textHeight).coerceAtLeast(edge)
+        val left = (anchor.x + 12.dp.toPx()).coerceIn(edge, maxLeft)
+        val top = (anchor.y - textHeight / 2f).coerceIn(edge, maxTop)
+        LabelRect(left, top, left + textWidth, top + textHeight)
+    }
+    placedLabels += placed
+    val baseline = placed.top - metrics.ascent
+    val nativeCanvas = drawContext.canvas.nativeCanvas
+    nativeCanvas.drawText(text, placed.left, baseline, strokePaint)
+    nativeCanvas.drawText(text, placed.left, baseline, fillPaint)
+}
+
+private fun buildBorderPath(border: RfBorderShape): Path {
+    val path = Path()
+    border.rings.forEach { ring ->
+        if (ring.size < 4) return@forEach
+        path.moveTo(ring[0], ring[1])
+        var index = 2
+        while (index + 1 < ring.size) {
+            path.lineTo(ring[index], ring[index + 1])
+            index += 2
+        }
+        path.close()
+    }
+    return path
+}
+
+private fun DrawScope.drawMapBackdrop() {
+    drawRect(
+        brush = Brush.verticalGradient(
+            colors = listOf(
+                DangerColors.BackgroundTop,
+                DangerColors.BackgroundMiddle,
+                DangerColors.BackgroundBottom,
+            ),
+        ),
+    )
+    drawRect(
+        brush = Brush.radialGradient(
+            colors = listOf(
+                Color(0xFF184B6B).copy(alpha = 0.42f),
+                Color(0xFF0D2A41).copy(alpha = 0.16f),
+                Color.Transparent,
+            ),
+            center = Offset(size.width * 0.5f, size.height * 0.42f),
+            radius = size.width * 0.95f,
+        ),
+    )
+}
+
+private fun DrawScope.drawActiveBeacon(
+    model: MapCameraModel,
+    pose: CameraPose,
+    region: RegionShape,
+    pulse: Float,
+    collisionAware: Boolean,
+    placedLabels: MutableList<LabelRect>,
+) {
+    val screen = model.worldToScreen(region.labelPoint, pose)
+    if (screen.x < -80f || screen.x > size.width + 80f || screen.y < -40f || screen.y > size.height + 40f) return
+
+    val center = Offset(screen.x, screen.y)
+    val coreRadius = 4.2.dp.toPx()
+    val ringRadius = coreRadius + (3f + 10f * (1f - pulse)).dp.toPx()
+    drawCircle(
+        color = DangerColors.DangerBright.copy(alpha = 0.48f * (1f - pulse)),
+        radius = ringRadius,
+        center = center,
+    )
+    drawCircle(color = Color.White.copy(alpha = 0.95f), radius = coreRadius + 1.8.dp.toPx(), center = center)
+    drawCircle(color = DangerColors.Danger, radius = coreRadius, center = center)
+
+    val label = region.name.uppercase(Locale.forLanguageTag("ru-RU"))
+    val textSize = 10.sp.toPx()
+    val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = DangerColors.TextPrimary.toArgb()
+        this.textSize = textSize
+        typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+        textAlign = Paint.Align.LEFT
+    }
+    val maxTextWidth = (size.width - 44.dp.toPx()).coerceAtLeast(40f)
+    val measured = paint.measureText(label)
+    val text = if (measured > maxTextWidth) {
+        val count = paint.breakText(label, true, maxTextWidth - paint.measureText("…"), null)
+        label.take(count) + "…"
+    } else {
+        label
+    }
+    val textWidth = paint.measureText(text)
+    val padH = 10.dp.toPx()
+    val pillHeight = 24.dp.toPx()
+    val pillWidth = textWidth + padH * 2f
+    val edgeMargin = 8.dp.toPx()
+    val labelRect = if (collisionAware) {
+        val placed = LabelPlacement.placeLabel(
+            centerX = center.x,
+            centerY = center.y,
+            pillWidth = pillWidth,
+            pillHeight = pillHeight,
+            canvasWidth = size.width,
+            canvasHeight = size.height,
+            edgeMargin = edgeMargin,
+            beaconOffset = 12.dp.toPx(),
+            gap = 4.dp.toPx(),
+            occupied = placedLabels,
+        ) ?: return
+        placedLabels += placed
+        placed
+    } else {
+        val preferredLeft = center.x - pillWidth / 2f
+        val pillLeft = preferredLeft.coerceIn(
+            edgeMargin,
+            (size.width - edgeMargin - pillWidth).coerceAtLeast(edgeMargin),
+        )
+        val pillTop = (center.y + 12.dp.toPx()).coerceAtMost(size.height - edgeMargin - pillHeight)
+        LabelRect(pillLeft, pillTop, pillLeft + pillWidth, pillTop + pillHeight)
+    }
+    val pillLeft = labelRect.left
+    val pillTop = labelRect.top
+    val corner = pillHeight / 2f
+
+    drawRoundRect(
+        color = Color(0xFF07111B).copy(alpha = 0.93f),
+        topLeft = Offset(pillLeft, pillTop),
+        size = Size(pillWidth, pillHeight),
+        cornerRadius = CornerRadius(corner, corner),
+    )
+    drawRoundRect(
+        color = DangerColors.DangerBright.copy(alpha = 0.55f + 0.35f * pulse),
+        topLeft = Offset(pillLeft, pillTop),
+        size = Size(pillWidth, pillHeight),
+        cornerRadius = CornerRadius(corner, corner),
+        style = Stroke(width = 1.dp.toPx()),
+    )
+    val baseline = pillTop + pillHeight / 2f - (paint.ascent() + paint.descent()) / 2f
+    drawContext.canvas.nativeCanvas.drawText(text, pillLeft + padH, baseline, paint)
+}
+
+private fun buildRegionPath(region: RegionShape): Path {
+    val path = Path()
+    path.fillType = PathFillType.EvenOdd
+    region.polygons.forEach { polygon ->
+        polygon.rings.forEach { ring ->
+            if (ring.size < 4) return@forEach
+            path.moveTo(ring[0], ring[1])
+            var index = 2
+            while (index + 1 < ring.size) {
+                path.lineTo(ring[index], ring[index + 1])
+                index += 2
+            }
+            path.close()
+        }
+    }
+    return path
+}
+
+/** Строит параллели и меридианы в координатах проекции; на экране они выглядят дугами. */
+private fun buildGraticulePaths(): List<Path> {
+    val result = ArrayList<Path>()
+    for (lon in 15..195 step 15) {
+        val path = Path()
+        var lat = 34.0
+        var first = true
+        while (lat <= 84.0) {
+            val point = AlbersRussia.project(lon.toDouble(), lat)
+            if (first) {
+                path.moveTo(point.x.toFloat(), point.y.toFloat())
+                first = false
+            } else {
+                path.lineTo(point.x.toFloat(), point.y.toFloat())
+            }
+            lat += 1.5
+        }
+        result += path
+    }
+    for (lat in 40..80 step 10) {
+        val path = Path()
+        var lon = 15.0
+        var first = true
+        while (lon <= 195.0) {
+            val point = AlbersRussia.project(lon, lat.toDouble())
+            if (first) {
+                path.moveTo(point.x.toFloat(), point.y.toFloat())
+                first = false
+            } else {
+                path.lineTo(point.x.toFloat(), point.y.toFloat())
+            }
+            lon += 1.5
+        }
+        result += path
+    }
+    return result
+}

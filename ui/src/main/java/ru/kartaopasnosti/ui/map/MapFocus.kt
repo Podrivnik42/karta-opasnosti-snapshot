@@ -1,0 +1,43 @@
+package ru.kartaopasnosti.ui.map
+
+import ru.kartaopasnosti.data.model.DangerEvent
+
+/** Цель явного клика по записи ленты: городская точка или bounding box региона. */
+sealed interface MapFocusTarget {
+    data class City(val point: MapPoint) : MapFocusTarget
+    data class Region(val bounds: MapBounds) : MapFocusTarget
+}
+
+/**
+ * Сопоставляет событие ленты с целью фокуса.
+ *
+ * place != null: сначала город из справочника (name/alias, без учёта регистра).
+ * Если город не найден — мягкий fallback на полигон региона. place=null — регион.
+ * Нет ни города, ни полигона — null: клик ничего не делает.
+ */
+fun focusTargetForEvent(
+    event: DangerEvent,
+    cities: CityHotPoints,
+    world: WorldMap,
+): MapFocusTarget? {
+    if (!event.place.isNullOrBlank()) {
+        val city = cities.find(event.place)
+        if (city != null) {
+            return MapFocusTarget.City(AlbersRussia.project(city.lon, city.lat))
+        }
+    }
+    val region = world.region(event.regionCode) ?: return null
+    return MapFocusTarget.Region(region.bounds)
+}
+
+const val CITY_FOCUS_ZOOM_FACTOR = 10.0
+
+/**
+ * Поза камеры для цели фокуса. Город центрируется в безопасной зоне карты с
+ * десятикратным увеличением относительно обзора России; регион вписывается
+ * целиком по центру своего bounding box (fitRegion).
+ */
+fun MapCameraModel.poseForFocus(target: MapFocusTarget): CameraPose = when (target) {
+    is MapFocusTarget.City -> focusOnPoint(target.point)
+    is MapFocusTarget.Region -> fitRegion(target.bounds)
+}

@@ -1,0 +1,451 @@
+package ru.kartaopasnosti.ui.monitoring
+
+import android.content.Context
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.scan
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeoutOrNull
+import ru.kartaopasnosti.data.history.SharedPreferencesEventHistoryStore
+import ru.kartaopasnosti.data.model.ConnectionStatus
+import ru.kartaopasnosti.data.model.DangerEvent
+import ru.kartaopasnosti.data.model.DangerMonitorState
+import ru.kartaopasnosti.data.model.DangerRecord
+import ru.kartaopasnosti.data.model.DangerUpdate
+import ru.kartaopasnosti.data.model.DataSourceMode
+import ru.kartaopasnosti.data.model.RegionCatalog
+import ru.kartaopasnosti.data.monitor.DangerMonitorReducer
+import ru.kartaopasnosti.data.settings.AppSettings
+import ru.kartaopasnosti.data.settings.DataStoreUserPreferencesRepository
+import ru.kartaopasnosti.data.settings.SharedPreferencesSettingsRepository
+import ru.kartaopasnosti.data.settings.UserPreferences
+import ru.kartaopasnosti.data.settings.UserPreferencesRepository
+import ru.kartaopasnosti.data.source.DangerDataSource
+import ru.kartaopasnosti.data.source.DemoDangerDataSource
+import ru.kartaopasnosti.data.source.DemoAlternationPreferences
+import ru.kartaopasnosti.data.source.RemoteDangerDataSource
+import ru.kartaopasnosti.data.support.SupportConfig
+import ru.kartaopasnosti.data.support.SupportConfigLoader
+import ru.kartaopasnosti.ui.alerts.AlertEffects
+import ru.kartaopasnosti.ui.alerts.AndroidTextToSpeechAnnouncer
+import ru.kartaopasnosti.ui.alerts.BellBlinkController
+import ru.kartaopasnosti.ui.alerts.EventSpeechAnnouncer
+import ru.kartaopasnosti.ui.alerts.ThreatBannerController
+import ru.kartaopasnosti.ui.alerts.ToneAlertNotifier
+import ru.kartaopasnosti.ui.logging.EventLog
+import ru.kartaopasnosti.ui.logging.EventLogStatus
+import ru.kartaopasnosti.ui.logging.FileEventLog
+import ru.kartaopasnosti.ui.map.CityHotPointsLoader
+import ru.kartaopasnosti.ui.statistics.StatisticsJournal
+import ru.kartaopasnosti.ui.statistics.toStatisticsRecord
+
+/** Состояние кнопки «Обновить карту» и короткой плашки результата у нижней кромки. */
+data class MapRefreshState(
+    val refreshing: Boolean = false,
+    val message: String? = null,
+    val messageId: Long = 0L,
+)
+
+/** Состояние Foreground Service для раздела диагностики. */
+enum class MonitoringServiceState { STOPPED, ACTIVE, FAILED }
+
+/**
+ * Наблюдаемая диагностика мониторинга для «Состояния мониторинга» в настройках.
+ * Времена хранятся как epoch millis и показываются в локальном поясе устройства.
+ */
+data class MonitoringDiagnostics(
+    val serviceState: MonitoringServiceState = MonitoringServiceState.STOPPED,
+    val failureReason: String? = null,
+    val lastSuccessAt: Long? = null,
+    val lastErrorAt: Long? = null,
+    val lastErrorMessage: String? = null,
+    val systemRestartedAt: Long? = null,
+)
+
+/**
+ * Единый процессный движок мониторинга v0.9.
+ *
+ * Один экземпляр обслуживает Activity/ViewModel и Foreground Service: опрос источника,
+ * событийную модель, журнал с дедупликацией, звук/вибрацию, колокольчик и верхнюю плашку.
+ * Поэтому при переходе приложения в фон и обратно нет двух параллельных опросов и
+ * повторных уведомлений. Опрос активен, когда приложение на переднем плане ИЛИ когда
+ * пользователь включил фоновый мониторинг.
+ */
+@OptIn(ExperimentalCoroutinesApi::class)
+class MonitoringEngine private constructor(context: Context) {
+    private val appContext = context.applicationContext
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+
+    private val settingsRepository = SharedPreferencesSettingsRepository(appContext)
+    private val userPreferencesRepository: UserPreferencesRepository =
+        DataStoreUserPreferencesRepository(appContext)
+    private val historyStore = SharedPreferencesEventHistoryStore(appContext)
+    private val notifier = ToneAlertNotifier(appContext)
+    private val eventLog: FileEventLog = FileEventLog.create(appContext)
+    val logStatus: StateFlow<EventLogStatus> = eventLog.logStatus
+    private val statisticsJournal = StatisticsJournal(appContext)
+    private val speechAnnouncer: EventSpeechAnnouncer = AndroidTextToSpeechAnnouncer(appContext, eventLog)
+    private val cityDirectory = runCatching { CityHotPointsLoader.load(appContext.assets) }.getOrNull()
+    private val supportConfigLoader = SupportConfigLoader()
+
+    /** Основные настройки источника/карты (SharedPreferences). */
+    val settings: StateFlow<AppSettings> = settingsRepository.settings
+
+    private val _userPreferences: MutableStateFlow<UserPreferences>
+    /** Звук, «Мой регион» и фоновый мониторинг (DataStore Preferences). */
+    val userPreferences: StateFlow<UserPreferences>
+
+    private val _supportConfig = MutableStateFlow(SupportConfig())
+    val supportConfig: StateFlow<SupportConfig> = _supportConfig.asStateFlow()
+
+    private val bellBlinkController = BellBlinkController(scope, eventLog = eventLog)
+    val bellBlinking: StateFlow<Boolean> = bellBlinkController.blinking
+    private val threatBannerController = ThreatBannerController(scope, eventLog = eventLog)
+    val bannerEvent: StateFlow<DangerEvent?> = threatBannerController.event
+
+    private val _refreshState = MutableStateFlow(MapRefreshState())
+    val refreshState: StateFlow<MapRefreshState> = _refreshState.asStateFlow()
+
+    private val _diagnostics = MutableStateFlow(MonitoringDiagnostics())
+    val diagnostics: StateFlow<MonitoringDiagnostics> = _diagnostics.asStateFlow()
+
+    private val manualUpdates = MutableSharedFlow<DangerUpdate>(extraBufferCapacity = 32)
+    private var lastSuccessfulSignature: String? = null
+    private var refreshJob: Job? = null
+    private var refreshMessageJob: Job? = null
+    private var supportConfigJob: Job? = null
+
+    val monitorState: StateFlow<DangerMonitorState>
+
+    init {
+        // Полный перезапуск процесса начинает чередование DEMO заново; смена источника счётчик сохраняет.
+        DemoAlternationPreferences(appContext).resetAtProcessStart()
+        val initialPrefs = runBlocking { userPreferencesRepository.preferences.first() }
+        if (settingsRepository.settings.value.myRegionCode == null && initialPrefs.selectedRegionCode != null) {
+            settingsRepository.setMyRegionCode(initialPrefs.selectedRegionCode)
+        }
+        _userPreferences = MutableStateFlow(initialPrefs)
+        userPreferences = _userPreferences.asStateFlow()
+
+        val storedEvents = historyStore.load()
+        val initialLastEventId = storedEvents.maxOfOrNull { it.id } ?: 0L
+        val initialMonitorState = DangerMonitorState(
+            events = storedEvents,
+            nextEventId = initialLastEventId + 1L,
+        )
+
+        val activeSourceKey: Flow<AppSettings.ConnectionKey?> = combine(
+            AppForegroundTracker.foreground,
+            _userPreferences.map { it.backgroundMonitoringEnabled }.distinctUntilChanged(),
+            settingsRepository.settings.map { it.connectionKey }.distinctUntilChanged(),
+        ) { foreground, backgroundEnabled, key ->
+            if (foreground || backgroundEnabled) key else null
+        }.distinctUntilChanged()
+
+        val pollingUpdates: Flow<DangerUpdate> = activeSourceKey.flatMapLatest { key ->
+            if (key == null) {
+                emptyFlow()
+            } else {
+                flow {
+                    emit(DangerUpdate.Reset)
+                    emitAll(createSource(key).observe())
+                }
+            }
+        }
+
+        monitorState = merge(pollingUpdates, manualUpdates)
+            .onEach { update ->
+                when (update) {
+                    is DangerUpdate.Snapshot -> {
+                        lastSuccessfulSignature = snapshotSignature(update.records)
+                        _diagnostics.value = _diagnostics.value.copy(lastSuccessAt = update.receivedAt)
+                    }
+
+                    is DangerUpdate.Failure -> {
+                        _diagnostics.value = _diagnostics.value.copy(
+                            lastErrorAt = update.at,
+                            lastErrorMessage = update.message,
+                        )
+                    }
+
+                    else -> Unit
+                }
+            }
+            .scan(initialMonitorState) { state, update ->
+                val next = DangerMonitorReducer.reduce(state, update)
+                if (update is DangerUpdate.Snapshot) {
+                    val knownIds = state.events.mapTo(HashSet()) { it.id }
+                    val freshCount = next.events.count { it.id !in knownIds }
+                    eventLog.log(
+                        "Snapshot",
+                        "получен снапшот: записей=${update.records.size}, fresh событий=$freshCount",
+                    )
+                }
+                next
+            }
+            .stateIn(scope, SharingStarted.Eagerly, initialMonitorState)
+
+        val alertEffects = AlertEffects(
+            notifier = notifier,
+            bellBlinkController = bellBlinkController,
+            threatBannerController = threatBannerController,
+            initialLastEventId = initialLastEventId,
+            isSoundEnabled = { _userPreferences.value.soundEnabled },
+            isSelectedRegion = { code -> _userPreferences.value.selectedRegionCode == code },
+            speechAnnouncer = speechAnnouncer,
+            isTtsEnabled = { _userPreferences.value.ttsEnabled },
+            cityNameForEvent = { event ->
+                val place = event.place
+                if (place.isNullOrBlank()) null else cityDirectory?.find(place)?.name ?: place
+            },
+            eventLog = eventLog,
+            onEventRecorded = { event, now, stale ->
+                statisticsJournal.append(event.toStatisticsRecord(now, stale), now)
+            },
+        )
+        scope.launch {
+            monitorState.collect { state ->
+                alertEffects.onEvents(
+                    events = state.events,
+                    now = System.currentTimeMillis(),
+                    activeKeys = state.active.map { it.key }.toSet(),
+                )
+            }
+        }
+        scope.launch {
+            monitorState
+                .map { it.events }
+                .distinctUntilChanged()
+                .collect { events -> historyStore.save(events) }
+        }
+
+        // config.json загружается при старте приложения, а не вшивается в APK.
+        refreshSupportConfig()
+    }
+
+    private fun createSource(key: AppSettings.ConnectionKey): DangerDataSource = when (key.mode) {
+        DataSourceMode.DEMO -> DemoDangerDataSource(
+            alternationStore = DemoAlternationPreferences(appContext),
+            myRegionCode = { settingsRepository.settings.value.myRegionCode },
+        )
+        DataSourceMode.REMOTE -> RemoteDangerDataSource(
+            urlProvider = { key.url },
+            pollIntervalMillis = key.pollIntervalSeconds * 1_000L,
+            onPoll = { message -> eventLog.log("Poll", message) },
+        )
+    }
+
+    fun setSourceMode(mode: DataSourceMode) = settingsRepository.setSourceMode(mode)
+
+    /** Логирование переходов камеры в общий файловый лог v0.9.9. */
+    internal fun logUiEvent(tag: String, message: String) = eventLog.log(tag, message)
+
+    fun setRemoteUrl(url: String) = settingsRepository.setRemoteUrl(url)
+
+    fun setPollIntervalSeconds(seconds: Int) = settingsRepository.setPollIntervalSeconds(seconds)
+
+    fun setAutoZoomEnabled(enabled: Boolean) = settingsRepository.setAutoZoomEnabled(enabled)
+
+    /** Переключает звук и вибрацию; значение сразу доступно движку и сохраняется в DataStore. */
+    fun toggleSound() {
+        val next = !_userPreferences.value.soundEnabled
+        _userPreferences.value = _userPreferences.value.copy(soundEnabled = next)
+        scope.launch {
+            runCatching { userPreferencesRepository.setSoundEnabled(next) }
+        }
+    }
+
+    /** Устанавливает «Мой регион» (null снимает выбор); сохраняется в DataStore. */
+    fun setSelectedRegionCode(code: String?) {
+        val normalized = code?.let { RegionCatalog.find(it)?.code }
+        _userPreferences.value = _userPreferences.value.copy(selectedRegionCode = normalized)
+        settingsRepository.setMyRegionCode(normalized)
+        scope.launch {
+            runCatching { userPreferencesRepository.setSelectedRegionCode(normalized) }
+        }
+    }
+
+    /** Осознанное включение/выключение фонового Foreground Service; сохраняется в DataStore. */
+    fun setBackgroundMonitoringEnabled(enabled: Boolean) {
+        _userPreferences.value = _userPreferences.value.copy(backgroundMonitoringEnabled = enabled)
+        if (!enabled) {
+            _diagnostics.value = _diagnostics.value.copy(
+                serviceState = MonitoringServiceState.STOPPED,
+                failureReason = null,
+                systemRestartedAt = null,
+            )
+        }
+        scope.launch {
+            runCatching { userPreferencesRepository.setBackgroundMonitoringEnabled(enabled) }
+        }
+    }
+
+    /** Успешный startForeground в onStartCommand: сервис реально активен. */
+    fun onServiceStarted(restartedBySystem: Boolean, now: Long = System.currentTimeMillis()) {
+        _diagnostics.value = _diagnostics.value.copy(
+            serviceState = MonitoringServiceState.ACTIVE,
+            failureReason = null,
+            systemRestartedAt = if (restartedBySystem) now else _diagnostics.value.systemRestartedAt,
+        )
+    }
+
+    /** onDestroy сервиса; статус FAILED с причиной не затирается обычной остановкой. */
+    fun onServiceStopped() {
+        val current = _diagnostics.value
+        if (current.serviceState == MonitoringServiceState.FAILED) return
+        _diagnostics.value = current.copy(serviceState = MonitoringServiceState.STOPPED)
+    }
+
+    /** Записывает причину падения запуска/работы сервиса в наблюдаемое состояние. */
+    fun reportServiceFailure(error: Throwable) {
+        reportServiceFailure(describeServiceFailure(error))
+    }
+
+    fun reportServiceFailure(reason: String) {
+        val safeReason = reason.trim().ifEmpty { "неизвестная причина" }
+        _diagnostics.value = _diagnostics.value.copy(
+            serviceState = MonitoringServiceState.FAILED,
+            failureReason = safeReason,
+        )
+    }
+
+    /** Осознанное включение/выключение TTS-озвучки; по умолчанию включена, хранится в DataStore. */
+    fun setTtsEnabled(enabled: Boolean) {
+        _userPreferences.value = _userPreferences.value.copy(ttsEnabled = enabled)
+        scope.launch {
+            runCatching { userPreferencesRepository.setTtsEnabled(enabled) }
+        }
+    }
+
+    /** Повторно загружает config.json (вызывается при входе в настройки). */
+    fun refreshSupportConfig() {
+        supportConfigJob?.cancel()
+        supportConfigJob = scope.launch {
+            val snapshotUrl = settingsRepository.settings.value.remoteUrl
+            _supportConfig.value = supportConfigLoader.load(snapshotUrl)
+        }
+    }
+
+    /**
+     * Немедленный опрос REMOTE вне 30-секундного таймера с cache-busting ?v=<timestamp>.
+     * Спиннер ограничен 2 секундами. Неизменившиеся данные не создают новых событий,
+     * звуков и автозума; результат показывается короткой плашкой у нижней кромки карты.
+     */
+    fun refreshNow() {
+        if (refreshJob?.isActive == true) return
+        refreshMessageJob?.cancel()
+        _refreshState.value = _refreshState.value.copy(refreshing = true, message = null)
+        val settingsSnapshot = settingsRepository.settings.value
+        refreshJob = scope.launch {
+            val previousSignature = lastSuccessfulSignature
+            val message: String
+            if (settingsSnapshot.sourceMode != DataSourceMode.REMOTE) {
+                // DEMO — локальный генератор без сети: принудительно обновлять нечего.
+                message = "Нет изменений"
+            } else {
+                val remote = RemoteDangerDataSource(
+                    urlProvider = { settingsSnapshot.remoteUrl },
+                    pollIntervalMillis = settingsSnapshot.normalizedPollIntervalSeconds * 1_000L,
+                    onPoll = { message -> eventLog.log("Poll", message) },
+                )
+                val result = withTimeoutOrNull(MANUAL_REFRESH_TIMEOUT_MS) { remote.refreshNow() }
+                when (result) {
+                    is DangerUpdate.Snapshot -> {
+                        val newSignature = snapshotSignature(result.records)
+                        message = if (previousSignature == null || previousSignature != newSignature) {
+                            "Карта обновлена ${formatTime(result.receivedAt)}"
+                        } else {
+                            "Нет изменений"
+                        }
+                        manualUpdates.emit(result)
+                    }
+
+                    is DangerUpdate.Failure -> {
+                        message = "Источник недоступен"
+                        manualUpdates.emit(result)
+                    }
+
+                    else -> {
+                        message = "Источник недоступен"
+                        manualUpdates.emit(
+                            DangerUpdate.Failure(
+                                "Сервер не ответил вовремя",
+                                System.currentTimeMillis(),
+                            ),
+                        )
+                    }
+                }
+            }
+            val messageId = _refreshState.value.messageId + 1L
+            _refreshState.value = MapRefreshState(
+                refreshing = false,
+                message = message,
+                messageId = messageId,
+            )
+            refreshMessageJob = scope.launch {
+                delay(REFRESH_MESSAGE_DURATION_MS)
+                if (_refreshState.value.messageId == messageId) {
+                    _refreshState.value = _refreshState.value.copy(message = null)
+                }
+            }
+        }
+    }
+
+    private fun snapshotSignature(records: List<DangerRecord>): String =
+        records.sortedWith(
+            compareBy<DangerRecord>(
+                { it.regionCode },
+                { it.dangerType.wireValue },
+                { it.level.wireValue },
+                { it.status.wireValue },
+                { it.activatedAt.orEmpty() },
+            ),
+        ).joinToString(";") { record ->
+            listOf(
+                record.regionCode,
+                record.dangerType.wireValue,
+                record.level.wireValue,
+                record.status.wireValue,
+                record.activatedAt.orEmpty(),
+            ).joinToString(":")
+        }
+
+    private fun formatTime(epochMillis: Long): String = formatLocalTime(epochMillis)
+
+    companion object {
+        private const val MANUAL_REFRESH_TIMEOUT_MS = 2_000L
+        private const val REFRESH_MESSAGE_DURATION_MS = 3_000L
+        @Volatile
+        private var instance: MonitoringEngine? = null
+
+        fun getInstance(context: Context): MonitoringEngine =
+            instance ?: synchronized(this) {
+                instance ?: MonitoringEngine(context.applicationContext).also { instance = it }
+            }
+    }
+}

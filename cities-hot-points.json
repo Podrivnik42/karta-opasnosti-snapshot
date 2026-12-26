@@ -1,0 +1,455 @@
+{
+ "meta": {
+  "purpose": "Справочник точек-маркеров городов для APK «Карта опасности» v0.9.5 (городские события)",
+  "date": "2026-12-23",
+  "source": "OpenStreetMap через Nominatim (открытые геоданные); для городов ДНР/ЛНР/Шебекино — центры городских общин (тип administrative), для остальных — узлы place",
+  "coordinate_order": "[lat, lon] в полях lat/lon — НЕ GeoJSON-порядок",
+  "cities_count": 54,
+  "note": "Алиасы — варианты написания в постах каналов; пополняются по мере разбора постов"
+ },
+ "cities": [
+  {
+   "name": "Мелитополь",
+   "aliases": [],
+   "region_code": "RU-ZAP",
+   "lat": 46.8467,
+   "lon": 35.3827
+  },
+  {
+   "name": "Бердянск",
+   "aliases": [],
+   "region_code": "RU-ZAP",
+   "lat": 46.7557,
+   "lon": 36.7888
+  },
+  {
+   "name": "Акимовка",
+   "aliases": [],
+   "region_code": "RU-ZAP",
+   "lat": 46.6964,
+   "lon": 35.1552
+  },
+  {
+   "name": "Приморск",
+   "aliases": [],
+   "region_code": "RU-ZAP",
+   "lat": 46.7343,
+   "lon": 36.3472
+  },
+  {
+   "name": "Токмак",
+   "aliases": [],
+   "region_code": "RU-ZAP",
+   "lat": 47.255,
+   "lon": 35.7092
+  },
+  {
+   "name": "Васильевка",
+   "aliases": [],
+   "region_code": "RU-ZAP",
+   "lat": 47.4432,
+   "lon": 35.2803
+  },
+  {
+   "name": "Энергодар",
+   "aliases": [],
+   "region_code": "RU-ZAP",
+   "lat": 47.4901,
+   "lon": 34.6603
+  },
+  {
+   "name": "Новая Каховка",
+   "aliases": [],
+   "region_code": "RU-KHER",
+   "lat": 46.7583,
+   "lon": 33.3567
+  },
+  {
+   "name": "Геническ",
+   "aliases": [],
+   "region_code": "RU-KHER",
+   "lat": 46.1662,
+   "lon": 34.8089
+  },
+  {
+   "name": "Каховка",
+   "aliases": [],
+   "region_code": "RU-KHER",
+   "lat": 46.8055,
+   "lon": 33.4818
+  },
+  {
+   "name": "Скадовск",
+   "aliases": [],
+   "region_code": "RU-KHER",
+   "lat": 46.1204,
+   "lon": 32.9103
+  },
+  {
+   "name": "Олешки",
+   "aliases": [],
+   "region_code": "RU-KHER",
+   "lat": 46.6261,
+   "lon": 32.722
+  },
+  {
+   "name": "Чонгар",
+   "aliases": [],
+   "region_code": "RU-KHER",
+   "lat": 46.0312,
+   "lon": 34.5454
+  },
+  {
+   "name": "Ясиноватая",
+   "aliases": [],
+   "region_code": "RU-DNR",
+   "lat": 48.1271,
+   "lon": 37.859
+  },
+  {
+   "name": "Снежное",
+   "aliases": [],
+   "region_code": "RU-DNR",
+   "lat": 48.0221,
+   "lon": 38.7635
+  },
+  {
+   "name": "Шахтёрск",
+   "aliases": [],
+   "region_code": "RU-DNR",
+   "lat": 48.055,
+   "lon": 38.4459
+  },
+  {
+   "name": "Дебальцево",
+   "aliases": [],
+   "region_code": "RU-DNR",
+   "lat": 48.3397,
+   "lon": 38.3999
+  },
+  {
+   "name": "Волноваха",
+   "aliases": [],
+   "region_code": "RU-DNR",
+   "lat": 47.6015,
+   "lon": 37.4934
+  },
+  {
+   "name": "Харцызск",
+   "aliases": [],
+   "region_code": "RU-DNR",
+   "lat": 48.034,
+   "lon": 38.1498
+  },
+  {
+   "name": "Красный Луч",
+   "aliases": [
+    "Хрустальный"
+   ],
+   "region_code": "RU-LPR",
+   "lat": 48.1351471,
+   "lon": 38.9198948,
+   "osm_type": "relation",
+   "osm_id": 2910703,
+   "type": "town",
+   "status": "confirmed"
+  },
+  {
+   "name": "Ровеньки",
+   "aliases": [],
+   "region_code": "RU-LNR",
+   "lat": 49.9147,
+   "lon": 38.892
+  },
+  {
+   "name": "Счастье",
+   "aliases": [],
+   "region_code": "RU-LNR",
+   "lat": 48.7377,
+   "lon": 39.235
+  },
+  {
+   "name": "Белгород",
+   "aliases": [],
+   "region_code": "RU-BEL",
+   "lat": 50.5956,
+   "lon": 36.5873
+  },
+  {
+   "name": "Курск",
+   "aliases": [],
+   "region_code": "RU-KUR",
+   "lat": 51.727,
+   "lon": 36.1922
+  },
+  {
+   "name": "Брянск",
+   "aliases": [],
+   "region_code": "RU-BRY",
+   "lat": 53.2424,
+   "lon": 34.3668
+  },
+  {
+   "name": "Шебекино",
+   "aliases": [
+    "Шебекинский ГО",
+    "Шебекинский городской округ",
+    "Шебекинский муниципальный округ"
+   ],
+   "region_code": "RU-BEL",
+   "lat": 50.4049,
+   "lon": 36.8797
+  },
+  {
+   "name": "Новая Таволжанка",
+   "aliases": [
+    "Таволжанка"
+   ],
+   "region_code": "RU-BEL",
+   "lat": 50.354,
+   "lon": 36.8279
+  },
+  {
+   "name": "Донецк",
+   "aliases": [],
+   "region_code": "RU-DNR",
+   "lat": 48.0158,
+   "lon": 37.8023
+  },
+  {
+   "name": "Макеевка",
+   "aliases": [],
+   "region_code": "RU-DNR",
+   "lat": 48.0448,
+   "lon": 37.9635
+  },
+  {
+   "name": "Мариуполь",
+   "aliases": [],
+   "region_code": "RU-DNR",
+   "lat": 47.0958,
+   "lon": 37.55
+  },
+  {
+   "name": "Горловка",
+   "aliases": [],
+   "region_code": "RU-DNR",
+   "lat": 48.3059,
+   "lon": 38.0028
+  },
+  {
+   "name": "Чистяково",
+   "aliases": [
+    "Торез"
+   ],
+   "region_code": "RU-DNR",
+   "lat": 48.0261,
+   "lon": 38.6181
+  },
+  {
+   "name": "Луганск",
+   "aliases": [],
+   "region_code": "RU-LNR",
+   "lat": 48.5717,
+   "lon": 39.2973
+  },
+  {
+   "name": "Алчевск",
+   "aliases": [],
+   "region_code": "RU-LNR",
+   "lat": 48.4702,
+   "lon": 38.801
+  },
+  {
+   "name": "Кадиевка",
+   "aliases": [
+    "Стаханов"
+   ],
+   "region_code": "RU-LNR",
+   "lat": 48.5596,
+   "lon": 38.65
+  },
+  {
+   "name": "Антрацит",
+   "aliases": [],
+   "region_code": "RU-LNR",
+   "lat": 48.1164,
+   "lon": 39.0886
+  },
+  {
+   "name": "Должанск",
+   "aliases": [
+    "Свердловск"
+   ],
+   "region_code": "RU-LNR",
+   "lat": 48.0811,
+   "lon": 39.6426
+  },
+  {
+   "name": "Сватово",
+   "aliases": [],
+   "region_code": "RU-LNR",
+   "lat": 49.4177,
+   "lon": 38.1457
+  },
+  {
+   "name": "Кременная",
+   "aliases": [],
+   "region_code": "RU-LNR",
+   "lat": 49.0463,
+   "lon": 38.2179
+  },
+  {
+   "name": "Тарасовка",
+   "aliases": [],
+   "region_code": "RU-LPR",
+   "lat": 49.665859,
+   "lon": 38.392475
+  },
+  {
+   "name": "Новотроицкое",
+   "aliases": [],
+   "region_code": "RU-KHER",
+   "lat": 46.355812,
+   "lon": 34.336358
+  },
+  {
+   "name": "Новоалексеевка",
+   "aliases": [],
+   "region_code": "RU-KHER",
+   "lat": 46.227749,
+   "lon": 34.641387
+  },
+  {
+   "name": "Геническая Горка",
+   "aliases": [
+    "Генгорка",
+    "Генгорск"
+   ],
+   "region_code": "RU-KHER",
+   "lat": 46.095402,
+   "lon": 34.827013
+  },
+  {
+   "name": "Приазовское",
+   "aliases": [],
+   "region_code": "RU-ZAP",
+   "lat": 46.73,
+   "lon": 35.63896
+  },
+  {
+   "name": "Инзовка",
+   "aliases": [],
+   "region_code": "RU-ZAP",
+   "lat": 46.751122,
+   "lon": 36.080421,
+   "osm_type": "way",
+   "osm_id": 242333772,
+   "type": "village",
+   "status": "confirmed"
+  },
+  {
+   "name": "Молочанск",
+   "aliases": [],
+   "region_code": "RU-ZAP",
+   "lat": 47.20653,
+   "lon": 35.59742,
+   "osm_type": "relation",
+   "osm_id": 18292229,
+   "type": "town",
+   "status": "confirmed"
+  },
+  {
+   "name": "Терпенье",
+   "aliases": [],
+   "region_code": "RU-ZAP",
+   "lat": 46.974974,
+   "lon": 35.423318,
+   "osm_type": "way",
+   "osm_id": 144377556,
+   "type": "village",
+   "status": "confirmed"
+  },
+  {
+   "name": "Хорлы",
+   "aliases": [],
+   "region_code": "RU-KHER",
+   "lat": 46.078507,
+   "lon": 33.296967,
+   "osm_type": "way",
+   "osm_id": 184896952,
+   "type": "village",
+   "status": "confirmed"
+  },
+  {
+   "name": "Брянка",
+   "aliases": [],
+   "region_code": "RU-LPR",
+   "lat": 48.50361,
+   "lon": 38.66432,
+   "osm_type": "relation",
+   "osm_id": 4716256,
+   "type": "town",
+   "status": "confirmed"
+  },
+  {
+   "name": "Попасная",
+   "aliases": [],
+   "region_code": "RU-LPR",
+   "lat": 48.632269,
+   "lon": 38.377703,
+   "osm_type": "relation",
+   "osm_id": 2509154,
+   "type": "town",
+   "status": "confirmed"
+  },
+  {
+   "name": "Старобельск",
+   "aliases": [],
+   "region_code": "RU-LPR",
+   "lat": 49.282242,
+   "lon": 38.897386,
+   "osm_type": "relation",
+   "osm_id": 12636384,
+   "type": "town",
+   "status": "confirmed"
+  },
+  {
+   "name": "Урзуф",
+   "aliases": [],
+   "region_code": "RU-ZAP",
+   "lat": 46.915359,
+   "lon": 37.09849,
+   "osm_type": "relation",
+   "osm_id": 2675168,
+   "type": "village",
+   "status": "confirmed"
+  },
+  {
+   "name": "Кировск",
+   "aliases": [
+    "Голубовка"
+   ],
+   "region_code": "RU-LPR",
+   "lat": 48.641412,
+   "lon": 38.647865,
+   "osm_type": "relation",
+   "osm_id": 2581952,
+   "type": "town",
+   "status": "confirmed"
+  },
+  {
+   "name": "Новая Полтавка",
+   "aliases": [
+    "Нова Полтавка"
+   ],
+   "region_code": "RU-DNR",
+   "lat": 48.3645151,
+   "lon": 37.4890555,
+   "osm_type": "relation",
+   "osm_id": 3942302,
+   "type": "village",
+   "status": "confirmed"
+  }
+ ]
+}

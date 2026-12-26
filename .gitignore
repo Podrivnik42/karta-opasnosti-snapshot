@@ -1,0 +1,23 @@
+# Служебные файлы Gradle и Android Studio
+.gradle/
+.tooling/
+_data_work/
+build/
+**/build/
+local.properties
+.idea/
+*.iml
+captures/
+.externalNativeBuild/
+.cxx/
+.kotlin/
+__pycache__/
+*.pyc
+dist/
+# Личные заметки владельца не входят в репозиторий исходников.
+DeepSeek Harness/
+hello.txt
+
+# Подписанные ключи и локальные конфигурации не попадают в репозиторий
+*.jks
+*.keystore

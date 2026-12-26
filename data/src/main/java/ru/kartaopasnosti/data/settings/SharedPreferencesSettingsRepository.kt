@@ -1,0 +1,73 @@
+package ru.kartaopasnosti.data.settings
+
+import android.content.Context
+import android.content.SharedPreferences
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import ru.kartaopasnosti.data.model.DataSourceMode
+
+/** Хранит настройки в приватном SharedPreferences и синхронно отражает их в StateFlow. */
+class SharedPreferencesSettingsRepository(context: Context) : SettingsRepository {
+    private val prefs: SharedPreferences =
+        context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+    private val lock = Any()
+    private val _settings = MutableStateFlow(read())
+    override val settings: StateFlow<AppSettings> = _settings.asStateFlow()
+
+    override fun setSourceMode(mode: DataSourceMode) = update { it.copy(sourceMode = mode) }
+
+    override fun setRemoteUrl(url: String) = update { it.copy(remoteUrl = url) }
+
+    override fun setPollIntervalSeconds(seconds: Int) = update {
+        it.copy(pollIntervalSeconds = seconds.coerceIn(
+            AppSettings.MIN_POLL_SECONDS,
+            AppSettings.MAX_POLL_SECONDS,
+        ))
+    }
+
+    override fun setAutoZoomEnabled(enabled: Boolean) = update { it.copy(autoZoomEnabled = enabled) }
+
+    override fun setMyRegionCode(code: String?) = update { it.copy(myRegionCode = code) }
+
+    private fun update(transform: (AppSettings) -> AppSettings) {
+        synchronized(lock) {
+            val next = transform(_settings.value)
+            if (next == _settings.value) return
+            _settings.value = next
+            prefs.edit()
+                .putString(KEY_MODE, next.sourceMode.name)
+                .putString(KEY_URL, next.remoteUrl)
+                .putInt(KEY_POLL, next.normalizedPollIntervalSeconds)
+                .putBoolean(KEY_AUTOZOOM, next.autoZoomEnabled)
+                .putString(KEY_MY_REGION, next.myRegionCode)
+                .apply()
+        }
+    }
+
+    private fun read(): AppSettings {
+        val mode = resolveSourceMode(prefs.getString(KEY_MODE, null))
+        val url = prefs.getString(KEY_URL, AppSettings.DEFAULT_REMOTE_URL)
+            ?: AppSettings.DEFAULT_REMOTE_URL
+        val poll = prefs.getInt(KEY_POLL, AppSettings.DEFAULT_POLL_SECONDS)
+            .coerceIn(AppSettings.MIN_POLL_SECONDS, AppSettings.MAX_POLL_SECONDS)
+        val autoZoom = prefs.getBoolean(KEY_AUTOZOOM, true)
+        val myRegion = prefs.getString(KEY_MY_REGION, null)?.takeIf { it.isNotBlank() }
+        return AppSettings(
+            sourceMode = mode,
+            remoteUrl = url,
+            pollIntervalSeconds = poll,
+            autoZoomEnabled = autoZoom,
+            myRegionCode = myRegion,
+        )
+    }
+
+    private companion object {
+        const val PREFS_NAME = "karta_opasnosti_settings"
+        const val KEY_MODE = "source_mode"
+        const val KEY_URL = "remote_url"
+        const val KEY_POLL = "poll_seconds"
+        const val KEY_AUTOZOOM = "auto_zoom"
+        const val KEY_MY_REGION = "my_region_code"
+    }
+}

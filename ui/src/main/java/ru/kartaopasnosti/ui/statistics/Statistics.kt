@@ -1,0 +1,126 @@
+package ru.kartaopasnosti.ui.statistics
+
+import android.content.Context
+import java.io.File
+import java.time.Instant
+import java.time.ZoneId
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
+import ru.kartaopasnosti.data.model.DangerEvent
+import ru.kartaopasnosti.data.model.DangerType
+import ru.kartaopasnosti.data.model.EventKind
+
+const val STATISTICS_RETENTION_MILLIS = 72L * 3_600_000L
+
+@Serializable
+data class StatisticsRecord(
+    val received_at: Long,
+    val activated_at: String? = null,
+    val region_code: String,
+    val kind: String,
+    val danger_type: String,
+    val place: String? = null,
+    val source: String? = null,
+    val flag: String,
+)
+
+fun DangerEvent.toStatisticsRecord(now: Long, stale: Boolean) = StatisticsRecord(
+    received_at = now,
+    activated_at = activatedAt,
+    region_code = regionCode,
+    kind = kind.name,
+    danger_type = dangerType.name,
+    place = place,
+    source = null,
+    flag = if (stale) "replay" else "fresh",
+)
+
+object StatisticsCodec {
+    private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
+    fun encode(record: StatisticsRecord): String = json.encodeToString(record)
+    fun decode(text: String): List<StatisticsRecord> =
+        text.lineSequence().mapNotNull { line ->
+            if (line.isBlank()) null else runCatching { json.decodeFromString<StatisticsRecord>(line) }.getOrNull()
+        }.toList()
+
+    fun retain(records: List<StatisticsRecord>, now: Long): List<StatisticsRecord> =
+        records.filter { it.received_at >= now - STATISTICS_RETENTION_MILLIS && it.received_at <= now + 60_000L }
+}
+
+object StatisticsSession {
+    @Volatile var accepted: Long = 0L
+    @Volatile var processed: Long = 0L
+    fun onAccepted() { accepted++ }
+    fun onProcessed() { processed++ }
+}
+
+class StatisticsJournal(context: Context) {
+    private val directory = File(context.filesDir, "statistics")
+    private val file = File(directory, "events.jsonl")
+    private val lock = Any()
+
+    fun append(record: StatisticsRecord, now: Long = record.received_at) {
+        synchronized(lock) {
+            if (!directory.exists()) directory.mkdirs()
+            val old = if (file.exists()) StatisticsCodec.decode(file.readText(Charsets.UTF_8)) else emptyList()
+            val kept = StatisticsCodec.retain(old + record, now)
+            val temp = File(directory, "events.jsonl.tmp")
+            temp.writeText(kept.joinToString("\n") { StatisticsCodec.encode(it) } + "\n", Charsets.UTF_8)
+            if (!temp.renameTo(file)) { file.delete(); temp.renameTo(file) }
+        }
+    }
+
+    fun read(now: Long = System.currentTimeMillis()): List<StatisticsRecord> = synchronized(lock) {
+        if (!file.exists()) return emptyList()
+        val kept = StatisticsCodec.retain(StatisticsCodec.decode(file.readText(Charsets.UTF_8)), now)
+        kept
+    }
+}
+
+data class StatisticsOverview(
+    val alerts: Int,
+    val clears: Int,
+    val byType: Map<DangerType, Int>,
+    val peakHour: Int?,
+    val territories: Int,
+    val processed: Long,
+    val accepted: Long,
+)
+
+data class RegionStat(
+    val regionCode: String,
+    val total: Int,
+    val byType: Map<DangerType, Int>,
+    val firstAt: Long?,
+    val lastAt: Long?,
+)
+
+object StatisticsAggregator {
+    fun alerts(records: List<StatisticsRecord>, now: Long, hours: Int): List<StatisticsRecord> =
+        records.filter { it.kind == EventKind.ALERT.name && it.received_at >= now - hours * 3_600_000L }
+
+    fun overview(records: List<StatisticsRecord>, now: Long, hours: Int): StatisticsOverview {
+        val inPeriod = records.filter { it.received_at >= now - hours * 3_600_000L }
+        val alerts = inPeriod.filter { it.kind == EventKind.ALERT.name }
+        val byType = DangerType.entries.associateWith { t -> alerts.count { it.danger_type == t.name } }
+        val zone = ZoneId.systemDefault()
+        val peak = alerts.groupingBy { Instant.ofEpochMilli(it.received_at).atZone(zone).hour }.eachCount()
+            .maxByOrNull { it.value }?.key
+        return StatisticsOverview(
+            alerts = alerts.size,
+            clears = inPeriod.count { it.kind == EventKind.ALL_CLEAR.name },
+            byType = byType,
+            peakHour = peak,
+            territories = alerts.map { it.region_code }.distinct().size,
+            processed = StatisticsSession.processed,
+            accepted = StatisticsSession.accepted,
+        )
+    }
+
+    fun regions(records: List<StatisticsRecord>, now: Long, hours: Int): List<RegionStat> =
+        alerts(records, now, hours).groupBy { it.region_code }.map { (code, rows) ->
+            RegionStat(code, rows.size, DangerType.entries.associateWith { t -> rows.count { it.danger_type == t.name } },
+                rows.minOfOrNull { it.received_at }, rows.maxOfOrNull { it.received_at })
+        }.sortedByDescending { it.total }
+}

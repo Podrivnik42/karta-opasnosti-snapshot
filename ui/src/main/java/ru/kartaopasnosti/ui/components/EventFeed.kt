@@ -1,0 +1,544 @@
+package ru.kartaopasnosti.ui.components
+
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.exponentialDecay
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.AnchoredDraggableState
+import androidx.compose.foundation.gestures.DraggableAnchors
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.anchoredDraggable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.sp
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import ru.kartaopasnosti.data.model.DangerEvent
+import ru.kartaopasnosti.data.model.EventKind
+import ru.kartaopasnosti.ui.theme.DangerColors
+import ru.kartaopasnosti.ui.R
+import ru.kartaopasnosti.ui.monitoring.formatLocalTime
+import kotlin.math.roundToInt
+
+private val CLEAR_GRAY = Color(0xFF9BA7B4)
+
+private enum class FeedPanelAnchor { Expanded, Collapsed }
+
+/**
+ * Нижняя лента последних событий. Показывает время, регион, канонический тип
+ * и уровень опасности; отбой отмечается отдельной серой записью. Колокольчик
+ * слева от заголовка мигает, пока [bellBlinking] истинно (не дольше двух минут
+ * после нового события и до отбоя/снятия записи) и по тапу переключает звук.
+ * Верхняя чёрточка — drag-handle на AnchoredDraggableState: вниз сворачивает
+ * панель до строки заголовка, вверх разворачивает обратно. Список прокручивается
+ * и сам возвращается к новой записи, когда событие появляется сверху.
+ * [maxPanelHeight] ограничивает полную высоту панели (в landscape — 40% экрана);
+ * тело ленты при этом сжимается и остаётся прокручиваемым.
+ */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+fun EventFeedPanel(
+    events: List<DangerEvent>,
+    bellBlinking: Boolean,
+    soundEnabled: Boolean,
+    onToggleSound: () -> Unit,
+    onEventClick: (DangerEvent) -> Unit,
+    cityNameForEvent: (DangerEvent) -> String?,
+    maxPanelHeight: Dp,
+    modifier: Modifier = Modifier,
+    onFeedPanelLog: (String) -> Unit = {},
+    compact: Boolean = false,
+    onFeedTopChanged: (Int) -> Unit = {},
+) {
+    val listState = rememberLazyListState()
+    val rowHeights = remember { mutableStateMapOf<Long, Int>() }
+    LaunchedEffect(events.firstOrNull()?.id) {
+        if (events.isNotEmpty()) listState.animateScrollToItem(0)
+    }
+
+    // Свёрнутое состояние — те же пиксели вниз, что занимает тело под заголовком.
+    var bodyContainerHeightPx by remember { mutableIntStateOf(0) }
+    var headerHeightPx by remember { mutableIntStateOf(0) }
+    val density = LocalDensity.current
+    val bottomInsetPx = WindowInsets.navigationBars.getBottom(density)
+    val lashRows = events.take(3)
+    val lashMeasured = lashRows.size == 3 && lashRows.all { rowHeights[it.id] != null }
+    val lashHeight = with(density) {
+        if (lashMeasured) minOf(lashRows.sumOf { rowHeights.getValue(it.id) }.toDp(), maxPanelHeight)
+        else maxPanelHeight
+    }
+    val context = LocalContext.current
+    val feedPrefs = remember(context) { FeedPanelPreferences(context) }
+    val initialExpanded = remember(feedPrefs) { feedPrefs.expanded }
+    val dragState = remember(density, initialExpanded) {
+        AnchoredDraggableState(
+            initialValue = if (initialExpanded) FeedPanelAnchor.Expanded else FeedPanelAnchor.Collapsed,
+            positionalThreshold = { distance -> distance * 0.5f },
+            velocityThreshold = { with(density) { 125.dp.toPx() } },
+            snapAnimationSpec = tween(durationMillis = 260),
+            decayAnimationSpec = exponentialDecay(),
+        )
+    }
+    val collapsedOffsetPx = feedPanelOffset(0f, bodyContainerHeightPx, headerHeightPx, collapsed = true, bottomInsetPx = bottomInsetPx)
+    val anchors = remember(bodyContainerHeightPx, bottomInsetPx, collapsedOffsetPx) {
+        DraggableAnchors {
+            FeedPanelAnchor.Expanded at 0f
+            FeedPanelAnchor.Collapsed at collapsedOffsetPx
+        }
+    }
+    LaunchedEffect(anchors) {
+        dragState.updateAnchors(anchors, dragState.currentValue)
+    }
+    // Сохраняем только выбор пользователя (свайп/тап). Автораскрытия при событиях нет.
+    LaunchedEffect(dragState.currentValue) {
+        feedPrefs.expanded = dragState.currentValue == FeedPanelAnchor.Expanded
+    }
+    LaunchedEffect(dragState.currentValue, bodyContainerHeightPx, bottomInsetPx, headerHeightPx) {
+        if (dragState.currentValue == FeedPanelAnchor.Collapsed && bodyContainerHeightPx > 0) {
+            val rowsSumPx = lashRows.sumOf { rowHeights[it.id] ?: 0 }
+            onFeedPanelLog(
+                "FEED_PANEL: collapsed=true, offsetComputedPx=${collapsedOffsetPx.roundToInt()}, " +
+                    "offsetCappedPx=none, bodyContainerHeightPx=$bodyContainerHeightPx, " +
+                    "rowsSumPx=$rowsSumPx, headerHeightPx=$headerHeightPx, bottomInsetPx=$bottomInsetPx, " +
+                    "capFound=none, mirroredElementFound=none",
+            )
+        }
+    }
+
+    val shape = RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp)
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .offset {
+                val raw = dragState.offset
+                val collapsed = dragState.currentValue == FeedPanelAnchor.Collapsed
+                IntOffset(0, feedPanelOffset(raw, bodyContainerHeightPx, headerHeightPx, collapsed, bottomInsetPx).roundToInt())
+            }
+            // v0.10.26: измеряем ПОСЛЕ offset-а — фактический видимый верх ленты.
+            // Раньше слой стоял до offset и сообщал верх ещё не сдвинутой полной панели.
+            .onGloballyPositioned { coordinates ->
+                onFeedTopChanged(coordinates.positionInRoot().y.roundToInt())
+            }
+            .heightIn(max = maxPanelHeight)
+            .clip(shape)
+            .clipToBounds()
+            .background(
+                Brush.verticalGradient(
+                    colors = listOf(Color(0xFF0F2032), Color(0xFF0A1522), Color(0xFF08111B)),
+                ),
+            )
+            .border(1.dp, DangerColors.BorderBright.copy(alpha = 0.55f), shape)
+            .navigationBarsPadding(),
+    ) {
+        // Рабочий drag-handle: тянем вниз — Collapsed, вверх — Expanded; щелчок по колокольчику не затрагивается.
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(if (compact) 21.dp else 26.dp)
+                .anchoredDraggable(state = dragState, orientation = Orientation.Vertical)
+                .semantics {
+                    contentDescription = "Потяните вниз, чтобы свернуть ленту событий, или вверх, чтобы развернуть"
+                },
+            contentAlignment = Alignment.Center,
+        ) {
+            Box(
+                Modifier
+                    .width(if (compact) 29.dp else 36.dp)
+                    .height(if (compact) 3.dp else 4.dp)
+                    .clip(CircleShape)
+                    .background(Color(0xFF39566E)),
+            )
+        }
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clipToBounds()
+                .background(Color(0xFF0F2032))
+                .onSizeChanged { headerHeightPx = it.height }
+                // Симметрия по содержимому: верхний inset меньше нижнего — надпись и иконка
+                // подняты на 3 dp к верху строки; бейдж остаётся центрирован Row.
+                .padding(start = 18.dp, end = 16.dp, top = 1.dp, bottom = 7.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            FeedBellIcon(
+                blinking = bellBlinking,
+                soundEnabled = soundEnabled,
+                onToggleSound = onToggleSound,
+                compact = compact,
+            )
+            Spacer(Modifier.width(10.dp))
+            Text(
+                text = "Лента событий",
+                color = DangerColors.TextPrimary,
+                fontSize = if (compact) 12.sp else 15.sp,
+                lineHeight = if (compact) 16.sp else 20.sp,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.weight(1f),
+            )
+            if (events.isNotEmpty()) {
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(50))
+                        .background(DangerColors.Accent.copy(alpha = 0.11f))
+                        .border(1.dp, DangerColors.Accent.copy(alpha = 0.18f), RoundedCornerShape(50))
+                        .padding(horizontal = if (compact) 7.dp else 9.dp, vertical = if (compact) 3.dp else 4.dp),
+                ) {
+                    Text(
+                        text = "ЗАПИСЕЙ: ${events.size}",
+                        color = DangerColors.Accent,
+                        fontSize = if (compact) 7.sp else 8.5.sp,
+                        lineHeight = if (compact) 9.sp else 11.sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 0.6.sp,
+                    )
+                }
+            }
+        }
+        if (events.isNotEmpty()) {
+            HorizontalDivider(
+                modifier = Modifier.padding(start = 100.dp, end = 8.dp),
+                thickness = 0.5.dp,
+                color = DangerColors.Border.copy(alpha = 0.55f),
+            )
+        }
+        // Тело измеряется целиком и остаётся в композиции, чтобы его высота задавала якорь Collapsed.
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clipToBounds()
+                .weight(1f, fill = false)
+                .onSizeChanged { bodyContainerHeightPx = it.height },
+        ) {
+            if (events.isEmpty()) {
+                EmptyFeed()
+            } else {
+                LazyColumn(
+                    state = listState,
+                    modifier = Modifier.fillMaxWidth().heightIn(max = lashHeight).padding(horizontal = 10.dp),
+                    contentPadding = PaddingValues(bottom = 8.dp),
+                ) {
+                    itemsIndexed(events, key = { _, event -> event.id }) { index, event ->
+                        EventRow(
+                            event = event,
+                            cityName = cityNameForEvent(event),
+                            onClick = { onEventClick(event) },
+                            onHeightMeasured = { height -> rowHeights[event.id] = height },
+                        )
+                        if (index < events.lastIndex) {
+                            HorizontalDivider(
+                                modifier = Modifier.padding(start = 100.dp, end = 8.dp),
+                                thickness = 0.5.dp,
+                                color = DangerColors.Border.copy(alpha = 0.55f),
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Кликабельный колокольчик слева от заголовка ленты. При новом событии пульсирует
+ * яркостью независимо от звука; при выключенном звуке перечёркнут диагональной mute-линией.
+ */
+@Composable
+private fun FeedBellIcon(
+    blinking: Boolean,
+    soundEnabled: Boolean,
+    onToggleSound: () -> Unit,
+    compact: Boolean = false,
+) {
+    val accent = if (blinking) DangerColors.DangerBright else DangerColors.Accent
+    val pulse = rememberInfiniteTransition(label = "Мигание колокольчика новых событий")
+    val pulseAlpha by pulse.animateFloat(
+        initialValue = 0.22f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 450),
+            repeatMode = RepeatMode.Reverse,
+        ),
+        label = "Яркость колокольчика",
+    )
+    val shape = RoundedCornerShape(11.dp)
+    val description = if (soundEnabled) {
+        "Звук оповещений включён. Нажмите, чтобы выключить"
+    } else {
+        "Звук оповещений выключен. Нажмите, чтобы включить"
+    }
+    Box(
+        modifier = Modifier
+            .size(if (compact) 29.dp else 36.dp)
+            .clip(shape)
+            .background(accent.copy(alpha = if (blinking) 0.18f else 0.10f))
+            .border(1.dp, accent.copy(alpha = if (blinking) 0.42f else 0.18f), shape)
+            .clickable(role = Role.Button, onClick = onToggleSound)
+            .semantics {
+                contentDescription = description
+                stateDescription = if (soundEnabled) "Звук включён" else "Звук выключен"
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            imageVector = Icons.Filled.Notifications,
+            contentDescription = null,
+            tint = accent,
+            modifier = Modifier.size(if (compact) 15.dp else 18.dp).alpha(if (blinking) pulseAlpha else 1f),
+        )
+        if (!soundEnabled) {
+            // Перечёркивающая линия mute поверх колокольчика; сама иконка продолжает мигать при событиях.
+            Canvas(Modifier.size(if (compact) 19.dp else 24.dp)) {
+                drawLine(
+                    color = Color(0xFFFFE4E6),
+                    start = Offset(size.width * 0.20f, size.height * 0.82f),
+                    end = Offset(size.width * 0.80f, size.height * 0.18f),
+                    strokeWidth = 2.2.dp.toPx(),
+                    cap = StrokeCap.Round,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun EmptyFeed() {
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(top = 3.dp, bottom = 20.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Image(
+            painter = painterResource(R.drawable.brand_logo),
+            contentDescription = "Знак ИНФОРМ БЮРО",
+            contentScale = ContentScale.Crop,
+            modifier = Modifier
+                .size(42.dp)
+                .clip(CircleShape)
+                .alpha(0.8f)
+                .border(1.dp, DangerColors.Border, CircleShape),
+        )
+        Spacer(Modifier.height(8.dp))
+        Text(
+            text = "Пока тихо",
+            color = DangerColors.TextSecondary,
+            fontSize = 13.sp,
+            lineHeight = 17.sp,
+            fontWeight = FontWeight.SemiBold,
+        )
+        Spacer(Modifier.height(2.dp))
+        Text(
+            text = "Здесь появятся тревоги и отбои",
+            color = DangerColors.TextMuted,
+            fontSize = 11.5.sp,
+            lineHeight = 15.sp,
+        )
+    }
+}
+
+/**
+ * Название места в строке ленты в едином стиле с плашкой:
+ * городское событие — «Канонический город — Область», областное — «Область».
+ */
+internal fun feedEventLocation(event: DangerEvent, cityName: String?): String =
+    if (!event.place.isNullOrBlank() && !cityName.isNullOrBlank() &&
+        !cityName.trim().equals(event.regionName.trim(), ignoreCase = true)
+    ) {
+        "$cityName — ${event.regionName}"
+    } else {
+        event.regionName
+    }
+
+@Composable
+private fun EventRow(
+    event: DangerEvent,
+    cityName: String?,
+    onClick: () -> Unit,
+    onHeightMeasured: (Int) -> Unit,
+) {
+    val isAlert = event.kind == EventKind.ALERT
+    val visual = dangerVisualStyle(event.dangerType, event.level)
+    // Отбой — отдельная серая запись; зелёный больше не используется в ленте.
+    val accent = if (isAlert) visual.accent else CLEAR_GRAY
+    val statusLabel = if (isAlert) "ТРЕВОГА" else "ОТБОЙ"
+    val time = remember(event.occurredAt) {
+        formatLocalTime(event.occurredAt, pattern = "HH:mm:ss z")
+    }
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .onSizeChanged { onHeightMeasured(it.height) }
+            .clip(RoundedCornerShape(11.dp))
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 5.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.Top,
+    ) {
+        Text(
+            text = time,
+            color = DangerColors.TextSecondary,
+            fontFamily = FontFamily.Monospace,
+            fontSize = 10.5.sp,
+            lineHeight = 14.sp,
+            fontWeight = FontWeight.Medium,
+            letterSpacing = (-0.2).sp,
+            modifier = Modifier.width(76.dp).padding(top = 8.dp),
+            maxLines = 1,
+        )
+        Box(
+            modifier = Modifier
+                .padding(top = 1.dp)
+                .size(32.dp)
+                .clip(CircleShape)
+                .background(accent.copy(alpha = 0.12f))
+                .border(1.dp, accent.copy(alpha = 0.27f), CircleShape)
+                .semantics {
+                    contentDescription = if (isAlert) {
+                        "Тревога: ${event.dangerType.displayTitle}, ${event.level.displayTitle}"
+                    } else {
+                        "Отбой: ${event.dangerType.displayTitle}, ${event.level.displayTitle}"
+                    }
+                },
+            contentAlignment = Alignment.Center,
+        ) {
+            if (isAlert) {
+                DangerTypeIcon(
+                    type = event.dangerType,
+                    tint = accent,
+                    modifier = Modifier.size(18.dp),
+                )
+            } else {
+                Icon(
+                    imageVector = Icons.Filled.Check,
+                    contentDescription = null,
+                    tint = accent,
+                    modifier = Modifier.size(16.dp),
+                )
+            }
+        }
+        Spacer(Modifier.width(10.dp))
+        Column(Modifier.weight(0.38f)) {
+            Text(
+                        text = feedEventLocation(event, cityName),
+                color = if (isAlert) DangerColors.TextPrimary else CLEAR_GRAY,
+                fontSize = 13.5.sp,
+                lineHeight = 18.sp,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Spacer(Modifier.height(4.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(5.dp))
+                        .background(accent.copy(alpha = 0.14f))
+                        .padding(horizontal = 6.dp, vertical = 2.dp),
+                ) {
+                    Text(
+                        text = statusLabel,
+                        color = accent,
+                        fontSize = 8.5.sp,
+                        lineHeight = 11.sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 0.7.sp,
+                        maxLines = 1,
+                    )
+                }
+                Spacer(Modifier.width(7.dp))
+                Text(
+                    text = event.dangerType.displayTitle,
+                    color = if (isAlert) DangerColors.TextSecondary else CLEAR_GRAY,
+                    fontSize = 11.5.sp,
+                    lineHeight = 15.sp,
+                    fontWeight = FontWeight.Medium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+            Spacer(Modifier.height(2.dp))
+            Text(
+                text = event.level.displayTitle,
+                color = if (isAlert) accent else CLEAR_GRAY,
+                fontSize = 10.5.sp,
+                lineHeight = 14.sp,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        Spacer(Modifier.width(4.dp))
+        EventMotionBand(
+            eventId = event.id,
+            type = event.dangerType,
+            color = accent,
+            modifier = Modifier.weight(0.62f).height(44.dp),
+        )
+    }
+}

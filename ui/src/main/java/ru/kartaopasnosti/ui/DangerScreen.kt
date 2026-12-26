@@ -1,0 +1,542 @@
+package ru.kartaopasnosti.ui
+
+import android.Manifest
+import android.content.res.Configuration
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import ru.kartaopasnosti.data.model.DataSourceMode
+import ru.kartaopasnosti.data.model.DangerEvent
+import ru.kartaopasnosti.ui.components.DangerControlColumn
+import ru.kartaopasnosti.ui.components.AlertBannerHost
+import ru.kartaopasnosti.ui.components.MapTopRightControls
+import ru.kartaopasnosti.ui.components.EventFeedPanel
+import ru.kartaopasnosti.ui.components.RefreshStatusPlaque
+import ru.kartaopasnosti.ui.map.DangerMapCanvas
+import ru.kartaopasnosti.ui.map.CityHotPoint
+import ru.kartaopasnosti.ui.map.CityHotPoints
+import ru.kartaopasnosti.ui.map.CityHotPointsLoader
+import ru.kartaopasnosti.ui.map.focusTargetForEvent
+import ru.kartaopasnosti.ui.map.poseForFocus
+import ru.kartaopasnosti.ui.map.MapFocusTarget
+import ru.kartaopasnosti.ui.statistics.StatisticsScreen
+import ru.kartaopasnosti.ui.map.MapCameraState
+import ru.kartaopasnosti.ui.map.RegionAssetLoader
+import ru.kartaopasnosti.ui.map.ScreenRect
+import ru.kartaopasnosti.ui.map.WorldMap
+import ru.kartaopasnosti.ui.settings.SettingsSheet
+import ru.kartaopasnosti.ui.theme.DangerColors
+import ru.kartaopasnosti.ui.theme.DangerTheme
+import ru.kartaopasnosti.ui.monitoring.MonitoringService
+
+private sealed interface MapLoadState {
+    data object Loading : MapLoadState
+    data class Ready(val world: WorldMap, val cities: CityHotPoints) : MapLoadState
+    data class Error(val message: String) : MapLoadState
+}
+
+private data class CameraLayout(
+    val width: Float,
+    val height: Float,
+    val overviewRect: ScreenRect,
+    val zoomRect: ScreenRect,
+)
+
+/** Подключает ViewModel к экрану и подписывается на состояние с учётом жизненного цикла. */
+@Composable
+fun DangerRoute(viewModel: DangerViewModel) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    var permissionCheckedAfterRequest by remember { mutableStateOf(false) }
+    var permissionEpoch by remember { mutableStateOf(0) }
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission(),
+    ) { granted ->
+        if (!granted) {
+            // Отказ не блокирует мониторинг: предупреждаем, но сервис запускаем по требованию v0.9.2.
+            Toast.makeText(
+                context.applicationContext,
+                "Уведомления запрещены. Сервис мониторинга будет запущен, но постоянное уведомление может быть не видно в шторке.",
+                Toast.LENGTH_LONG,
+            ).show()
+        }
+        permissionCheckedAfterRequest = true
+        permissionEpoch++
+    }
+
+    // v0.9.2: при включении тоггла сначала запрашиваем POST_NOTIFICATIONS (если не выдан),
+    // и только после ответа диалога запускаем сервис. При отказе — предупреждение, но запуск.
+    LaunchedEffect(state.backgroundMonitoringEnabled, permissionEpoch) {
+        val appContext = context.applicationContext
+        val intent = Intent(appContext, MonitoringService::class.java)
+            .putExtra(MonitoringService.EXTRA_USER_START, true)
+        if (!state.backgroundMonitoringEnabled) {
+            permissionCheckedAfterRequest = false
+            runCatching { appContext.stopService(intent) }
+            return@LaunchedEffect
+        }
+        val needsNotificationPermission = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            appContext.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) !=
+            PackageManager.PERMISSION_GRANTED
+        if (needsNotificationPermission && !permissionCheckedAfterRequest) {
+            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            return@LaunchedEffect
+        }
+        try {
+            // Явный foreground-запуск; onStartCommand немедленно вызывает startForeground.
+            ContextCompat.startForegroundService(appContext, intent)
+        } catch (error: Throwable) {
+            // Никаких молчаливых смертей: причина попадёт в «Состояние мониторинга».
+            viewModel.reportServiceStartFailure(error)
+        }
+    }
+
+    DangerScreen(
+        state = state,
+        onSettingsSourceModeChange = viewModel::setSourceMode,
+        onSettingsRemoteUrlChange = viewModel::setRemoteUrl,
+        onSettingsPollIntervalChange = viewModel::setPollIntervalSeconds,
+        onSettingsAutoZoomChange = viewModel::setAutoZoomEnabled,
+        onUserCameraAction = viewModel::cancelAutoZoom,
+        onSoundToggle = viewModel::toggleSound,
+        onSelectedRegionChange = viewModel::setSelectedRegionCode,
+        onBackgroundMonitoringChange = { enabled ->
+            viewModel.setBackgroundMonitoringEnabled(enabled)
+        },
+        onTtsEnabledChange = viewModel::setTtsEnabled,
+        onSettingsOpened = viewModel::refreshSupportConfig,
+        onRefreshMap = viewModel::refreshMapNow,
+        onFeedPanelLog = viewModel::logFeedPanelDiagnostic,
+    )
+}
+
+/**
+ * Полноэкранный экран карты опасности: офлайн-карта России, плашка тревоги,
+ * лента событий, статус источника, ручное управление камерой и настройки.
+ */
+@Composable
+fun DangerScreen(
+    state: DangerScreenState,
+    onSettingsSourceModeChange: (DataSourceMode) -> Unit,
+    onSettingsRemoteUrlChange: (String) -> Unit,
+    onSettingsPollIntervalChange: (Int) -> Unit,
+    onSettingsAutoZoomChange: (Boolean) -> Unit,
+    onUserCameraAction: () -> Unit,
+    onSoundToggle: () -> Unit,
+    onSelectedRegionChange: (String?) -> Unit,
+    onBackgroundMonitoringChange: (Boolean) -> Unit,
+    onTtsEnabledChange: (Boolean) -> Unit,
+    onSettingsOpened: () -> Unit,
+    onRefreshMap: () -> Unit,
+    onFeedPanelLog: (String) -> Unit,
+) {
+    val context = LocalContext.current
+    val assets = context.applicationContext.assets
+    val mapState by produceState<MapLoadState>(initialValue = MapLoadState.Loading, key1 = assets) {
+        value = withContext(Dispatchers.IO) {
+            runCatching {
+                MapLoadState.Ready(
+                    world = RegionAssetLoader.load(assets),
+                    cities = CityHotPointsLoader.load(assets),
+                )
+            }
+                .getOrElse { error ->
+                    MapLoadState.Error(error.message ?: "Неизвестная ошибка чтения regions.json")
+                }
+        }
+    }
+
+    DangerTheme {
+    var showSettings by rememberSaveable { mutableStateOf(false) }
+    var showStatistics by rememberSaveable { mutableStateOf(false) }
+        val openUpdatesRequest = LocalOpenUpdatesRequest.current
+        LaunchedEffect(openUpdatesRequest) { if (openUpdatesRequest > 0) showSettings = true }
+        var viewportSize by remember { mutableStateOf(IntSize.Zero) }
+        var feedTopPx by remember { mutableIntStateOf(0) }
+        val camera = remember { MapCameraState() }
+        val scope = rememberCoroutineScope()
+        val density = LocalDensity.current
+        val configuration = LocalConfiguration.current
+        val statusTop = WindowInsets.statusBars.getTop(density).toFloat()
+        val navigationBottom = WindowInsets.navigationBars.getBottom(density).toFloat()
+        val hasViewport = viewportSize.width > 0 && viewportSize.height > 0
+        val isLandscape = if (hasViewport) {
+            viewportSize.width > viewportSize.height
+        } else {
+            configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+        }
+        // Фактическая высота окна после первого layout; до него — оценка из Configuration.
+        val windowHeightDp = if (hasViewport) {
+            with(density) { viewportSize.height.toDp() }
+        } else {
+            configuration.screenHeightDp.dp
+        }
+        val windowWidthDp = if (hasViewport) {
+            with(density) { viewportSize.width.toDp() }
+        } else {
+            configuration.screenWidthDp.dp
+        }
+        val layoutSpec = remember(viewportSize, isLandscape) {
+            mainLayoutSpec(windowWidthDp.value, windowHeightDp.value, isLandscape)
+        }
+        val screenProfile = remember(viewportSize) {
+            screenProfileFor(windowWidthDp.value, windowHeightDp.value)
+        }
+        // В landscape нижняя панель не выше 40% экрана; в portrait ограничение не меняет текущий вид.
+        val feedMaxPanelHeight = if (isLandscape) windowHeightDp * 0.40f else windowHeightDp
+        val navBottomDp = with(density) { navigationBottom.toDp() }
+        val overlaysBottomPadding = if (isLandscape) {
+            (feedMaxPanelHeight - navBottomDp + 8.dp).coerceAtLeast(8.dp)
+        } else {
+            268.dp
+        }
+
+        // Безопасные области считаются в локальных координатах карты (справа от колонки / под ней).
+        val cameraLayout = remember(
+            viewportSize,
+            statusTop,
+            navigationBottom,
+            density,
+            isLandscape,
+            screenProfile.screenClass,
+            feedTopPx,
+        ) {
+            // v0.10.22: fit-to-bounds по ПОЛНОЙ площади экрана (от края до края).
+            // Чипы, плашка и лента — верхние слои; резервировать под них поля запрещено.
+            // Прямоугольник зависит только от размеров экрана и пересчитывается при повороте.
+            val width = viewportSize.width.toFloat()
+            val height = viewportSize.height.toFloat()
+            if (width > 0f && height > 0f) {
+                val rect = overviewRectForFeed(screenProfile.screenClass, isLandscape, width, height, feedTopPx)
+                CameraLayout(width = width, height = height, overviewRect = rect, zoomRect = rect)
+            } else null
+        }
+
+        val world = (mapState as? MapLoadState.Ready)?.world
+        val cityDirectory = (mapState as? MapLoadState.Ready)?.cities
+        val activeCityMarkers: List<CityHotPoint> = remember(state.active, cityDirectory) {
+            if (cityDirectory == null) {
+                emptyList()
+            } else {
+                state.active
+                    .mapNotNull { danger -> cityDirectory.find(danger.place) }
+                    .distinctBy { city -> city.name }
+            }
+        }
+        val cityNameForEvent: (DangerEvent) -> String? = remember(cityDirectory) {
+            { event ->
+                val place = event.place
+                if (place.isNullOrBlank()) null else cityDirectory?.find(place)?.name ?: place
+            }
+        }
+        val bannerCityName = state.bannerEvent?.let(cityNameForEvent)
+        val activeRegionCodes = remember(state.active) {
+            state.active.map { it.regionCode }.distinct()
+        }
+
+        LaunchedEffect(world, cameraLayout) {
+            if (world != null && cameraLayout != null) {
+                camera.configure(
+                    worldBounds = world.bounds,
+                    width = cameraLayout.width,
+                    height = cameraLayout.height,
+                    overviewRect = cameraLayout.overviewRect,
+                    zoomRect = cameraLayout.zoomRect,
+                )
+            }
+        }
+
+        // Автозум: цель — регион из очереди; null с returnToOverview — плавный возврат к России.
+        LaunchedEffect(
+            state.autoZoom.targetRegionCode,
+            state.autoZoom.returnToOverview,
+            state.autoZoom.targetEventId,
+            camera.model,
+            world,
+        ) {
+            val currentModel = camera.model ?: return@LaunchedEffect
+            val targetCode = state.autoZoom.targetRegionCode
+            if (targetCode != null && world != null) {
+                val region = world.region(targetCode) ?: return@LaunchedEffect
+                camera.animateTo(currentModel.fitRegion(region.bounds), durationMillis = 1_300)
+            } else if (state.autoZoom.returnToOverview) {
+                camera.animateTo(currentModel.overview, durationMillis = 1_200)
+            }
+        }
+
+        val zoomInAction: () -> Unit = {
+            onUserCameraAction()
+            camera.zoomBy(1.55f)
+        }
+        val zoomOutAction: () -> Unit = {
+            onUserCameraAction()
+            camera.zoomBy(1f / 1.55f)
+        }
+        val overviewAction: () -> Unit = {
+            onUserCameraAction()
+            val overview = camera.model?.overview
+            if (overview != null) scope.launch { camera.animateTo(overview, durationMillis = 700) }
+        }
+        val refreshAction: () -> Unit = {
+            onUserCameraAction()
+            onRefreshMap()
+        }
+        val controls: @Composable () -> Unit = {
+            DangerControlColumn(
+                sourceMode = state.settings.sourceMode,
+                connection = state.connection,
+                errorMessage = state.errorMessage,
+                activeCount = state.active.size,
+                bannerEvent = state.bannerEvent,
+                bannerCityName = bannerCityName,
+                refreshing = state.mapRefreshing,
+                onSettingsClick = { onSettingsOpened(); showSettings = true },
+                onZoomIn = zoomInAction,
+                onZoomOut = zoomOutAction,
+                onOverview = overviewAction,
+                onRefresh = refreshAction,
+                modifier = Modifier.width(screenProfile.chipWidthDp.dp),
+                compact = screenProfile.compact,
+            )
+        }
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .onSizeChanged { viewportSize = it }
+                .background(
+                    Brush.verticalGradient(
+                        colors = listOf(
+                            DangerColors.BackgroundTop,
+                            DangerColors.BackgroundMiddle,
+                            DangerColors.BackgroundBottom,
+                        ),
+                    ),
+                ),
+        ) {
+            // Слой 1 (нижний): КАРТА на весь экран. Рисуется и под колонкой, и под плашкой.
+            if (world != null) {
+                DangerMapCanvas(
+                    world = world,
+                    camera = camera,
+                    activeRegionCodes = activeRegionCodes,
+                    selectedRegionCode = state.selectedRegionCode,
+                    cityMarkers = activeCityMarkers,
+                    onUserGesture = onUserCameraAction,
+                    modifier = Modifier.fillMaxSize(),
+                )
+            } else {
+                Box(Modifier.fillMaxSize())
+            }
+            // Лёгкое затемнение сверху нужно только для читаемости правого бейджа/шестерёнки.
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(if (isLandscape) 100.dp else 130.dp)
+                    .align(Alignment.TopCenter)
+                    .background(
+                        Brush.verticalGradient(
+                            colors = listOf(Color(0xB806111D), Color.Transparent),
+                        ),
+                    ),
+            )
+            when (val load = mapState) {
+                MapLoadState.Loading -> MapLoadingIndicator(Modifier.align(Alignment.Center))
+                is MapLoadState.Error -> MapLoadError(load.message, Modifier.align(Alignment.Center))
+                is MapLoadState.Ready -> Unit
+            }
+            // Слой 2: компактная непрозрачная колонка поверх карты слева.
+            controls()
+            // DEMO/REMOTE-бейдж и шестерёнка возвращены в правый верхний угол, как в v0.10.17.
+            MapTopRightControls(
+                sourceMode = state.settings.sourceMode,
+                connection = state.connection,
+                onSettingsClick = { onSettingsOpened(); showSettings = true },
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .statusBarsPadding()
+                    .padding(top = 8.dp, end = 14.dp),
+            )
+            if (world != null) {
+                RefreshStatusPlaque(
+                    message = state.mapRefreshMessage,
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .navigationBarsPadding()
+                        .padding(
+                            start = 24.dp,
+                            end = 24.dp,
+                            bottom = if (isLandscape) overlaysBottomPadding else overlaysBottomPadding + 44.dp,
+                        ),
+                )
+            }
+            // Слой 3: лента внизу во всю ширину. Плашка теперь живёт в постоянной зоне
+            // под левым блоком чипов (DangerControlColumn), а не над лентой.
+            Column(modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
+                EventFeedPanel(
+                    events = state.events,
+                    bellBlinking = state.bellBlinking,
+                    soundEnabled = state.soundEnabled,
+                    onToggleSound = onSoundToggle,
+                    onEventClick = { event ->
+                        val model = camera.model
+                        if (model != null && world != null && cityDirectory != null) {
+                            val target = focusTargetForEvent(event, cityDirectory, world)
+                            if (target != null) {
+                                onUserCameraAction()
+                                val pose = model.poseForFocus(target)
+                                scope.launch { camera.animateTo(pose, durationMillis = 800) }
+                            }
+                        }
+                    },
+                    cityNameForEvent = cityNameForEvent,
+                    maxPanelHeight = feedMaxPanelHeight,
+                    onFeedPanelLog = onFeedPanelLog,
+                    modifier = Modifier.fillMaxWidth(),
+                    compact = screenProfile.compact,
+                    onFeedTopChanged = { top -> if (top != feedTopPx) feedTopPx = top },
+                )
+            }
+        }
+
+        if (showSettings) {
+            SettingsSheet(
+                state = state,
+                onDismiss = { showSettings = false },
+                onSourceModeChange = onSettingsSourceModeChange,
+                onRemoteUrlChange = onSettingsRemoteUrlChange,
+                onPollIntervalChange = onSettingsPollIntervalChange,
+                onAutoZoomChange = onSettingsAutoZoomChange,
+                onSelectedRegionChange = onSelectedRegionChange,
+                onBackgroundMonitoringChange = onBackgroundMonitoringChange,
+                onTtsEnabledChange = onTtsEnabledChange,
+                onOpenStatistics = {
+                    showSettings = false
+                    showStatistics = true
+                },
+            )
+        }
+        if (showStatistics) {
+            StatisticsScreen(
+                onBack = { showStatistics = false },
+                onShowRegionOnMap = { code ->
+                    val targetModel = camera.model
+                    val region = world?.region(code)
+                    if (targetModel != null && region != null) {
+                        onUserCameraAction()
+                        val pose = targetModel.poseForFocus(MapFocusTarget.Region(region.bounds))
+                        scope.launch { camera.animateTo(pose, durationMillis = 800) }
+                    }
+                    showStatistics = false
+                },
+            )
+        }
+    }
+}
+
+@Composable
+private fun MapLoadingIndicator(modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier.padding(horizontal = 32.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        CircularProgressIndicator(
+            modifier = Modifier.size(34.dp),
+            color = DangerColors.Accent,
+            trackColor = DangerColors.Border,
+            strokeWidth = 2.5.dp,
+        )
+        Spacer(Modifier.height(13.dp))
+        Text(
+            text = "Загружаем офлайн-карту…",
+            color = DangerColors.TextSecondary,
+            fontSize = 13.sp,
+            lineHeight = 18.sp,
+            textAlign = TextAlign.Center,
+        )
+    }
+}
+
+@Composable
+private fun MapLoadError(message: String, modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier.padding(horizontal = 34.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Icon(
+            imageVector = Icons.Filled.Warning,
+            contentDescription = null,
+            tint = DangerColors.Warning,
+            modifier = Modifier.size(34.dp),
+        )
+        Spacer(Modifier.height(10.dp))
+        Text(
+            text = "Не удалось загрузить карту",
+            color = DangerColors.TextPrimary,
+            fontSize = 16.sp,
+            fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center,
+        )
+        Spacer(Modifier.height(5.dp))
+        Text(
+            text = message,
+            color = DangerColors.TextSecondary,
+            fontSize = 12.sp,
+            lineHeight = 17.sp,
+            textAlign = TextAlign.Center,
+        )
+    }
+}
