@@ -16,7 +16,7 @@ import android.widget.ScrollView
 import android.widget.Space
 import android.widget.TextView
 
-/** Единственный экран бутстрапа: текст-канон, шлем-фон и кнопка получения полного APK. */
+/** Единственный экран бутстрапа: текст-канон, фон «Страж» и кнопка получения полного APK. */
 class BootstrapActivity : Activity() {
     private lateinit var updater: BootstrapUpdater
     private lateinit var action: TextView
@@ -45,13 +45,13 @@ class BootstrapActivity : Activity() {
 
     private fun buildScreen(): View {
         val root = FrameLayout(this).apply { setBackgroundColor(color("#06101B")) }
-        val helmet = ImageView(this).apply {
+        val strazh = ImageView(this).apply {
             setImageResource(R.drawable.brand_logo)
             scaleType = ImageView.ScaleType.CENTER_CROP
             alpha = 0.32f
-            contentDescription = "Шлем ИНФОРМ БЮРО"
+            contentDescription = "Страж ИНФОРМ БЮРО"
         }
-        root.addView(helmet, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
+        root.addView(strazh, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
         root.addView(View(this).apply { setBackgroundColor(color("#D906101B")) }, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
 
         val scroll = ScrollView(this).apply {

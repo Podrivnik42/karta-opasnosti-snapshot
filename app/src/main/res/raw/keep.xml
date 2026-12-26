@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Маркетинговая иконка 512×512 для будущего RuStore не используется в UI,
+     но должна сохраняться shrinkResources в APK как часть полного набора брендинга. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/ic_launcher_playstore" />

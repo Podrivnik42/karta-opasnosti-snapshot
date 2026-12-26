@@ -56,7 +56,7 @@ fun DangerControlColumn(
         modifier = modifier.statusBarsPadding().padding(top = 6.dp, bottom = 6.dp),
         horizontalAlignment = Alignment.Start,
     ) {
-        // Чип 1: шлем + название. Без общей колонки — только собственный rounded-фон ~88%.
+        // Чип 1: знак «Страж» + название. Без общей колонки — только собственный rounded-фон ~88%.
         Column(
             modifier = Modifier
                 .then(if (compact) Modifier.wrapContentWidth() else Modifier.fillMaxWidth())

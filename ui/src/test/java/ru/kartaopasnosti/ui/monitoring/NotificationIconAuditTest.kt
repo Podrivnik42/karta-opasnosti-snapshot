@@ -15,7 +15,7 @@ class NotificationIconAuditTest {
     }
 
     @Test
-    fun everyNotificationUsesOnlyMonochromeHelmetSmallIconAndNoLargeIcon() {
+    fun everyNotificationUsesOnlyMonochromeStrazhSmallIconAndNoLargeIcon() {
         val sources = productionSources()
         val smallIcons = sources.flatMap { file ->
             Regex("""setSmallIcon\(([^)]+)\)""").findAll(file.readText()).map { file to it.groupValues[1] }.toList()
@@ -31,11 +31,12 @@ class NotificationIconAuditTest {
     }
 
     @Test
-    fun notificationResourceIsWhiteEvenOddHelmetAndNoRadarAssetsRemain() {
+    fun notificationResourceIsWhiteEvenOddStrazhAndNoRadarAssetsRemain() {
         val vector = projectFile("ui/src/main/res/drawable/ic_stat_monitoring.xml").readText()
         assertTrue(vector.contains("""android:fillColor="#FFFFFFFF""""))
         assertTrue(vector.contains("""android:fillType="evenOdd""""))
-        assertTrue(vector.contains("M12,2.1"))
+        assertTrue(vector.contains("M12,1.8"))
+        assertTrue(vector.contains("Страж"))
         val uiRes = projectFile("ui/src/main/res").walkTopDown().filter { it.isFile }.toList()
         assertTrue(uiRes.none { it.name.contains("radar", ignoreCase = true) })
         assertEquals(setOf("ic_stat_monitoring.xml", "brand_logo.png"), uiRes.map { it.name }.toSet())
