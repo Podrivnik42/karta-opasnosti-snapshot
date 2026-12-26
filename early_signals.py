@@ -17,7 +17,7 @@ TTL_DISPLAY = timedelta(minutes=15)
 CLUSTER_WINDOW = timedelta(minutes=15)
 LINK_WINDOW = timedelta(hours=3)
 MAX_POSTS_PER_CHANNEL = 200
-TYPE_PRIORITY = [("missile", r"ракет"), ("aviation", r"авиац|самол[её]т"), ("fpv", r"фпв|fpv"), ("drone", r"бпла|беспилот|дрон|летит ударн"), ("recon", r"разведк")]
+TYPE_PRIORITY = [("missile", r"ракет"), ("aviation", r"авиац|самол[её]т"), ("fpv", r"фпв|fpv"), ("recon", r"фиксац|активност|разведк"), ("drone", r"бпла|беспилот|дрон|летит ударн")]
 TYPE_LABEL = {"drone": "БПЛА", "fpv": "ФПВ", "missile": "ракетная опасность", "aviation": "авиационная опасность", "recon": "разведка"}
 
 def load_config(root: Path):
@@ -86,6 +86,12 @@ def detect_place(text, regions, places):
     return max(found, key=lambda x: x[0])[1] if found else None
 
 def detect_direction(text):
+    m = re.search(r"\bс\s+мор[яе]\b", text, re.I)
+    if m:
+        return {"kind": "from_sea", "text": m.group(0)}
+    m = re.search(r"\bот\s+([А-ЯЁ][а-яё\-]+(?:ской|цкой|ской|ой)?\s+области)", text)
+    if m:
+        return {"kind": "from_region", "text": m.group(0)}
     m = re.search(r"(?:в\s+направлении|направлением\s+на|курсом\s+на|курс\s+на|летит\s+на|в\s+сторону)\s+([А-ЯЁA-Z][\wЁё\-]+(?:\s+[А-ЯЁA-Z][\wЁё\-]+)?)", text)
     if m:
         return {"kind": "toward", "text": m.group(1)}
@@ -98,6 +104,8 @@ def extract(post, source, filters, places):
     if any(x.lower() in low for x in filters["block_ad"]):
         return {"blocked": "ad"}
     if any(x.lower() in low for x in filters.get("block_info", [])):
+        return {"blocked": "informational_or_reminder"}
+    if any(re.search(pattern, low, re.I) for pattern in filters.get("block_patterns", [])):
         return {"blocked": "informational_or_reminder"}
     is_cancel = any(x.lower() in low for x in filters["cancel"])
     if any(x.lower() in low for x in filters["block_non_threat"]) and not any(x.lower() in low for x in filters["alert_roots"]):
@@ -246,15 +254,25 @@ def record_stats(signals):
 def build_from_store(directory: Path, sources, filters, places, official=None, now=None):
     """Собрать r_signals из сохранённых постов; боевой массив не смешивается."""
     events = []
+    official = list(official or [])
     for source in sources:
         if not source.get("enabled"):
             continue
+        is_official = source.get("source_type") == "official"
         for post in load_store(directory, source["id"]):
             item = extract(post, source, filters, places)
-            if "blocked" not in item:
+            if "blocked" in item:
+                continue
+            if is_official:
+                # Официальный канал губернатора: в боевой поток с маркировкой, не в r_signals.
+                if item["kind"] == "ALERT":
+                    official.append({"region_code": item["region"], "danger_type": item["type"],
+                                     "activated_at": post["at"].astimezone(timezone.utc).isoformat(),
+                                     "source": source.get("source") or source["id"], "source_type": "official"})
+            else:
                 events.append(item)
     now = now or datetime.now(timezone.utc)
-    signals = make_signals(events, official or [], now)
+    signals = make_signals(events, official, now)
     return {"generated_at": now.astimezone(timezone.utc).isoformat(), "r_signals": to_jsonable(signals), "stats": record_stats(signals)}
 
 if __name__ == "__main__":
