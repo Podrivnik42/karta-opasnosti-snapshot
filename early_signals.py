@@ -97,10 +97,12 @@ def extract(post, source, filters, places):
     low = text.lower().replace("ё", "е")
     if any(x.lower() in low for x in filters["block_ad"]):
         return {"blocked": "ad"}
+    if any(x.lower() in low for x in filters.get("block_info", [])):
+        return {"blocked": "informational_or_reminder"}
     is_cancel = any(x.lower() in low for x in filters["cancel"])
     if any(x.lower() in low for x in filters["block_non_threat"]) and not any(x.lower() in low for x in filters["alert_roots"]):
         return {"blocked": "non_threat"}
-    if not is_cancel and not any(x.lower() in low for x in filters["alert_roots"]):
+    if not is_cancel and not any(x.lower() in low for x in filters["alert_patterns"]):
         return {"blocked": "no_threat_lexicon"}
     place = detect_place(text, source["regions"], places)
     region = detect_region(text, source, place["region_code"] if place else None)
