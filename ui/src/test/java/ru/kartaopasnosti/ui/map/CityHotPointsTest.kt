@@ -18,7 +18,7 @@ class CityHotPointsTest {
 
     @Test
     fun assetContainsExpandedCityDirectoryWithLatLonFields() {
-        assertEquals(195, directory.all.size)
+        assertEquals(196, directory.all.size)
         directory.all.forEach { city ->
             assertEquals(true, city.lat in 40.0..60.0)
             assertEquals(true, city.lon in 30.0..45.0)

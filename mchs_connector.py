@@ -76,7 +76,7 @@ CHANNELS_SPECIAL = {
     "radarb31": {"mode": "names", "source": "Радар Брянск (@radarb31)"},
     "operativno31": {"mode": "names", "source": "Оперштаб Белгородской области (@operativno31)"},
     "gusev_36": {"mode": "names", "source": "Гусев Воронеж (@gusev_36)"},
-    "gubernator_46": {"mode": "names", "source": "Губернатор Курской области (@gubernator_46)"},
+    "gubernator_46": {"mode": "names", "source": "Губернатор Курской области (@gubernator_46)", "source_type": "official"},
     "tularegion71": {"mode": "names", "source": "Тульская область (@tularegion71)"},
     # LPR1 22.12.2026 перешёл на имена без подчёркивания после lpr1.
     # Старый lpr1_bryansk_alarm формально отвечал HTTP 200, но владелец сети
@@ -599,6 +599,10 @@ def scan_channel(channel, cfg):
         ):
             events.append((dt, e))
     items = consolidate(events, cfg)
+    if cfg.get("source_type") == "official":
+        # Решение владельца RSV-OK-2312: официальные события идут в боевой поток с маркировкой.
+        for item in items:
+            item["source_type"] = "official"
     entry["events"] = len(events)
     entry["regions"] = len(items)
     if entry["posts"] == 0:
