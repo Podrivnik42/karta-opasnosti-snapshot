@@ -26,6 +26,7 @@ import ru.kartaopasnosti.data.model.ConnectionStatus
 import ru.kartaopasnosti.data.model.DangerEvent
 import ru.kartaopasnosti.data.model.DataSourceMode
 import ru.kartaopasnosti.data.model.EarlySignal
+import ru.kartaopasnosti.data.model.earlyCounterShouldShow
 import ru.kartaopasnosti.ui.BANNER_ZONE_HEIGHT_DP
 import ru.kartaopasnosti.ui.CHIP_BACKGROUND_ALPHA
 import ru.kartaopasnosti.ui.theme.DangerColors
@@ -53,6 +54,8 @@ fun DangerControlColumn(
     modifier: Modifier = Modifier,
     compact: Boolean = false,
     earlyBannerSignal: EarlySignal? = null,
+    earlyCount: Int = 0,
+    earlyEnabled: Boolean = false,
 ) {
     Column(
         modifier = modifier.statusBarsPadding().padding(top = 6.dp, bottom = 6.dp),
@@ -87,6 +90,13 @@ fun DangerControlColumn(
             modifier = Modifier.widthIn(min = if (compact) 116.dp else 144.dp),
             compact = compact,
         )
+        if (earlyCounterShouldShow(earlyEnabled, earlyCount)) {
+            Spacer(Modifier.height(4.dp))
+            EarlyCounterChip(
+                count = earlyCount,
+                compact = compact,
+            )
+        }
         Spacer(Modifier.height(4.dp))
         // Чип 3: панель сразу под счётчиком (полупрозрачный контейнер уже внутри MapControls).
         MapControls(

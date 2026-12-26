@@ -67,11 +67,13 @@ class EarlyBannerLayoutTest {
     @Test
     fun countersStaySeparateAndLegalLineIsUnchanged() {
         assertTrue(screen.contains("activeCount = state.active.size"))
-        assertTrue(screen.contains("earlyBannerSignal = state.earlyBannerSignal"))
-        val panel = src("ui/src/main/java/ru/kartaopasnosti/ui/components/EarlySignalPanel.kt")
-        assertTrue(panel.contains("РАННИХ: \${visible.size}"))
-        assertTrue(panel.contains("\"Ранние сигналы — сообщения открытых источников, не являются официальным оповещением \""))
-        assertTrue(panel.contains("\"и не заменяют указания экстренных служб. При угрозе — 112.\""))
+        assertTrue(screen.contains("earlyBannerSignal = if (state.settings.earlySignalsEnabled) state.earlyBannerSignal else null"))
+        val chip = src("ui/src/main/java/ru/kartaopasnosti/ui/components/EarlyCounterChip.kt")
+        assertTrue(chip.contains("⚡ РАННИХ: \$count"))
+        assertTrue(chip.contains("MapChip("))
+        val legal = src("ui/src/main/java/ru/kartaopasnosti/ui/components/EarlyLegalText.kt")
+        assertTrue(legal.contains("Ранние сигналы — сообщения открытых источников, не являются официальным оповещением"))
+        assertTrue(legal.contains("и не заменяют указания экстренных служб. При угрозе — 112."))
         val engine = src("ui/src/main/java/ru/kartaopasnosti/ui/monitoring/MonitoringEngine.kt")
         assertTrue(engine.contains("private val threatBannerController = ThreatBannerController"))
         assertTrue(engine.contains("private val earlyBannerController = EarlyBannerController"))

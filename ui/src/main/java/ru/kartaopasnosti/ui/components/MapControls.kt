@@ -218,6 +218,38 @@ data class MapStatus(
 
 enum class StatusTone { DANGER, SAFE, WAITING, WARNING }
 
+/** Общая геометрия/типографика чипов в левой колонке карты (статус и РАННИХ). */
+@Composable
+internal fun MapChip(
+    modifier: Modifier = Modifier,
+    compact: Boolean = false,
+    dotColor: Color,
+    dotAlpha: Float = 1f,
+    borderColor: Color = DangerColors.BorderBright.copy(alpha = 0.55f),
+    contentDescription: String,
+    content: @Composable () -> Unit,
+) {
+    Row(
+        modifier = modifier
+            .clip(RoundedCornerShape(50))
+            .background(DangerColors.Panel.copy(alpha = 0.86f))
+            .border(1.dp, borderColor, RoundedCornerShape(50))
+            .padding(horizontal = if (compact) 8.dp else 11.dp, vertical = if (compact) 5.dp else 8.dp)
+            .semantics { this.contentDescription = contentDescription },
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            Modifier
+                .size(if (compact) 6.dp else 7.dp)
+                .alpha(dotAlpha)
+                .clip(CircleShape)
+                .background(dotColor),
+        )
+        Spacer(Modifier.width(if (compact) 5.dp else 7.dp))
+        content()
+    }
+}
+
 /**
  * Строка состояния карты: отсутствие угроз, число активных угроз или текущий
  * регион автозума. При отсутствии успешных данных не утверждает, что безопасно.
@@ -241,23 +273,13 @@ fun MapStatusChip(
         animationSpec = infiniteRepeatable(tween(700), RepeatMode.Reverse),
         label = "Яркость точки статуса",
     )
-    Row(
-        modifier = modifier
-            .clip(RoundedCornerShape(50))
-            .background(DangerColors.Panel.copy(alpha = 0.86f))
-            .border(1.dp, DangerColors.BorderBright.copy(alpha = 0.55f), RoundedCornerShape(50))
-            .padding(horizontal = if (compact) 8.dp else 11.dp, vertical = if (compact) 5.dp else 8.dp)
-            .semantics { contentDescription = status.text },
-        verticalAlignment = Alignment.CenterVertically,
+    MapChip(
+        modifier = modifier,
+        compact = compact,
+        dotColor = dotColor,
+        dotAlpha = if (status.pulsing) dotAlpha else 1f,
+        contentDescription = status.text,
     ) {
-        Box(
-            Modifier
-                .size(if (compact) 6.dp else 7.dp)
-                .alpha(if (status.pulsing) dotAlpha else 1f)
-                .clip(CircleShape)
-                .background(dotColor),
-        )
-        Spacer(Modifier.width(if (compact) 5.dp else 7.dp))
         AnimatedContent(
             targetState = status.text,
             transitionSpec = { fadeIn(tween(180)) togetherWith fadeOut(tween(120)) },

@@ -81,6 +81,8 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import ru.kartaopasnosti.data.model.DangerEvent
+import ru.kartaopasnosti.data.model.EarlySignal
+import ru.kartaopasnosti.data.model.EarlySignalStatus
 import ru.kartaopasnosti.data.model.EventKind
 import ru.kartaopasnosti.ui.theme.DangerColors
 import ru.kartaopasnosti.ui.R
@@ -117,11 +119,15 @@ fun EventFeedPanel(
     compact: Boolean = false,
     onFeedTopChanged: (Int) -> Unit = {},
     earlyLinkMinutesForEvent: (DangerEvent) -> Int? = { null },
+    earlyNotifications: List<EarlySignal> = emptyList(),
 ) {
     val listState = rememberLazyListState()
     val rowHeights = remember { mutableStateMapOf<Long, Int>() }
     LaunchedEffect(events.firstOrNull()?.id) {
         if (events.isNotEmpty()) listState.animateScrollToItem(0)
+    }
+    LaunchedEffect(earlyNotifications.firstOrNull()?.id) {
+        if (earlyNotifications.isNotEmpty()) listState.animateScrollToItem(0)
     }
 
     // Свёрнутое состояние — те же пиксели вниз, что занимает тело под заголовком.
@@ -277,7 +283,7 @@ fun EventFeedPanel(
                 .weight(1f, fill = false)
                 .onSizeChanged { bodyContainerHeightPx = it.height },
         ) {
-            if (events.isEmpty()) {
+            if (events.isEmpty() && earlyNotifications.isEmpty()) {
                 EmptyFeed()
             } else {
                 LazyColumn(
@@ -285,6 +291,24 @@ fun EventFeedPanel(
                     modifier = Modifier.fillMaxWidth().heightIn(max = lashHeight).padding(horizontal = 10.dp),
                     contentPadding = PaddingValues(bottom = 8.dp),
                 ) {
+                    if (earlyNotifications.isNotEmpty()) {
+                        item(key = "early-notifications-header") {
+                            EarlyNotificationsHeader(count = earlyNotifications.size)
+                        }
+                        itemsIndexed(
+                            items = earlyNotifications,
+                            key = { _, signal -> "early:${signal.id}" },
+                        ) { index, signal ->
+                            EarlyNotificationRow(signal)
+                            if (index < earlyNotifications.lastIndex || events.isNotEmpty()) {
+                                HorizontalDivider(
+                                    modifier = Modifier.padding(start = 32.dp, end = 8.dp),
+                                    thickness = 0.5.dp,
+                                    color = DangerColors.Border.copy(alpha = 0.55f),
+                                )
+                            }
+                        }
+                    }
                     itemsIndexed(events, key = { _, event -> event.id }) { index, event ->
                         EventRow(
                             event = event,
@@ -401,6 +425,108 @@ private fun EmptyFeed() {
             fontSize = 11.5.sp,
             lineHeight = 15.sp,
         )
+    }
+}
+
+private val EARLY_FEED_GOLD = Color(0xFFFFD23F)
+
+@Composable
+private fun EarlyNotificationsHeader(count: Int) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 5.dp, vertical = 5.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = "⚡ РАННИЕ УВЕДОМЛЕНИЯ · 15 МИН",
+            color = EARLY_FEED_GOLD,
+            fontSize = 9.sp,
+            lineHeight = 12.sp,
+            fontWeight = FontWeight.ExtraBold,
+            letterSpacing = 0.5.sp,
+            modifier = Modifier.weight(1f),
+        )
+        Text(
+            text = "РАННИХ: $count",
+            color = EARLY_FEED_GOLD,
+            fontSize = 9.sp,
+            lineHeight = 12.sp,
+            fontWeight = FontWeight.Bold,
+        )
+    }
+}
+
+/**
+ * Уведомление слоя 2 внутри ленты событий (не on-screen баннер и не панель карты).
+ * TTL 15 минут от activated_at и бейдж подтверждения приходят уже отфильтрованными
+ * из earlyVisibleNotifications; разворачивания нет — юрстрока остаётся в настройках.
+ */
+@Composable
+private fun EarlyNotificationRow(signal: EarlySignal) {
+    val confirmed = signal.status == EarlySignalStatus.CONFIRMED_OFFICIAL
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 5.dp, vertical = 7.dp),
+        verticalAlignment = Alignment.Top,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(26.dp)
+                .clip(RoundedCornerShape(8.dp))
+                .background(EARLY_FEED_GOLD.copy(alpha = 0.12f))
+                .border(1.dp, EARLY_FEED_GOLD.copy(alpha = 0.30f), RoundedCornerShape(8.dp)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text("⚡", color = EARLY_FEED_GOLD, fontSize = 13.sp)
+        }
+        Spacer(Modifier.width(8.dp))
+        Column(Modifier.weight(1f)) {
+            Text(
+                text = "⚡ РАННИЙ · ${signal.regionName} · ${signal.type.displayTitle}",
+                color = EARLY_FEED_GOLD,
+                fontSize = 12.sp,
+                lineHeight = 16.sp,
+                fontWeight = FontWeight.Bold,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            val place = signal.place
+            if (!place.isNullOrBlank()) {
+                Text(
+                    text = place,
+                    color = DangerColors.TextSecondary,
+                    fontSize = 10.5.sp,
+                    lineHeight = 14.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            Spacer(Modifier.height(2.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = if (confirmed) "ПОДТВЕРЖДЕНО ОФИЦИАЛЬНО" else "НЕПОДТВЕРЖДЕНО",
+                    color = if (confirmed) EARLY_FEED_GOLD else DangerColors.TextSecondary,
+                    fontSize = 9.sp,
+                    lineHeight = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                )
+                Spacer(Modifier.width(7.dp))
+                Text(
+                    text = formatLocalTime(signal.lastAt, pattern = "HH:mm"),
+                    color = DangerColors.TextMuted,
+                    fontSize = 9.sp,
+                    lineHeight = 12.sp,
+                )
+            }
+            signal.notificationBadge?.let { badge ->
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    text = badge,
+                    color = EARLY_FEED_GOLD,
+                    fontSize = 10.sp,
+                    lineHeight = 13.sp,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
+        }
     }
 }
 

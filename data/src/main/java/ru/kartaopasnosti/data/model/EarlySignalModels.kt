@@ -108,10 +108,32 @@ const val EARLY_NOTIFICATION_TTL_MS = 15L * 60_000L
  * функции не относятся: у них отдельный planned-таймер 10 секунд.
  */
 fun earlyNotificationVisible(signal: EarlySignal, now: Long): Boolean = when (signal.status) {
-    EarlySignalStatus.ACTIVE -> now < signal.notificationExpiresAt
+    EarlySignalStatus.ACTIVE -> now >= signal.activatedAt && now < signal.notificationExpiresAt
     EarlySignalStatus.CONFIRMED_OFFICIAL -> true
     else -> false
 }
+
+/**
+ * Единый источник для ленты и счётчика РАННИХ: выключенный слой не отдаёт
+ * ни одного уведомления; confirmed остаётся с бейджем, active — только в окне TTL.
+ */
+fun earlyVisibleNotifications(
+    signals: List<EarlySignal>,
+    enabled: Boolean,
+    now: Long,
+): List<EarlySignal> = if (!enabled) {
+    emptyList()
+} else {
+    signals.filter { earlyNotificationVisible(it, now) }.sortedByDescending { it.lastAt }
+}
+
+/** Для настроек: «В окне 15 мин» — чистое временное окно activated_at..activated_at+15 мин. */
+fun earlySignalsIn15MinWindowCount(signals: List<EarlySignal>, now: Long): Int =
+    signals.count { now >= it.activatedAt && now < it.notificationExpiresAt }
+
+/** Компактный индикатор РАННИХ на карте: только включённый слой и N>0; иначе карта чистая. */
+fun earlyCounterShouldShow(enabled: Boolean, visibleCount: Int): Boolean =
+    enabled && visibleCount > 0
 
 /** Публичный источник раннего слоя из early_sources.json. */
 data class EarlySource(

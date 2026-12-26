@@ -33,8 +33,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
-import ru.kartaopasnosti.data.model.EarlySignalStatus
 import ru.kartaopasnosti.data.model.EarlySource
+import ru.kartaopasnosti.data.model.earlySignalsIn15MinWindowCount
 import ru.kartaopasnosti.ui.DangerScreenState
 import ru.kartaopasnosti.ui.components.EARLY_LEGAL_LINE
 import ru.kartaopasnosti.ui.monitoring.formatLocalTime
@@ -131,11 +131,11 @@ fun EarlySignalSettingsSection(
                     Text("Ранние сигналы — источники", fontSize = 12.sp)
                 }
                 Spacer(Modifier.height(6.dp))
-                val active = state.earlySignals.count { it.status == EarlySignalStatus.ACTIVE }
+                val inWindow = earlySignalsIn15MinWindowCount(state.earlySignals, System.currentTimeMillis())
                 val status = when {
                     state.earlyError != null -> "r_signals.json недоступен: ${state.earlyError}. Повтор по таймеру опроса."
                     state.earlyLastSuccessAt != null ->
-                        "Получено сигналов: ${state.earlySignals.size}; отображается: $active; " +
+                        "Получено: ${state.earlySignals.size} · В окне 15 мин: $inWindow; " +
                             "обновлено: ${formatLocalTime(state.earlyLastSuccessAt, pattern = "HH:mm:ss")}"
                     else -> "Ранние сигналы включены. Ожидание данных r_signals…"
                 }
