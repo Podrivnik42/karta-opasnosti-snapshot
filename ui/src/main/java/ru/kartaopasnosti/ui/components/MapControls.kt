@@ -52,6 +52,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ru.kartaopasnosti.data.model.ConnectionStatus
@@ -225,15 +226,17 @@ internal fun MapChip(
     compact: Boolean = false,
     dotColor: Color,
     dotAlpha: Float = 1f,
+    backgroundColor: Color = DangerColors.Panel.copy(alpha = 0.86f),
     borderColor: Color = DangerColors.BorderBright.copy(alpha = 0.55f),
+    borderWidth: Dp = 1.dp,
     contentDescription: String,
     content: @Composable () -> Unit,
 ) {
     Row(
         modifier = modifier
             .clip(RoundedCornerShape(50))
-            .background(DangerColors.Panel.copy(alpha = 0.86f))
-            .border(1.dp, borderColor, RoundedCornerShape(50))
+            .background(backgroundColor)
+            .border(borderWidth, borderColor, RoundedCornerShape(50))
             .padding(horizontal = if (compact) 8.dp else 11.dp, vertical = if (compact) 5.dp else 8.dp)
             .semantics { this.contentDescription = contentDescription },
         verticalAlignment = Alignment.CenterVertically,
@@ -259,13 +262,20 @@ fun MapStatusChip(
     status: MapStatus,
     modifier: Modifier = Modifier,
     compact: Boolean = false,
+    activeThreats: Boolean = false,
 ) {
-    val dotColor = when (status.tone) {
+    val toneDotColor = when (status.tone) {
         StatusTone.DANGER -> DangerColors.DangerBright
         StatusTone.SAFE -> DangerColors.Safe
         StatusTone.WAITING -> DangerColors.Accent
         StatusTone.WARNING -> DangerColors.Warning
     }
+    // Боевой счётчик: сигнальный красный dot и белый жирный текст всегда; красная
+    // тонкая рамка — только при N>0 (pulsing). При N=0 рамка остаётся нейтральной.
+    val dotColor = if (activeThreats) DangerColors.Danger else toneDotColor
+    val textColor = if (activeThreats) Color.White else DangerColors.TextSecondary
+    val textWeight = if (activeThreats) FontWeight.Bold else FontWeight.SemiBold
+    val redBorder = activeThreats && status.pulsing
     val pulse = rememberInfiniteTransition(label = "Пульсация статуса карты")
     val dotAlpha by pulse.animateFloat(
         initialValue = if (status.pulsing) 0.35f else 1f,
@@ -278,6 +288,12 @@ fun MapStatusChip(
         compact = compact,
         dotColor = dotColor,
         dotAlpha = if (status.pulsing) dotAlpha else 1f,
+        borderColor = if (redBorder) {
+            DangerColors.Danger.copy(alpha = 0.70f)
+        } else {
+            DangerColors.BorderBright.copy(alpha = 0.55f)
+        },
+        borderWidth = 1.dp,
         contentDescription = status.text,
     ) {
         AnimatedContent(
@@ -287,10 +303,10 @@ fun MapStatusChip(
         ) { text ->
             Text(
                 text = text,
-                color = DangerColors.TextSecondary,
+                color = textColor,
                 fontSize = if (compact) 9.sp else 11.sp,
                 lineHeight = if (compact) 12.sp else 14.sp,
-                fontWeight = FontWeight.SemiBold,
+                fontWeight = textWeight,
                 letterSpacing = 0.1.sp,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

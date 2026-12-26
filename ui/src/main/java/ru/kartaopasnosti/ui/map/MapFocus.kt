@@ -1,6 +1,7 @@
 package ru.kartaopasnosti.ui.map
 
 import ru.kartaopasnosti.data.model.DangerEvent
+import ru.kartaopasnosti.data.model.EarlySignal
 
 /** Цель явного клика по записи ленты: городская точка или bounding box региона. */
 sealed interface MapFocusTarget {
@@ -19,14 +20,28 @@ fun focusTargetForEvent(
     event: DangerEvent,
     cities: CityHotPoints,
     world: WorldMap,
+): MapFocusTarget? = focusTargetForPlace(event.place, event.regionCode, cities, world)
+
+/** Тот же выбор цели (город/регион), что у боевой записи; для ранней строки ленты. */
+fun focusTargetForEarlySignal(
+    signal: EarlySignal,
+    cities: CityHotPoints,
+    world: WorldMap,
+): MapFocusTarget? = focusTargetForPlace(signal.place, signal.regionCode, cities, world)
+
+private fun focusTargetForPlace(
+    place: String?,
+    regionCode: String,
+    cities: CityHotPoints,
+    world: WorldMap,
 ): MapFocusTarget? {
-    if (!event.place.isNullOrBlank()) {
-        val city = cities.find(event.place)
+    if (!place.isNullOrBlank()) {
+        val city = cities.find(place)
         if (city != null) {
             return MapFocusTarget.City(AlbersRussia.project(city.lon, city.lat))
         }
     }
-    val region = world.region(event.regionCode) ?: return null
+    val region = world.region(regionCode) ?: return null
     return MapFocusTarget.Region(region.bounds)
 }
 

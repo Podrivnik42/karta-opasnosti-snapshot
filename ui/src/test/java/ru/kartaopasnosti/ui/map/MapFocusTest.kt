@@ -10,6 +10,10 @@ import ru.kartaopasnosti.data.model.DangerEvent
 import ru.kartaopasnosti.data.model.DangerLevel
 import ru.kartaopasnosti.data.model.DangerType
 import ru.kartaopasnosti.data.model.EventKind
+import ru.kartaopasnosti.data.model.EarlySignal
+import ru.kartaopasnosti.data.model.EarlySignalConfidence
+import ru.kartaopasnosti.data.model.EarlySignalStatus
+import ru.kartaopasnosti.data.model.EarlySignalType
 
 class MapFocusTest {
     private val world: WorldMap by lazy {
@@ -48,6 +52,21 @@ class MapFocusTest {
     private fun asset(name: String): File =
         listOf(File("../app/src/main/assets/$name"), File("app/src/main/assets/$name"))
             .firstOrNull { it.exists() } ?: error("Не найден assets/$name")
+
+    private fun early(regionCode: String, place: String?) = EarlySignal(
+        id = "focus-early-$regionCode-$place",
+        regionCode = regionCode,
+        type = EarlySignalType.DRONE,
+        place = place,
+        sourceIds = listOf("lpr1_Belgorod_alarm"),
+        confirmations = 1,
+        confidence = EarlySignalConfidence.WEAK,
+        firstAt = 1_000L,
+        lastAt = 1_000L,
+        displayUntil = 901_000L,
+        linkUntil = 10_801_000L,
+        status = EarlySignalStatus.ACTIVE,
+    )
 
     @Test
     fun cityClickTargetUsesCityDirectoryCoordinatesAndReadableZoom() {
@@ -114,5 +133,20 @@ class MapFocusTest {
 
         assertNull(focusTargetForEvent(event("RU-UNKNOWN", null), cities, world))
         assertNull(focusTargetForEvent(event("RU-UNKNOWN", "Нет такого города"), cities, world))
+    }
+
+    @Test
+    fun earlyRowTapSelectsSameCityOrRegionTargetAsBattleRow() {
+        val earlyCity = early("RU-ZAP", "Мелитополь")
+        val battleCity = event("RU-ZAP", "Мелитополь")
+        val cityTarget = focusTargetForEvent(battleCity, cities, world)
+        assertEquals(cityTarget, focusTargetForEarlySignal(earlyCity, cities, world))
+        assertEquals(model.poseForFocus(cityTarget!!), model.poseForFocus(focusTargetForEarlySignal(earlyCity, cities, world)!!))
+
+        val earlyRegion = early("RU-KHER", null)
+        val battleRegion = event("RU-KHER", null)
+        val regionTarget = focusTargetForEvent(battleRegion, cities, world)
+        assertEquals(regionTarget, focusTargetForEarlySignal(earlyRegion, cities, world))
+        assertEquals(model.poseForFocus(regionTarget!!), model.poseForFocus(focusTargetForEarlySignal(earlyRegion, cities, world)!!))
     }
 }

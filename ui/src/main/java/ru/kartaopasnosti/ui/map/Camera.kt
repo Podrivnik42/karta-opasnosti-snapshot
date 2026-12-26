@@ -24,6 +24,12 @@ data class CameraPose(
     val logZoom: Float,
 )
 
+/** Цель анимации с учётом пола Z0: ниже стартового зума — не более 300 мс возврата. */
+data class ZoomFloorTarget(
+    val pose: CameraPose,
+    val durationMillis: Int,
+)
+
 /**
  * Чистая математика камеры без зависимостей от Android.
  *
@@ -154,6 +160,22 @@ class MapCameraModel(
     fun zoomAround(pose: CameraPose, zoomFactor: Float, focusX: Float, focusY: Float): CameraPose =
         transform(pose, focusX, focusY, 0f, 0f, zoomFactor)
 
+    /**
+     * Клампит цель инерционной/любой анимации к Z0. Если цель ушла ниже Z0
+     * (например, fling-зум-аут), возврат к полу выполняется не дольше 300 мс.
+     */
+    fun zoomFloorTarget(target: CameraPose, durationMillis: Int): ZoomFloorTarget {
+        val belowFloor = target.logZoom < MIN_LOG_ZOOM
+        return ZoomFloorTarget(
+            pose = clamp(target),
+            durationMillis = if (belowFloor) {
+                durationMillis.coerceAtLeast(0).coerceAtMost(ZOOM_FLOOR_RETURN_MILLIS)
+            } else {
+                durationMillis.coerceAtLeast(0)
+            },
+        )
+    }
+
     /** Не позволяет увести карту бесконечно далеко за пределы России. */
     fun clamp(pose: CameraPose): CameraPose {
         val marginX = worldBounds.width * 0.5
@@ -183,8 +205,11 @@ class MapCameraModel(
     companion object {
         /** Небольшой воздух вокруг карты России в исходном обзоре. */
         const val OVERVIEW_FILL = 0.96f
-        const val MIN_LOG_ZOOM = -0.75f
+        /** Z0 — overview, в который вписана вся Россия; зумить дальше наружу запрещено. */
+        const val MIN_LOG_ZOOM = 0f
         const val MAX_LOG_ZOOM = 6.0f
+        /** Максимальное время плавного возврата к Z0 после инерционного перелёта. */
+        const val ZOOM_FLOOR_RETURN_MILLIS = 300
 
         private fun log2(value: Double): Double = ln(value) / ln(2.0)
     }

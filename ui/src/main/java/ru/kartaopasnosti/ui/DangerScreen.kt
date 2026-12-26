@@ -74,6 +74,7 @@ import ru.kartaopasnosti.ui.map.CityHotPoint
 import ru.kartaopasnosti.ui.map.CityHotPoints
 import ru.kartaopasnosti.ui.map.CityHotPointsLoader
 import ru.kartaopasnosti.ui.map.focusTargetForEvent
+import ru.kartaopasnosti.ui.map.focusTargetForEarlySignal
 import ru.kartaopasnosti.ui.map.poseForFocus
 import ru.kartaopasnosti.ui.map.MapFocusTarget
 import ru.kartaopasnosti.ui.statistics.StatisticsScreen
@@ -365,6 +366,16 @@ fun DangerScreen(
             onUserCameraAction()
             onRefreshMap()
         }
+        // Единая навигационная команда для боевого и раннего тапа ленты:
+        // city → focusOnPoint(10×), иначе region → fitRegion; один и тот же animateTo(800).
+        val focusMapTarget: (MapFocusTarget) -> Unit = { target ->
+            val model = camera.model
+            if (model != null && world != null) {
+                onUserCameraAction()
+                val pose = model.poseForFocus(target)
+                scope.launch { camera.animateTo(pose, durationMillis = 800) }
+            }
+        }
         val controls: @Composable () -> Unit = {
             DangerControlColumn(
                 sourceMode = state.settings.sourceMode,
@@ -411,7 +422,6 @@ fun DangerScreen(
                     onUserGesture = onUserCameraAction,
                     modifier = Modifier.fillMaxSize(),
                     earlyRegionCodes = earlyYellowRegionCodes,
-                    earlyFlightSignals = earlyNotifications,
                 )
             } else {
                 Box(Modifier.fillMaxSize())
@@ -467,14 +477,13 @@ fun DangerScreen(
                     soundEnabled = state.soundEnabled,
                     onToggleSound = onSoundToggle,
                     onEventClick = { event ->
-                        val model = camera.model
-                        if (model != null && world != null && cityDirectory != null) {
-                            val target = focusTargetForEvent(event, cityDirectory, world)
-                            if (target != null) {
-                                onUserCameraAction()
-                                val pose = model.poseForFocus(target)
-                                scope.launch { camera.animateTo(pose, durationMillis = 800) }
-                            }
+                        if (world != null && cityDirectory != null) {
+                            focusTargetForEvent(event, cityDirectory, world)?.let(focusMapTarget)
+                        }
+                    },
+                    onEarlyNotificationClick = { signal ->
+                        if (world != null && cityDirectory != null) {
+                            focusTargetForEarlySignal(signal, cityDirectory, world)?.let(focusMapTarget)
                         }
                     },
                     cityNameForEvent = cityNameForEvent,

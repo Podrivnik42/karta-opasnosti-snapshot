@@ -10,7 +10,6 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -29,7 +28,6 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
@@ -37,16 +35,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.util.Locale
-import ru.kartaopasnosti.data.model.EarlySignal
-import ru.kartaopasnosti.ui.components.earlyMotionEventId
 import ru.kartaopasnosti.ui.components.earlyWarningVisualStyle
-import ru.kartaopasnosti.ui.components.earlySignalAccent
-import ru.kartaopasnosti.ui.components.earlySignalBattleDangerType
-import ru.kartaopasnosti.ui.components.feedHorizontalProgress
-import ru.kartaopasnosti.ui.components.feedMotionSpec
-import ru.kartaopasnosti.ui.components.feedSlopeDegrees
-import ru.kartaopasnosti.ui.components.feedTrailPoints
-import ru.kartaopasnosti.ui.components.feedVerticalOffset
 import ru.kartaopasnosti.ui.theme.DangerColors
 
 /**
@@ -61,9 +50,6 @@ internal fun activeHighlightRegionCodes(
     val known = knownRegionCodes.toHashSet()
     return activeRegionCodes.distinct().filter { it in known }
 }
-
-/** Точка раннего сигнала на карте: координаты берутся из cityDirectory по полю place. */
-data class EarlyMapMarker(val signal: EarlySignal, val lat: Double, val lon: Double)
 
 /**
  * Интерактивная офлайн-карта: полигоны регионов, сетка параллелей и меридианов,
@@ -81,10 +67,7 @@ fun DangerMapCanvas(
     cityMarkers: List<CityHotPoint>,
     onUserGesture: () -> Unit,
     modifier: Modifier = Modifier,
-    earlyMarkers: List<EarlyMapMarker> = emptyList(),
-    onEarlyMarkerClick: (EarlySignal) -> Unit = {},
     earlyRegionCodes: List<String> = emptyList(),
-    earlyFlightSignals: List<EarlySignal> = emptyList(),
 ) {
     val regionPaths = remember(world) {
         world.regions.associate { region -> region.code to buildRegionPath(region) }
@@ -106,11 +89,6 @@ fun DangerMapCanvas(
         earlyHighlightCodes.mapNotNull { code -> regionPaths[code] }
     }
     val earlyWarningStyle = remember { earlyWarningVisualStyle() }
-    val earlyFlightRegions = remember(earlyFlightSignals, world) {
-        earlyFlightSignals.mapNotNull { signal ->
-            world.region(signal.regionCode)?.let { region -> signal to region.bounds }
-        }
-    }
     val partLabels = remember(activeShapes) {
         activeShapes.flatMap { region -> polygonPartLabels(region) }
     }
@@ -146,18 +124,7 @@ fun DangerMapCanvas(
         ),
         label = "Пульс городских маркеров",
     )
-    val flightClock = rememberInfiniteTransition(label = "Полёт ранних сигналов на карте")
-    val flightElapsed by flightClock.animateFloat(
-        initialValue = 0f,
-        targetValue = 60_000f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 60_000, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart,
-        ),
-        label = "Время полёта ранних",
-    )
     val currentOnUserGesture by rememberUpdatedState(onUserGesture)
-    val currentOnEarlyMarkerClick by rememberUpdatedState(onEarlyMarkerClick)
 
     Canvas(
         modifier = modifier.pointerInput(camera) {
@@ -165,25 +132,6 @@ fun DangerMapCanvas(
                 camera.stopAnimation()
                 camera.applyGesture(centroid, pan, zoom)
                 currentOnUserGesture()
-            }
-        }.pointerInput(camera, earlyMarkers) {
-            detectTapGestures { tap ->
-                val model = camera.model ?: return@detectTapGestures
-                val pose = camera.pose ?: return@detectTapGestures
-                val hit = earlyMarkers.asSequence()
-                    .mapNotNull { marker ->
-                        val point = model.worldToScreen(
-                            AlbersRussia.project(marker.lon, marker.lat),
-                            pose,
-                        )
-                        val dx = point.x - tap.x
-                        val dy = point.y - tap.y
-                        val distance = kotlin.math.sqrt(dx * dx + dy * dy)
-                        if (distance <= 26.dp.toPx()) marker.signal to distance else null
-                    }
-                    .minByOrNull { it.second }
-                    ?.first
-                if (hit != null) currentOnEarlyMarkerClick(hit)
             }
         },
     ) {
@@ -269,67 +217,6 @@ fun DangerMapCanvas(
                 }
             }
 
-            // Ранние полёты на карте: та же геометрия/след FeedMotion, что в боевом EventMotionBand,
-            // но цвет берётся по роли (WARNING-жёлтый для неподтверждённых, ATTACK для подтверждённых).
-            // Слой рисуется до боевого красного, поэтому бой при совпадении региона остаётся поверх.
-            if (earlyFlightRegions.isNotEmpty()) {
-                earlyFlightRegions.forEach { (signal, bounds) ->
-                    val accent = earlySignalAccent(signal)
-                    val spec = feedMotionSpec(
-                        earlyMotionEventId(signal.id),
-                        earlySignalBattleDangerType(signal),
-                    )
-                    val progress = feedHorizontalProgress(flightElapsed.toLong(), spec)
-                    val width = bounds.width.toFloat()
-                    val flightHeight = (bounds.height.toFloat() * 0.20f).coerceAtLeast(8f / scale)
-                    val originX = bounds.minX.toFloat()
-                    val originY = bounds.centerY.toFloat()
-                    val trail = feedTrailPoints(progress, spec)
-                    for (i in 0 until trail.lastIndex) {
-                        if (i % 2 == 0) {
-                            val a = trail[i]
-                            val b = trail[i + 1]
-                            drawLine(
-                                color = accent.copy(alpha = (a.alpha + b.alpha) / 2f),
-                                start = Offset(
-                                    originX + a.progress * width,
-                                    originY + feedVerticalOffset(a.progress, flightHeight, spec),
-                                ),
-                                end = Offset(
-                                    originX + b.progress * width,
-                                    originY + feedVerticalOffset(b.progress, flightHeight, spec),
-                                ),
-                                strokeWidth = 1.6.dp.toPx() / scale,
-                                cap = StrokeCap.Round,
-                            )
-                        }
-                    }
-                    val x = originX + progress * width
-                    val y = originY + feedVerticalOffset(progress, flightHeight, spec)
-                    val angle = -feedSlopeDegrees(progress, flightHeight, width, spec)
-                    val s = 1.dp.toPx() / scale
-                    rotate(angle, pivot = Offset(x, y)) {
-                        if (spec.rocket) {
-                            val p = Path().apply {
-                                moveTo(x + 14 * s, y); lineTo(x + 2 * s, y - 4 * s)
-                                lineTo(x - 10 * s, y - 4 * s); lineTo(x - 14 * s, y - 8 * s)
-                                lineTo(x - 11 * s, y); lineTo(x - 14 * s, y + 8 * s)
-                                lineTo(x - 10 * s, y + 4 * s); lineTo(x + 2 * s, y + 4 * s); close()
-                            }
-                            drawPath(p, accent.copy(alpha = 0.92f))
-                        } else {
-                            val p = Path().apply {
-                                moveTo(x + 14 * s, y); lineTo(x - 3 * s, y - 3 * s)
-                                lineTo(x - 12 * s, y - 13 * s); lineTo(x - 8 * s, y - 2 * s)
-                                lineTo(x - 14 * s, y); lineTo(x - 8 * s, y + 2 * s)
-                                lineTo(x - 12 * s, y + 13 * s); lineTo(x - 3 * s, y + 3 * s); close()
-                            }
-                            drawPath(p, accent.copy(alpha = 0.92f))
-                        }
-                    }
-                }
-            }
-
             if (activePaths.isNotEmpty()) {
                 val pulse = pulseState.value
                 val fillAlpha = 0.22f + 0.68f * pulse
@@ -404,35 +291,6 @@ fun DangerMapCanvas(
                     )
                     drawCircle(
                         color = DangerColors.Danger,
-                        radius = coreRadius,
-                        center = center,
-                    )
-                }
-            }
-
-            // Слой 2: жёлтые точки ранних сигналов. Слабый — полупрозрачная, уверенный — насыщенная.
-            // Данные уже отфильтрованы по TTL отображения 15 минут монитором раннего слоя.
-            if (earlyMarkers.isNotEmpty()) {
-                val earlyPulse = markerPulseState.value
-                earlyMarkers.forEach { marker ->
-                    val point = AlbersRussia.project(marker.lon, marker.lat)
-                    val center = Offset(point.x.toFloat(), point.y.toFloat())
-                    val confident = marker.signal.confident
-                    val coreRadius = (if (confident) 5.2f else 4.0f).dp.toPx() / scale
-                    if (confident) {
-                        drawCircle(
-                            color = Color(0xFFFFE58A).copy(alpha = 0.28f * (1f - earlyPulse)),
-                            radius = coreRadius + (2f + 9f * earlyPulse).dp.toPx() / scale,
-                            center = center,
-                        )
-                    }
-                    drawCircle(
-                        color = Color(0xFFFFF3A6).copy(alpha = if (confident) 0.96f else 0.72f),
-                        radius = coreRadius + 1.4.dp.toPx() / scale,
-                        center = center,
-                    )
-                    drawCircle(
-                        color = Color(0xFFFFD23F).copy(alpha = if (confident) 0.95f else 0.55f),
                         radius = coreRadius,
                         center = center,
                     )

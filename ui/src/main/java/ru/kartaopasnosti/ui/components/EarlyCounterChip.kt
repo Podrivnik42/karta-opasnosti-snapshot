@@ -5,7 +5,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import ru.kartaopasnosti.ui.theme.DangerColors
 
 /**
  * Компактный индикатор раннего слоя в зоне карты: отдельный чип между
@@ -25,12 +27,14 @@ fun EarlyCounterChip(
         modifier = modifier,
         compact = compact,
         dotColor = accent,
+        backgroundColor = DangerColors.Panel.copy(alpha = 0.42f),
         borderColor = accent.copy(alpha = 0.55f),
+        borderWidth = 0.5.dp,
         contentDescription = "⚡ РАННИХ: $count",
     ) {
         Text(
             text = "⚡ РАННИХ: $count",
-            color = accent,
+            color = accent.copy(alpha = 0.72f),
             fontSize = if (compact) 9.sp else 11.sp,
             lineHeight = if (compact) 12.sp else 14.sp,
             fontWeight = FontWeight.SemiBold,

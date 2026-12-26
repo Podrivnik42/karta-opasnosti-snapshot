@@ -89,6 +89,7 @@ fun DangerControlColumn(
             status = activeThreatCounter(activeCount),
             modifier = Modifier.widthIn(min = if (compact) 116.dp else 144.dp),
             compact = compact,
+            activeThreats = true,
         )
         if (earlyCounterShouldShow(earlyEnabled, earlyCount)) {
             Spacer(Modifier.height(4.dp))

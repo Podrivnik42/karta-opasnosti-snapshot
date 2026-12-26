@@ -47,6 +47,8 @@ class MapCameraState {
             // телефоне landscape южная граница уходила за экран/ленту.
             previousModel.width != width || previousModel.height != height -> nextModel.overview
             isOverview(previousPose, previousModel) -> nextModel.overview
+            // Старый/инерционный pose ниже Z0 — возвращаем к новому overview без задержки.
+            previousPose.logZoom <= MapCameraModel.MIN_LOG_ZOOM + 1e-5f -> nextModel.overview
             else -> previousPose.copy(
                 logZoom = previousPose.logZoom.coerceIn(
                     MapCameraModel.MIN_LOG_ZOOM,
@@ -98,27 +100,30 @@ class MapCameraState {
      */
     suspend fun animateTo(target: CameraPose, durationMillis: Int) {
         val start = pose ?: return
+        val settle = model?.zoomFloorTarget(target, durationMillis)
+        val safeTarget = settle?.pose ?: target
+        val safeDuration = settle?.durationMillis ?: durationMillis
         val generation = ++animationGeneration
-        if (posesEqual(start, target)) {
-            pose = target
+        if (posesEqual(start, safeTarget)) {
+            pose = safeTarget
             return
         }
         animate(
             initialValue = 0f,
             targetValue = 1f,
-            animationSpec = tween(durationMillis = durationMillis, easing = FastOutSlowInEasing),
+            animationSpec = tween(durationMillis = safeDuration, easing = FastOutSlowInEasing),
         ) { fraction, _ ->
             if (generation == animationGeneration) {
                 val t = fraction.toDouble()
                 pose = CameraPose(
-                    centerX = start.centerX + (target.centerX - start.centerX) * t,
-                    centerY = start.centerY + (target.centerY - start.centerY) * t,
-                    logZoom = start.logZoom + (target.logZoom - start.logZoom) * fraction,
+                    centerX = start.centerX + (safeTarget.centerX - start.centerX) * t,
+                    centerY = start.centerY + (safeTarget.centerY - start.centerY) * t,
+                    logZoom = start.logZoom + (safeTarget.logZoom - start.logZoom) * fraction,
                 )
             }
         }
         if (generation == animationGeneration) {
-            pose = target
+            pose = safeTarget
         }
     }
 

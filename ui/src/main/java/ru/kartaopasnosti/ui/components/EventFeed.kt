@@ -120,6 +120,7 @@ fun EventFeedPanel(
     onFeedTopChanged: (Int) -> Unit = {},
     earlyLinkMinutesForEvent: (DangerEvent) -> Int? = { null },
     earlyNotifications: List<EarlySignal> = emptyList(),
+    onEarlyNotificationClick: (EarlySignal) -> Unit = {},
 ) {
     val listState = rememberLazyListState()
     val rowHeights = remember { mutableStateMapOf<Long, Int>() }
@@ -299,7 +300,10 @@ fun EventFeedPanel(
                             items = earlyNotifications,
                             key = { _, signal -> "early:${signal.id}" },
                         ) { index, signal ->
-                            EarlyNotificationRow(signal)
+                            EarlyNotificationRow(
+                                signal = signal,
+                                onClick = { onEarlyNotificationClick(signal) },
+                            )
                             if (index < earlyNotifications.lastIndex || events.isNotEmpty()) {
                                 HorizontalDivider(
                                     modifier = Modifier.padding(start = 32.dp, end = 8.dp),
@@ -460,7 +464,7 @@ private fun EarlyNotificationsHeader(count: Int) {
  * из earlyVisibleNotifications; разворачивания нет — юрстрока остаётся в настройках.
  */
 @Composable
-private fun EarlyNotificationRow(signal: EarlySignal) {
+private fun EarlyNotificationRow(signal: EarlySignal, onClick: () -> Unit) {
     val confirmed = signal.status == EarlySignalStatus.CONFIRMED_OFFICIAL
     val accent = earlySignalAccent(signal)
     val dangerType = earlySignalBattleDangerType(signal)
@@ -468,7 +472,11 @@ private fun EarlyNotificationRow(signal: EarlySignal) {
         formatLocalTime(signal.lastAt, pattern = "HH:mm:ss z")
     }
     Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 5.dp, vertical = 8.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(11.dp))
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 5.dp, vertical = 8.dp),
         verticalAlignment = Alignment.Top,
     ) {
         Text(
