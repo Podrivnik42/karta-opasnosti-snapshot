@@ -24,6 +24,10 @@ class MapCameraState {
     var pose: CameraPose? by mutableStateOf(null)
         private set
 
+    /** Идёт ли сейчас анимация камеры (для паузы таймера автовозврата). */
+    var animationInProgress: Boolean by mutableStateOf(false)
+        private set
+
     private var animationGeneration: Long = 0L
 
     /** Пересчитывает геометрию камеры при изменении размера карты или безопасных отступов. */
@@ -39,6 +43,7 @@ class MapCameraState {
         val previousPose = pose
         val nextModel = MapCameraModel(worldBounds, width, height, overviewRect, zoomRect)
         animationGeneration++
+        animationInProgress = false
         model = nextModel
         pose = when {
             previousPose == null || previousModel == null -> nextModel.overview
@@ -88,6 +93,7 @@ class MapCameraState {
     /** Отменяет запись кадров текущей анимации, не меняя положение карты. */
     fun stopAnimation() {
         animationGeneration++
+        animationInProgress = false
     }
 
     fun fitRegion(bounds: MapBounds): CameraPose? = model?.fitRegion(bounds)
@@ -106,24 +112,32 @@ class MapCameraState {
         val generation = ++animationGeneration
         if (posesEqual(start, safeTarget)) {
             pose = safeTarget
+            animationInProgress = false
             return
         }
-        animate(
-            initialValue = 0f,
-            targetValue = 1f,
-            animationSpec = tween(durationMillis = safeDuration, easing = FastOutSlowInEasing),
-        ) { fraction, _ ->
-            if (generation == animationGeneration) {
-                val t = fraction.toDouble()
-                pose = CameraPose(
-                    centerX = start.centerX + (safeTarget.centerX - start.centerX) * t,
-                    centerY = start.centerY + (safeTarget.centerY - start.centerY) * t,
-                    logZoom = start.logZoom + (safeTarget.logZoom - start.logZoom) * fraction,
-                )
+        animationInProgress = true
+        try {
+            animate(
+                initialValue = 0f,
+                targetValue = 1f,
+                animationSpec = tween(durationMillis = safeDuration, easing = FastOutSlowInEasing),
+            ) { fraction, _ ->
+                if (generation == animationGeneration) {
+                    val t = fraction.toDouble()
+                    pose = CameraPose(
+                        centerX = start.centerX + (safeTarget.centerX - start.centerX) * t,
+                        centerY = start.centerY + (safeTarget.centerY - start.centerY) * t,
+                        logZoom = start.logZoom + (safeTarget.logZoom - start.logZoom) * fraction,
+                    )
+                }
             }
-        }
-        if (generation == animationGeneration) {
-            pose = safeTarget
+            if (generation == animationGeneration) {
+                pose = safeTarget
+            }
+        } finally {
+            if (generation == animationGeneration) {
+                animationInProgress = false
+            }
         }
     }
 

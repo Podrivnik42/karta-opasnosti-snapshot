@@ -5,6 +5,7 @@ import android.content.res.Configuration
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
+import android.os.SystemClock
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -57,6 +58,7 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import ru.kartaopasnosti.data.model.DataSourceMode
@@ -79,6 +81,7 @@ import ru.kartaopasnosti.ui.map.poseForFocus
 import ru.kartaopasnosti.ui.map.MapFocusTarget
 import ru.kartaopasnosti.ui.statistics.StatisticsScreen
 import ru.kartaopasnosti.ui.map.MapCameraState
+import ru.kartaopasnosti.ui.map.MapIdleReturnPolicy
 import ru.kartaopasnosti.ui.map.RegionAssetLoader
 import ru.kartaopasnosti.ui.map.ScreenRect
 import ru.kartaopasnosti.ui.map.WorldMap
@@ -86,6 +89,7 @@ import ru.kartaopasnosti.ui.settings.SettingsSheet
 import ru.kartaopasnosti.ui.theme.DangerColors
 import ru.kartaopasnosti.ui.theme.DangerTheme
 import ru.kartaopasnosti.ui.monitoring.MonitoringService
+import ru.kartaopasnosti.ui.alerts.PipelineConstants
 
 private sealed interface MapLoadState {
     data object Loading : MapLoadState
@@ -217,6 +221,21 @@ fun DangerScreen(
         var feedTopPx by remember { mutableIntStateOf(0) }
         val camera = remember { MapCameraState() }
         val scope = rememberCoroutineScope()
+        // FIX-MAP-RETURN: таймер стартует после отпускания пальца; жест/анимация его паузят.
+        var mapInteracting by remember { mutableStateOf(false) }
+        var mapIdleSince by remember { mutableStateOf<Long?>(null) }
+        var mapReturnArmed by remember { mutableStateOf(false) }
+        var mapWasAnimating by remember { mutableStateOf(false) }
+        val onMapTouchStart: () -> Unit = {
+            mapInteracting = true
+            mapIdleSince = null
+            mapReturnArmed = true
+        }
+        val onMapTouchEnd: () -> Unit = {
+            mapInteracting = false
+            mapReturnArmed = true
+            mapIdleSince = SystemClock.uptimeMillis()
+        }
         val density = LocalDensity.current
         val configuration = LocalConfiguration.current
         val statusTop = WindowInsets.statusBars.getTop(density).toFloat()
@@ -368,12 +387,56 @@ fun DangerScreen(
         }
         // Единая навигационная команда для боевого и раннего тапа ленты:
         // city → focusOnPoint(10×), иначе region → fitRegion; один и тот же animateTo(800).
+        // Дополнение FIX-MAP-RETURN: тап-фокус взводит автовозврат; 10с стартуют после
+        // завершения этой анимации (animationInProgress → mapIdleSince в эффекте ниже).
         val focusMapTarget: (MapFocusTarget) -> Unit = { target ->
             val model = camera.model
             if (model != null && world != null) {
                 onUserCameraAction()
                 val pose = model.poseForFocus(target)
+                mapReturnArmed = true
+                mapIdleSince = SystemClock.uptimeMillis()
                 scope.launch { camera.animateTo(pose, durationMillis = 800) }
+            }
+        }
+        LaunchedEffect(viewportSize) {
+            // Поворот/смена размеров сбрасывает старый таймер: новый Z0 уже пересчитан камерой.
+            mapInteracting = false
+            mapIdleSince = null
+            mapReturnArmed = false
+        }
+        LaunchedEffect(camera.animationInProgress) {
+            if (camera.animationInProgress) {
+                mapWasAnimating = true
+                mapIdleSince = null
+            } else if (mapWasAnimating) {
+                mapWasAnimating = false
+                if (mapReturnArmed && !mapInteracting) {
+                    mapIdleSince = SystemClock.uptimeMillis()
+                }
+            }
+        }
+        LaunchedEffect(mapInteracting, mapIdleSince, camera.animationInProgress, camera.model) {
+            if (mapInteracting || camera.animationInProgress) return@LaunchedEffect
+            val since = mapIdleSince ?: return@LaunchedEffect
+            val remaining = MapIdleReturnPolicy.remainingMillis(
+                lastTouchEndAt = since,
+                now = SystemClock.uptimeMillis(),
+                interacting = false,
+                animating = false,
+            ) ?: return@LaunchedEffect
+            if (remaining > 0L) delay(remaining)
+            if (mapIdleSince == since && !mapInteracting && !camera.animationInProgress) {
+                val model = camera.model ?: return@LaunchedEffect
+                mapReturnArmed = false
+                mapIdleSince = null
+                onUserCameraAction()
+                scope.launch {
+                    camera.animateTo(
+                        target = model.overview,
+                        durationMillis = PipelineConstants.MAP_RETURN_ANIMATION_MILLIS.toInt(),
+                    )
+                }
             }
         }
         val controls: @Composable () -> Unit = {
@@ -422,6 +485,8 @@ fun DangerScreen(
                     onUserGesture = onUserCameraAction,
                     modifier = Modifier.fillMaxSize(),
                     earlyRegionCodes = earlyYellowRegionCodes,
+                    onMapTouchStart = onMapTouchStart,
+                    onMapTouchEnd = onMapTouchEnd,
                 )
             } else {
                 Box(Modifier.fillMaxSize())

@@ -11,6 +11,10 @@ import ru.kartaopasnosti.data.model.EventKind
 /** Единые константы конвейера плашка ↔ TTS ↔ карта v0.9.9. */
 object PipelineConstants {
     const val BANNER_PLANNED_MILLIS = 10_000L
+    /** FIX-MAP-RETURN: бездействие после последнего касания карты до возврата к Z0. */
+    const val MAP_IDLE_RETURN_MILLIS = 10_000L
+    /** Максимальная длительность плавного возврата карты к стартовому overview/Z0. */
+    const val MAP_RETURN_ANIMATION_MILLIS = 500L
     const val TTS_WATCHDOG_MILLIS = 20_000L
     const val REPLAY_STALE_MILLIS = 3_600_000L
 }

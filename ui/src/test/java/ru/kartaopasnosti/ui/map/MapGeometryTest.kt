@@ -87,14 +87,14 @@ class MapGeometryTest {
     }
 
     @Test
-    fun stateBorderAssetDecodesAll31ExternalRings() {
+    fun stateBorderAssetDecodesUnionOfAllSubjectPerimeters() {
         val file = listOf(
             File("../app/src/main/assets/rf-border-line.json"),
             File("app/src/main/assets/rf-border-line.json"),
         ).firstOrNull { it.exists() } ?: error("Не найден assets/rf-border-line.json")
         val border = RfBorderCodec.decode(file.readText(Charsets.UTF_8))
-        assertEquals(31, border.partCount)
-        assertEquals(31, border.rings.size)
+        assertEquals("ГД-1: весь внешний периметр объединения субъектов", 1648, border.partCount)
+        assertEquals(1648, border.rings.size)
         border.rings.forEach { ring ->
             assertTrue(ring.size >= 8 && ring.size % 2 == 0)
             assertTrue(ring.all { it.isFinite() })

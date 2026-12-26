@@ -25,7 +25,8 @@ private data class RawBorderGeometry(
 )
 
 /**
- * Декодер rf-border-line.json: MultiPolygon из 31 части, координаты [lon, lat].
+ * Декодер rf-border-line.json: MultiPolygon внешних колец объединения субъектов,
+ * координаты [lon, lat]. Допускается непрерывная шкала долгот проекта (Чукотка >180°).
  * Для каждой части берётся только внешнее (первое) кольцо; дырки игнорируются.
  */
 object RfBorderCodec {
@@ -53,7 +54,7 @@ object RfBorderCodec {
                 }
                 val lon = point[0]
                 val lat = point[1]
-                require(lon.isFinite() && lat.isFinite() && lon in -180.0..180.0 && lat in -90.0..90.0) {
+                require(lon.isFinite() && lat.isFinite() && lon in -180.0..360.0 && lat in -90.0..90.0) {
                     "Граница РФ, часть ${partIndex + 1}: некорректная координата"
                 }
                 val projected = AlbersRussia.project(lon, lat)

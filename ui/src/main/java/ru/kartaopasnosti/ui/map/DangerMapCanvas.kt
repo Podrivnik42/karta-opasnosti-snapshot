@@ -10,6 +10,8 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -68,6 +70,8 @@ fun DangerMapCanvas(
     onUserGesture: () -> Unit,
     modifier: Modifier = Modifier,
     earlyRegionCodes: List<String> = emptyList(),
+    onMapTouchStart: () -> Unit = {},
+    onMapTouchEnd: () -> Unit = {},
 ) {
     val regionPaths = remember(world) {
         world.regions.associate { region -> region.code to buildRegionPath(region) }
@@ -125,6 +129,8 @@ fun DangerMapCanvas(
         label = "Пульс городских маркеров",
     )
     val currentOnUserGesture by rememberUpdatedState(onUserGesture)
+    val currentOnMapTouchStart by rememberUpdatedState(onMapTouchStart)
+    val currentOnMapTouchEnd by rememberUpdatedState(onMapTouchEnd)
 
     Canvas(
         modifier = modifier.pointerInput(camera) {
@@ -132,6 +138,20 @@ fun DangerMapCanvas(
                 camera.stopAnimation()
                 camera.applyGesture(centroid, pan, zoom)
                 currentOnUserGesture()
+            }
+        }.pointerInput(Unit) {
+            // Наблюдатель касаний карты: не потребляет события transform-жеста,
+            // только сообщает о начале/отпускании для таймера автовозврата.
+            awaitEachGesture {
+                awaitFirstDown(requireUnconsumed = false)
+                currentOnMapTouchStart()
+                try {
+                    do {
+                        val event = awaitPointerEvent()
+                    } while (event.changes.any { it.pressed })
+                } finally {
+                    currentOnMapTouchEnd()
+                }
             }
         },
     ) {
