@@ -242,3 +242,35 @@ def record_stats(signals):
             "cleared_by_source": sum(s["status"] == "cleared_by_source" for s in signals),
             "expired_unconfirmed": sum(s["status"] == "expired_unconfirmed" for s in signals),
             "active": sum(s["status"] == "active" for s in signals)}
+
+def build_from_store(directory: Path, sources, filters, places, official=None, now=None):
+    """Собрать r_signals из сохранённых постов; боевой массив не смешивается."""
+    events = []
+    for source in sources:
+        if not source.get("enabled"):
+            continue
+        for post in load_store(directory, source["id"]):
+            item = extract(post, source, filters, places)
+            if "blocked" not in item:
+                events.append(item)
+    now = now or datetime.now(timezone.utc)
+    signals = make_signals(events, official or [], now)
+    return {"generated_at": now.astimezone(timezone.utc).isoformat(), "r_signals": to_jsonable(signals), "stats": record_stats(signals)}
+
+if __name__ == "__main__":
+    import argparse
+    parser = argparse.ArgumentParser(description="Ранний сигнал: публичные посты → r_signals")
+    parser.add_argument("--root", default=str(Path(__file__).resolve().parent))
+    parser.add_argument("--store", required=True, help="каталог сохранённых постов по каналам")
+    parser.add_argument("--official", default="", help="JSON-массив боевого снапшота для связки")
+    parser.add_argument("--out", default="r_signals.json")
+    parser.add_argument("--now", default="", help="ISO UTC для детерминированной проверки")
+    args = parser.parse_args()
+    root = Path(args.root)
+    sources, filters = load_config(root)
+    places = json.loads((root / "cities-hot-points.json").read_text(encoding="utf-8"))["cities"]
+    official = json.loads(Path(args.official).read_text(encoding="utf-8")) if args.official else []
+    now = parse_timestamp(args.now) if args.now else None
+    result = build_from_store(Path(args.store), sources["sources"], filters, places, official, now)
+    Path(args.out).write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(json.dumps(result["stats"], ensure_ascii=True))
