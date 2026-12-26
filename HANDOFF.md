@@ -1,52 +1,54 @@
 # HANDOFF — этап 3 «Карта опасности», слой 2 «Ранний сигнал»
-
-Сессия №2 **«КАРТА ОПАСНОСТИ 2»** — активна с 26.12.2026 15:15; на снимке seq 1157: turn=1, steps=167, токены: uncached input 1 166 910 + cache read 47 994 752 + output 205 832 = 49 367 494. Следующая сессия при эстафете — **«КАРТА ОПАСНОСТИ 3»**; её создаёт только владелец, dsh новые сессии не порождает.
-
-Точка фиксации: 26.12.2026 ~15:50 НСК. **Шаг 4 технически выполнен, отчёт передан владельцу на приёмку Алисе. Автономный цикл остановлен, режим ожидания владельца.**
-
-## Статус шагов этапа 3 (TZ-LAYER2-OK-7413)
-
-- Шаг 1 — ЗАКРЫТ: git-история рабочей зоны (базовая история; коммит Шага 4 — следующий после `5d65ad8`).
+ 
+Сессия №2 **«КАРТА ОПАСНОСТИ 2»** — активна с 26.12.2026 15:15. На снимке seq 2295: turn=2, steps=337, токены: uncached input 3 486 727 + cache read 149 386 496 + output 344 664 = **153 217 887** (накопленно за сессию). Следующая сессия при эстафете — **«КАРТА ОПАСНОСТИ 3»**; её создаёт только владелец, dsh новые сессии не порождает.
+ 
+Точка фиксации: 26.12.2026 ~16:42 НСК. **Шаг 5 собран локально (APK v0.10.29, versionCode 59) и локально протестирован; публикация НЕ выполнялась — только после одобрения владельца. Ожидание владельца / живой приёмки.**
+ 
+## Статус шагов этапа 3 (`TZ-LAYER2-OK-7413`)
+ 
+- Шаг 1 — ЗАКРЫТ (git-история рабочей зоны).
 - Шаг 2 — ЗАКРЫТ: справочник НП; разметка `RSV-OK-2312` применена (56/56).
-- Шаг 3 — ЗАКРЫТ: `r_signals` и `source_type` опубликованы; гигиена 24 ч / 500 сигналов внедрена (коммит `5d65ad8`).
-- Шаг 4 — РАБОТЫ ЗАВЕРШЕНЫ И ПЕРЕДАНЫ НА ПРИЁМКУ АЛИСЕ; закрытие ожидает её решения. Все шесть пунктов очереди выполнены (панель v02.4).
-- Шаг 5 (APK v0.10.29, code 59) — НЕ НАЧАТ; ждёт закрытия Шага 4 и команды владельца.
-- `TZ-BRANDING-V2-5501` («Страж») — НЕ НАЧАТО: шаг A — только в сборке v0.10.29 (Шаг 5), шаг B — панель v02.5 после приёмки слоя 2.
-- Шаги 6–7 (приёмка владельцем, архив-синхронизация) — не начаты.
-
-## Что сделано по Шагу 4 (очередь из шести)
-
-1. Статистика раннего слоя 24/48 ч и доля подтверждений — выполнена (блок в настройках, локальный агрегат `karta_panel_r_statistics` на 72 ч).
-2. Тег `R-SIGNAL` в журнале панели — выполнен; ранний слой не использует `REMOTE/PIPELINE`.
-3. Полный lifecycle — выполнен: TTL 15 мин (`expired_display`), окно связки 3 ч (`expired_unconfirmed`), связка с официальным потоком, бейдж боевой ленты «подтверждено через N мин после раннего сигнала», снятие отбоем (`cleared_by_source`).
-4. Тесты панели — выполнены: `.tooling/test_v024_early.py`, Edge headless, **53/53 PASS, EXIT 0**; покрыты TTL/3 ч, раздельные ключи, шторм 100 ранних + 1 боевое, gain 0.06, Web Audio unlock, первичный опрос 3→4 без повторов, TTS, mute, карточка, статистика, R-SIGNAL.
-5. Визуальный прогон — выполнен: `.tooling/visual_v024.py`, `VISUAL_OK True`, 10 PNG в `.tooling/panel-v02-shots/v024-*.png`.
-6. Финальная сборка `karta-opasnosti-panel_v02.4_2026-12-26.html` — **2 031 702 Б, SHA-256 `E83DCCDB00FDC27AF5EA0A7D65845B2438D1586E909A1C03EBC6CDC782547D70`**; копии с тем же SHA в `dist\…` и `C:\Users\Turist\Проекты\ИНФОРМ БЮРО\02_Релизы\…`; Pages обновлён; ярлык рабочего стола обновлён на v02.4.
-
-Подробный отчёт: `reports/step4-panel-v024.md`. Дневник: `DeepSeek Harness/Дневник.md`.
-
-## Pages / артефакты / ключевые файлы
-
-- Pages: репозиторий `Podrivnik42/karta-opasnosti-snapshot`, `main`, коммит **`5706ac2ae8a0af9bdd5154dfc5adeb87088f09b0`** (родитель `097c1ba75b89283ce16a19d57f778bf6bb780f56`), изменён только `panel-v02.html`; blob `c64c80c3a3e6db1fd9fe8e2c174fe3e8e2b9a2a6`, tree `44456eaaf8e74512c0ba3700d24b797cd81f3594`; Pages build `built` 2026-12-26T08:47:13Z.
-- HTTP Pages `panel-v02.html` = 2 031 702 Б, SHA-256 `E83DCCDB00FDC27AF5EA0A7D65845B2438D1586E909A1C03EBC6CDC782547D70` (совпал с локальным и raw GitHub).
-- `panel.html` (v01) НЕ ТРОГАТЬ: 1 509 872 Б, SHA-256 `9012BDB8C272382DE347059E56756F9A382F9D5D6D40E6C9ACDD8FD628436C52`.
-- Шаблон: `.tooling/panel_v02_template.html`; модуль раннего слоя: `.tooling/panel_v024_early.js`; сборщик preview: `.tooling/build_panel_preview.py` (пишет `.tooling/panel-v024-PREVIEW.html`, PANEL_VERSION 02.4).
-- Релиз: `.tooling/karta-opasnosti-panel_v02.4_2026-12-26.html` = `dist\karta-opasnosti-panel_v02.4_2026-12-26.html` = `…\02_Релизы\karta-opasnosti-panel_v02.4_2026-12-26.html`.
-- Тесты: `.tooling/test_v024_early.py` (+ лог `.tooling/v024-early-tests.log`, отчёт `.tooling/v024-early-report.json`); визуальный прогон `.tooling/visual_v024.py` (+ `.tooling/v024-visual-report.json`, `.tooling/v024-visual-run.log`).
-- Публикация: `.tooling/publish_panel_v024.py`, `.tooling/v024-publish.json`, `.tooling/v024-pages-verify.log`.
-- Ярлык: `C:\Users\Turist\Desktop\Карта опасности.url` → `file:///C:/Users/Turist/Проекты/ИНФОРМ%20БЮРО/02_Релизы/karta-opasnosti-panel_v02.4_2026-12-26.html` (был v02.3).
-- Локальный git: HEAD — коммит Шага 4 `feat(early-signal): panel v02.4 early layer with tests and release report` (родитель `5d65ad8`); в коммит добавлены шаблон, модуль, сборщик, тесты, отчёт; релизный HTML в git не добавлялся.
-
-## Счётчики — из опубликованного JSON на Pages (26.12.2026 ~08:47 UTC)
-
-- `r_signals.json` 36 095 Б SHA `B68B7329A1FEB1C0633A9042CF99AD584A2A055E255E2B33B98336D89CD0FB25`, generated_at `2026-12-26T08:13:19.849182+00:00`.
-- 61 сигнал: confident 5 / weak 56; active 5 / confirmed_official 19 / expired_display 17 / expired_unconfirmed 19 / cleared_by_source 1.
-- 24 ч: 61, подтверждено офиц. 19 (31,1%), истекло без подтверждения 19 (31,1%). 48 ч: те же 61/19/19 (всё укладывается в 24 ч).
-- `snapshot_v2.json` 54 265 Б SHA `6DF0377FC8BA72687A4AA5165BFB7F4111E35149C8472FEE0C5E949FB24A9F0F` — те же 61 r_signals и статусы.
-
-## Ограничения и следующий пункт
-
-- `panel.html` не трогать; в `02_Релизы` только релизные сборки; секреты 0; канон Pages теперь v02.4, предыдущая v02.3 остаётся в архиве.
-- Не начинать Шаг 5/брендирование до закрытия Шага 4 (приёмка Алисы) и команды владельца; новых подтверждений/запросов владельцу не инициировать, пока он не вернулся.
-- **Следующий пункт после приёмки и команды «Продолжай»: Шаг 5 ТЗ `TZ-LAYER2-OK-7413` — APK v0.10.29, versionCode 59 (с брендированием «Страж» по `TZ-BRANDING-V2-5501`, шаг A).**
-- На старте следующей сессии: прочитать `HANDOFF.md`, затем `DeepSeek Harness/Дневник.md` и `git log --oneline -25`; подтвердить статус владельцу до работы. При расхождении файлов и HANDOFF — приоритет файлов.
+- Шаг 3 — ЗАКРЫТ: `r_signals`/`source_type` опубликованы; гигиена 24 ч/500 сигналов (коммит `5d65ad8`).
+- Шаг 4 — панель v02.4: работы завершены, отчёт передан на приёмку Алисе (коммит `ce929cb`); живая приёмка владельцем ожидается после возвращения. Панель v02.4 не трогать без отдельной команды.
+- Шаг 5 — **локальная часть выполнена**: APK v0.10.29 (code 59) + брендирование «Страж» Шаг A (`TZ-BRANDING-V2-5501`). **Публикация не выполнялась** (ни GitHub Release, ни `latest.json`, ни `02_Релизы`, ни RuStore, ни Pages). Осталось: одобрение владельца → публикация; живая приёмка APK; архив-синхронизация.
+- Шаг 6 (приёмка) / Шаг 7 (архив-синхронизация) — не начаты.
+- `TZ-BRANDING-V2-5501` Шаг B (веб-панель v02.5) — не начат, выполнять после приёмки слоя 2.
+ 
+## APK v0.10.29 code59 — локальная сборка
+ 
+- Артефакт: `dist/karta-opasnosti_v0.10.29_2026-12-26.apk` = `.tooling/karta-opasnosti_v0.10.29_2026-12-26.apk` = `app/build/outputs/apk/release/app-release.apk`.
+- **2 848 603 Б**, SHA-256 **`C0EE2EA90B28756A5710144FB905DADAEC9512133D586C32EF0B826B0D2ACDEB`**.
+- `aapt dump badging`: package `ru.kartaopasnosti.app`, **versionCode 59**, **versionName 0.10.29**.
+- `apksigner verify`: Verifies, APK Signature Scheme v2=true, signer CN=Android Debug (локальный debug-ключ, как ранее), exit 0.
+- `zipalign -c -v 4`: Verification successful, exit 0.
+- Сборка BUILD SUCCESSFUL (логи `.tooling/v01029-build-release*.log`). В APK `drawable/ic_launcher_playstore` присутствует, `assets/early_sources.json` (11/8/1).
+- R8: 4293 класса, 4178 переименовано, 115 сохранено; early-классы в mapping (32), `EarlySignalMonitor` присутствует; mapping 32 683 528 Б. Секреты APK 0, tracked source 0.
+- Полный отчёт: `reports/step5-apk-v01029.md`.
+ 
+## Что реализовано в APK v0.10.29
+ 
+- Слой 2: `r_signals.json` соседним запросом после боевого снапшота (боевой слой/редьюсер/FIFO не изменены); модели `EarlySignal`, `EarlySignalType/Status/Confidence`, парсер (`RU-KUR`→`RU-KRS`), `EarlySignalMonitor` — TTL отображения 15 мин, окно связки 3 ч, `cleared_by_source`, локальная связка с официальным ALERT + `delay_minutes`, первичный снимок после reset без звука, статистика 24/48 ч и долей.
+- UI: отдельная золотая секция «⚡ РАННИЕ СИГНАЛЫ · НЕПОДТВЕРЖДЕНО» + «РАННИХ: N», жёлтые точки weak/confident на карте, карточка по клику (регион/место, тип, НЕПОДТВЕРЖДЕНО, источники, время, подтверждения), бейдж боевой ленты «подтверждено через N мин после раннего сигнала», настройки «Источники оповещений» (по умолчанию только официальные) / «Звук ранних сигналов», экран «Ранние сигналы — источники» из `early_sources.json`, юрстрока дословно, статистика в экране «Статистика».
+- Звук раннего слоя отдельный: weak — тихий бип 120 мс (ToneGenerator volume 35) + вибрация 300 мс; confident — TTS «Неофициальный источник: {регион}, {тип угрозы}» + вибрация 300 мс; выкл — только вибрация 150 мс; ранний TTS вытесняется боевым баннером (`yieldToBattle`). Журнал — тег `R-SIGNAL`.
+- Брендирование «Страж» Шаг A: все mipmap app+bootstrap (legacy 48..192, adaptive foreground 108..432, 80% safe zone), background #0B1121, brand_logo 256 (ui + bootstrap), новый монохромный вектор уведомлений `ic_stat_monitoring.xml` (`M12,1.8…`, старый `M12,2.1…` удалён), 512×512 `ic_launcher_playstore.png` (maskable 80%, kept через `res/raw/keep.xml`); источник/промпт/генератор/preview в `.tooling/branding-v2` и `.tooling/branding_v2_generate.py`.
+- Старый шлем в APK отсутствует: 32 старых PNG (16 уникальных SHA) не найдены среди PNG APK; 15 извлечённых иконок попиксельно совпали с новыми. Осталось старое только в веб-панели v02.4/PWA и комментариях `.tooling/build_panel_preview.py` — это Шаг B (v02.5), панель в этом заходе не трогалась.
+ 
+## Тесты
+ 
+- **240 тестов, 0 failures, 0 skipped**: data 61, ui 174, bootstrap 5.
+- `:data:testDebugUnitTest :ui:testDebugUnitTest :bootstrap:testDebugUnitTest` — BUILD SUCCESSFUL; `:app:assembleRelease` — BUILD SUCCESSFUL.
+- Новые тесты: `EarlySignalMonitorTest`, `EarlySignalEffectsTest`, `BrandingV2AuditTest`, `EarlySignalUiAuditTest`; обновлены `NotificationIconAuditTest`, `LegalInfoTextTest`, `AppSettingsTest`.
+ 
+## Коммиты
+ 
+- `ed611f2` `feat(branding): replace helmet with Strazh in APK assets` — брендинг Шаг A, аудит-тесты, генератор.
+- `4cb2799` `feat(early-signal): add layer 2 to APK v0.10.29 code59` — слой 2 в APK + version bump 0.10.29/59.
+- Отчётный коммит с `reports/step5-apk-v01029.md`, `EarlySignalUiAuditTest`, `.tooling/audit_v01029.py` — см. `git log` (HEAD).
+ 
+## Осталось / следующий пункт
+ 
+- **Публикация v0.10.29 не выполнялась**: GitHub Release, `latest.json`, копия APK в `02_Релизы` — только после явного одобрения владельца. RuStore не выполнялся. Не повторять запросы одобрения до возвращения владельца.
+- Живая приёмка APK владельцем (установка, иконка «Страж», переключатель раннего слоя, источники, звук) — после возвращения владельца.
+- Шаг 6/7 слоя 2 и Шаг B брендирования (панель v02.5) не начаты.
+- Канон Pages остаётся панель v02.4 (SHA `E83DCCDB…`), `panel.html` (v01, SHA `9012BDB8…`) не трогать; в `02_Релизы` попадают только релизные сборки после одобрения.
+- Журнал/дневник: `DeepSeek Harness/Дневник.md`. При старте следующей сессии прочитать `HANDOFF.md`, затем дневник и `git log --oneline -25`; подтвердить статус владельцу до работы.
