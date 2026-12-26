@@ -2,7 +2,7 @@
 
 Дата: 27.12.2026. Маркер: **FIX-FEED-EARLY-ANIM** (косметический объединённый блок). Приоритет над MS-2b; MS-2b не начинался.
 
-**Статус:** изменения внесены, локальные unit-тесты пройдены. **Сборка v0.10.32 НЕ запускалась; установка и публикация не выполнялись.** Версия подготовлена: `versionCode 62`, `versionName "0.10.32"`.
+**Статус:** изменения внесены, unit-тесты пройдены; **APK v0.10.32 (versionCode 62) собран, проверки apksigner/zipalign/R8/секреты пройдены и установлен на подключённое устройство `a3da2329` (`adb install -r` → Success, INSTALL_EXIT=0)**. Публикация не выполнялась (ЖЁЛТАЯ зона). MS-2b не начинался.
 
 ## Что сделано
 
@@ -59,14 +59,28 @@
 - `EarlyVisualPaletteTest` (3): `earlyWarningVisualStyle() == dangerVisualStyle(DRONE, WARNING)`; любое неподтверждённое раннее = WARNING (и не ATTACK); подтверждённое = боевая ATTACK/danger-палитра; маппинг иконок DRONE/FPV→DRONE, MISSILE→MISSILE, AVIATION→AVIATION, RECON→AIR; детерминированный motion-id.
 - Ранее существующие тесты TTL 15 мин/бейджа/плашки 10с/FIFO/боевого приоритета/переключателя/счётчиков продолжают проходить без ослабления.
 
+## Сборка v0.10.32 — выполнена 27.12.2026
+
+- `gradlew.bat :app:assembleRelease --no-daemon --console=plain --offline` → **BUILD SUCCESSFUL in 2m 8s** (log `.tooling/v01032-build-release.log`; lint-предупреждение о недоступности `~/.android` не повлияло на сборку).
+- APK: `app/build/outputs/apk/release/app-release.apk` = `dist/karta-opasnosti_v0.10.32_2026-12-27.apk`.
+- **Размер 2 864 987 Б**; **SHA-256 `FA6DEF7F87924DCEDF5166E0478B2C5943DB340FB1CF02116C7D5058A11E2D2A`** (совпадает у build и dist).
+- `aapt dump badging`: package `ru.kartaopasnosti.app`, **versionCode 62**, **versionName 0.10.32** (`.tooling/v01032-badging.log`).
+- `apksigner verify --verbose --print-certs`: **Verifies**, APK Signature Scheme v2=true, CN=Android Debug, сертификат SHA-256 `2474b7a3d594c44446e30020e7afcf5440ba7e8f6db5a776cda63d0250445121`, exit 0 (`.tooling/v01032-signature.log`).
+- `zipalign -c -v 4`: **Verification succesful**, exit 0 (`.tooling/v01032-zipalign.log`).
+- R8/mapping: **4298 классов, 4183 переименовано, 115 сохранено**, mapping 32 945 520 Б; early-классов/методов 34; `EarlySignalMonitor`/`EarlyBannerController` присутствуют; `EarlyCounterChip` и `EarlyVisualsKt` в mapping есть, `EarlySignalPanel` отсутствует. Секреты: **APK 0**, tracked source **0** (328 файлов). В DEX подтверждены `⚡ РАННИХ: `, `РАННИЕ УВЕДОМЛЕНИЯ · 15 МИН`, `banner_show`, `notification_ttl_applied` (`.tooling/v01032-audit.log`).
+- **Тесты: 262** (data 67 + ui 190 + bootstrap 5), 0 failures, 0 skipped.
+- **Установка:** `adb devices -l`: `a3da2329 device product:uke_global model:2410CRP4CG`; `adb -s a3da2329 install -r dist/karta-opasnosti_v0.10.32_2026-12-27.apk` → `Performing Streamed Install` / **`Success`**, **INSTALL_EXIT=0** (`.tooling/v01032-adb-install.log`). APK установлен; живую приёмку ведёт владелец по чек-листу.
+
 ## Что осталось
 
-- **Сборка v0.10.32 (versionCode 62) не запускалась** — нового APK/SHA/установки нет; нужно одобрение владельца на `:app:assembleRelease`.
-- Публикация не выполнялась, MS-2b не начинался.
+- Живая приёмка владельцем: жёлтые полёты/иконки ранних в ленте, жёлтые мигающие регионы и полёты на карте, красный бой поверх, TTL/бейджи/заголовок без изменений.
+- **Публикация v0.10.32 (GitHub Release/latest.json/Pages/02_Релизы) не выполнялась — ЖЁЛТАЯ зона**; MS-2b не начинался.
 - В ревизию: если/когда появится эталонный боевой map-flight компонент, перевести на него ранние полёты; сейчас используются существующие `FeedMotion`-функции (отдельный новый компонент не создавался).
 
-**ОЖИДАНИЕ ОДОБРЕНИЯ: сборка APK v0.10.32**
+**ОЖИДАНИЕ ОДОБРЕНИЯ: публикация v0.10.32**
 
 ## Токены
 
 DSH `tokenUsage`, снимок seq 5582 (turn=14, steps=822): uncached input **8 813 918** + cache read **389 181 568** + output **792 520** + cache write 0 = **398 788 006** за сессию №2 (накопленно).
+
+Финальный снимок после сборки/установки v0.10.32, seq 5710 (turn=15, steps=841): uncached input **8 847 895** + cache read **392 952 064** + output **803 257** + cache write 0 = **402 603 216** за сессию №2.
