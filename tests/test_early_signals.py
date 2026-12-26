@@ -23,7 +23,7 @@ class EarlySignalsTest(unittest.TestCase):
         e = self.event("lpr1_Belgorod_alarm", "Ракетная опасность! Грайворон, в направлении Белгорода", 1)
         self.assertEqual(("RU-BEL", "missile", "Грайворон"), (e["region"], e["type"], e["place"]))
         self.assertEqual("toward", e["direction"]["kind"])
-        self.assertEqual("fpv", self.event("BelgorodDRONE", "ФПВ над Шебекино", 2)["type"])
+        self.assertEqual("fpv", self.event("BelgorodDRONE", "Летит ударный ФПВ над Шебекино", 2)["type"])
         self.assertEqual("RU-KUR", self.event("lpr1_Kursk_alarm", "Угроза БПЛА, Суджа", 3)["region"])
         self.assertEqual("RU-DNR", self.event("lpr1_LDPR_alarm", "ДНР: опасность БПЛА, Донецк", 4)["region"])
     def test_unknown_place_kept_without_point(self):
@@ -65,7 +65,7 @@ class EarlySignalsTest(unittest.TestCase):
             calls.append(url)
             if len(calls)<3: raise urllib.error.HTTPError(url,429,"Too Many",{},None)
             return '<div class="tgme_widget_message" data-post="c/1"><div class="tgme_widget_message_text">Опасность БПЛА</div><time datetime="2026-12-26T12:00:00+00:00"></time></div>'
-        with tempfile.TemporaryDirectory() as d:
+        with tempfile.TemporaryDirectory(dir=ROOT / ".tooling") as d:
             fresh, stored=es.collect_source(self.cfg["lpr1_Belgorod_alarm"],Path(d),fetch=fetch,sleep=lambda x:None)
             self.assertEqual(3,len(calls)); self.assertEqual(1,len(fresh)); self.assertEqual(1,len(stored))
             fresh2,stored2=es.collect_source(self.cfg["lpr1_Belgorod_alarm"],Path(d),fetch=fetch,sleep=lambda x:None)
