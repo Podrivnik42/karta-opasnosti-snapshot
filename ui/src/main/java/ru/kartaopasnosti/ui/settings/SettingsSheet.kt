@@ -121,11 +121,14 @@ fun SettingsSheet(
     onBackgroundMonitoringChange: (Boolean) -> Unit,
     onTtsEnabledChange: (Boolean) -> Unit,
     onOpenStatistics: () -> Unit,
+    onEarlySignalsEnabledChange: (Boolean) -> Unit = {},
+    onEarlySoundEnabledChange: (Boolean) -> Unit = {},
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var showAdvanced by rememberSaveable { mutableStateOf(false) }
     var showLegal by rememberSaveable { mutableStateOf(false) }
     var showWebVersion by rememberSaveable { mutableStateOf(false) }
+    var showEarlySources by rememberSaveable { mutableStateOf(false) }
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -147,6 +150,9 @@ fun SettingsSheet(
             onOpenLegal = { showLegal = true },
             onOpenWebVersion = { showWebVersion = true },
             onOpenStatistics = onOpenStatistics,
+            onEarlySignalsEnabledChange = onEarlySignalsEnabledChange,
+            onEarlySoundEnabledChange = onEarlySoundEnabledChange,
+            onOpenEarlySources = { showEarlySources = true },
         )
     }
 
@@ -165,6 +171,9 @@ fun SettingsSheet(
     }
     if (showWebVersion) {
         WebVersionBottomSheet(onDismiss = { showWebVersion = false })
+    }
+    if (showEarlySources) {
+        EarlySourcesDialog(sources = state.earlySources, onDismiss = { showEarlySources = false })
     }
 }
 
@@ -191,6 +200,9 @@ private fun SettingsContent(
     onOpenLegal: () -> Unit,
     onOpenWebVersion: () -> Unit,
     onOpenStatistics: () -> Unit,
+    onEarlySignalsEnabledChange: (Boolean) -> Unit,
+    onEarlySoundEnabledChange: (Boolean) -> Unit,
+    onOpenEarlySources: () -> Unit,
 ) {
     val settings = state.settings
     val openUpdatesRequest = LocalOpenUpdatesRequest.current
@@ -290,6 +302,18 @@ private fun SettingsContent(
                 )
             }
         }
+
+        Spacer(Modifier.height(18.dp))
+        HorizontalDivider(thickness = 0.7.dp, color = DangerColors.Border.copy(alpha = 0.8f))
+        Spacer(Modifier.height(18.dp))
+        SectionLabel("РАННИЕ СИГНАЛЫ")
+        Spacer(Modifier.height(11.dp))
+        EarlySignalSettingsSection(
+            state = state,
+            onEarlySignalsEnabledChange = onEarlySignalsEnabledChange,
+            onEarlySoundEnabledChange = onEarlySoundEnabledChange,
+            onOpenSources = onOpenEarlySources,
+        )
 
         Spacer(Modifier.height(22.dp))
         HorizontalDivider(thickness = 0.7.dp, color = DangerColors.Border.copy(alpha = 0.8f))

@@ -116,6 +116,7 @@ fun EventFeedPanel(
     onFeedPanelLog: (String) -> Unit = {},
     compact: Boolean = false,
     onFeedTopChanged: (Int) -> Unit = {},
+    earlyLinkMinutesForEvent: (DangerEvent) -> Int? = { null },
 ) {
     val listState = rememberLazyListState()
     val rowHeights = remember { mutableStateMapOf<Long, Int>() }
@@ -290,6 +291,7 @@ fun EventFeedPanel(
                             cityName = cityNameForEvent(event),
                             onClick = { onEventClick(event) },
                             onHeightMeasured = { height -> rowHeights[event.id] = height },
+                            earlyLinkMinutes = earlyLinkMinutesForEvent(event),
                         )
                         if (index < events.lastIndex) {
                             HorizontalDivider(
@@ -421,6 +423,7 @@ private fun EventRow(
     cityName: String?,
     onClick: () -> Unit,
     onHeightMeasured: (Int) -> Unit,
+    earlyLinkMinutes: Int? = null,
 ) {
     val isAlert = event.kind == EventKind.ALERT
     val visual = dangerVisualStyle(event.dangerType, event.level)
@@ -532,6 +535,18 @@ private fun EventRow(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
+            if (isAlert && earlyLinkMinutes != null) {
+                Spacer(Modifier.height(3.dp))
+                Text(
+                    text = "подтверждено через $earlyLinkMinutes мин после раннего сигнала",
+                    color = Color(0xFFFFD23F),
+                    fontSize = 9.sp,
+                    lineHeight = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
         Spacer(Modifier.width(4.dp))
         EventMotionBand(

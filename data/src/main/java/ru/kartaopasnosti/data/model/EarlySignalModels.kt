@@ -1,0 +1,170 @@
+package ru.kartaopasnosti.data.model
+
+import java.time.Instant
+import java.time.OffsetDateTime
+import java.time.ZoneOffset
+import java.util.Locale
+import kotlin.math.roundToInt
+
+/** Тип раннего сигнала из r_signals.json (5 значений словаря слоя 2). */
+enum class EarlySignalType(val wireValue: String, val displayTitle: String) {
+    DRONE("drone", "БПЛА"),
+    FPV("fpv", "ФПВ"),
+    MISSILE("missile", "ракетная опасность"),
+    AVIATION("aviation", "авиационная опасность"),
+    RECON("recon", "разведка"),
+    ;
+
+    companion object {
+        fun fromWire(raw: String): EarlySignalType? =
+            entries.firstOrNull { it.wireValue == raw.trim().lowercase(Locale.ROOT) }
+    }
+}
+
+/** Уверенность раннего сигнала: weak = один источник, confident = ≥2 независимых источника. */
+enum class EarlySignalConfidence(val wireValue: String) {
+    WEAK("weak"),
+    CONFIDENT("confident"),
+    ;
+
+    companion object {
+        fun fromWire(raw: String): EarlySignalConfidence? =
+            entries.firstOrNull { it.wireValue == raw.trim().lowercase(Locale.ROOT) }
+    }
+}
+
+/** Жизненный цикл раннего сигнала из опубликованного r_signals.json. */
+enum class EarlySignalStatus(val wireValue: String) {
+    ACTIVE("active"),
+    EXPIRED_DISPLAY("expired_display"),
+    EXPIRED_UNCONFIRMED("expired_unconfirmed"),
+    CONFIRMED_OFFICIAL("confirmed_official"),
+    CLEARED_BY_SOURCE("cleared_by_source"),
+    ;
+
+    companion object {
+        fun fromWire(raw: String): EarlySignalStatus? =
+            entries.firstOrNull { it.wireValue == raw.trim().lowercase(Locale.ROOT) }
+    }
+}
+
+/**
+ * Один ранний сигнал. Не смешивается с боевыми [DangerEvent]/[DangerRecord]:
+ * собственный id, собственный жизненный цикл, отдельная лента и отдельный звук.
+ */
+data class EarlySignal(
+    val id: String,
+    val regionCode: String,
+    val type: EarlySignalType,
+    val place: String?,
+    val sourceIds: List<String>,
+    val confirmations: Int,
+    val confidence: EarlySignalConfidence,
+    val firstAt: Long,
+    val lastAt: Long,
+    val displayUntil: Long,
+    val linkUntil: Long,
+    val status: EarlySignalStatus,
+    val confirmedBy: String? = null,
+    val confirmedAt: Long? = null,
+    val delayMinutes: Double? = null,
+    val clearedAt: Long? = null,
+) {
+    val regionName: String
+        get() = RegionCatalog.findForFeed(regionCode)?.name ?: regionCode
+
+    val confident: Boolean
+        get() = confidence == EarlySignalConfidence.CONFIDENT || confirmations >= 2
+
+    val visibleOnMap: Boolean
+        get() = status == EarlySignalStatus.ACTIVE
+}
+
+/** Публичный источник раннего слоя из early_sources.json. */
+data class EarlySource(
+    val id: String,
+    val label: String,
+    val enabled: Boolean,
+    val isOfficial: Boolean,
+    val note: String? = null,
+)
+
+/** Метрики раннего слоя за окно 24/48 ч, посчитанные по опубликованному r_signals.json. */
+data class EarlySignalStats(
+    val hours: Int,
+    val total: Int,
+    val confirmedOfficial: Int,
+    val expiredUnconfirmed: Int,
+    val expiredDisplay: Int,
+    val active: Int,
+    val clearedBySource: Int,
+    val confident: Int,
+    val weak: Int,
+) {
+    val shareConfirmed: Double get() = if (total == 0) 0.0 else confirmedOfficial.toDouble() / total
+    val shareExpiredUnconfirmed: Double get() = if (total == 0) 0.0 else expiredUnconfirmed.toDouble() / total
+}
+
+/** Метрики раннего слоя за окно 24/48 ч по текущему опубликованному набору r_signals. */
+fun earlySignalStats(signals: List<EarlySignal>, hours: Int, now: Long): EarlySignalStats {
+    val from = now - hours * 3_600_000L
+    val rows = signals.filter { it.firstAt in from..(now + 60_000L) }
+    fun count(status: EarlySignalStatus) = rows.count { it.status == status }
+    return EarlySignalStats(
+        hours = hours,
+        total = rows.size,
+        confirmedOfficial = count(EarlySignalStatus.CONFIRMED_OFFICIAL),
+        expiredUnconfirmed = count(EarlySignalStatus.EXPIRED_UNCONFIRMED),
+        expiredDisplay = count(EarlySignalStatus.EXPIRED_DISPLAY),
+        active = count(EarlySignalStatus.ACTIVE),
+        clearedBySource = count(EarlySignalStatus.CLEARED_BY_SOURCE),
+        confident = rows.count { it.confidence == EarlySignalConfidence.CONFIDENT || it.confirmations >= 2 },
+        weak = rows.count { it.confidence != EarlySignalConfidence.CONFIDENT && it.confirmations < 2 },
+    )
+}
+
+/**
+ * Абсолютный момент официального activated_at (ISO с offset, ISO без offset = UTC+3,
+ * устаревшее HH:MM = Москва). Некорректное/отсутствующее значение — null.
+ */
+fun officialEventInstant(event: DangerEvent, now: Long): Long? {
+    val raw = event.activatedAt?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+    try {
+        return OffsetDateTime.parse(raw).toInstant().toEpochMilli()
+    } catch (_: Exception) {
+        // try next
+    }
+    try {
+        return Instant.parse(raw).toEpochMilli()
+    } catch (_: Exception) {
+        // try HH:MM
+    }
+    val match = Regex("""^(\d{1,2}):(\d{2})$""").matchEntire(raw) ?: return null
+    val hour = match.groupValues[1].toIntOrNull() ?: return null
+    val minute = match.groupValues[2].toIntOrNull() ?: return null
+    if (hour !in 0..23 || minute !in 0..59) return null
+    val offset = ZoneOffset.ofHours(3)
+    val nowInstant = Instant.ofEpochMilli(now)
+    val nowMoscow = nowInstant.atOffset(offset)
+    var time = nowMoscow.toLocalDate().atTime(hour, minute).atOffset(offset)
+    if (time.toInstant() > nowInstant) time = time.minusDays(1)
+    return time.toInstant().toEpochMilli()
+}
+
+/**
+ * Для боевого ALERT: через сколько минут после самого раннего подтверждённого раннего
+ * сигнала того же региона/типа пришло официальное событие (в окне 3 ч). null — связки нет.
+ */
+fun earlyOfficialLinkDelay(event: DangerEvent, signals: List<EarlySignal>, now: Long): Int? {
+    if (event.kind != EventKind.ALERT) return null
+    val instant = officialEventInstant(event, now) ?: return null
+    val earliest = signals.asSequence()
+        .filter {
+            it.status == EarlySignalStatus.CONFIRMED_OFFICIAL &&
+                it.regionCode == event.regionCode &&
+                it.type.wireValue == event.dangerType.wireValue &&
+                instant in it.firstAt..it.linkUntil
+        }
+        .minByOrNull { it.firstAt } ?: return null
+    return maxOf(0, ((instant - earliest.firstAt) / 60_000.0).roundToInt())
+}

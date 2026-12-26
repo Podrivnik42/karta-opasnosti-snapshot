@@ -31,6 +31,8 @@ class RemoteDangerDataSource(
     private val clock: () -> Long = System::currentTimeMillis,
     private val fetchBody: suspend (String) -> String = ::fetchFeedBody,
     private val onPoll: (String) -> Unit = {},
+    private val earlyEnabled: () -> Boolean = { false },
+    private val onEarly: (EarlyUpdate) -> Unit = {},
 ) : RefreshableDangerDataSource {
 
     override val mode: DataSourceMode = DataSourceMode.REMOTE
@@ -45,6 +47,7 @@ class RemoteDangerDataSource(
             val startedAt = clock()
             val url = urlProvider().trim()
             emit(loadUpdate(url))
+            loadEarlyUpdate(url)
             val elapsed = (clock() - startedAt).coerceAtLeast(0L)
             delay((pollIntervalMillis - elapsed).coerceAtLeast(0L))
         }
@@ -53,7 +56,30 @@ class RemoteDangerDataSource(
     /** Немедленный запрос вне таймера опроса; URL получает ?v=<timestamp> (или &v=). */
     override suspend fun refreshNow(): DangerUpdate {
         val url = urlProvider().trim()
-        return loadUpdate(withCacheBuster(url, clock()))
+        val update = loadUpdate(withCacheBuster(url, clock()))
+        loadEarlyUpdate(url)
+        return update
+    }
+
+    /** Слой 2 читается отдельным запросом после боевого снапшота и не влияет на его задержку. */
+    private suspend fun loadEarlyUpdate(snapshotUrl: String) {
+        if (!earlyEnabled()) return
+        val earlyUrl = siblingUrl(snapshotUrl, "r_signals.json")
+        if (earlyUrl == null) {
+            onEarly(EarlyUpdate.Failure("Не удалось вычислить URL r_signals.json", clock()))
+            return
+        }
+        try {
+            val body = fetchBody(withCacheBuster(earlyUrl, clock()))
+            val at = clock()
+            onEarly(EarlyUpdate.Snapshot(EarlySignalParser.parse(body, at), at))
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: EarlySignalFormatException) {
+            onEarly(EarlyUpdate.Failure("Некорректный r_signals.json: ${error.message}", clock()))
+        } catch (error: Throwable) {
+            onEarly(EarlyUpdate.Failure(describeFailure(error), clock()))
+        }
     }
 
     private suspend fun loadUpdate(url: String): DangerUpdate {
@@ -115,7 +141,7 @@ fun validateRemoteUrl(raw: String): String? {
 
 private class RemoteRequestException(message: String, cause: Throwable? = null) : IOException(message, cause)
 
-private fun describeFailure(error: Throwable): String = when (error) {
+internal fun describeFailure(error: Throwable): String = when (error) {
     is RemoteRequestException -> error.message ?: "Не удалось загрузить ленту"
     is SocketTimeoutException -> "Сервер не ответил вовремя. Проверьте URL и подключение к сети."
     is UnknownHostException -> "Не удалось найти сервер. Проверьте URL и подключение к сети."
@@ -131,7 +157,7 @@ private const val MAX_RESPONSE_CHARS = 2_000_000
 private const val USER_AGENT = "KartaOpasnosti/1.0 (Android)"
 
 /** HTTP GET без сторонних библиотек: используется только стандартный HttpURLConnection. */
-private suspend fun fetchFeedBody(rawUrl: String): String = withContext(Dispatchers.IO) {
+internal suspend fun fetchFeedBody(rawUrl: String): String = withContext(Dispatchers.IO) {
     val validation = validateRemoteUrl(rawUrl)
     if (validation != null) throw RemoteRequestException(validation)
 

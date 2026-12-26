@@ -10,6 +10,10 @@ data class AppSettings(
     val autoZoomEnabled: Boolean = true,
     /** «Мой регион»: SharedPreferences my_region_code; null — не выбран. */
     val myRegionCode: String? = null,
+    /** Слой 2 «Ранний сигнал»: по умолчанию только официальный слой. */
+    val earlySignalsEnabled: Boolean = false,
+    /** Поднастройка «Звук ранних сигналов»: по умолчанию включена. */
+    val earlySoundEnabled: Boolean = true,
 ) {
     /** Интервал опроса, приведённый к допустимому диапазону. */
     val normalizedPollIntervalSeconds: Int
@@ -60,4 +64,8 @@ interface SettingsRepository {
     fun setAutoZoomEnabled(enabled: Boolean)
 
     fun setMyRegionCode(code: String?)
+
+    fun setEarlySignalsEnabled(enabled: Boolean)
+
+    fun setEarlySoundEnabled(enabled: Boolean)
 }

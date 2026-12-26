@@ -17,6 +17,8 @@ class AppSettingsTest {
             defaults.remoteUrl,
         )
         assertEquals(AppSettings.DEFAULT_REMOTE_URL, defaults.remoteUrl)
+        assertEquals(false, defaults.earlySignalsEnabled)
+        assertEquals(true, defaults.earlySoundEnabled)
     }
 
     @Test
@@ -34,6 +36,7 @@ class AppSettingsTest {
         val otherUrl = base.copy(remoteUrl = "https://example.org/other.json")
 
         assertEquals(base.connectionKey, same.connectionKey)
+        assertEquals(base.connectionKey, base.copy(earlySignalsEnabled = true, earlySoundEnabled = false).connectionKey)
         assertNotEquals(base.connectionKey, otherPoll.connectionKey)
         assertNotEquals(base.connectionKey, otherUrl.connectionKey)
         assertNotEquals(base.connectionKey, base.copy(sourceMode = DataSourceMode.DEMO).connectionKey)

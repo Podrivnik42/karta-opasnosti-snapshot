@@ -32,12 +32,16 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
 import ru.kartaopasnosti.data.history.SharedPreferencesEventHistoryStore
+import ru.kartaopasnosti.data.early.EarlySignalMonitor
+import ru.kartaopasnosti.data.early.EarlySignalState
 import ru.kartaopasnosti.data.model.ConnectionStatus
 import ru.kartaopasnosti.data.model.DangerEvent
 import ru.kartaopasnosti.data.model.DangerMonitorState
 import ru.kartaopasnosti.data.model.DangerRecord
 import ru.kartaopasnosti.data.model.DangerUpdate
 import ru.kartaopasnosti.data.model.DataSourceMode
+import ru.kartaopasnosti.data.model.EarlySignal
+import ru.kartaopasnosti.data.model.EarlySource
 import ru.kartaopasnosti.data.model.RegionCatalog
 import ru.kartaopasnosti.data.monitor.DangerMonitorReducer
 import ru.kartaopasnosti.data.settings.AppSettings
@@ -48,12 +52,16 @@ import ru.kartaopasnosti.data.settings.UserPreferencesRepository
 import ru.kartaopasnosti.data.source.DangerDataSource
 import ru.kartaopasnosti.data.source.DemoDangerDataSource
 import ru.kartaopasnosti.data.source.DemoAlternationPreferences
+import ru.kartaopasnosti.data.source.EarlySignalParser
+import ru.kartaopasnosti.data.source.EarlyUpdate
 import ru.kartaopasnosti.data.source.RemoteDangerDataSource
+import ru.kartaopasnosti.data.source.fetchEarlySources
 import ru.kartaopasnosti.data.support.SupportConfig
 import ru.kartaopasnosti.data.support.SupportConfigLoader
 import ru.kartaopasnosti.ui.alerts.AlertEffects
 import ru.kartaopasnosti.ui.alerts.AndroidTextToSpeechAnnouncer
 import ru.kartaopasnosti.ui.alerts.BellBlinkController
+import ru.kartaopasnosti.ui.alerts.EarlySignalEffects
 import ru.kartaopasnosti.ui.alerts.EventSpeechAnnouncer
 import ru.kartaopasnosti.ui.alerts.ThreatBannerController
 import ru.kartaopasnosti.ui.alerts.ToneAlertNotifier
@@ -108,6 +116,12 @@ class MonitoringEngine private constructor(context: Context) {
     private val notifier = ToneAlertNotifier(appContext)
     private val eventLog: FileEventLog = FileEventLog.create(appContext)
     val logStatus: StateFlow<EventLogStatus> = eventLog.logStatus
+    private val earlyMonitor = EarlySignalMonitor()
+    val earlyState: StateFlow<EarlySignalState> = earlyMonitor.state
+    private val _earlySources = MutableStateFlow<List<EarlySource>>(emptyList())
+    val earlySources: StateFlow<List<EarlySource>> = _earlySources.asStateFlow()
+    private val earlyEffects = EarlySignalEffects(appContext, eventLog)
+    private var earlySourcesJob: Job? = null
     private val statisticsJournal = StatisticsJournal(appContext)
     private val speechAnnouncer: EventSpeechAnnouncer = AndroidTextToSpeechAnnouncer(appContext, eventLog)
     private val cityDirectory = runCatching { CityHotPointsLoader.load(appContext.assets) }.getOrNull()
@@ -153,6 +167,11 @@ class MonitoringEngine private constructor(context: Context) {
         userPreferences = _userPreferences.asStateFlow()
 
         val storedEvents = historyStore.load()
+        runCatching {
+            appContext.assets.open("early_sources.json").bufferedReader(Charsets.UTF_8).use { it.readText() }
+        }.mapCatching { EarlySignalParser.parseSources(it) }
+            .onSuccess { list -> if (list.isNotEmpty()) _earlySources.value = list }
+            .onFailure { eventLog.log("R-SIGNAL", "bundled_sources_error ${it.message}") }
         val initialLastEventId = storedEvents.maxOfOrNull { it.id } ?: 0L
         val initialMonitorState = DangerMonitorState(
             events = storedEvents,
@@ -181,6 +200,7 @@ class MonitoringEngine private constructor(context: Context) {
         monitorState = merge(pollingUpdates, manualUpdates)
             .onEach { update ->
                 when (update) {
+                    DangerUpdate.Reset -> earlyMonitor.reset()
                     is DangerUpdate.Snapshot -> {
                         lastSuccessfulSignature = snapshotSignature(update.records)
                         _diagnostics.value = _diagnostics.value.copy(lastSuccessAt = update.receivedAt)
@@ -243,6 +263,30 @@ class MonitoringEngine private constructor(context: Context) {
                 .distinctUntilChanged()
                 .collect { events -> historyStore.save(events) }
         }
+        scope.launch {
+            settingsRepository.settings.map { it.earlySignalsEnabled }.distinctUntilChanged()
+                .collect { enabled -> if (!enabled) earlyMonitor.reset() }
+        }
+        scope.launch {
+            while (true) {
+                delay(1_000L)
+                val changes = earlyMonitor.tick(System.currentTimeMillis())
+                changes.forEach { change ->
+                    eventLog.log("R-SIGNAL", "status id=${change.id} ${change.from.wireValue}->${change.to.wireValue}")
+                }
+            }
+        }
+        scope.launch {
+            monitorState.map { it.events }.distinctUntilChanged().collect { events ->
+                val linked = earlyMonitor.reconcileOfficial(events, System.currentTimeMillis())
+                if (linked.isNotEmpty()) {
+                    eventLog.log("R-SIGNAL", "official_link count=${linked.size} delay=${linked.mapNotNull { it.delayMinutes }}")
+                }
+            }
+        }
+        scope.launch {
+            bannerEvent.collect { event -> if (event != null) earlyEffects.yieldToBattle() }
+        }
 
         // config.json загружается при старте приложения, а не вшивается в APK.
         refreshSupportConfig()
@@ -257,7 +301,32 @@ class MonitoringEngine private constructor(context: Context) {
             urlProvider = { key.url },
             pollIntervalMillis = key.pollIntervalSeconds * 1_000L,
             onPoll = { message -> eventLog.log("Poll", message) },
+            earlyEnabled = { settingsRepository.settings.value.earlySignalsEnabled },
+            onEarly = { update -> handleEarlyUpdate(update) },
         )
+    }
+
+    private fun handleEarlyUpdate(update: EarlyUpdate) {
+        if (!settingsRepository.settings.value.earlySignalsEnabled) return
+        when (update) {
+            is EarlyUpdate.Snapshot -> {
+                val result = earlyMonitor.apply(update.signals, update.receivedAt)
+                eventLog.log(
+                    "R-SIGNAL",
+                    "получен r_signals: ${update.signals.size}; новых=${result.added.size}; новых активных=${result.newlyActive.size}",
+                )
+                result.changes.forEach { change ->
+                    eventLog.log("R-SIGNAL", "status id=${change.id} ${change.from.wireValue}->${change.to.wireValue}")
+                }
+                if (result.newlyActive.isNotEmpty()) {
+                    earlyEffects.onNewActiveSignals(result.newlyActive, settingsRepository.settings.value.earlySoundEnabled)
+                }
+            }
+            is EarlyUpdate.Failure -> {
+                earlyMonitor.onFailure(update.message, update.at)
+                eventLog.log("R-SIGNAL", "ошибка: ${update.message}")
+            }
+        }
     }
 
     fun setSourceMode(mode: DataSourceMode) = settingsRepository.setSourceMode(mode)
@@ -270,6 +339,10 @@ class MonitoringEngine private constructor(context: Context) {
     fun setPollIntervalSeconds(seconds: Int) = settingsRepository.setPollIntervalSeconds(seconds)
 
     fun setAutoZoomEnabled(enabled: Boolean) = settingsRepository.setAutoZoomEnabled(enabled)
+
+    fun setEarlySignalsEnabled(enabled: Boolean) = settingsRepository.setEarlySignalsEnabled(enabled)
+
+    fun setEarlySoundEnabled(enabled: Boolean) = settingsRepository.setEarlySoundEnabled(enabled)
 
     /** Переключает звук и вибрацию; значение сразу доступно движку и сохраняется в DataStore. */
     fun toggleSound() {
@@ -349,6 +422,22 @@ class MonitoringEngine private constructor(context: Context) {
             val snapshotUrl = settingsRepository.settings.value.remoteUrl
             _supportConfig.value = supportConfigLoader.load(snapshotUrl)
         }
+        refreshEarlySources()
+    }
+
+    private fun refreshEarlySources() {
+        earlySourcesJob?.cancel()
+        earlySourcesJob = scope.launch {
+            val snapshotUrl = settingsRepository.settings.value.remoteUrl
+            runCatching { fetchEarlySources(snapshotUrl) }
+                .onSuccess { list ->
+                    if (list.isNotEmpty()) {
+                        _earlySources.value = list
+                        eventLog.log("R-SIGNAL", "sources_config count=${list.size}")
+                    }
+                }
+                .onFailure { eventLog.log("R-SIGNAL", "sources_config_error ${it.message}") }
+        }
     }
 
     /**
@@ -372,6 +461,8 @@ class MonitoringEngine private constructor(context: Context) {
                     urlProvider = { settingsSnapshot.remoteUrl },
                     pollIntervalMillis = settingsSnapshot.normalizedPollIntervalSeconds * 1_000L,
                     onPoll = { message -> eventLog.log("Poll", message) },
+                    earlyEnabled = { settingsRepository.settings.value.earlySignalsEnabled },
+                    onEarly = { update -> handleEarlyUpdate(update) },
                 )
                 val result = withTimeoutOrNull(MANUAL_REFRESH_TIMEOUT_MS) { remote.refreshNow() }
                 when (result) {

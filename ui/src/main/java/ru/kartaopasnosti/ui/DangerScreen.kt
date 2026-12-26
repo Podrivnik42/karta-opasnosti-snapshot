@@ -61,12 +61,18 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import ru.kartaopasnosti.data.model.DataSourceMode
 import ru.kartaopasnosti.data.model.DangerEvent
+import ru.kartaopasnosti.data.model.EarlySignal
+import ru.kartaopasnosti.data.model.EarlySignalStatus
+import ru.kartaopasnosti.data.model.earlyOfficialLinkDelay
+import ru.kartaopasnosti.ui.components.EarlySignalCardDialog
+import ru.kartaopasnosti.ui.components.EarlySignalPanel
 import ru.kartaopasnosti.ui.components.DangerControlColumn
 import ru.kartaopasnosti.ui.components.AlertBannerHost
 import ru.kartaopasnosti.ui.components.MapTopRightControls
 import ru.kartaopasnosti.ui.components.EventFeedPanel
 import ru.kartaopasnosti.ui.components.RefreshStatusPlaque
 import ru.kartaopasnosti.ui.map.DangerMapCanvas
+import ru.kartaopasnosti.ui.map.EarlyMapMarker
 import ru.kartaopasnosti.ui.map.CityHotPoint
 import ru.kartaopasnosti.ui.map.CityHotPoints
 import ru.kartaopasnosti.ui.map.CityHotPointsLoader
@@ -158,6 +164,8 @@ fun DangerRoute(viewModel: DangerViewModel) {
             viewModel.setBackgroundMonitoringEnabled(enabled)
         },
         onTtsEnabledChange = viewModel::setTtsEnabled,
+        onEarlySignalsEnabledChange = viewModel::setEarlySignalsEnabled,
+        onEarlySoundEnabledChange = viewModel::setEarlySoundEnabled,
         onSettingsOpened = viewModel::refreshSupportConfig,
         onRefreshMap = viewModel::refreshMapNow,
         onFeedPanelLog = viewModel::logFeedPanelDiagnostic,
@@ -180,6 +188,8 @@ fun DangerScreen(
     onSelectedRegionChange: (String?) -> Unit,
     onBackgroundMonitoringChange: (Boolean) -> Unit,
     onTtsEnabledChange: (Boolean) -> Unit,
+    onEarlySignalsEnabledChange: (Boolean) -> Unit = {},
+    onEarlySoundEnabledChange: (Boolean) -> Unit = {},
     onSettingsOpened: () -> Unit,
     onRefreshMap: () -> Unit,
     onFeedPanelLog: (String) -> Unit,
@@ -203,6 +213,7 @@ fun DangerScreen(
     DangerTheme {
     var showSettings by rememberSaveable { mutableStateOf(false) }
     var showStatistics by rememberSaveable { mutableStateOf(false) }
+    var earlyCardSignal by remember { mutableStateOf<EarlySignal?>(null) }
         val openUpdatesRequest = LocalOpenUpdatesRequest.current
         LaunchedEffect(openUpdatesRequest) { if (openUpdatesRequest > 0) showSettings = true }
         var viewportSize by remember { mutableStateOf(IntSize.Zero) }
@@ -268,6 +279,23 @@ fun DangerScreen(
 
         val world = (mapState as? MapLoadState.Ready)?.world
         val cityDirectory = (mapState as? MapLoadState.Ready)?.cities
+        val earlyActive = remember(state.earlySignals, state.settings.earlySignalsEnabled) {
+            if (!state.settings.earlySignalsEnabled) emptyList()
+            else state.earlySignals.filter { it.status == EarlySignalStatus.ACTIVE }
+        }
+        val earlyMarkers: List<EarlyMapMarker> = remember(earlyActive, cityDirectory) {
+            if (cityDirectory == null) emptyList()
+            else earlyActive.mapNotNull { signal ->
+                val city = cityDirectory.find(signal.place) ?: return@mapNotNull null
+                EarlyMapMarker(signal = signal, lat = city.lat, lon = city.lon)
+            }
+        }
+        val earlyLinkMinutes = remember(state.events, state.earlySignals) {
+            val now = System.currentTimeMillis()
+            state.events.associate { event ->
+                event.id to earlyOfficialLinkDelay(event, state.earlySignals, now)
+            }
+        }
         val activeCityMarkers: List<CityHotPoint> = remember(state.active, cityDirectory) {
             if (cityDirectory == null) {
                 emptyList()
@@ -377,6 +405,8 @@ fun DangerScreen(
                     cityMarkers = activeCityMarkers,
                     onUserGesture = onUserCameraAction,
                     modifier = Modifier.fillMaxSize(),
+                    earlyMarkers = earlyMarkers,
+                    onEarlyMarkerClick = { signal -> earlyCardSignal = signal },
                 )
             } else {
                 Box(Modifier.fillMaxSize())
@@ -426,6 +456,13 @@ fun DangerScreen(
             // Слой 3: лента внизу во всю ширину. Плашка теперь живёт в постоянной зоне
             // под левым блоком чипов (DangerControlColumn), а не над лентой.
             Column(modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
+                EarlySignalPanel(
+                    signals = earlyActive,
+                    enabled = state.settings.earlySignalsEnabled,
+                    onSignalClick = { signal -> earlyCardSignal = signal },
+                    compact = screenProfile.compact,
+                    modifier = Modifier.fillMaxWidth(),
+                )
                 EventFeedPanel(
                     events = state.events,
                     bellBlinking = state.bellBlinking,
@@ -448,6 +485,7 @@ fun DangerScreen(
                     modifier = Modifier.fillMaxWidth(),
                     compact = screenProfile.compact,
                     onFeedTopChanged = { top -> if (top != feedTopPx) feedTopPx = top },
+                    earlyLinkMinutesForEvent = { event -> earlyLinkMinutes[event.id] },
                 )
             }
         }
@@ -463,6 +501,8 @@ fun DangerScreen(
                 onSelectedRegionChange = onSelectedRegionChange,
                 onBackgroundMonitoringChange = onBackgroundMonitoringChange,
                 onTtsEnabledChange = onTtsEnabledChange,
+                onEarlySignalsEnabledChange = onEarlySignalsEnabledChange,
+                onEarlySoundEnabledChange = onEarlySoundEnabledChange,
                 onOpenStatistics = {
                     showSettings = false
                     showStatistics = true
@@ -471,6 +511,7 @@ fun DangerScreen(
         }
         if (showStatistics) {
             StatisticsScreen(
+                earlySignals = state.earlySignals,
                 onBack = { showStatistics = false },
                 onShowRegionOnMap = { code ->
                     val targetModel = camera.model
@@ -483,6 +524,9 @@ fun DangerScreen(
                     showStatistics = false
                 },
             )
+        }
+        earlyCardSignal?.let { signal ->
+            EarlySignalCardDialog(signal = signal, onDismiss = { earlyCardSignal = null })
         }
     }
 }

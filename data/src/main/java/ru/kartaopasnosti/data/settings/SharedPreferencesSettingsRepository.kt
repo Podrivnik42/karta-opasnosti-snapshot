@@ -30,6 +30,10 @@ class SharedPreferencesSettingsRepository(context: Context) : SettingsRepository
 
     override fun setMyRegionCode(code: String?) = update { it.copy(myRegionCode = code) }
 
+    override fun setEarlySignalsEnabled(enabled: Boolean) = update { it.copy(earlySignalsEnabled = enabled) }
+
+    override fun setEarlySoundEnabled(enabled: Boolean) = update { it.copy(earlySoundEnabled = enabled) }
+
     private fun update(transform: (AppSettings) -> AppSettings) {
         synchronized(lock) {
             val next = transform(_settings.value)
@@ -41,6 +45,8 @@ class SharedPreferencesSettingsRepository(context: Context) : SettingsRepository
                 .putInt(KEY_POLL, next.normalizedPollIntervalSeconds)
                 .putBoolean(KEY_AUTOZOOM, next.autoZoomEnabled)
                 .putString(KEY_MY_REGION, next.myRegionCode)
+                .putBoolean(KEY_EARLY_ENABLED, next.earlySignalsEnabled)
+                .putBoolean(KEY_EARLY_SOUND, next.earlySoundEnabled)
                 .apply()
         }
     }
@@ -53,12 +59,16 @@ class SharedPreferencesSettingsRepository(context: Context) : SettingsRepository
             .coerceIn(AppSettings.MIN_POLL_SECONDS, AppSettings.MAX_POLL_SECONDS)
         val autoZoom = prefs.getBoolean(KEY_AUTOZOOM, true)
         val myRegion = prefs.getString(KEY_MY_REGION, null)?.takeIf { it.isNotBlank() }
+        val earlyEnabled = prefs.getBoolean(KEY_EARLY_ENABLED, false)
+        val earlySound = prefs.getBoolean(KEY_EARLY_SOUND, true)
         return AppSettings(
             sourceMode = mode,
             remoteUrl = url,
             pollIntervalSeconds = poll,
             autoZoomEnabled = autoZoom,
             myRegionCode = myRegion,
+            earlySignalsEnabled = earlyEnabled,
+            earlySoundEnabled = earlySound,
         )
     }
 
@@ -69,5 +79,7 @@ class SharedPreferencesSettingsRepository(context: Context) : SettingsRepository
         const val KEY_POLL = "poll_seconds"
         const val KEY_AUTOZOOM = "auto_zoom"
         const val KEY_MY_REGION = "my_region_code"
+        const val KEY_EARLY_ENABLED = "early_signals_enabled"
+        const val KEY_EARLY_SOUND = "early_sound_enabled"
     }
 }

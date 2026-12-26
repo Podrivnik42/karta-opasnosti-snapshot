@@ -20,6 +20,8 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import ru.kartaopasnosti.data.model.DangerType
+import ru.kartaopasnosti.data.model.EarlySignal
+import ru.kartaopasnosti.data.model.earlySignalStats
 import ru.kartaopasnosti.ui.theme.DangerColors
 import ru.kartaopasnosti.ui.monitoring.formatLocalTime
 
@@ -29,6 +31,7 @@ private enum class StatisticsLevel { OVERVIEW, TYPES, REGIONS, REGION }
 fun StatisticsScreen(
     onBack: () -> Unit,
     onShowRegionOnMap: (String) -> Unit,
+    earlySignals: List<EarlySignal> = emptyList(),
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val now = remember { System.currentTimeMillis() }
@@ -80,6 +83,14 @@ fun StatisticsScreen(
                 Info("Пиковый час: ${overview.peakHour?.let { "%02d:00–%02d:59".format(it, it) + " " + formatLocalTime(now, pattern = "z") } ?: "—"}")
                 Info("Территорий-участников: ${overview.territories}")
                 Info("Отработано конвейером ${overview.processed} из ${overview.accepted} — за текущую сессию")
+                val early24 = remember(earlySignals, now) { earlySignalStats(earlySignals, 24, now) }
+                val early48 = remember(earlySignals, now) { earlySignalStats(earlySignals, 48, now) }
+                fun pct(share: Double): String = String.format(java.util.Locale.ROOT, "%.1f", share * 100.0).replace('.', ',') + "%"
+                Spacer(Modifier.height(10.dp))
+                Info("РАННИЙ СЛОЙ · КАЧЕСТВО ПУЛА")
+                Info("24 ч: сигналов ${early24.total}; подтверждено офиц. ${early24.confirmedOfficial} (${pct(early24.shareConfirmed)}); истекло без подтв. ${early24.expiredUnconfirmed} (${pct(early24.shareExpiredUnconfirmed)})")
+                Info("48 ч: сигналов ${early48.total}; подтверждено офиц. ${early48.confirmedOfficial} (${pct(early48.shareConfirmed)}); истекло без подтв. ${early48.expiredUnconfirmed} (${pct(early48.shareExpiredUnconfirmed)})")
+                Info("Ещё в наблюдении: ${early24.active + early24.expiredDisplay}; уверенных: ${early24.confident}; снято отбоем: ${early24.clearedBySource}")
                 Spacer(Modifier.height(12.dp))
                 MenuRow("Опасности: БПЛА ${overview.byType[DangerType.DRONE]}, ракетная ${overview.byType[DangerType.MISSILE]}, воздушная ${overview.byType[DangerType.AIR]}") {
                     selectedType = null; level = StatisticsLevel.TYPES

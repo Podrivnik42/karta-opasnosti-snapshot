@@ -17,6 +17,8 @@ import ru.kartaopasnosti.data.model.ActiveDanger
 import ru.kartaopasnosti.data.model.ConnectionStatus
 import ru.kartaopasnosti.data.model.DangerEvent
 import ru.kartaopasnosti.data.model.DataSourceMode
+import ru.kartaopasnosti.data.model.EarlySignal
+import ru.kartaopasnosti.data.model.EarlySource
 import ru.kartaopasnosti.data.settings.AppSettings
 import ru.kartaopasnosti.data.settings.UserPreferences
 import ru.kartaopasnosti.data.support.SupportConfig
@@ -52,6 +54,10 @@ data class DangerScreenState(
     val mapRefreshing: Boolean = false,
     val mapRefreshMessage: String? = null,
     val mapRefreshMessageId: Long = 0L,
+    val earlySignals: List<EarlySignal> = emptyList(),
+    val earlySources: List<EarlySource> = emptyList(),
+    val earlyLastSuccessAt: Long? = null,
+    val earlyError: String? = null,
 )
 
 private data class AlertOverlayState(
@@ -65,6 +71,10 @@ private data class ExtraOverlayState(
     val refresh: MapRefreshState = MapRefreshState(),
     val diagnostics: MonitoringDiagnostics = MonitoringDiagnostics(),
     val logStatus: EventLogStatus = EventLogStatus.Idle,
+    val earlySignals: List<EarlySignal> = emptyList(),
+    val earlySources: List<EarlySource> = emptyList(),
+    val earlyLastSuccessAt: Long? = null,
+    val earlyError: String? = null,
 )
 
 /**
@@ -108,17 +118,26 @@ class DangerViewModel(private val engine: MonitoringEngine) : ViewModel() {
                 bannerEvent = bannerEvent,
             )
         }
+        val earlyUi = combine(
+            engine.earlyState,
+            engine.earlySources,
+        ) { earlyState, earlySources -> earlyState to earlySources }
         val extraOverlays = combine(
             engine.supportConfig,
             engine.refreshState,
             engine.diagnostics,
             engine.logStatus,
-        ) { supportConfig, refresh, diagnostics, logStatus ->
+            earlyUi,
+        ) { supportConfig, refresh, diagnostics, logStatus, early ->
             ExtraOverlayState(
                 supportConfig = supportConfig,
                 refresh = refresh,
                 diagnostics = diagnostics,
                 logStatus = logStatus,
+                earlySignals = early.first.signals,
+                earlySources = early.second,
+                earlyLastSuccessAt = early.first.lastSuccessAt,
+                earlyError = early.first.lastError,
             )
         }
 
@@ -150,6 +169,10 @@ class DangerViewModel(private val engine: MonitoringEngine) : ViewModel() {
                 mapRefreshing = extras.refresh.refreshing,
                 mapRefreshMessage = extras.refresh.message,
                 mapRefreshMessageId = extras.refresh.messageId,
+                earlySignals = extras.earlySignals,
+                earlySources = extras.earlySources,
+                earlyLastSuccessAt = extras.earlyLastSuccessAt,
+                earlyError = extras.earlyError,
             )
         }.stateIn(
             scope = viewModelScope,
@@ -165,6 +188,10 @@ class DangerViewModel(private val engine: MonitoringEngine) : ViewModel() {
                 monitoring = engine.diagnostics.value,
                 logStatus = engine.logStatus.value,
                 supportConfig = engine.supportConfig.value,
+                earlySignals = engine.earlyState.value.signals,
+                earlySources = engine.earlySources.value,
+                earlyLastSuccessAt = engine.earlyState.value.lastSuccessAt,
+                earlyError = engine.earlyState.value.lastError,
             ),
         )
     }
@@ -190,6 +217,10 @@ class DangerViewModel(private val engine: MonitoringEngine) : ViewModel() {
         engine.setBackgroundMonitoringEnabled(enabled)
 
     fun setTtsEnabled(enabled: Boolean) = engine.setTtsEnabled(enabled)
+
+    fun setEarlySignalsEnabled(enabled: Boolean) = engine.setEarlySignalsEnabled(enabled)
+
+    fun setEarlySoundEnabled(enabled: Boolean) = engine.setEarlySoundEnabled(enabled)
 
     /** Записывает причину исключения ContextCompat.startForegroundService в диагностику. */
     fun reportServiceStartFailure(error: Throwable) = engine.reportServiceFailure(error)
