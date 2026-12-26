@@ -17,7 +17,7 @@ TTL_DISPLAY = timedelta(minutes=15)
 CLUSTER_WINDOW = timedelta(minutes=15)
 LINK_WINDOW = timedelta(hours=3)
 MAX_POSTS_PER_CHANNEL = 200
-TYPE_PRIORITY = [("missile", r"ракет"), ("aviation", r"авиац|самол[её]т"), ("drone", r"бпла|беспилот|дрон|летит ударн"), ("fpv", r"фпв|fpv"), ("recon", r"разведк")]
+TYPE_PRIORITY = [("missile", r"ракет"), ("aviation", r"авиац|самол[её]т"), ("fpv", r"фпв|fpv"), ("drone", r"бпла|беспилот|дрон|летит ударн"), ("recon", r"разведк")]
 TYPE_LABEL = {"drone": "БПЛА", "fpv": "ФПВ", "missile": "ракетная опасность", "aviation": "авиационная опасность", "recon": "разведка"}
 
 def load_config(root: Path):
