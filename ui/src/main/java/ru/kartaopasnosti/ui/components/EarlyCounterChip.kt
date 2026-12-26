@@ -3,12 +3,9 @@ package ru.kartaopasnosti.ui.components
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.sp
-
-private val EARLY_COUNTER_GOLD = Color(0xFFFFD23F)
 
 /**
  * Компактный индикатор раннего слоя в зоне карты: отдельный чип между
@@ -23,16 +20,17 @@ fun EarlyCounterChip(
     modifier: Modifier = Modifier,
     compact: Boolean = false,
 ) {
+    val accent = earlyWarningVisualStyle().accent
     MapChip(
         modifier = modifier,
         compact = compact,
-        dotColor = EARLY_COUNTER_GOLD,
-        borderColor = EARLY_COUNTER_GOLD.copy(alpha = 0.55f),
+        dotColor = accent,
+        borderColor = accent.copy(alpha = 0.55f),
         contentDescription = "⚡ РАННИХ: $count",
     ) {
         Text(
             text = "⚡ РАННИХ: $count",
-            color = EARLY_COUNTER_GOLD,
+            color = accent,
             fontSize = if (compact) 9.sp else 11.sp,
             lineHeight = if (compact) 12.sp else 14.sp,
             fontWeight = FontWeight.SemiBold,

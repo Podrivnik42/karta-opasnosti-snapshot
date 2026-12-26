@@ -45,7 +45,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ru.kartaopasnosti.data.model.DangerEvent
 import ru.kartaopasnosti.data.model.DangerLevel
-import ru.kartaopasnosti.data.model.DangerType
 import ru.kartaopasnosti.data.model.EarlySignal
 import ru.kartaopasnosti.ui.ALERT_BANNER_ALPHA
 
@@ -138,7 +137,7 @@ private fun EarlyAlertBannerContent(signal: EarlySignal) {
     val caption = earlyAlertBannerCaption(signal)
     // Тот же визуальный стиль, что у боевого Banner предупредительного уровня:
     // золотая палитра отличает ранний слой, геометрия/типографика — общий BannerCard.
-    val style = dangerVisualStyle(DangerType.DRONE, DangerLevel.WARNING)
+    val style = earlyWarningVisualStyle()
     BannerCard(
         title = title,
         caption = caption,

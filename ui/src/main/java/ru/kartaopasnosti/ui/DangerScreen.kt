@@ -61,6 +61,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import ru.kartaopasnosti.data.model.DataSourceMode
 import ru.kartaopasnosti.data.model.DangerEvent
+import ru.kartaopasnosti.data.model.EarlySignalStatus
 import ru.kartaopasnosti.data.model.earlyOfficialLinkDelay
 import ru.kartaopasnosti.data.model.earlyVisibleNotifications
 import ru.kartaopasnosti.ui.components.DangerControlColumn
@@ -303,8 +304,18 @@ fun DangerScreen(
             }
         }
         val bannerCityName = state.bannerEvent?.let(cityNameForEvent)
-        val activeRegionCodes = remember(state.active) {
-            state.active.map { it.regionCode }.distinct()
+        val earlyYellowRegionCodes = remember(earlyNotifications) {
+            earlyNotifications
+                .filter { it.status == EarlySignalStatus.ACTIVE }
+                .map { it.regionCode }
+                .distinct()
+        }
+        val activeRegionCodes = remember(state.active, earlyNotifications) {
+            (state.active.map { it.regionCode } +
+                earlyNotifications
+                    .filter { it.status == EarlySignalStatus.CONFIRMED_OFFICIAL }
+                    .map { it.regionCode })
+                .distinct()
         }
 
         LaunchedEffect(world, cameraLayout) {
@@ -399,6 +410,8 @@ fun DangerScreen(
                     cityMarkers = activeCityMarkers,
                     onUserGesture = onUserCameraAction,
                     modifier = Modifier.fillMaxSize(),
+                    earlyRegionCodes = earlyYellowRegionCodes,
+                    earlyFlightSignals = earlyNotifications,
                 )
             } else {
                 Box(Modifier.fillMaxSize())

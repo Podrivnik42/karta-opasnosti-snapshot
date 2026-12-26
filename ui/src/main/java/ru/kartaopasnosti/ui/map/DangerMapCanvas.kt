@@ -29,6 +29,7 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
@@ -37,6 +38,15 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.util.Locale
 import ru.kartaopasnosti.data.model.EarlySignal
+import ru.kartaopasnosti.ui.components.earlyMotionEventId
+import ru.kartaopasnosti.ui.components.earlyWarningVisualStyle
+import ru.kartaopasnosti.ui.components.earlySignalAccent
+import ru.kartaopasnosti.ui.components.earlySignalBattleDangerType
+import ru.kartaopasnosti.ui.components.feedHorizontalProgress
+import ru.kartaopasnosti.ui.components.feedMotionSpec
+import ru.kartaopasnosti.ui.components.feedSlopeDegrees
+import ru.kartaopasnosti.ui.components.feedTrailPoints
+import ru.kartaopasnosti.ui.components.feedVerticalOffset
 import ru.kartaopasnosti.ui.theme.DangerColors
 
 /**
@@ -73,6 +83,8 @@ fun DangerMapCanvas(
     modifier: Modifier = Modifier,
     earlyMarkers: List<EarlyMapMarker> = emptyList(),
     onEarlyMarkerClick: (EarlySignal) -> Unit = {},
+    earlyRegionCodes: List<String> = emptyList(),
+    earlyFlightSignals: List<EarlySignal> = emptyList(),
 ) {
     val regionPaths = remember(world) {
         world.regions.associate { region -> region.code to buildRegionPath(region) }
@@ -86,6 +98,18 @@ fun DangerMapCanvas(
     }
     val activeShapes = remember(activeHighlightCodes, world) {
         activeHighlightCodes.mapNotNull { world.region(it) }
+    }
+    val earlyHighlightCodes = remember(earlyRegionCodes, world) {
+        activeHighlightRegionCodes(earlyRegionCodes, world.regions.map { it.code })
+    }
+    val earlyPaths = remember(earlyHighlightCodes, regionPaths) {
+        earlyHighlightCodes.mapNotNull { code -> regionPaths[code] }
+    }
+    val earlyWarningStyle = remember { earlyWarningVisualStyle() }
+    val earlyFlightRegions = remember(earlyFlightSignals, world) {
+        earlyFlightSignals.mapNotNull { signal ->
+            world.region(signal.regionCode)?.let { region -> signal to region.bounds }
+        }
     }
     val partLabels = remember(activeShapes) {
         activeShapes.flatMap { region -> polygonPartLabels(region) }
@@ -121,6 +145,16 @@ fun DangerMapCanvas(
             repeatMode = RepeatMode.Restart,
         ),
         label = "Пульс городских маркеров",
+    )
+    val flightClock = rememberInfiniteTransition(label = "Полёт ранних сигналов на карте")
+    val flightElapsed by flightClock.animateFloat(
+        initialValue = 0f,
+        targetValue = 60_000f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 60_000, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart,
+        ),
+        label = "Время полёта ранних",
     )
     val currentOnUserGesture by rememberUpdatedState(onUserGesture)
     val currentOnEarlyMarkerClick by rememberUpdatedState(onEarlyMarkerClick)
@@ -202,6 +236,98 @@ fun DangerMapCanvas(
                         cap = StrokeCap.Round,
                     ),
                 )
+            }
+
+            // Ранние неподтверждённые регионы — жёлтое мигание WARNING-палитры.
+            // Рисуются раньше боевого красного слоя: при совпадении региона бой поверх.
+            if (earlyPaths.isNotEmpty()) {
+                val pulse = pulseState.value
+                val fillAlpha = 0.12f + 0.52f * pulse
+                val glowAlpha = (1f - pulse) * 0.28f
+                val glowWidth = (7f + (1f - pulse) * 7f).dp.toPx() / scale
+                val borderWidth = (1.1f + pulse * 0.7f).dp.toPx() / scale
+                earlyPaths.forEach { path ->
+                    drawPath(
+                        path = path,
+                        color = earlyWarningStyle.gradientStart.copy(alpha = glowAlpha),
+                        style = Stroke(width = glowWidth, join = StrokeJoin.Round),
+                    )
+                    drawPath(
+                        path = path,
+                        color = earlyWarningStyle.accent.copy(alpha = fillAlpha),
+                        style = Fill,
+                    )
+                    drawPath(
+                        path = path,
+                        color = earlyWarningStyle.accent.copy(alpha = 0.55f + 0.40f * pulse),
+                        style = Stroke(
+                            width = borderWidth,
+                            join = StrokeJoin.Round,
+                            cap = StrokeCap.Round,
+                        ),
+                    )
+                }
+            }
+
+            // Ранние полёты на карте: та же геометрия/след FeedMotion, что в боевом EventMotionBand,
+            // но цвет берётся по роли (WARNING-жёлтый для неподтверждённых, ATTACK для подтверждённых).
+            // Слой рисуется до боевого красного, поэтому бой при совпадении региона остаётся поверх.
+            if (earlyFlightRegions.isNotEmpty()) {
+                earlyFlightRegions.forEach { (signal, bounds) ->
+                    val accent = earlySignalAccent(signal)
+                    val spec = feedMotionSpec(
+                        earlyMotionEventId(signal.id),
+                        earlySignalBattleDangerType(signal),
+                    )
+                    val progress = feedHorizontalProgress(flightElapsed.toLong(), spec)
+                    val width = bounds.width.toFloat()
+                    val flightHeight = (bounds.height.toFloat() * 0.20f).coerceAtLeast(8f / scale)
+                    val originX = bounds.minX.toFloat()
+                    val originY = bounds.centerY.toFloat()
+                    val trail = feedTrailPoints(progress, spec)
+                    for (i in 0 until trail.lastIndex) {
+                        if (i % 2 == 0) {
+                            val a = trail[i]
+                            val b = trail[i + 1]
+                            drawLine(
+                                color = accent.copy(alpha = (a.alpha + b.alpha) / 2f),
+                                start = Offset(
+                                    originX + a.progress * width,
+                                    originY + feedVerticalOffset(a.progress, flightHeight, spec),
+                                ),
+                                end = Offset(
+                                    originX + b.progress * width,
+                                    originY + feedVerticalOffset(b.progress, flightHeight, spec),
+                                ),
+                                strokeWidth = 1.6.dp.toPx() / scale,
+                                cap = StrokeCap.Round,
+                            )
+                        }
+                    }
+                    val x = originX + progress * width
+                    val y = originY + feedVerticalOffset(progress, flightHeight, spec)
+                    val angle = -feedSlopeDegrees(progress, flightHeight, width, spec)
+                    val s = 1.dp.toPx() / scale
+                    rotate(angle, pivot = Offset(x, y)) {
+                        if (spec.rocket) {
+                            val p = Path().apply {
+                                moveTo(x + 14 * s, y); lineTo(x + 2 * s, y - 4 * s)
+                                lineTo(x - 10 * s, y - 4 * s); lineTo(x - 14 * s, y - 8 * s)
+                                lineTo(x - 11 * s, y); lineTo(x - 14 * s, y + 8 * s)
+                                lineTo(x - 10 * s, y + 4 * s); lineTo(x + 2 * s, y + 4 * s); close()
+                            }
+                            drawPath(p, accent.copy(alpha = 0.92f))
+                        } else {
+                            val p = Path().apply {
+                                moveTo(x + 14 * s, y); lineTo(x - 3 * s, y - 3 * s)
+                                lineTo(x - 12 * s, y - 13 * s); lineTo(x - 8 * s, y - 2 * s)
+                                lineTo(x - 14 * s, y); lineTo(x - 8 * s, y + 2 * s)
+                                lineTo(x - 12 * s, y + 13 * s); lineTo(x - 3 * s, y + 3 * s); close()
+                            }
+                            drawPath(p, accent.copy(alpha = 0.92f))
+                        }
+                    }
+                }
             }
 
             if (activePaths.isNotEmpty()) {

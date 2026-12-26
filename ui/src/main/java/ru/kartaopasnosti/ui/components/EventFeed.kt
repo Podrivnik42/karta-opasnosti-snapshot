@@ -428,17 +428,16 @@ private fun EmptyFeed() {
     }
 }
 
-private val EARLY_FEED_GOLD = Color(0xFFFFD23F)
-
 @Composable
 private fun EarlyNotificationsHeader(count: Int) {
+    val accent = earlyWarningVisualStyle().accent
     Row(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 5.dp, vertical = 5.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
             text = "⚡ РАННИЕ УВЕДОМЛЕНИЯ · 15 МИН",
-            color = EARLY_FEED_GOLD,
+            color = accent,
             fontSize = 9.sp,
             lineHeight = 12.sp,
             fontWeight = FontWeight.ExtraBold,
@@ -447,7 +446,7 @@ private fun EarlyNotificationsHeader(count: Int) {
         )
         Text(
             text = "РАННИХ: $count",
-            color = EARLY_FEED_GOLD,
+            color = accent,
             fontSize = 9.sp,
             lineHeight = 12.sp,
             fontWeight = FontWeight.Bold,
@@ -463,25 +462,53 @@ private fun EarlyNotificationsHeader(count: Int) {
 @Composable
 private fun EarlyNotificationRow(signal: EarlySignal) {
     val confirmed = signal.status == EarlySignalStatus.CONFIRMED_OFFICIAL
+    val accent = earlySignalAccent(signal)
+    val dangerType = earlySignalBattleDangerType(signal)
+    val time = remember(signal.lastAt) {
+        formatLocalTime(signal.lastAt, pattern = "HH:mm:ss z")
+    }
     Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 5.dp, vertical = 7.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 5.dp, vertical = 8.dp),
         verticalAlignment = Alignment.Top,
     ) {
+        Text(
+            text = time,
+            color = DangerColors.TextSecondary,
+            fontFamily = FontFamily.Monospace,
+            fontSize = 10.5.sp,
+            lineHeight = 14.sp,
+            fontWeight = FontWeight.Medium,
+            letterSpacing = (-0.2).sp,
+            modifier = Modifier.width(76.dp).padding(top = 8.dp),
+            maxLines = 1,
+        )
         Box(
             modifier = Modifier
-                .size(26.dp)
-                .clip(RoundedCornerShape(8.dp))
-                .background(EARLY_FEED_GOLD.copy(alpha = 0.12f))
-                .border(1.dp, EARLY_FEED_GOLD.copy(alpha = 0.30f), RoundedCornerShape(8.dp)),
+                .padding(top = 1.dp)
+                .size(32.dp)
+                .clip(CircleShape)
+                .background(accent.copy(alpha = 0.12f))
+                .border(1.dp, accent.copy(alpha = 0.27f), CircleShape)
+                .semantics {
+                    contentDescription = if (confirmed) {
+                        "Ранний сигнал подтверждён официально: ${signal.type.displayTitle}"
+                    } else {
+                        "Ранний сигнал: ${signal.type.displayTitle}"
+                    }
+                },
             contentAlignment = Alignment.Center,
         ) {
-            Text("⚡", color = EARLY_FEED_GOLD, fontSize = 13.sp)
+            DangerTypeIcon(
+                type = dangerType,
+                tint = accent,
+                modifier = Modifier.size(18.dp),
+            )
         }
-        Spacer(Modifier.width(8.dp))
-        Column(Modifier.weight(1f)) {
+        Spacer(Modifier.width(10.dp))
+        Column(Modifier.weight(0.38f)) {
             Text(
                 text = "⚡ РАННИЙ · ${signal.regionName} · ${signal.type.displayTitle}",
-                color = EARLY_FEED_GOLD,
+                color = accent,
                 fontSize = 12.sp,
                 lineHeight = 16.sp,
                 fontWeight = FontWeight.Bold,
@@ -503,30 +530,30 @@ private fun EarlyNotificationRow(signal: EarlySignal) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = if (confirmed) "ПОДТВЕРЖДЕНО ОФИЦИАЛЬНО" else "НЕПОДТВЕРЖДЕНО",
-                    color = if (confirmed) EARLY_FEED_GOLD else DangerColors.TextSecondary,
+                    color = if (confirmed) accent else DangerColors.TextSecondary,
                     fontSize = 9.sp,
                     lineHeight = 12.sp,
                     fontWeight = FontWeight.Bold,
-                )
-                Spacer(Modifier.width(7.dp))
-                Text(
-                    text = formatLocalTime(signal.lastAt, pattern = "HH:mm"),
-                    color = DangerColors.TextMuted,
-                    fontSize = 9.sp,
-                    lineHeight = 12.sp,
                 )
             }
             signal.notificationBadge?.let { badge ->
                 Spacer(Modifier.height(2.dp))
                 Text(
                     text = badge,
-                    color = EARLY_FEED_GOLD,
+                    color = accent,
                     fontSize = 10.sp,
                     lineHeight = 13.sp,
                     fontWeight = FontWeight.Bold,
                 )
             }
         }
+        Spacer(Modifier.width(4.dp))
+        EventMotionBand(
+            eventId = earlyMotionEventId(signal.id),
+            type = dangerType,
+            color = accent,
+            modifier = Modifier.weight(0.62f).height(44.dp),
+        )
     }
 }
 
