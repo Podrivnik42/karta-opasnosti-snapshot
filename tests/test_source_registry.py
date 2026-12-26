@@ -16,10 +16,10 @@ class SourceRegistryTest(unittest.TestCase):
 
     def test_registry_is_valid(self):
         self.assertEqual([], sr.validate_registry(self.data))
-        self.assertEqual(55, len(self.data["sources"]))
-        self.assertEqual(25, sum(s["role"] == "official" for s in self.data["sources"]))
-        self.assertEqual(12, sum(s["role"] == "primary" for s in self.data["sources"]))
-        self.assertEqual(12, sum(s["role"] == "aggregator" for s in self.data["sources"]))
+        self.assertEqual(78, len(self.data["sources"]))
+        self.assertEqual(29, sum(s["role"] == "official" for s in self.data["sources"]))
+        self.assertEqual(29, sum(s["role"] == "primary" for s in self.data["sources"]))
+        self.assertEqual(14, sum(s["role"] == "aggregator" for s in self.data["sources"]))
         self.assertEqual(6, sum(s["role"] == "control" for s in self.data["sources"]))
 
     def test_every_source_has_role_and_trust_score_with_initial_values(self):
@@ -75,7 +75,7 @@ class SourceRegistryTest(unittest.TestCase):
         )
         control_only = {s["id"] for s in self.data["sources"] if s["layers"] == ["control"]}
         self.assertEqual(
-            controls | {"radarrussiia", "radar_plus_bpla", "locatorru"},
+            controls | {"radarrussiia", "radar_plus_bpla", "locatorru", "vrv_radar", "locatorru_max"},
             control_only,
         )
         for sid in control_only:
@@ -84,7 +84,7 @@ class SourceRegistryTest(unittest.TestCase):
             self.assertEqual(21600, s["poll_seconds"])
             self.assertNotIn("battle", s["layers"])
             self.assertNotIn("early", s["layers"])
-        for sid in ("radarrussiia", "radar_plus_bpla", "locatorru"):
+        for sid in ("radarrussiia", "radar_plus_bpla", "locatorru", "vrv_radar", "locatorru_max"):
             self.assertEqual("aggregator", self.by_id[sid]["role"], sid)
 
     def test_nc1_and_nc2_registered_as_control_corroboration_sources(self):
@@ -102,12 +102,65 @@ class SourceRegistryTest(unittest.TestCase):
         self.assertIn("квант 5 мин", nc2["notes"])
         self.assertEqual("https://gdeletit.ru/", nc2["url"])
         self.assertIn("gdeletit.ru", nc2["display_name"])
-        # Верификация волны 3 не начиналась: добавлены только два NC-* control.
+        # Два NC-* control зарегистрированы; остальные новые записи — верифицированные wave3-каналы.
         self.assertEqual(2, len([s for s in self.data["sources"] if s["id"].startswith("nc")]))
-        for wave3_id in ("vrv_radar", "info_bpla_borisovka", "info_bpla_grayvoron",
-                         "CHUrazovo", "p_volokonovka", "info_bpla_yaruga_rakitnoe",
-                         "Info_bpla_Shebekino", "info_bpla_volokonovka"):
-            self.assertNotIn(wave3_id, self.by_id)
+
+    def test_wave3a_verified_primary_and_official_entries(self):
+        lpr_ids = ("lpralarm_crimea", "lpralarm_krasnodar", "lpralarm_rostov",
+                   "lpralarm_belgorod", "lpralarm_kursk", "lpralarm_bryansk",
+                   "lpralarm_orlov", "lpralarm_voronezh", "lpralarm_kherson_zaporozhye",
+                   "lpralarm_lnr_dnr")
+        for sid in lpr_ids:
+            s = self.by_id[sid]
+            self.assertEqual("primary", s["role"], sid)
+            self.assertEqual("community", s["source_type"], sid)
+            self.assertEqual(80, s["trust_score"], sid)
+            self.assertEqual(["early"], s["layers"], sid)
+            self.assertEqual(120, s["poll_seconds"], sid)
+            self.assertFalse(s["enabled"], sid)
+            self.assertTrue(s["url"].startswith("https://max.ru/join/"), sid)
+        self.assertEqual(["RU-KHER", "RU-ZAP"], self.by_id["lpralarm_kherson_zaporozhye"]["regions"])
+        self.assertEqual(["RU-LNR", "RU-DNR"], self.by_id["lpralarm_lnr_dnr"]["regions"])
+        for sid, regions in (("id3328480152_gos", ["RU-VLA"]), ("id2721208619_gos2", ["RU-KHA"]), ("opovspb", ["RU-SPE"])):
+            s = self.by_id[sid]
+            self.assertEqual("official", s["role"], sid)
+            self.assertEqual("official", s["source_type"], sid)
+            self.assertEqual(70, s["trust_score"], sid)
+            self.assertEqual(["battle"], s["layers"], sid)
+            self.assertEqual(60, s["poll_seconds"], sid)
+            self.assertEqual(regions, s["regions"], sid)
+            self.assertFalse(s["enabled"], sid)
+        # Не прошли п.1–2: Харьковский join вернул общую заглавную, Рязань без URL.
+        self.assertNotIn("lpralarm_kharkiv", self.by_id)
+        self.assertNotIn("rschs_31", self.by_id)
+
+    def test_wave3b_verified_entries_and_duplicate_control(self):
+        self.assertEqual("official", self.by_id["id5027285419_gos"]["role"])
+        self.assertEqual(70, self.by_id["id5027285419_gos"]["trust_score"])
+        district = ("info_bpla_borisovka", "info_bpla_grayvoron", "CHUrazovo", "p_volokonovka",
+                    "info_bpla_yaruga_rakitnoe", "Info_bpla_Shebekino", "info_bpla_volokonovka")
+        for sid in district:
+            s = self.by_id[sid]
+            self.assertEqual("primary", s["role"], sid)
+            self.assertEqual("official", s["source_type"], sid)
+            self.assertEqual(70, s["trust_score"], sid)
+            self.assertEqual(["early"], s["layers"], sid)
+            self.assertEqual(["RU-BEL"], s["regions"], sid)
+            self.assertFalse(s["enabled"], sid)
+        for sid in ("vrv_radar", "locatorru_max"):
+            s = self.by_id[sid]
+            self.assertEqual("aggregator", s["role"], sid)
+            self.assertEqual("community", s["source_type"], sid)
+            self.assertEqual(50, s["trust_score"], sid)
+            self.assertEqual(["control"], s["layers"], sid)
+            self.assertEqual(21600, s["poll_seconds"], sid)
+            self.assertFalse(s["enabled"], sid)
+        self.assertEqual("https://max.ru/locatorru", self.by_id["locatorru_max"]["url"])
+        # Дубль-контроль: rschs_31 не создан; существующий mchs31 остаётся единственной записью.
+        self.assertNotIn("rschs_31", self.by_id)
+        self.assertEqual("mchs31", next(s["id"] for s in self.data["sources"] if s["id"] == "mchs31"))
+        # Верифицированные каналы не включены в прод-пул.
+        self.assertFalse(any(self.by_id[sid]["enabled"] for sid in district))
 
     def test_poll_policy_and_layer_invariants(self):
         for s in self.data["sources"]:
