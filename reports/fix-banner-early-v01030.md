@@ -2,7 +2,7 @@
 
 Дата: 27.12.2026. Маркер задачи: **FIX-BANNER-EARLY (БЛОКЕР)**.
 
-**Статус:** код исправлен, локальные unit-тесты пройдены. **Релизная сборка, установка, публикация и push НЕ запускались.** MS-2b не начинался.
+**Статус:** код исправлен, локальные unit-тесты пройдены; **релизная сборка v0.10.30 выполнена, apksigner/zipalign/R8/секретный скан пройдены**. **Установка на устройство не выполнена: adb не видит подключённых устройств/эмуляторов (`no devices/emulators found`).** Публикация в GitHub Release/Pages, push, `02_Релизы` — НЕ запускались. MS-2b не начинался.
 
 ## Что реализовано (п.1–5)
 
@@ -78,14 +78,35 @@
 - Итог: **data 64 теста, ui 187 тестов, bootstrap 5** (bootstrap `:bootstrap:testDebugUnitTest` — BUILD SUCCESSFUL, up-to-date) → **256 тестов, 0 failures, 0 skipped**.
 - Новые тесты покрывают: TTL уведомлений от activated_at (не от lastAt/displayUntil), +03:00 на устройстве в любой TZ, подтверждение/бейдж, planned=10с при древнем и будущем firstAt, FIFO/смену с reason, приоритет боевого Banner, reset/дедуп, геометрию через общий BannerCard и расположение в фиксированной колонке, раздельные счётчики/юрстроку, логирование в RecordingLog и фактический FileEventLog.
 
-## Что осталось до сборки
+## Сборка v0.10.30 — выполнена 27.12.2026
 
-- **Релизная сборка НЕ запускалась** — нет `assembleRelease`, нет нового APK/SHA/размера/подписи; нужно отдельное явное одобрение владельца.
-- После одобрения: `:app:assembleRelease`, проверить `versionCode 60 / versionName 0.10.30`, `apksigner`, `zipalign`, R8/mapping, секретный скан, затем установка APK v0.10.30 на устройство и живая приёмка: ранняя плашка 10с, компактная геометрия, авто-скрытие, FIFO, боевой приоритет, TTL уведомления 15мин, бейдж, записи R-SIGNAL в FileEventLog.
-- Публикация (Release/latest.json/02_Релизы) требует отдельного подтверждения владельца; push не выполнялся. MS-2b не начат.
+- `gradlew.bat :app:assembleRelease --no-daemon --console=plain --offline` → **BUILD SUCCESSFUL in 3m 15s** (log `.tooling/v01030-build-release.log`).
+- APK: `app/build/outputs/apk/release/app-release.apk` = `dist/karta-opasnosti_v0.10.30_2026-12-27.apk`
+- **Размер 2 864 987 Б**; **SHA-256 `6899F7D14058850B72F3D0901BF1AC0186244D11F80023E2BE77D0A294BE585F`**.
+- `aapt dump badging`: package `ru.kartaopasnosti.app`, **versionCode 60**, **versionName 0.10.30** (log `.tooling/v01030-badging.log`).
+- `apksigner verify --verbose --print-certs`: **Verifies**, APK Signature Scheme v2=true, signer CN=Android Debug, сертификат SHA-256 `2474b7a3d594c44446e30020e7afcf5440ba7e8f6db5a776cda63d0250445121`, exit 0 (log `.tooling/v01030-signature.log`). Первый вызов без JAVA_HOME завершился ошибкой окружения; повтор с JDK17 — exit 0.
+- `zipalign -c -v 4`: **Verification succesful**, exit 0 (log `.tooling/v01030-zipalign.log`).
+- R8/mapping: **4300 классов, 4185 переименовано, 115 сохранено**, mapping 32 734 299 Б; `EarlySignalMonitor` и `EarlyBannerController` присутствуют; `EarlyNotificationLog` слит R8, но его методы (`EarlyNotificationLog.sync`) есть в mapping; early-классов/методов в mapping 39 (log `.tooling/v01030-audit.json`).
+- Секретный скан: **APK 0 совпадений**, **tracked source 0** (298 файлов); в DEX найдены строки `banner_show`, `banner_change`, `battle_priority`, `notification_ttl_applied`, `notification_ttl_expired`, `notification_confirmed`, `beep_sent` (log `.tooling/v01030-audit.log`).
 
-**ОЖИДАНИЕ ОДОБРЕНИЯ: сборка и установка APK v0.10.30 → публикация требует подтверждения владельца**
+### Установка на устройство
+
+- `adb devices -l`: список пуст; `adb install -r dist/karta-opasnosti_v0.10.30_2026-12-27.apk` → **exit 1: `no devices/emulators found`** (log `.tooling/v01030-adb-install.log`).
+- APK **не установлен**, живая приёмка не начата. Нужно подключить устройство (USB-отладка) и повторить установку/приёмку.
+
+### Edge-case TTL-подтверждения после истечения
+
+- Отдельного теста ровно на **16-ю минуту** нет. Существующий `EarlySignalMonitorTest.lateOfficialEventLinksSignalAfterDisplayExpiryWithDelayMinutes` покрывает официальное подтверждение **после истечения TTL**: сигнал переведён в `EXPIRED_DISPLAY` на 15-й минуте, официальный `ALERT` пришёл на 20-й минуте, связка сработала (`linked=1`, `delay_minutes=20.0`, `confirmed_official`), `visibleOnMap=false`. Сборка не блокировалась; зафиксировано в ревизии.
+
+### Что осталось
+
+- Подключить устройство и выполнить preapproved `adb install -r` APK v0.10.30; затем живая приёмка (компактная плашка, 10с авто-скрытие, FIFO, боевой приоритет, TTL уведомления 15мин, бейдж, записи R-SIGNAL в FileEventLog).
+- **Публикация v0.10.30 (GitHub Release/latest.json/Pages/02_Релизы) — ЖЁЛТАЯ зона, НЕ выполнялась**; push не выполнялся. MS-2b не начат.
+
+**ОЖИДАНИЕ ОДОБРЕНИЯ: публикация v0.10.30**
 
 ## Токены
 
 DSH `tokenUsage`, снимок seq 4467 (turn=9, steps=657): uncached input **6 515 305** + cache read **287 628 416** + output **670 154** + cache write 0 = **294 813 875** за сессию №2 (накопленно).
+
+Финальный снимок после сборки, seq 4652 (turn=10, steps=685): uncached input **6 595 322** + cache read **304 794 112** + output **687 623** + cache write 0 = **312 077 057** за сессию №2.
