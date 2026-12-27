@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-27T02:13:14.322110+00:00",
+  "generated_at": "2026-12-27T03:04:41.294636+00:00",
   "r_signals": [
     {
       "id": "RU-BEL:missile:1798332172",
@@ -15,10 +15,10 @@
       "last_at": "2026-12-27T00:42:52+00:00",
       "display_until": "2026-12-27T00:57:52+00:00",
       "link_until": "2026-12-27T03:42:52+00:00",
-      "status": "confirmed_official",
-      "confirmed_by": "Радар+ БПЛА (@radar_plus_bpla)",
-      "confirmed_at": "2026-12-27T03:46:28+03:00",
-      "delay_minutes": 3.6
+      "status": "expired_display",
+      "confirmed_by": null,
+      "confirmed_at": null,
+      "delay_minutes": null
     },
     {
       "id": "RU-KUR:missile:1798332133",
@@ -54,10 +54,10 @@
       "last_at": "2026-12-27T00:38:05+00:00",
       "display_until": "2026-12-27T00:53:05+00:00",
       "link_until": "2026-12-27T03:35:51+00:00",
-      "status": "confirmed_official",
-      "confirmed_by": "Радар+ БПЛА (@radar_plus_bpla)",
-      "confirmed_at": "2026-12-27T03:46:28+03:00",
-      "delay_minutes": 10.6
+      "status": "expired_display",
+      "confirmed_by": null,
+      "confirmed_at": null,
+      "delay_minutes": null
     },
     {
       "id": "RU-KUR:drone:1798330657",
@@ -92,7 +92,7 @@
       "last_at": "2026-12-26T23:41:02+00:00",
       "display_until": "2026-12-26T23:56:02+00:00",
       "link_until": "2026-12-27T02:41:02+00:00",
-      "status": "expired_display",
+      "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
       "delay_minutes": null
@@ -111,7 +111,7 @@
       "last_at": "2026-12-26T23:36:54+00:00",
       "display_until": "2026-12-26T23:51:54+00:00",
       "link_until": "2026-12-27T02:36:54+00:00",
-      "status": "expired_display",
+      "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
       "delay_minutes": null
@@ -130,7 +130,7 @@
       "last_at": "2026-12-26T23:24:25+00:00",
       "display_until": "2026-12-26T23:39:25+00:00",
       "link_until": "2026-12-27T02:24:25+00:00",
-      "status": "expired_display",
+      "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
       "delay_minutes": null
@@ -149,7 +149,7 @@
       "last_at": "2026-12-26T23:16:00+00:00",
       "display_until": "2026-12-26T23:31:00+00:00",
       "link_until": "2026-12-27T02:16:00+00:00",
-      "status": "expired_display",
+      "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
       "delay_minutes": null
@@ -1479,9 +1479,9 @@
     "total": 77,
     "confident": 7,
     "weak": 70,
-    "confirmed_official": 2,
+    "confirmed_official": 0,
     "cleared_by_source": 3,
-    "expired_unconfirmed": 66,
+    "expired_unconfirmed": 70,
     "active": 0
   }
 }
