@@ -1,6 +1,83 @@
 {
-  "generated_at": "2026-12-27T00:10:01.129092+00:00",
+  "generated_at": "2026-12-27T01:17:49.543376+00:00",
   "r_signals": [
+    {
+      "id": "RU-BEL:missile:1798332172",
+      "region": "RU-BEL",
+      "type": "missile",
+      "place": null,
+      "source_ids": [
+        "lpr1_Belgorod_alarm"
+      ],
+      "confirmations": 1,
+      "confidence": "weak",
+      "first_at": "2026-12-27T00:42:52+00:00",
+      "last_at": "2026-12-27T00:42:52+00:00",
+      "display_until": "2026-12-27T00:57:52+00:00",
+      "link_until": "2026-12-27T03:42:52+00:00",
+      "status": "confirmed_official",
+      "confirmed_by": "Радар+ БПЛА (@radar_plus_bpla)",
+      "confirmed_at": "2026-12-27T03:46:28+03:00",
+      "delay_minutes": 3.6
+    },
+    {
+      "id": "RU-KUR:missile:1798332133",
+      "region": "RU-KUR",
+      "type": "missile",
+      "place": null,
+      "source_ids": [
+        "lpr1_Kursk_alarm"
+      ],
+      "confirmations": 1,
+      "confidence": "weak",
+      "first_at": "2026-12-27T00:42:13+00:00",
+      "last_at": "2026-12-27T00:42:52+00:00",
+      "display_until": "2026-12-27T00:57:52+00:00",
+      "link_until": "2026-12-27T03:42:13+00:00",
+      "status": "expired_display",
+      "confirmed_by": null,
+      "confirmed_at": null,
+      "delay_minutes": null
+    },
+    {
+      "id": "RU-BEL:missile:1798331751",
+      "region": "RU-BEL",
+      "type": "missile",
+      "place": "Белгород",
+      "source_ids": [
+        "BelgorodDRONE",
+        "operativno31"
+      ],
+      "confirmations": 2,
+      "confidence": "confident",
+      "first_at": "2026-12-27T00:35:51+00:00",
+      "last_at": "2026-12-27T00:38:05+00:00",
+      "display_until": "2026-12-27T00:53:05+00:00",
+      "link_until": "2026-12-27T03:35:51+00:00",
+      "status": "confirmed_official",
+      "confirmed_by": "Радар+ БПЛА (@radar_plus_bpla)",
+      "confirmed_at": "2026-12-27T03:46:28+03:00",
+      "delay_minutes": 10.6
+    },
+    {
+      "id": "RU-KUR:drone:1798330657",
+      "region": "RU-KUR",
+      "type": "drone",
+      "place": "Курчатов",
+      "source_ids": [
+        "lpr1_Kursk_alarm"
+      ],
+      "confirmations": 1,
+      "confidence": "weak",
+      "first_at": "2026-12-27T00:17:37+00:00",
+      "last_at": "2026-12-27T00:17:37+00:00",
+      "display_until": "2026-12-27T00:32:37+00:00",
+      "link_until": "2026-12-27T03:17:37+00:00",
+      "status": "expired_display",
+      "confirmed_by": null,
+      "confirmed_at": null,
+      "delay_minutes": null
+    },
     {
       "id": "RU-KUR:drone:1798328462",
       "region": "RU-KUR",
@@ -91,10 +168,10 @@
       "last_at": "2026-12-26T23:11:51+00:00",
       "display_until": "2026-12-26T23:26:51+00:00",
       "link_until": "2026-12-27T02:11:51+00:00",
-      "status": "confirmed_official",
-      "confirmed_by": "БПЛА Россия (@bplarussiaru)",
-      "confirmed_at": "2026-12-27T02:13:03+03:00",
-      "delay_minutes": 1.2,
+      "status": "cleared_by_source",
+      "confirmed_by": null,
+      "confirmed_at": null,
+      "delay_minutes": null,
       "cleared_at": "2026-12-26T23:17:08+00:00"
     },
     {
@@ -111,10 +188,10 @@
       "last_at": "2026-12-26T23:10:51+00:00",
       "display_until": "2026-12-26T23:25:51+00:00",
       "link_until": "2026-12-27T02:10:51+00:00",
-      "status": "confirmed_official",
-      "confirmed_by": "БПЛА Россия (@bplarussiaru)",
-      "confirmed_at": "2026-12-27T02:13:03+03:00",
-      "delay_minutes": 2.2
+      "status": "expired_display",
+      "confirmed_by": null,
+      "confirmed_at": null,
+      "delay_minutes": null
     },
     {
       "id": "RU-KUR:drone:1798326203",
@@ -168,10 +245,10 @@
       "last_at": "2026-12-26T22:45:09+00:00",
       "display_until": "2026-12-26T23:00:09+00:00",
       "link_until": "2026-12-27T01:45:09+00:00",
-      "status": "confirmed_official",
-      "confirmed_by": "БПЛА Россия (@bplarussiaru)",
-      "confirmed_at": "2026-12-27T02:13:03+03:00",
-      "delay_minutes": 27.9
+      "status": "expired_display",
+      "confirmed_by": null,
+      "confirmed_at": null,
+      "delay_minutes": null
     },
     {
       "id": "RU-KUR:drone:1798324731",
@@ -225,7 +302,7 @@
       "last_at": "2026-12-26T22:12:57+00:00",
       "display_until": "2026-12-26T22:27:57+00:00",
       "link_until": "2026-12-27T01:12:57+00:00",
-      "status": "expired_display",
+      "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
       "delay_minutes": null
@@ -244,7 +321,7 @@
       "last_at": "2026-12-26T22:10:55+00:00",
       "display_until": "2026-12-26T22:25:55+00:00",
       "link_until": "2026-12-27T01:10:55+00:00",
-      "status": "expired_display",
+      "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
       "delay_minutes": null
@@ -263,7 +340,7 @@
       "last_at": "2026-12-26T22:10:45+00:00",
       "display_until": "2026-12-26T22:25:45+00:00",
       "link_until": "2026-12-27T01:07:06+00:00",
-      "status": "expired_display",
+      "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
       "delay_minutes": null
@@ -282,7 +359,7 @@
       "last_at": "2026-12-26T21:56:22+00:00",
       "display_until": "2026-12-26T22:11:22+00:00",
       "link_until": "2026-12-27T00:56:22+00:00",
-      "status": "expired_display",
+      "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
       "delay_minutes": null
@@ -301,7 +378,7 @@
       "last_at": "2026-12-26T21:20:06+00:00",
       "display_until": "2026-12-26T21:35:06+00:00",
       "link_until": "2026-12-27T00:20:06+00:00",
-      "status": "expired_display",
+      "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
       "delay_minutes": null
@@ -1071,25 +1148,6 @@
       "delay_minutes": null
     },
     {
-      "id": "RU-KUR:drone:1798304400",
-      "region": "RU-KUR",
-      "type": "drone",
-      "place": null,
-      "source_ids": [
-        "lpr1_Kursk_alarm"
-      ],
-      "confirmations": 1,
-      "confidence": "weak",
-      "first_at": "2026-12-26T17:00:00+00:00",
-      "last_at": "2026-12-26T17:00:00+00:00",
-      "display_until": "2026-12-26T17:15:00+00:00",
-      "link_until": "2026-12-26T20:00:00+00:00",
-      "status": "expired_unconfirmed",
-      "confirmed_by": null,
-      "confirmed_at": null,
-      "delay_minutes": null
-    },
-    {
       "id": "RU-KHER:drone:1798303605",
       "region": "RU-KHER",
       "type": "drone",
@@ -1179,25 +1237,6 @@
       "last_at": "2026-12-26T16:43:03+00:00",
       "display_until": "2026-12-26T16:58:03+00:00",
       "link_until": "2026-12-26T19:39:58+00:00",
-      "status": "expired_unconfirmed",
-      "confirmed_by": null,
-      "confirmed_at": null,
-      "delay_minutes": null
-    },
-    {
-      "id": "RU-CR:drone:1798302103",
-      "region": "RU-CR",
-      "type": "drone",
-      "place": "Красноперекопск",
-      "source_ids": [
-        "lpr1_Crimea_Alarm"
-      ],
-      "confirmations": 1,
-      "confidence": "weak",
-      "first_at": "2026-12-26T16:21:43+00:00",
-      "last_at": "2026-12-26T16:21:43+00:00",
-      "display_until": "2026-12-26T16:36:43+00:00",
-      "link_until": "2026-12-26T19:21:43+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
@@ -1320,25 +1359,6 @@
       "delay_minutes": null
     },
     {
-      "id": "RU-KUR:drone:1798269839",
-      "region": "RU-KUR",
-      "type": "drone",
-      "place": "Курск",
-      "source_ids": [
-        "lpr1_Kursk_alarm"
-      ],
-      "confirmations": 1,
-      "confidence": "weak",
-      "first_at": "2026-12-26T07:23:59+00:00",
-      "last_at": "2026-12-26T07:23:59+00:00",
-      "display_until": "2026-12-26T07:38:59+00:00",
-      "link_until": "2026-12-26T10:23:59+00:00",
-      "status": "expired_unconfirmed",
-      "confirmed_by": null,
-      "confirmed_at": null,
-      "delay_minutes": null
-    },
-    {
       "id": "RU-BEL:drone:1798267897",
       "region": "RU-BEL",
       "type": "drone",
@@ -1391,25 +1411,6 @@
       "last_at": "2026-12-26T06:38:30+00:00",
       "display_until": "2026-12-26T06:53:30+00:00",
       "link_until": "2026-12-26T09:38:30+00:00",
-      "status": "expired_unconfirmed",
-      "confirmed_by": null,
-      "confirmed_at": null,
-      "delay_minutes": null
-    },
-    {
-      "id": "RU-KUR:drone:1798267013",
-      "region": "RU-KUR",
-      "type": "drone",
-      "place": null,
-      "source_ids": [
-        "lpr1_Kursk_alarm"
-      ],
-      "confirmations": 1,
-      "confidence": "weak",
-      "first_at": "2026-12-26T06:36:53+00:00",
-      "last_at": "2026-12-26T06:36:53+00:00",
-      "display_until": "2026-12-26T06:51:53+00:00",
-      "link_until": "2026-12-26T09:36:53+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
@@ -1476,11 +1477,11 @@
   ],
   "stats": {
     "total": 77,
-    "confident": 6,
-    "weak": 71,
-    "confirmed_official": 3,
-    "cleared_by_source": 2,
-    "expired_unconfirmed": 59,
+    "confident": 7,
+    "weak": 70,
+    "confirmed_official": 2,
+    "cleared_by_source": 3,
+    "expired_unconfirmed": 60,
     "active": 0
   }
 }
