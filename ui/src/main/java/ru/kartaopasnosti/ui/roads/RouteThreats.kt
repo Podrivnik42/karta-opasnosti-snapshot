@@ -49,8 +49,10 @@ object RouteThreatPolicy {
         match(signal.place, signal.regionCode, cities, route)
 }
 
-fun routeThreatSpeechText(routeRef: String, regionName: String): String =
-    "Угроза на выбранной трассе $routeRef, $regionName"
+/** Д-15: при наличии привязанного НП — «..., город Домодедово»; иначе прежний регион. */
+fun routeThreatSpeechText(routeRef: String, regionName: String, cityName: String? = null): String =
+    if (!cityName.isNullOrBlank()) "Угроза на выбранной трассе $routeRef, город $cityName"
+    else "Угроза на выбранной трассе $routeRef, $regionName"
 
 fun selectedRouteChipText(routeRef: String): String = "ТРАССА: $routeRef"
 
@@ -174,10 +176,11 @@ fun routeTtsDecision(
     onRoute: Boolean,
     routeRef: String?,
     regionName: String,
+    cityName: String? = null,
 ): RouteTtsDecision {
     if (!onRoute || routeRef.isNullOrBlank()) return RouteTtsDecision(false, null)
     if (isBattle || earlyConfident) {
-        return RouteTtsDecision(true, routeThreatSpeechText(routeRef, regionName))
+        return RouteTtsDecision(true, routeThreatSpeechText(routeRef, regionName, cityName))
     }
     return RouteTtsDecision(false, null)
 }

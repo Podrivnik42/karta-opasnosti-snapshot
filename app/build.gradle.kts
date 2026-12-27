@@ -13,8 +13,8 @@ android {
         applicationId = "ru.kartaopasnosti.app"
         minSdk = 26
         targetSdk = 34
-    versionCode = 66
-    versionName = "0.10.36"
+        versionCode = 67
+        versionName = "0.10.37"
     }
 
     buildTypes {

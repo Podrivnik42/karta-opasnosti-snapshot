@@ -107,6 +107,8 @@ class AlertEffects(
     private val onEventRecorded: (DangerEvent, Long, Boolean) -> Unit = { _, _, _ -> },
     /** Номер выбранной трассы, если событие попадает на неё; иначе null. */
     private val routeRefForEvent: (DangerEvent) -> String? = { null },
+    /** Д-15: имя НП из привязки трассы (ближайший к событию). */
+    private val routeCityForEvent: (DangerEvent) -> String? = { null },
 ) {
     private var lastProcessedEventId: Long = initialLastEventId
 
@@ -188,7 +190,9 @@ class AlertEffects(
                 // При недоступном движке announcer молчит, а обычный сигнал уже проигран.
                 if (isTtsEnabled()) {
                     if (routeRef != null) {
-                        speechAnnouncer.announceRouteThreat(event, routeRef, event.regionName)
+                        speechAnnouncer.announceRouteThreat(
+                            event, routeRef, event.regionName, routeCityForEvent(event),
+                        )
                     } else {
                         speechAnnouncer.announce(event, isUsersRegion, cityNameForEvent(event))
                     }
@@ -212,6 +216,7 @@ class AlertEffects(
                 event = event,
                 routeRef = routeRef,
                 regionName = event.regionName,
+                cityName = routeCityForEvent(event),
             ) { threatBannerController.onSpeechFinished(event.id) }
         } else {
             completion.announceWithCompletion(

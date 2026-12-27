@@ -12,12 +12,37 @@ data class DirectoryCity(
     val lon: Double,
     val major: Boolean = false,
     val tier: Int = 5,
+    /** OSM population, если тег был; иначе null → в карточке «—». */
+    val population: Int? = null,
+    /** 1 — город, 2 — ПГТ, 3 — прочий НП (компактный код ассета). */
+    val typeCode: Int = 3,
 )
 
 class CityDirectory(val cities: List<DirectoryCity>) {
     val size: Int get() = cities.size
     val majorCount: Int get() = cities.count { it.major }
+    fun findByName(name: String?): DirectoryCity? {
+        val key = name?.trim()?.lowercase(Locale.ROOT)?.takeIf { it.isNotEmpty() } ?: return null
+        return cities.firstOrNull { it.name.lowercase(Locale.ROOT) == key }
+    }
 }
+
+data class CityLabelHit(val name: String, val lat: Double, val lon: Double, val rect: LabelRect)
+
+class CityLabelHitRegistry {
+    var hits: List<CityLabelHit> = emptyList()
+    fun hit(x: Float, y: Float): CityLabelHit? = hits.lastOrNull { h ->
+        x >= h.rect.left && x <= h.rect.right && y >= h.rect.top && y <= h.rect.bottom
+    }
+}
+
+fun DirectoryCity.typeLabel(): String = when (typeCode) {
+    1 -> "город"
+    2 -> "ПГТ"
+    else -> "населённый пункт"
+}
+
+fun DirectoryCity.echelonLabel(): String = "Эшелон $tier"
 
 @Serializable
 private data class RawDirectoryCity(
@@ -26,6 +51,8 @@ private data class RawDirectoryCity(
     val lon: Double,
     val m: Int = 0,
     val t: Int = 5,
+    val p: Int? = null,
+    val k: Int = 3,
 )
 
 @Serializable
@@ -51,6 +78,8 @@ object CityDirectoryCodec {
                 lon = city.lon,
                 major = city.m != 0 || name in CITY_LABEL_MAJOR_NAMES,
                 tier = city.t.coerceIn(1, 5),
+                population = city.p?.takeIf { it > 0 },
+                typeCode = city.k.coerceIn(1, 3),
             )
         }
         return CityDirectory(rows)

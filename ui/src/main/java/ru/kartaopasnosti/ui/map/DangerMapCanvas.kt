@@ -80,6 +80,8 @@ fun DangerMapCanvas(
     onRoadLineTap: (String) -> Unit = {},
     onMapEmptyTap: () -> Unit = {},
     settlements: CityDirectory? = null,
+    cityBoundaries: CityBoundaries? = null,
+    onCityTap: (CityTapTarget) -> Unit = {},
 ) {
     val regionPaths = remember(world) {
         world.regions.associate { region -> region.code to buildRegionPath(region) }
@@ -114,6 +116,7 @@ fun DangerMapCanvas(
         projectedRoads?.routes?.associate { route -> route.ref to buildRoadPath(route) }
     }
     val roadBadgeHits = remember { RoadBadgeHitRegistry() }
+    val cityLabelHits = remember { CityLabelHitRegistry() }
     val landFills = remember {
         listOf(
             Color(0xFF122A3E),
@@ -149,6 +152,7 @@ fun DangerMapCanvas(
     val currentOnRoadTap by rememberUpdatedState(onRoadTap)
     val currentOnRoadLineTap by rememberUpdatedState(onRoadLineTap)
     val currentOnMapEmptyTap by rememberUpdatedState(onMapEmptyTap)
+    val currentOnCityTap by rememberUpdatedState(onCityTap)
 
     Canvas(
         modifier = modifier.pointerInput(camera) {
@@ -173,7 +177,10 @@ fun DangerMapCanvas(
                         }
                     } while (event.changes.any { it.pressed })
                     if (maxDistance <= viewConfiguration.touchSlop) {
-                        when (val target = resolveRoadTap(
+                        val cityHit = cityLabelHits.hit(down.position.x, down.position.y)
+                        if (cityHit != null) {
+                            currentOnCityTap(CityTapTarget(cityHit.name, cityHit.lat, cityHit.lon))
+                        } else when (val target = resolveRoadTap(
                             x = down.position.x,
                             y = down.position.y,
                             badgeHits = roadBadgeHits.hits,
@@ -321,6 +328,30 @@ fun DangerMapCanvas(
                 }
             }
 
+            // Д-16: административные границы городов — выше заливки регионов, ниже трасс,
+            // госграницы, маркеров и подписей; тонкие и приглушённые, по tier и viewport.
+            if (cityBoundaries != null && settlements != null) {
+                visibleCityBoundaries(
+                    cityBoundaries, settlements, currentModel, currentPose, size.width, size.height,
+                ).forEach { boundary ->
+                    val path = Path()
+                    boundary.rings.forEach { ring ->
+                        if (ring.size < 6) return@forEach
+                        path.moveTo(ring[0], ring[1])
+                        var i = 2
+                        while (i + 1 < ring.size) {
+                            path.lineTo(ring[i], ring[i + 1]); i += 2
+                        }
+                        path.close()
+                    }
+                    drawPath(
+                        path = path,
+                        color = Color(0xFF8FA8BC).copy(alpha = 0.24f),
+                        style = Stroke(width = 0.6.dp.toPx() / scale, join = StrokeJoin.Round),
+                    )
+                }
+            }
+
             // Правка 4: выбранная и временная трассы — ПОВЕРХ ранних/боевых регионов,
             // но ниже границы, маркеров, подписей, чипов и плашек.
             if (projectedRoads != null && roadLayerVisibleAtZoom(currentPose.logZoom)) {
@@ -416,6 +447,7 @@ fun DangerMapCanvas(
         // Общий список занятых прямоугольников: областные плашки, подписи городов
         // и подписи островных частей сдвигаются при наложении друг на друга.
         val placedLabels = ArrayList<LabelRect>()
+        val collectedCityHits = ArrayList<CityLabelHit>()
         // Правка 12: маркеры — занятые области; подписи городов/регионов и бейджи их не перекрывают.
         cityMarkers.forEach { city ->
             val screen = currentModel.worldToScreen(AlbersRussia.project(city.lon, city.lat), currentPose)
@@ -464,6 +496,7 @@ fun DangerMapCanvas(
                 logZoom = currentPose.logZoom,
                 placedLabels = placedLabels,
                 badgeHits = roadBadgeHits,
+                settlements = settlements,
             )
         }
 
@@ -476,10 +509,13 @@ fun DangerMapCanvas(
                     AlbersRussia.project(city.lon, city.lat),
                     currentPose,
                 )
-                drawOutlinedMapLabel(
+                val placed = drawOutlinedMapLabel(
                     screen, city.name, fillPaint, strokePaint, metrics, placedLabels,
                     skipOnCollision = true,
                 )
+                if (placed != null) {
+                    collectedCityHits += CityLabelHit(city.name, city.lat, city.lon, placed)
+                }
             }
         }
 
@@ -498,12 +534,16 @@ fun DangerMapCanvas(
                     AlbersRussia.project(city.lon, city.lat),
                     currentPose,
                 )
-                drawOutlinedMapLabel(
+                val placed = drawOutlinedMapLabel(
                     screen, city.name, fillPaint, strokePaint, metrics, placedLabels,
                     skipOnCollision = true,
                 )
+                if (placed != null) {
+                    collectedCityHits += CityLabelHit(city.name, city.lat, city.lon, placed)
+                }
             }
         }
+        cityLabelHits.hits = collectedCityHits
 
         // 3. Контуры всех «Моих регионов» — одинаково зелёные, поверх всех подписей.
         // Ширина делится на scale, поэтому контур одинаково заметен в любом зуме.
@@ -556,11 +596,11 @@ private fun DrawScope.drawOutlinedMapLabel(
     metrics: Paint.FontMetrics,
     placedLabels: MutableList<LabelRect>,
     skipOnCollision: Boolean = false,
-) {
+): LabelRect? {
     if (anchor.x < -40f || anchor.x > size.width + 40f ||
         anchor.y < -40f || anchor.y > size.height + 40f
     ) {
-        return
+        return null
     }
     val textWidth = fillPaint.measureText(text)
     val textHeight = metrics.descent - metrics.ascent
@@ -577,7 +617,7 @@ private fun DrawScope.drawOutlinedMapLabel(
         gap = 3.dp.toPx(),
         occupied = placedLabels,
     ) ?: run {
-        if (skipOnCollision) return
+        if (skipOnCollision) return null
         val maxLeft = (size.width - edge - textWidth).coerceAtLeast(edge)
         val maxTop = (size.height - edge - textHeight).coerceAtLeast(edge)
         val left = (anchor.x + 12.dp.toPx()).coerceIn(edge, maxLeft)
@@ -589,6 +629,7 @@ private fun DrawScope.drawOutlinedMapLabel(
     val nativeCanvas = drawContext.canvas.nativeCanvas
     nativeCanvas.drawText(text, placed.left, baseline, strokePaint)
     nativeCanvas.drawText(text, placed.left, baseline, fillPaint)
+    return placed
 }
 
 private fun buildRoadPath(route: ProjectedRoadRoute): Path {
@@ -617,6 +658,7 @@ private fun DrawScope.drawRoadBadges(
     logZoom: Float,
     placedLabels: MutableList<LabelRect>,
     badgeHits: RoadBadgeHitRegistry,
+    settlements: CityDirectory? = null,
 ) {
     val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         textSize = ROAD_BADGE_FONT_SP.sp.toPx()
@@ -657,7 +699,15 @@ private fun DrawScope.drawRoadBadges(
             }
         }
         for (candidate in candidates) {
-            val textWidth = textPaint.measureText(route.ref)
+            val boundNames = route.cities.map { it.trim().lowercase() }.toSet()
+            val nearestCity = settlements?.cities?.asSequence()
+                ?.filter { it.name.trim().lowercase() in boundNames }
+                ?.minByOrNull { city ->
+                    val screen = model.worldToScreen(AlbersRussia.project(city.lon, city.lat), pose)
+                    kotlin.math.hypot(screen.x - candidate.point.x, screen.y - candidate.point.y)
+                }
+            val badgeText = routeBadgeText(route.ref, nearestCity?.name)
+            val textWidth = textPaint.measureText(badgeText)
             val badgeWidth = textWidth + padH * 2f
             var placed = LabelPlacement.placeLabel(
                 centerX = candidate.point.x,
@@ -707,7 +757,7 @@ private fun DrawScope.drawRoadBadges(
                 Color(ROAD_BADGE_TEXT_ARGB).toArgb()
             }
             val baseline = placed.top + badgeHeight / 2f - (textPaint.ascent() + textPaint.descent()) / 2f
-            drawContext.canvas.nativeCanvas.drawText(route.ref, placed.left + padH, baseline, textPaint)
+            drawContext.canvas.nativeCanvas.drawText(badgeText, placed.left + padH, baseline, textPaint)
             if (selected) break
         }
     }

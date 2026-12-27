@@ -90,6 +90,13 @@ import ru.kartaopasnosti.ui.map.focusTargetForRouteAlertTarget
 import ru.kartaopasnosti.ui.map.poseForFocus
 import ru.kartaopasnosti.ui.map.AlbersRussia
 import ru.kartaopasnosti.ui.map.citySearchZoomForTier
+import ru.kartaopasnosti.ui.map.CityBoundaries
+import ru.kartaopasnosti.ui.map.CityBoundaryAssetLoader
+import ru.kartaopasnosti.ui.map.UkraineBorder
+import ru.kartaopasnosti.ui.map.UkraineBorderAssetLoader
+import ru.kartaopasnosti.ui.map.CityCardOverlay
+import ru.kartaopasnosti.ui.map.CityTapTarget
+import ru.kartaopasnosti.ui.map.buildCityCard
 import ru.kartaopasnosti.ui.map.MapFocusTarget
 import ru.kartaopasnosti.ui.statistics.StatisticsScreen
 import ru.kartaopasnosti.ui.map.MapCameraState
@@ -114,6 +121,7 @@ private sealed interface MapLoadState {
         val cities: CityHotPoints,
         val roads: FederalRoads? = null,
         val settlements: CityDirectory? = null,
+        val boundaries: CityBoundaries? = null,
     ) : MapLoadState
     data class Error(val message: String) : MapLoadState
 }
@@ -233,6 +241,7 @@ fun DangerScreen(
                     cities = CityHotPointsLoader.load(assets),
                     roads = runCatching { FederalRoadsAssetLoader.load(assets) }.getOrNull(),
                     settlements = runCatching { CityDirectoryAssetLoader.load(assets) }.getOrNull(),
+                    boundaries = runCatching { CityBoundaryAssetLoader.load(assets) }.getOrNull(),
                 )
             }
                 .getOrElse { error ->
@@ -248,6 +257,11 @@ fun DangerScreen(
     // Временная подсветка маршрута: только память процесса, не DataStore и не rememberSaveable.
     var transientRouteRef by remember { mutableStateOf<String?>(null) }
     var citySearchOpen by remember { mutableStateOf(false) }
+        var cityCardTarget by remember { mutableStateOf<CityTapTarget?>(null) }
+        var feedCityFilter by remember { mutableStateOf<String?>(null) }
+        val borderContour: UkraineBorder? = remember(assets) {
+            runCatching { UkraineBorderAssetLoader.load(assets) }.getOrNull()
+        }
         val openUpdatesRequest = LocalOpenUpdatesRequest.current
         LaunchedEffect(openUpdatesRequest) { if (openUpdatesRequest > 0) showSettings = true }
         var viewportSize by remember { mutableStateOf(IntSize.Zero) }
@@ -330,6 +344,7 @@ fun DangerScreen(
         val cityDirectory = (mapState as? MapLoadState.Ready)?.cities
         val roads = (mapState as? MapLoadState.Ready)?.roads
         val settlements = (mapState as? MapLoadState.Ready)?.settlements
+        val boundaries = (mapState as? MapLoadState.Ready)?.boundaries
         val selectedRoute = roads?.find(state.selectedRouteRef)
         val changeSelectedRoute: (String?) -> Unit = { ref ->
             transientRouteRef = null
@@ -391,6 +406,21 @@ fun DangerScreen(
                 val place = event.place
                 if (place.isNullOrBlank()) null else cityDirectory?.find(place)?.name ?: place
             }
+        }
+        val cityCardData = cityCardTarget?.let { target ->
+            buildCityCard(
+                name = target.name, lat = target.lat, lon = target.lon,
+                directory = settlements, world = world, roads = roads, border = borderContour,
+                active = state.active, hotPoints = cityDirectory?.all ?: emptyList(),
+            )
+        }
+        val filteredFeedEvents = if (feedCityFilter == null) state.events else state.events.filter { event ->
+            cityNameForEvent(event)?.equals(feedCityFilter, ignoreCase = true) == true ||
+                event.place?.trim()?.equals(feedCityFilter, ignoreCase = true) == true
+        }
+        val filteredFeedEarly = if (feedCityFilter == null) state.earlySignals else state.earlySignals.filter { signal ->
+            signal.place?.trim()?.equals(feedCityFilter, ignoreCase = true) == true ||
+                cityDirectory?.find(signal.place)?.name?.equals(feedCityFilter, ignoreCase = true) == true
         }
         val bannerCityName = state.bannerEvent?.let(cityNameForEvent)
         val earlyMapNow = System.currentTimeMillis()
@@ -573,7 +603,9 @@ fun DangerScreen(
                     onMapTouchStart = onMapTouchStart,
                     onMapTouchEnd = onMapTouchEnd,
                     roads = roads,
-                    settlements = settlements,
+                settlements = settlements,
+                cityBoundaries = boundaries,
+                onCityTap = { cityCardTarget = it },
                     selectedRouteRef = routeSelection.settingsRef,
                     transientRouteRef = routeSelection.transientRef,
                     onRoadTap = { ref -> routePickerRef = ref },
@@ -581,6 +613,7 @@ fun DangerScreen(
                     onMapEmptyTap = {
                         transientRouteRef = null
                         citySearchOpen = false
+                        cityCardTarget = null
                     },
                 )
             } else {
@@ -632,7 +665,7 @@ fun DangerScreen(
             // под левым блоком чипов (DangerControlColumn), а не над лентой.
             Column(modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
                 EventFeedPanel(
-                    events = state.events,
+                    events = filteredFeedEvents,
                     bellBlinking = state.bellBlinking,
                     soundEnabled = state.soundEnabled,
                     onToggleSound = onSoundToggle,
@@ -653,7 +686,9 @@ fun DangerScreen(
                     compact = screenProfile.compact,
                     onFeedTopChanged = { top -> if (top != feedTopPx) feedTopPx = top },
                     earlyLinkMinutesForEvent = { event -> earlyLinkMinutes[event.id] },
-                    earlyNotifications = earlyNotifications,
+                    earlyNotifications = filteredFeedEarly,
+                    cityFocus = feedCityFilter,
+                    onClearCityFocus = { feedCityFilter = null },
                     routeHitForEvent = { event -> routeHitByEvent[event.id] },
                     routeHitForEarly = { signal -> routeHitByEarly[signal.id] },
                     onClearHistory = onClearHistory,
@@ -679,6 +714,21 @@ fun DangerScreen(
                         }
                     },
                 )
+            }
+            if (cityCardData != null) {
+                androidx.compose.foundation.layout.Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    CityCardOverlay(
+                        data = cityCardData,
+                        onClose = { cityCardTarget = null },
+                        onEventsClick = {
+                            feedCityFilter = cityCardData.name
+                            cityCardTarget = null
+                        },
+                    )
+                }
             }
         }
 

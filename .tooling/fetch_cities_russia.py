@@ -76,6 +76,16 @@ def _is_city(tags: dict) -> bool:
     return tags.get("place") == "city" or status == "ru:город"
 
 
+def settlement_kind(tags: dict) -> int:
+    """1 — город, 2 — ПГТ/рабочий/городской посёлок, 3 — прочий НП."""
+    status = (tags.get("official_status") or "").lower()
+    if "посёлок городского типа" in status or "рабочий посёлок" in status or "городской посёлок" in status:
+        return 2
+    if _is_city(tags):
+        return 1
+    return 3
+
+
 def settlement_tier(tags: dict) -> int:
     """Д-12 clarification: population первичен для городов; ПГТ/не-города — tier 5.
 
@@ -156,6 +166,12 @@ def main() -> None:
             item["t"] = tier
         if name in major:
             item["m"] = 1
+        pop = _population(tags)
+        if pop is not None and pop > 0:
+            item["p"] = pop
+        kind = settlement_kind(tags)
+        if kind != 3:
+            item["k"] = kind
         rows.append(item)
     rows.sort(key=lambda row: (row["n"].lower(), row["lat"], row["lon"]))
     payload = {

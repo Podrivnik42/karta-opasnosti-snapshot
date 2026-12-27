@@ -84,7 +84,7 @@ fun interface EventSpeechAnnouncer {
     fun announce(event: DangerEvent, isUsersRegion: Boolean, cityName: String?)
 
     /** Трассовый TTS; по умолчанию — обычная фраза (для тестовых/legacy announcer). */
-    fun announceRouteThreat(event: DangerEvent, routeRef: String, regionName: String) {
+    fun announceRouteThreat(event: DangerEvent, routeRef: String, regionName: String, cityName: String? = null) {
         announce(event, false, null)
     }
 }
@@ -103,6 +103,7 @@ interface CompletionAwareSpeechAnnouncer : EventSpeechAnnouncer {
         event: DangerEvent,
         routeRef: String,
         regionName: String,
+        cityName: String? = null,
         onFinished: (SpeechCompletion) -> Unit,
     ) {
         announceWithCompletion(event, false, null, onFinished)
@@ -230,22 +231,23 @@ class AndroidTextToSpeechAnnouncer(
         speakOrQueue(utterance, onFinished)
     }
 
-    override fun announceRouteThreat(event: DangerEvent, routeRef: String, regionName: String) {
-        announceRouteThreatWithCompletion(event, routeRef, regionName) { }
+    override fun announceRouteThreat(event: DangerEvent, routeRef: String, regionName: String, cityName: String?) {
+        announceRouteThreatWithCompletion(event, routeRef, regionName, cityName) { }
     }
 
     override fun announceRouteThreatWithCompletion(
         event: DangerEvent,
         routeRef: String,
         regionName: String,
+        cityName: String?,
         onFinished: (SpeechCompletion) -> Unit,
     ) {
         if (Looper.myLooper() != Looper.getMainLooper()) {
-            mainHandler.post { announceRouteThreatWithCompletion(event, routeRef, regionName, onFinished) }
+            mainHandler.post { announceRouteThreatWithCompletion(event, routeRef, regionName, cityName, onFinished) }
             return
         }
         val utterance = SpeechUtterance(
-            text = routeThreatSpeechText(routeRef, regionName),
+            text = routeThreatSpeechText(routeRef, regionName, cityName),
             pitch = DangerSpeech.DEFAULT_PITCH,
             eventId = event.id,
         )

@@ -50,7 +50,9 @@ private fun regionContainsPoint(region: RegionShape, x: Double, y: Double): Bool
 fun regionCodeForCity(city: DirectoryCity, world: WorldMap): String? {
     for (lon in listOf(city.lon, city.lon + 360.0, city.lon - 360.0)) {
         val point = AlbersRussia.project(lon, city.lat)
-        world.regions.firstOrNull { regionContainsPoint(it, point.x, point.y) }?.let { return it.code }
+        val matches = world.regions.filter { regionContainsPoint(it, point.x, point.y) }
+        // Анклавы (Москва внутри Московской области) — выбираем наименьший по площади регион.
+        matches.minByOrNull { region -> region.polygons.sumOf { it.area } }?.let { return it.code }
     }
     return null
 }

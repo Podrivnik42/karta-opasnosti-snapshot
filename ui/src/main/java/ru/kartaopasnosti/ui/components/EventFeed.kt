@@ -142,6 +142,8 @@ fun EventFeedPanel(
     selectedRouteAlert: Boolean = false,
     onClearSelectedRoute: () -> Unit = {},
     onSelectedRouteAlertClick: () -> Unit = {},
+    cityFocus: String? = null,
+    onClearCityFocus: () -> Unit = {},
 ) {
     val listState = rememberLazyListState()
     val rowHeights = remember { mutableStateMapOf<Long, Int>() }
@@ -151,6 +153,9 @@ fun EventFeedPanel(
     }
     LaunchedEffect(earlyNotifications.firstOrNull()?.id) {
         if (earlyNotifications.isNotEmpty()) listState.animateScrollToItem(0)
+    }
+    LaunchedEffect(cityFocus) {
+        if (!cityFocus.isNullOrBlank()) listState.animateScrollToItem(0)
     }
 
     // Свёрнутое состояние — те же пиксели вниз, что занимает тело под заголовком.
@@ -290,6 +295,19 @@ fun EventFeedPanel(
                         onClick = onConfirmedEarlyClick,
                         compact = compact,
                     )
+                    if (!cityFocus.isNullOrBlank()) {
+                        Text(
+                            text = "ГОРОД: $cityFocus ×",
+                            color = DangerColors.Accent,
+                            fontSize = if (compact) 8.sp else 10.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(50))
+                                .background(DangerColors.Accent.copy(alpha = 0.12f))
+                                .clickable(onClick = onClearCityFocus)
+                                .padding(horizontal = 7.dp, vertical = 3.dp),
+                        )
+                    }
                     if (!selectedRouteRef.isNullOrBlank()) {
                         SelectedRouteChip(
                             selectedRouteRef = selectedRouteRef,

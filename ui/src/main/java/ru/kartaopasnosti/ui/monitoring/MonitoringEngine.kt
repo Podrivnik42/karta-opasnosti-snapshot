@@ -68,6 +68,9 @@ import ru.kartaopasnosti.ui.alerts.EventSpeechAnnouncer
 import ru.kartaopasnosti.ui.alerts.ThreatBannerController
 import ru.kartaopasnosti.ui.alerts.ToneAlertNotifier
 import ru.kartaopasnosti.ui.map.CityHotPointsLoader
+import ru.kartaopasnosti.ui.map.CityDirectory
+import ru.kartaopasnosti.ui.map.CityDirectoryAssetLoader
+import ru.kartaopasnosti.ui.map.routeCityForEvent
 import ru.kartaopasnosti.ui.map.FederalRoads
 import ru.kartaopasnosti.ui.map.FederalRoadsAssetLoader
 import ru.kartaopasnosti.ui.map.RoadRoute
@@ -136,6 +139,9 @@ class MonitoringEngine private constructor(context: Context) {
     private val statisticsJournal = StatisticsJournal(appContext)
     private val speechAnnouncer: EventSpeechAnnouncer = AndroidTextToSpeechAnnouncer(appContext, eventLog)
     private val cityDirectory = runCatching { CityHotPointsLoader.load(appContext.assets) }.getOrNull()
+    private val settlementsDirectory: CityDirectory? = runCatching {
+        CityDirectoryAssetLoader.load(appContext.assets)
+    }.getOrNull()
     private val roads: FederalRoads? = runCatching { FederalRoadsAssetLoader.load(appContext.assets) }.getOrNull()
     private val supportConfigLoader = SupportConfigLoader()
 
@@ -276,6 +282,9 @@ class MonitoringEngine private constructor(context: Context) {
                 )
             },
             routeRefForEvent = ::routeRefForEvent,
+            routeCityForEvent = { event ->
+                routeCityForEvent(roads?.find(routeRefForEvent(event)), event.place, cityDirectory, settlementsDirectory)
+            },
         )
         scope.launch {
             monitorState.collect { state ->
@@ -374,6 +383,12 @@ class MonitoringEngine private constructor(context: Context) {
                         ordered,
                         settingsRepository.settings.value.earlySoundEnabled,
                         routeRefForSignal = ::routeRefForSignal,
+                        routeCityForSignal = { signal ->
+                            routeCityForEvent(
+                                roads?.find(routeRefForSignal(signal)), signal.place,
+                                cityDirectory, settlementsDirectory,
+                            )
+                        },
                     )
                 }
             }
