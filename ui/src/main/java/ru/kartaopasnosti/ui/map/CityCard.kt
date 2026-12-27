@@ -15,6 +15,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
@@ -161,6 +164,7 @@ fun CityCardOverlay(
             .padding(16.dp)
             .widthIn(max = 360.dp)
             .fillMaxWidth()
+            .heightIn(max = 560.dp)
             .clip(RoundedCornerShape(18.dp))
             .background(DangerColors.Panel.copy(alpha = 0.97f))
             .border(1.dp, DangerColors.BorderBright.copy(alpha = 0.6f), RoundedCornerShape(18.dp))
@@ -173,6 +177,7 @@ fun CityCardOverlay(
                 Icon(Icons.Filled.Close, contentDescription = "Закрыть карточку", tint = DangerColors.TextSecondary)
             }
         }
+        Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
         CardRow("Регион", data.regionName ?: "—")
         CardRow("Эшелон", data.tier?.let { it.toString() } ?: "—")
         CardRow("Тип НП", data.typeLabel)
@@ -206,6 +211,7 @@ fun CityCardOverlay(
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.clickable(onClick = onEventsClick).padding(vertical = 6.dp),
             )
+        }
         }
     }
 }

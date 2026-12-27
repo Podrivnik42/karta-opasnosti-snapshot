@@ -170,11 +170,15 @@ object StatisticsAggregator {
             }
             .groupBy { it.first }
             .map { (place, rows) ->
+                val latestBorder = rows.map { it.second }.filter { it.border_distance_km != null }
+                    .maxByOrNull { it.received_at }
                 SettlementStat(
                     place = place,
                     regionCode = rows.first().second.region_code,
                     total = rows.size,
                     lastAt = rows.maxOf { it.second.received_at },
+                    borderDistanceKm = latestBorder?.border_distance_km,
+                    borderZone = latestBorder?.border_zone,
                 )
             }
             .sortedWith(compareByDescending<SettlementStat> { it.total }.thenBy { it.place })
@@ -205,12 +209,15 @@ object StatisticsAggregator {
         routeAlerts(records, now, hours, route, cities)
             .groupBy { it.place?.trim()?.takeIf { p -> p.isNotEmpty() } ?: it.region_code }
             .map { (label, rows) ->
+                val latestBorder = rows.filter { it.border_distance_km != null }.maxByOrNull { it.received_at }
                 SettlementStat(
                     place = rows.first().place?.trim()?.takeIf { it.isNotEmpty() },
                     regionCode = rows.first().region_code,
                     total = rows.size,
                     lastAt = rows.maxOf { it.received_at },
                     label = label,
+                    borderDistanceKm = latestBorder?.border_distance_km,
+                    borderZone = latestBorder?.border_zone,
                 )
             }
             .sortedWith(compareByDescending<SettlementStat> { it.total }.thenBy { it.label })
@@ -238,6 +245,39 @@ object StatisticsAggregator {
     ): StatisticsRecord? = alerts(records, now, hours)
         .filter { it.border_zone == zone }
         .maxByOrNull { it.received_at }
+
+    /** Д-17: ALERT по регионам за период (для разреза типов/зон/трассы). */
+    fun regionAlertCounts(records: List<StatisticsRecord>, now: Long, hours: Int): Map<String, Int> =
+        alerts(records, now, hours).groupingBy { it.region_code }.eachCount()
+
+    /** Д-17: ALERT по типам → регионам за период. */
+    fun typeRegionCounts(
+        records: List<StatisticsRecord>,
+        now: Long,
+        hours: Int,
+    ): Map<DangerType, Map<String, Int>> =
+        alerts(records, now, hours).groupBy { it.danger_type }
+            .mapNotNull { (raw, rows) ->
+                val type = DangerType.fromWire(raw) ?: return@mapNotNull null
+                type to rows.groupingBy { it.region_code }.eachCount()
+            }.toMap()
+
+    /** Д-17: регионы, попавшие в буфер выбранной трассы (route.regions + регионы событий). */
+    fun routeRegionCounts(
+        records: List<StatisticsRecord>,
+        now: Long,
+        hours: Int,
+        route: RoadRoute?,
+        cities: CityHotPoints?,
+    ): Map<String, Int> {
+        if (route == null) return emptyMap()
+        val counts = routeAlerts(records, now, hours, route, cities).groupingBy { it.region_code }.eachCount()
+        val codes = LinkedHashSet<String>().apply {
+            addAll(route.regions)
+            addAll(counts.keys)
+        }
+        return codes.associateWith { counts[it] ?: 0 }
+    }
 }
 
 data class SettlementStat(
@@ -246,6 +286,8 @@ data class SettlementStat(
     val total: Int,
     val lastAt: Long,
     val label: String = place ?: regionCode,
+    val borderDistanceKm: Double? = null,
+    val borderZone: String? = null,
 )
 
 fun borderZoneDisplayTitle(zone: String): String = when (zone) {

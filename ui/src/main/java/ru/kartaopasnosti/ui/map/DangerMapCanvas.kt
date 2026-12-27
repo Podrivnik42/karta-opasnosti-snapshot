@@ -84,6 +84,7 @@ fun DangerMapCanvas(
     rivers: Rivers? = null,
     onCityTap: (CityTapTarget) -> Unit = {},
     onRiverTap: (String) -> Unit = {},
+    uiExclusionRects: List<LabelRect> = emptyList(),
 ) {
     val regionPaths = remember(world) {
         world.regions.associate { region -> region.code to buildRegionPath(region) }
@@ -483,7 +484,9 @@ fun DangerMapCanvas(
 
         // Общий список занятых прямоугольников: областные плашки, подписи городов
         // и подписи островных частей сдвигаются при наложении друг на друга.
-        val placedLabels = ArrayList<LabelRect>()
+        // Д-17 (правка 5): зоны UI (колонка/лента/правый верх) заняты до отрисовки любых
+        // подписей карты — подписи регионов/НП/рек сдвигаются или скрываются, но не лезут под UI.
+        val placedLabels = ArrayList<LabelRect>().apply { addAll(uiExclusionRects) }
         val collectedCityHits = ArrayList<CityLabelHit>()
         // Правка 12: маркеры — занятые области; подписи городов/регионов и бейджи их не перекрывают.
         cityMarkers.forEach { city ->
@@ -519,7 +522,7 @@ fun DangerMapCanvas(
         // 1. Подписи островных частей — «Название части (Область)».
         partLabels.forEach { part ->
             val screen = currentModel.worldToScreen(part.anchor, currentPose)
-            drawOutlinedMapLabel(screen, part.text, fillPaint, strokePaint, metrics, placedLabels)
+            drawOutlinedMapLabel(screen, part.text, fillPaint, strokePaint, metrics, placedLabels, skipOnCollision = true)
         }
 
         // Д-1: номера трасс — компактные бейджи в узлах полилиний, не чаще N пикселей
@@ -534,6 +537,7 @@ fun DangerMapCanvas(
                 placedLabels = placedLabels,
                 badgeHits = roadBadgeHits,
                 settlements = settlements,
+                uiExclusionRects = uiExclusionRects,
             )
         }
 
@@ -709,6 +713,7 @@ private fun DrawScope.drawRoadBadges(
     placedLabels: MutableList<LabelRect>,
     badgeHits: RoadBadgeHitRegistry,
     settlements: CityDirectory? = null,
+    uiExclusionRects: List<LabelRect> = emptyList(),
 ) {
     val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         textSize = ROAD_BADGE_FONT_SP.sp.toPx()
@@ -780,6 +785,7 @@ private fun DrawScope.drawRoadBadges(
                 val top = (candidate.point.y - badgeHeight / 2f)
                     .coerceIn(edgeMargin, (size.height - edgeMargin - badgeHeight).coerceAtLeast(edgeMargin))
                 placed = LabelRect(left, top, left + badgeWidth, top + badgeHeight)
+                if (uiExclusionRects.any { it.intersects(placed!!, 0f) }) continue
             }
             placedLabels += placed
             collectedHits += RoadBadgeHit(route.ref, placed)

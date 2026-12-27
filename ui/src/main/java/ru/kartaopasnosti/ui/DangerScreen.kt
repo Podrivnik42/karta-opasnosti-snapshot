@@ -108,6 +108,7 @@ import ru.kartaopasnosti.ui.map.MapIdleReturnPolicy
 import ru.kartaopasnosti.ui.map.RegionAssetLoader
 import ru.kartaopasnosti.ui.map.ScreenRect
 import ru.kartaopasnosti.ui.map.WorldMap
+import ru.kartaopasnosti.ui.map.LabelRect
 import ru.kartaopasnosti.ui.settings.SettingsSheet
 import ru.kartaopasnosti.ui.theme.DangerColors
 import ru.kartaopasnosti.ui.theme.DangerTheme
@@ -316,6 +317,17 @@ fun DangerScreen(
         }
         val screenProfile = remember(viewportSize) {
             screenProfileFor(windowWidthDp.value, windowHeightDp.value)
+        }
+        val uiExclusionRects: List<LabelRect> = remember(viewportSize, feedTopPx, density, screenProfile.chipWidthDp) {
+            if (viewportSize.width <= 0 || viewportSize.height <= 0) emptyList() else buildList {
+                val width = viewportSize.width.toFloat()
+                val height = viewportSize.height.toFloat()
+                val leftWidth = with(density) { (screenProfile.chipWidthDp.dp + 10.dp).toPx() }
+                val rightWidth = with(density) { 156.dp.toPx() }
+                add(LabelRect(0f, 0f, leftWidth, height))
+                add(LabelRect(width - rightWidth, 0f, width, with(density) { 96.dp.toPx() }))
+                if (feedTopPx > 0) add(LabelRect(0f, feedTopPx.toFloat(), width, height))
+            }
         }
         // В landscape нижняя панель не выше 40% экрана; в portrait ограничение не меняет текущий вид.
         val feedMaxPanelHeight = if (isLandscape) windowHeightDp * 0.40f else windowHeightDp
@@ -624,6 +636,7 @@ fun DangerScreen(
                         cityCardTarget = null
                     } else riverCardName = name
                 },
+                    uiExclusionRects = uiExclusionRects,
                     selectedRouteRef = routeSelection.settingsRef,
                     transientRouteRef = routeSelection.transientRef,
                     onRoadTap = { ref -> routePickerRef = ref },

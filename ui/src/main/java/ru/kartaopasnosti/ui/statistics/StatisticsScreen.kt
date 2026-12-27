@@ -8,9 +8,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
@@ -66,12 +65,17 @@ fun StatisticsScreen(
     val context = androidx.compose.ui.platform.LocalContext.current
     val now = remember { System.currentTimeMillis() }
     val journal = remember { StatisticsJournal(context) }
+    val regionCenters = remember(context) {
+        runCatching { RegionCentersAssetLoader.load(context.applicationContext.assets) }.getOrNull()
+    }
     // Журнал статистики не зависит от истории ленты: её очистка не меняет счётчики.
     val records = remember(refreshKey) { journal.read(now) }
     var period by remember { mutableIntStateOf(24) }
     var level by remember { mutableStateOf(StatisticsLevel.OVERVIEW) }
     var selectedType by remember { mutableStateOf<DangerType?>(null) }
     var selectedRegion by remember { mutableStateOf<String?>(null) }
+    var expandedZone by remember { mutableStateOf<String?>(null) }
+    var showRouteRegions by remember { mutableStateOf(false) }
     val selectedRoute = remember(roads, selectedRouteRef) { roads?.find(selectedRouteRef) }
     val visibleTabs = buildList {
         add(StatisticsTab.ALL)
@@ -110,6 +114,7 @@ fun StatisticsScreen(
         selectedRegionCodes = selectedRegionCodes,
         selectedRoute = selectedRoute,
         cities = cities,
+        regionCenters = regionCenters,
     )
     fun launchExport(includeSummary: Boolean, includeJournal: Boolean) {
         runCatching {
@@ -129,7 +134,7 @@ fun StatisticsScreen(
         }
     }
     Column(
-        modifier = Modifier.fillMaxSize().background(DangerColors.Night)
+        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).background(DangerColors.Night)
             .statusBarsPadding().navigationBarsPadding().padding(16.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -201,11 +206,9 @@ fun StatisticsScreen(
                 }
                 StatisticsLevel.REGIONS -> {
                     Info(if (selectedType == null) "Регионы за $period ч" else "${selectedType!!.displayTitle}: регионы")
-                    LazyColumn {
-                        items(regions, key = { it.regionCode }) { row ->
-                            MenuRow("${row.regionCode}: ${row.total}") {
-                                selectedRegion = row.regionCode; level = StatisticsLevel.REGION
-                            }
+                    regions.forEach { row ->
+                        MenuRow("${formatRegionDistance(row.regionCode, regionCenters)} — ${row.total}") {
+                            selectedRegion = row.regionCode; level = StatisticsLevel.REGION
                         }
                     }
                 }
@@ -214,6 +217,7 @@ fun StatisticsScreen(
                     val row = regionsAll.firstOrNull { it.regionCode == code }
                     if (row != null) {
                         Info("Регион $code за $period ч")
+                        Info(formatRegionDistance(row.regionCode, regionCenters))
                         DangerType.entries.forEach { t -> Info("${t.displayTitle}: ${row.byType[t].orZero()}") }
                         Info("Первая сработка: ${format(row.firstAt)}")
                         Info("Последняя сработка: ${format(row.lastAt)}")
@@ -236,14 +240,17 @@ fun StatisticsScreen(
                     StatisticsAggregator.topSettlements(records, now, period, selectedRegionCodes)
                 }
                 Info(if (selectedRegionCodes.isEmpty()) "Фильтр не активен: показаны все регионы" else "Выбрано регионов: ${selectedRegionCodes.size}")
+                if (selectedRegionCodes.isNotEmpty()) {
+                    Info("Выбранные регионы: " + selectedRegionCodes.joinToString("; ") { formatRegionDistance(it, regionCenters) })
+                }
                 Info("Событий 24 ч: $count24 · 48 ч: $count48")
                 Info("Топ-5 населённых пунктов за $period ч")
                 if (top.isEmpty()) {
                     Info("Нет событий с населёнными пунктами")
                 } else {
-                    LazyColumn {
-                        items(top, key = { it.label }) { row ->
-                            MenuRow("${row.label} — ${row.total}") { focusPlace(row.place, row.regionCode) }
+                    top.forEach { row ->
+                        MenuRow("${row.label} — ${row.total}${distanceSuffix(row.borderDistanceKm, row.borderZone)}") {
+                            focusPlace(row.place, row.regionCode)
                         }
                     }
                 }
@@ -266,12 +273,31 @@ fun StatisticsScreen(
                     }
                     Info("Трасса ${route.title}")
                     Info("Событий в буфере 50 км 24 ч: $count24 · 48 ч: $count48")
+                    MenuRow(if (showRouteRegions) "По регионам ▾" else "По регионам ▸") {
+                        showRouteRegions = !showRouteRegions
+                    }
+                    if (showRouteRegions) {
+                        val r24 = remember(records, route, cities, now) {
+                            StatisticsAggregator.routeRegionCounts(records, now, 24, route, cities)
+                        }
+                        val r48 = remember(records, route, cities, now) {
+                            StatisticsAggregator.routeRegionCounts(records, now, 48, route, cities)
+                        }
+                        val codes = (r24.keys + r48.keys).distinct()
+                            .sortedWith(compareByDescending<String> { r48[it] ?: 0 }.thenBy { regionDisplayName(it) })
+                        if (codes.isEmpty()) Info("Нет регионов в буфере трассы")
+                        codes.forEach { code ->
+                            MenuRow("${formatRegionDistance(code, regionCenters)} — 24 ч: ${r24[code] ?: 0} · 48 ч: ${r48[code] ?: 0}") {
+                                onShowRegionOnMap(code)
+                            }
+                        }
+                    }
                     if (rows.isEmpty()) {
                         Info("Нет событий на трассе за $period ч")
                     } else {
-                        LazyColumn {
-                            items(rows, key = { it.label }) { row ->
-                                MenuRow("${row.label} — ${row.total}") { focusPlace(row.place, row.regionCode) }
+                        rows.forEach { row ->
+                            MenuRow("${row.label} — ${row.total}${distanceSuffix(row.borderDistanceKm, row.borderZone)}") {
+                                focusPlace(row.place, row.regionCode)
                             }
                         }
                     }
@@ -299,10 +325,29 @@ fun StatisticsScreen(
                     } else {
                         "${borderZoneDisplayTitle(zone)} — 24 ч: $c24 · 48 ч: $c48"
                     }
-                    MenuRow(text) {
-                        if (available) {
-                            StatisticsAggregator.newestBorderZoneRecord(records, now, period, zone)?.let { rec ->
-                                focusPlace(rec.place, rec.region_code)
+                    MenuRow("$text${if (expandedZone == zone) " ▾" else " ▸"}") {
+                        expandedZone = if (expandedZone == zone) null else zone
+                    }
+                    if (expandedZone == zone) {
+                        if (!available) {
+                            Info("Нет данных о удалённости в старом журнале")
+                        } else {
+                            val regionCounts24 = remember(records, now) {
+                                StatisticsAggregator.regionAlertCounts(records, now, 24)
+                            }
+                            val regionCounts48 = remember(records, now) {
+                                StatisticsAggregator.regionAlertCounts(records, now, 48)
+                            }
+                            val zoneCenters = regionCenters?.inZone(zone).orEmpty()
+                                .sortedBy { regionDisplayName(it.code) }
+                            if (zoneCenters.isEmpty()) {
+                                Info("Нет регионов в этой зоне")
+                            } else {
+                                zoneCenters.forEach { center ->
+                                    MenuRow(
+                                        "${formatRegionDistance(center.code, regionCenters)} — 24 ч: ${regionCounts24[center.code] ?: 0} · 48 ч: ${regionCounts48[center.code] ?: 0}",
+                                    ) { onShowRegionOnMap(center.code) }
+                                }
                             }
                         }
                     }

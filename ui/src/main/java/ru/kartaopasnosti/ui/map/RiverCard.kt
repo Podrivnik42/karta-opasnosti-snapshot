@@ -10,6 +10,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
@@ -153,6 +156,7 @@ fun RiverCardOverlay(data: RiverCardData, onClose: () -> Unit, modifier: Modifie
             .padding(16.dp)
             .widthIn(max = 360.dp)
             .fillMaxWidth()
+            .heightIn(max = 560.dp)
             .clip(RoundedCornerShape(18.dp))
             .background(DangerColors.Panel.copy(alpha = 0.97f))
             .border(1.dp, DangerColors.BorderBright.copy(alpha = 0.6f), RoundedCornerShape(18.dp))
@@ -165,6 +169,7 @@ fun RiverCardOverlay(data: RiverCardData, onClose: () -> Unit, modifier: Modifie
                 Icon(Icons.Filled.Close, contentDescription = "Закрыть карточку реки", tint = DangerColors.TextSecondary)
             }
         }
+        Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
         RiverRow("Тип", data.typeLabel)
         RiverRow("Класс", data.classLabel)
         RiverRow("Протяжённость", data.lengthLabel)
@@ -175,6 +180,7 @@ fun RiverCardOverlay(data: RiverCardData, onClose: () -> Unit, modifier: Modifie
         RiverRow("Тип русла", data.waterwayLabel)
         RiverRow("Глубина", data.depthLabel)
         RiverRow("Скорость течения", data.speedLabel)
+        }
     }
 }
 

@@ -26,6 +26,7 @@ data class StatisticsExportInput(
     val selectedRegionCodes: List<String> = emptyList(),
     val selectedRoute: RoadRoute? = null,
     val cities: CityHotPoints? = null,
+    val regionCenters: RegionCenters? = null,
 )
 
 /**
@@ -60,6 +61,18 @@ object StatisticsExportGenerator {
         out.appendLine("Сработок: ${active.alerts}; отбоев: ${active.clears}; территорий: ${active.territories}")
         out.appendLine("Отработано конвейером ${active.processed} из ${active.accepted} — за текущую сессию")
         out.appendLine("Опасности: БПЛА ${active.byType[DangerType.DRONE] ?: 0}, ракетная ${active.byType[DangerType.MISSILE] ?: 0}, воздушная ${active.byType[DangerType.AIR] ?: 0}")
+        out.appendLine("РАЗРЕЗЫ ПО ТИПАМ И РЕГИОНАМ (24/48 ч)")
+        for (hours in listOf(24, 48)) {
+            val typeRegions = StatisticsAggregator.typeRegionCounts(records, now, hours)
+            for (type in DangerType.entries) {
+                val regions = typeRegions[type].orEmpty()
+                out.appendLine("$hours ч · ${type.displayTitle}: ${regions.values.sum()}")
+                regions.entries.sortedByDescending { it.value }.forEach { (code, count) ->
+                    out.appendLine("  ${formatRegionDistance(code, input.regionCenters)} — $count")
+                }
+            }
+        }
+        out.appendLine()
         val top = when (input.activeTabTitle) {
             "Трасса" -> StatisticsAggregator.routeRows(records, now, input.periodHours, input.selectedRoute, input.cities)
             "Выбранные регионы" -> StatisticsAggregator.topSettlements(records, now, input.periodHours, input.selectedRegionCodes)
@@ -69,7 +82,9 @@ object StatisticsExportGenerator {
         if (top.isEmpty()) {
             out.appendLine("—")
         } else {
-            top.forEachIndexed { index, row -> out.appendLine("${index + 1}. ${row.label} — ${row.total}") }
+            top.forEachIndexed { index, row ->
+                out.appendLine("${index + 1}. ${row.label} — ${row.total}${distanceSuffix(row.borderDistanceKm, row.borderZone)}")
+            }
         }
         out.appendLine()
         out.appendLine("ЗОНЫ УДАЛЁННОСТИ ОТ ГРАНИЦЫ С УКРАИНОЙ")
@@ -81,6 +96,14 @@ object StatisticsExportGenerator {
                 val c24 = StatisticsAggregator.borderZoneCounts(records, now, 24).getValue(zone)
                 val c48 = StatisticsAggregator.borderZoneCounts(records, now, 48).getValue(zone)
                 out.appendLine("${borderZoneDisplayTitle(zone)}: 24 ч — $c24; 48 ч — $c48")
+                val zoneCenters = input.regionCenters?.inZone(zone).orEmpty().sortedBy { regionDisplayName(it.code) }
+                if (zoneCenters.isNotEmpty()) {
+                    val rc24 = StatisticsAggregator.regionAlertCounts(records, now, 24)
+                    val rc48 = StatisticsAggregator.regionAlertCounts(records, now, 48)
+                    zoneCenters.forEach { center ->
+                        out.appendLine("  ${formatRegionDistance(center.code, input.regionCenters)} — 24 ч: ${rc24[center.code] ?: 0}; 48 ч: ${rc48[center.code] ?: 0}")
+                    }
+                }
             }
         }
         out.appendLine()

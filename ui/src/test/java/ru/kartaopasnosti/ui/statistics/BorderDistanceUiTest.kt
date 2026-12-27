@@ -100,8 +100,9 @@ class BorderDistanceUiTest {
         assertTrue(screen.contains("BORDER_ZONE_KEYS.forEach"))
         assertTrue(screen.contains("24 ч: \$c24 · 48 ч: \$c48"))
         assertTrue(screen.contains("24 ч: — · 48 ч: —"))
-        assertTrue(screen.contains("newestBorderZoneRecord(records, now, period, zone)"))
-        assertTrue(screen.contains("focusPlace(rec.place, rec.region_code)"))
+        // Правка 2 Д-17: зона раскрывает список регионов, тап по региону фокусирует карту.
+        assertTrue(screen.contains("expandedZone = if (expandedZone == zone) null else zone"))
+        assertTrue(screen.contains("onShowRegionOnMap(center.code)"))
         assertTrue(screen.contains("Расстояния считаются от границы с Украиной"))
         // «Трасса» скрывается по условию выбора, «Удалённость» добавляется всегда.
         assertTrue(screen.contains("if (selectedRoute != null) add(StatisticsTab.ROUTE)"))
