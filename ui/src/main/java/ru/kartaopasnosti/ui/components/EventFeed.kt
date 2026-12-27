@@ -19,6 +19,8 @@ import androidx.compose.foundation.gestures.anchoredDraggable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -39,14 +41,19 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -83,6 +90,7 @@ import java.time.format.DateTimeFormatter
 import ru.kartaopasnosti.data.model.DangerEvent
 import ru.kartaopasnosti.data.model.EarlySignal
 import ru.kartaopasnosti.data.model.EarlySignalStatus
+import ru.kartaopasnosti.data.model.earlyCounterShouldShow
 import ru.kartaopasnosti.data.model.EventKind
 import ru.kartaopasnosti.ui.theme.DangerColors
 import ru.kartaopasnosti.ui.roads.RouteThreatMatch
@@ -105,7 +113,7 @@ private enum class FeedPanelAnchor { Expanded, Collapsed }
  * [maxPanelHeight] ограничивает полную высоту панели (в landscape — 40% экрана);
  * тело ленты при этом сжимается и остаётся прокручиваемым.
  */
-@OptIn(ExperimentalFoundationApi::class)
+@OptIn(ExperimentalFoundationApi::class, ExperimentalLayoutApi::class)
 @Composable
 fun EventFeedPanel(
     events: List<DangerEvent>,
@@ -124,9 +132,16 @@ fun EventFeedPanel(
     onEarlyNotificationClick: (EarlySignal) -> Unit = {},
     routeHitForEvent: (DangerEvent) -> RouteThreatMatch? = { null },
     routeHitForEarly: (EarlySignal) -> RouteThreatMatch? = { null },
+    onClearHistory: () -> Unit = {},
+    activeCount: Int = 0,
+    earlyCount: Int = 0,
+    earlyEnabled: Boolean = false,
+    confirmedEarlyCount: Int = 0,
+    onConfirmedEarlyClick: () -> Unit = {},
 ) {
     val listState = rememberLazyListState()
     val rowHeights = remember { mutableStateMapOf<Long, Int>() }
+    var showClearConfirm by remember { mutableStateOf(false) }
     LaunchedEffect(events.firstOrNull()?.id) {
         if (events.isNotEmpty()) listState.animateScrollToItem(0)
     }
@@ -245,32 +260,95 @@ fun EventFeedPanel(
                 compact = compact,
             )
             Spacer(Modifier.width(10.dp))
-            Text(
-                text = "Лента событий",
-                color = DangerColors.TextPrimary,
-                fontSize = if (compact) 12.sp else 15.sp,
-                lineHeight = if (compact) 16.sp else 20.sp,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.weight(1f),
-            )
-            if (events.isNotEmpty()) {
-                Box(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(50))
-                        .background(DangerColors.Accent.copy(alpha = 0.11f))
-                        .border(1.dp, DangerColors.Accent.copy(alpha = 0.18f), RoundedCornerShape(50))
-                        .padding(horizontal = if (compact) 7.dp else 9.dp, vertical = if (compact) 3.dp else 4.dp),
+            Column(Modifier.weight(1f)) {
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalArrangement = Arrangement.spacedBy(3.dp),
                 ) {
                     Text(
-                        text = "ЗАПИСЕЙ: ${events.size}",
-                        color = DangerColors.Accent,
-                        fontSize = if (compact) 7.sp else 8.5.sp,
-                        lineHeight = if (compact) 9.sp else 11.sp,
+                        text = "Лента событий",
+                        color = DangerColors.TextPrimary,
+                        fontSize = if (compact) 12.sp else 15.sp,
+                        lineHeight = if (compact) 16.sp else 20.sp,
                         fontWeight = FontWeight.Bold,
-                        letterSpacing = 0.6.sp,
                     )
+                    MapStatusChip(
+                        status = activeThreatCounter(activeCount),
+                        compact = compact,
+                        activeThreats = true,
+                    )
+                    if (earlyCounterShouldShow(earlyEnabled, earlyCount)) {
+                        EarlyCounterChip(count = earlyCount, compact = compact)
+                    }
+                    ConfirmedEarlyCounterChip(
+                        count = confirmedEarlyCount,
+                        onClick = onConfirmedEarlyClick,
+                        compact = compact,
+                    )
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(50))
+                            .background(DangerColors.Accent.copy(alpha = 0.11f))
+                            .border(1.dp, DangerColors.Accent.copy(alpha = 0.18f), RoundedCornerShape(50))
+                            .padding(horizontal = if (compact) 7.dp else 9.dp, vertical = if (compact) 3.dp else 4.dp),
+                    ) {
+                        Text(
+                            text = eventHistoryCounterText(events.size),
+                            color = DangerColors.Accent,
+                            fontSize = if (compact) 7.sp else 8.5.sp,
+                            lineHeight = if (compact) 9.sp else 11.sp,
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = 0.6.sp,
+                        )
+                    }
                 }
             }
+            IconButton(
+                onClick = { showClearConfirm = true },
+                modifier = Modifier.size(if (compact) 26.dp else 30.dp),
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Delete,
+                    contentDescription = "Очистить ленту",
+                    tint = DangerColors.TextSecondary,
+                    modifier = Modifier.size(if (compact) 15.dp else 17.dp),
+                )
+            }
+        }
+        if (showClearConfirm) {
+            AlertDialog(
+                onDismissRequest = { showClearConfirm = false },
+                containerColor = DangerColors.Panel,
+                title = {
+                    Text(
+                        "Очистить ленту событий?",
+                        color = DangerColors.TextPrimary,
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold,
+                    )
+                },
+                text = {
+                    Text(
+                        "История ленты будет очищена. Снапшот, ранние сигналы, выбранная трасса, регионы и настройки не изменятся.",
+                        color = DangerColors.TextSecondary,
+                        fontSize = 13.sp,
+                    )
+                },
+                confirmButton = {
+                    TextButton(onClick = {
+                        showClearConfirm = false
+                        onClearHistory()
+                    }) {
+                        Text("Очистить", color = DangerColors.DangerBright, fontWeight = FontWeight.Bold)
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showClearConfirm = false }) {
+                        Text("Отмена", color = DangerColors.TextSecondary)
+                    }
+                },
+            )
         }
         if (events.isNotEmpty()) {
             HorizontalDivider(
@@ -339,6 +417,9 @@ fun EventFeedPanel(
         }
     }
 }
+
+/** Д-6: фактическое число записей истории (0–1000), а не фиксированный максимум. */
+fun eventHistoryCounterText(count: Int): String = "ЗАПИСЕЙ: $count"
 
 /**
  * Кликабельный колокольчик слева от заголовка ленты. При новом событии пульсирует

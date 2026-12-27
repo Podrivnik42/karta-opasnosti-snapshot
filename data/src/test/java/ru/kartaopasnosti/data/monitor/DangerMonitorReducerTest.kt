@@ -379,7 +379,7 @@ class DangerMonitorReducerTest {
     }
 
     @Test
-    fun historyIsBoundedTo200NewestAndKeepsAlertAndClearRows() {
+    fun historyIsBoundedTo1000NewestAndKeepsAlertAndClearRows() {
         var state = DangerMonitorState()
         var now = 1_000L
         val iterations = DangerMonitorReducer.MAX_EVENTS + 15
@@ -397,7 +397,7 @@ class DangerMonitorReducerTest {
             now += 1_000L
         }
 
-        assertEquals(200, DangerMonitorReducer.MAX_EVENTS)
+        assertEquals(1000, DangerMonitorReducer.MAX_EVENTS)
         assertEquals(DangerMonitorReducer.MAX_EVENTS, state.events.size)
         assertEquals(iterations.toLong() + 1L, state.nextEventId)
         assertEquals(iterations.toLong(), state.events.first().id)
@@ -406,6 +406,37 @@ class DangerMonitorReducerTest {
         assertTrue("В истории сохраняются записи отбоя", state.events.any { it.kind == EventKind.ALL_CLEAR })
         assertTrue("В истории сохраняются записи тревог", state.events.any { it.kind == EventKind.ALERT })
         assertFalse(state.active.isEmpty())
+    }
+
+    @Test
+    fun clearHistoryOnlyEmptiesEventsAndKeepsActiveSnapshotAndIds() {
+        val withSnapshot = DangerMonitorReducer.reduce(
+            DangerMonitorState(),
+            DangerUpdate.Snapshot(
+                listOf(record(moscow.code, DangerType.AIR, DangerLevel.ATTACK, activatedAt = "10:00")),
+                100L,
+            ),
+        )
+        assertTrue(withSnapshot.active.isNotEmpty())
+        assertTrue(withSnapshot.events.isNotEmpty())
+        val cleared = DangerMonitorReducer.reduce(withSnapshot, DangerUpdate.ClearHistory)
+        assertTrue("история ленты пуста", cleared.events.isEmpty())
+        assertEquals("активные угрозы/снапшот не тронуты", withSnapshot.active, cleared.active)
+        assertEquals(withSnapshot.connection, cleared.connection)
+        assertEquals(withSnapshot.lastSuccessAt, cleared.lastSuccessAt)
+        assertEquals(withSnapshot.nextEventId, cleared.nextEventId)
+        assertEquals(withSnapshot.errorMessage, cleared.errorMessage)
+        // Следующий снапшот продолжает нумерацию и снова наполняет ленту.
+        val next = DangerMonitorReducer.reduce(
+            cleared,
+            DangerUpdate.Snapshot(
+                listOf(record(moscow.code, DangerType.AIR, DangerLevel.ATTACK, activatedAt = "11:00")),
+                200L,
+            ),
+        )
+        assertTrue(next.events.isNotEmpty())
+        assertTrue("нумерация продолжается после очистки", next.nextEventId > withSnapshot.nextEventId)
+        assertTrue(next.events.first().id > withSnapshot.events.first().id)
     }
 
     @Test

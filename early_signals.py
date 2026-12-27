@@ -16,7 +16,8 @@ import time
 import max_adapter
 import corroboration as corr
 
-TTL_DISPLAY = timedelta(minutes=15)
+# Д-7: ранний сигнал живёт до 120 минут; окно связки LINK_WINDOW остаётся 3 часа.
+TTL_DISPLAY = timedelta(minutes=120)
 CLUSTER_WINDOW = timedelta(minutes=15)
 LINK_WINDOW = timedelta(hours=3)
 MAX_POSTS_PER_CHANNEL = 200
@@ -179,8 +180,6 @@ def make_signals(events, official=None, now=None, source_roles=None):
                 sig["corroboration"] = corr.corroborate(base_roles + official_types)
                 break
         if sig["status"] == "active" and now >= sig["display_until"]:
-            sig["status"] = "expired_display"
-        if now >= sig["link_until"] and sig["status"] == "expired_display":
             sig["status"] = "expired_unconfirmed"
         result.append(sig)
     return sorted(result, key=lambda s: s["first_at"], reverse=True)[:MAX_R_SIGNALS]

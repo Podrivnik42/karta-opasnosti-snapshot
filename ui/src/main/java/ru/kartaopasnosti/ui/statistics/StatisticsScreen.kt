@@ -2,16 +2,20 @@ package ru.kartaopasnosti.ui.statistics
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -22,34 +26,73 @@ import java.time.format.DateTimeFormatter
 import ru.kartaopasnosti.data.model.DangerType
 import ru.kartaopasnosti.data.model.EarlySignal
 import ru.kartaopasnosti.data.model.earlySignalStats
+import ru.kartaopasnosti.ui.map.CityHotPoints
+import ru.kartaopasnosti.ui.map.FederalRoads
+import ru.kartaopasnosti.ui.map.MapFocusTarget
+import ru.kartaopasnosti.ui.map.RoadRoute
+import ru.kartaopasnosti.ui.map.WorldMap
+import ru.kartaopasnosti.ui.map.focusTargetForPlace
 import ru.kartaopasnosti.ui.theme.DangerColors
 import ru.kartaopasnosti.ui.monitoring.formatLocalTime
 
 private enum class StatisticsLevel { OVERVIEW, TYPES, REGIONS, REGION }
+
+private enum class StatisticsTab(val title: String) {
+    ALL("Все"),
+    SELECTED("Выбранные регионы"),
+    ROUTE("Трасса"),
+}
 
 @Composable
 fun StatisticsScreen(
     onBack: () -> Unit,
     onShowRegionOnMap: (String) -> Unit,
     earlySignals: List<EarlySignal> = emptyList(),
+    selectedRegionCodes: List<String> = emptyList(),
+    selectedRouteRef: String? = null,
+    roads: FederalRoads? = null,
+    cities: CityHotPoints? = null,
+    world: WorldMap? = null,
+    refreshKey: Long = 0L,
+    onFocusTarget: (MapFocusTarget) -> Unit = {},
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val now = remember { System.currentTimeMillis() }
     val journal = remember { StatisticsJournal(context) }
-    val records = remember { journal.read(now) }
+    // Журнал статистики не зависит от истории ленты: её очистка не меняет счётчики.
+    val records = remember(refreshKey) { journal.read(now) }
     var period by remember { mutableIntStateOf(24) }
     var level by remember { mutableStateOf(StatisticsLevel.OVERVIEW) }
     var selectedType by remember { mutableStateOf<DangerType?>(null) }
     var selectedRegion by remember { mutableStateOf<String?>(null) }
+    val selectedRoute = remember(roads, selectedRouteRef) { roads?.find(selectedRouteRef) }
+    val visibleTabs = if (selectedRoute != null) {
+        listOf(StatisticsTab.ALL, StatisticsTab.SELECTED, StatisticsTab.ROUTE)
+    } else {
+        listOf(StatisticsTab.ALL, StatisticsTab.SELECTED)
+    }
+    var tab by remember { mutableStateOf(StatisticsTab.ALL) }
+    LaunchedEffect(selectedRouteRef) {
+        if (selectedRoute == null && tab == StatisticsTab.ROUTE) tab = StatisticsTab.ALL
+    }
     val overview = remember(records, period) { StatisticsAggregator.overview(records, now, period) }
     val regionsAll = remember(records, period) { StatisticsAggregator.regions(records, now, period) }
     val regions = remember(regionsAll, selectedType) {
         selectedType?.let { t -> regionsAll.filter { it.byType[t].orZero() > 0 } } ?: regionsAll
     }
-    BackHandler(enabled = level != StatisticsLevel.OVERVIEW) {
-        level = when (level) {
-            StatisticsLevel.REGION -> StatisticsLevel.REGIONS
-            else -> StatisticsLevel.OVERVIEW
+    val focusPlace: (String?, String) -> Unit = { place, regionCode ->
+        if (cities != null && world != null) {
+            focusTargetForPlace(place, regionCode, cities, world)?.let(onFocusTarget)
+        }
+    }
+    BackHandler(enabled = level != StatisticsLevel.OVERVIEW || tab != StatisticsTab.ALL) {
+        if (level != StatisticsLevel.OVERVIEW) {
+            level = when (level) {
+                StatisticsLevel.REGION -> StatisticsLevel.REGIONS
+                else -> StatisticsLevel.OVERVIEW
+            }
+        } else {
+            tab = StatisticsTab.ALL
         }
     }
     Column(
@@ -62,72 +105,154 @@ fun StatisticsScreen(
                 color = DangerColors.DangerBright,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.clickable {
-                    when (level) {
-                        StatisticsLevel.OVERVIEW -> onBack()
-                        StatisticsLevel.REGION -> level = StatisticsLevel.REGIONS
+                    when {
+                        tab != StatisticsTab.ALL -> tab = StatisticsTab.ALL
+                        level == StatisticsLevel.OVERVIEW -> onBack()
+                        level == StatisticsLevel.REGION -> level = StatisticsLevel.REGIONS
                         else -> level = StatisticsLevel.OVERVIEW
                     }
                 }.padding(8.dp),
             )
             Text("Статистика", color = DangerColors.TextPrimary, fontSize = 22.sp, fontWeight = FontWeight.Bold)
         }
-        when (level) {
-            StatisticsLevel.OVERVIEW -> {
-                Row(Modifier.padding(vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf(24, 48).forEach { h ->
-                        Button(onClick = { period = h }) { Text(if (h == period) "● ${h} ч" else "$h ч") }
+        Row(
+            modifier = Modifier.padding(vertical = 8.dp).horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            visibleTabs.forEach { item ->
+                val active = item == tab
+                Text(
+                    text = item.title,
+                    color = if (active) DangerColors.Accent else DangerColors.TextSecondary,
+                    fontSize = 12.sp,
+                    fontWeight = if (active) FontWeight.Bold else FontWeight.Normal,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(if (active) DangerColors.Accent.copy(alpha = 0.16f) else DangerColors.Panel)
+                        .border(1.dp, if (active) DangerColors.Accent.copy(alpha = 0.5f) else DangerColors.Border, RoundedCornerShape(10.dp))
+                        .clickable { tab = item }
+                        .padding(horizontal = 10.dp, vertical = 7.dp),
+                )
+            }
+        }
+        when (tab) {
+            StatisticsTab.ALL -> when (level) {
+                StatisticsLevel.OVERVIEW -> {
+                    PeriodSelector(period) { period = it }
+                    Info("Сработок: ${overview.alerts}")
+                    Info("Отбоев: ${overview.clears}")
+                    Info("Пиковый час: ${overview.peakHour?.let { "%02d:00–%02d:59".format(it, it) + " " + formatLocalTime(now, pattern = "z") } ?: "—"}")
+                    Info("Территорий-участников: ${overview.territories}")
+                    Info("Отработано конвейером ${overview.processed} из ${overview.accepted} — за текущую сессию")
+                    val early24 = remember(earlySignals, now) { earlySignalStats(earlySignals, 24, now) }
+                    val early48 = remember(earlySignals, now) { earlySignalStats(earlySignals, 48, now) }
+                    fun pct(share: Double): String = String.format(java.util.Locale.ROOT, "%.1f", share * 100.0).replace('.', ',') + "%"
+                    Spacer(Modifier.height(10.dp))
+                    Info("РАННИЙ СЛОЙ · КАЧЕСТВО ПУЛА")
+                    Info("24 ч: сигналов ${early24.total}; подтверждено офиц. ${early24.confirmedOfficial} (${pct(early24.shareConfirmed)}); истекло без подтв. ${early24.expiredUnconfirmed} (${pct(early24.shareExpiredUnconfirmed)})")
+                    Info("48 ч: сигналов ${early48.total}; подтверждено офиц. ${early48.confirmedOfficial} (${pct(early48.shareConfirmed)}); истекло без подтв. ${early48.expiredUnconfirmed} (${pct(early48.shareExpiredUnconfirmed)})")
+                    Info("Ещё в наблюдении: ${early24.active + early24.expiredDisplay}; уверенных: ${early24.confident}; снято отбоем: ${early24.clearedBySource}")
+                    Spacer(Modifier.height(12.dp))
+                    MenuRow("Опасности: БПЛА ${overview.byType[DangerType.DRONE]}, ракетная ${overview.byType[DangerType.MISSILE]}, воздушная ${overview.byType[DangerType.AIR]}") {
+                        selectedType = null; level = StatisticsLevel.TYPES
+                    }
+                    MenuRow("Регионы (${overview.territories})") { level = StatisticsLevel.REGIONS }
+                }
+                StatisticsLevel.TYPES -> {
+                    Info("Опасности за $period ч")
+                    DangerType.entries.forEach { t ->
+                        MenuRow("${t.displayTitle}: ${overview.byType[t].orZero()}") {
+                            selectedType = t; level = StatisticsLevel.REGIONS
+                        }
                     }
                 }
-                Info("Сработок: ${overview.alerts}")
-                Info("Отбоев: ${overview.clears}")
-                Info("Пиковый час: ${overview.peakHour?.let { "%02d:00–%02d:59".format(it, it) + " " + formatLocalTime(now, pattern = "z") } ?: "—"}")
-                Info("Территорий-участников: ${overview.territories}")
-                Info("Отработано конвейером ${overview.processed} из ${overview.accepted} — за текущую сессию")
-                val early24 = remember(earlySignals, now) { earlySignalStats(earlySignals, 24, now) }
-                val early48 = remember(earlySignals, now) { earlySignalStats(earlySignals, 48, now) }
-                fun pct(share: Double): String = String.format(java.util.Locale.ROOT, "%.1f", share * 100.0).replace('.', ',') + "%"
-                Spacer(Modifier.height(10.dp))
-                Info("РАННИЙ СЛОЙ · КАЧЕСТВО ПУЛА")
-                Info("24 ч: сигналов ${early24.total}; подтверждено офиц. ${early24.confirmedOfficial} (${pct(early24.shareConfirmed)}); истекло без подтв. ${early24.expiredUnconfirmed} (${pct(early24.shareExpiredUnconfirmed)})")
-                Info("48 ч: сигналов ${early48.total}; подтверждено офиц. ${early48.confirmedOfficial} (${pct(early48.shareConfirmed)}); истекло без подтв. ${early48.expiredUnconfirmed} (${pct(early48.shareExpiredUnconfirmed)})")
-                Info("Ещё в наблюдении: ${early24.active + early24.expiredDisplay}; уверенных: ${early24.confident}; снято отбоем: ${early24.clearedBySource}")
-                Spacer(Modifier.height(12.dp))
-                MenuRow("Опасности: БПЛА ${overview.byType[DangerType.DRONE]}, ракетная ${overview.byType[DangerType.MISSILE]}, воздушная ${overview.byType[DangerType.AIR]}") {
-                    selectedType = null; level = StatisticsLevel.TYPES
-                }
-                MenuRow("Регионы (${overview.territories})") { level = StatisticsLevel.REGIONS }
-            }
-            StatisticsLevel.TYPES -> {
-                Info("Опасности за $period ч")
-                DangerType.entries.forEach { t ->
-                    MenuRow("${t.displayTitle}: ${overview.byType[t].orZero()}") {
-                        selectedType = t; level = StatisticsLevel.REGIONS
+                StatisticsLevel.REGIONS -> {
+                    Info(if (selectedType == null) "Регионы за $period ч" else "${selectedType!!.displayTitle}: регионы")
+                    LazyColumn {
+                        items(regions, key = { it.regionCode }) { row ->
+                            MenuRow("${row.regionCode}: ${row.total}") {
+                                selectedRegion = row.regionCode; level = StatisticsLevel.REGION
+                            }
+                        }
                     }
                 }
-            }
-            StatisticsLevel.REGIONS -> {
-                Info(if (selectedType == null) "Регионы за $period ч" else "${selectedType!!.displayTitle}: регионы")
-                LazyColumn {
-                    items(regions, key = { it.regionCode }) { row ->
-                        MenuRow("${row.regionCode}: ${row.total}") {
-                            selectedRegion = row.regionCode; level = StatisticsLevel.REGION
+                StatisticsLevel.REGION -> {
+                    val code = selectedRegion
+                    val row = regionsAll.firstOrNull { it.regionCode == code }
+                    if (row != null) {
+                        Info("Регион $code за $period ч")
+                        DangerType.entries.forEach { t -> Info("${t.displayTitle}: ${row.byType[t].orZero()}") }
+                        Info("Первая сработка: ${format(row.firstAt)}")
+                        Info("Последняя сработка: ${format(row.lastAt)}")
+                        Button(onClick = { onShowRegionOnMap(row.regionCode) }, Modifier.padding(top = 12.dp)) {
+                            Text("Показать на карте")
                         }
                     }
                 }
             }
-            StatisticsLevel.REGION -> {
-                val code = selectedRegion
-                val row = regionsAll.firstOrNull { it.regionCode == code }
-                if (row != null) {
-                    Info("Регион $code за $period ч")
-                    DangerType.entries.forEach { t -> Info("${t.displayTitle}: ${row.byType[t].orZero()}") }
-                    Info("Первая сработка: ${format(row.firstAt)}")
-                    Info("Последняя сработка: ${format(row.lastAt)}")
-                    Button(onClick = { onShowRegionOnMap(row.regionCode) }, Modifier.padding(top = 12.dp)) {
-                        Text("Показать на карте")
+
+            StatisticsTab.SELECTED -> {
+                PeriodSelector(period) { period = it }
+                val count24 = remember(records, selectedRegionCodes, now) {
+                    StatisticsAggregator.selectedRegionsAlerts(records, now, 24, selectedRegionCodes).size
+                }
+                val count48 = remember(records, selectedRegionCodes, now) {
+                    StatisticsAggregator.selectedRegionsAlerts(records, now, 48, selectedRegionCodes).size
+                }
+                val top = remember(records, selectedRegionCodes, period) {
+                    StatisticsAggregator.topSettlements(records, now, period, selectedRegionCodes)
+                }
+                Info(if (selectedRegionCodes.isEmpty()) "Фильтр не активен: показаны все регионы" else "Выбрано регионов: ${selectedRegionCodes.size}")
+                Info("Событий 24 ч: $count24 · 48 ч: $count48")
+                Info("Топ-5 населённых пунктов за $period ч")
+                if (top.isEmpty()) {
+                    Info("Нет событий с населёнными пунктами")
+                } else {
+                    LazyColumn {
+                        items(top, key = { it.label }) { row ->
+                            MenuRow("${row.label} — ${row.total}") { focusPlace(row.place, row.regionCode) }
+                        }
                     }
                 }
             }
+
+            StatisticsTab.ROUTE -> {
+                val route = selectedRoute
+                if (route == null) {
+                    Info("Трасса не выбрана")
+                } else {
+                    PeriodSelector(period) { period = it }
+                    val count24 = remember(records, route, cities, now) {
+                        StatisticsAggregator.routeAlerts(records, now, 24, route, cities).size
+                    }
+                    val count48 = remember(records, route, cities, now) {
+                        StatisticsAggregator.routeAlerts(records, now, 48, route, cities).size
+                    }
+                    val rows = remember(records, route, cities, period) {
+                        StatisticsAggregator.routeRows(records, now, period, route, cities)
+                    }
+                    Info("Трасса ${route.title}")
+                    Info("Событий в буфере 50 км 24 ч: $count24 · 48 ч: $count48")
+                    if (rows.isEmpty()) {
+                        Info("Нет событий на трассе за $period ч")
+                    } else {
+                        LazyColumn {
+                            items(rows, key = { it.label }) { row ->
+                                MenuRow("${row.label} — ${row.total}") { focusPlace(row.place, row.regionCode) }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PeriodSelector(period: Int, onPeriod: (Int) -> Unit) {
+    Row(Modifier.padding(vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        listOf(24, 48).forEach { h ->
+            Button(onClick = { onPeriod(h) }) { Text(if (h == period) "● ${h} ч" else "$h ч") }
         }
     }
 }

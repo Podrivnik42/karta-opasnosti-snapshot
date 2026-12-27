@@ -49,6 +49,7 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -72,6 +73,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -118,8 +120,16 @@ import ru.kartaopasnosti.ui.monitoring.MonitoringDiagnostics
 import ru.kartaopasnosti.ui.monitoring.MonitoringServiceState
 import ru.kartaopasnosti.ui.monitoring.formatLocalTime
 import ru.kartaopasnosti.ui.monitoring.monitoringStatusText
+import ru.kartaopasnosti.ui.monitoring.MonitoringCardState
+import ru.kartaopasnosti.ui.monitoring.monitoringCardHintText
+import ru.kartaopasnosti.ui.monitoring.monitoringCardState
+import ru.kartaopasnosti.ui.monitoring.monitoringCardStatusText
 import ru.kartaopasnosti.ui.roads.RouteEditorUiState
 import ru.kartaopasnosti.ui.roads.selectedRouteCardSubtitle
+import ru.kartaopasnosti.ui.regions.filterRegions
+import ru.kartaopasnosti.ui.regions.selectedRegionsCounter
+import ru.kartaopasnosti.ui.regions.selectedRegionsSubtitle
+import ru.kartaopasnosti.ui.regions.toggleSelectedRegion
 import ru.kartaopasnosti.ui.theme.DangerColors
 
 /**
@@ -140,6 +150,7 @@ fun SettingsSheet(
     onPollIntervalChange: (Int) -> Unit,
     onAutoZoomChange: (Boolean) -> Unit,
     onSelectedRegionChange: (String?) -> Unit,
+    onSelectedRegionsChange: (List<String>) -> Unit = { onSelectedRegionChange(it.firstOrNull()) },
     onBackgroundMonitoringChange: (Boolean) -> Unit,
     onTtsEnabledChange: (Boolean) -> Unit,
     onOpenStatistics: () -> Unit,
@@ -172,6 +183,8 @@ fun SettingsSheet(
             onSourceModeChange = onSourceModeChange,
             onAutoZoomChange = onAutoZoomChange,
             onSelectedRegionChange = onSelectedRegionChange,
+            onSelectedRegionsChange = onSelectedRegionsChange,
+            onBackgroundMonitoringChange = onBackgroundMonitoringChange,
             onOpenAdvanced = { showAdvanced = true },
             onOpenLegal = { showLegal = true },
             onOpenWebVersion = { showWebVersion = true },
@@ -226,6 +239,8 @@ private fun SettingsContent(
     onSourceModeChange: (DataSourceMode) -> Unit,
     onAutoZoomChange: (Boolean) -> Unit,
     onSelectedRegionChange: (String?) -> Unit,
+    onSelectedRegionsChange: (List<String>) -> Unit = { onSelectedRegionChange(it.firstOrNull()) },
+    onBackgroundMonitoringChange: (Boolean) -> Unit,
     onOpenAdvanced: () -> Unit,
     onOpenLegal: () -> Unit,
     onOpenWebVersion: () -> Unit,
@@ -351,11 +366,11 @@ private fun SettingsContent(
         Spacer(Modifier.height(22.dp))
         HorizontalDivider(thickness = 0.7.dp, color = DangerColors.Border.copy(alpha = 0.8f))
         Spacer(Modifier.height(18.dp))
-        SectionLabel("МОЙ РЕГИОН")
+        SectionLabel("МОИ РЕГИОНЫ")
         Spacer(Modifier.height(11.dp))
         RegionSelector(
-            selectedCode = state.selectedRegionCode,
-            onSelectedRegionChange = onSelectedRegionChange,
+            selectedCodes = state.selectedRegionCodes,
+            onSelectedRegionsChange = onSelectedRegionsChange,
         )
 
         Spacer(Modifier.height(22.dp))
@@ -379,7 +394,11 @@ private fun SettingsContent(
         )
 
         Spacer(Modifier.height(18.dp))
-        MonitoringStatusSection(state.monitoring)
+        MonitoringStatusSection(
+            diagnostics = state.monitoring,
+            backgroundEnabled = state.backgroundMonitoringEnabled,
+            onBackgroundMonitoringChange = onBackgroundMonitoringChange,
+        )
 
         Spacer(Modifier.height(22.dp))
         HorizontalDivider(thickness = 0.7.dp, color = DangerColors.Border.copy(alpha = 0.8f))
@@ -542,8 +561,11 @@ private fun RouteSelector(
     }
     LaunchedEffect(editor.expanded, editor.focusPending) {
         if (editor.expanded && editor.focusPending) {
-            bringIntoViewRequester.bringIntoView()
-            focusRequester.requestFocus()
+            // Фокус только после компоновки/лейаута целевого поля и с защитой от гонки закрытия.
+            withFrameNanos { }
+            withFrameNanos { }
+            runCatching { bringIntoViewRequester.bringIntoView() }
+            runCatching { focusRequester.requestFocus() }
             editor = editor.copy(focusPending = false)
         }
     }
@@ -730,21 +752,34 @@ private fun RouteCardIcon(tint: Color) {
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun RegionSelector(
-    selectedCode: String?,
-    onSelectedRegionChange: (String?) -> Unit,
+    selectedCodes: List<String>,
+    onSelectedRegionsChange: (List<String>) -> Unit,
 ) {
     var expanded by remember { mutableStateOf(false) }
-    val selectedRegion = selectedCode?.let { RegionCatalog.find(it) }
-    Box {
+    var query by rememberSaveable { mutableStateOf("") }
+    val focusRequester = remember { FocusRequester() }
+    val bringIntoViewRequester = remember { BringIntoViewRequester() }
+    val subtitle = selectedRegionsSubtitle(selectedCodes)
+    val filtered = remember(query) { filterRegions(query) }
+    LaunchedEffect(expanded) {
+        if (expanded) {
+            withFrameNanos { }
+            withFrameNanos { }
+            runCatching { bringIntoViewRequester.bringIntoView() }
+            runCatching { focusRequester.requestFocus() }
+        }
+    }
+    Column(Modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(17.dp))
                 .background(DangerColors.PanelElevated.copy(alpha = 0.55f))
                 .border(1.dp, DangerColors.Border.copy(alpha = 0.9f), RoundedCornerShape(17.dp))
-                .clickable(role = Role.Button) { expanded = true }
+                .clickable(role = Role.Button) { expanded = !expanded }
                 .padding(13.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -766,30 +801,21 @@ private fun RegionSelector(
             Spacer(Modifier.width(11.dp))
             Column(Modifier.weight(1f)) {
                 Text(
-                    text = "Мой регион",
+                    text = "Мои регионы",
                     color = DangerColors.TextPrimary,
                     fontSize = 14.sp,
                     lineHeight = 19.sp,
                     fontWeight = FontWeight.SemiBold,
                 )
                 Spacer(Modifier.height(2.dp))
-                if (selectedRegion != null) {
-                    Text(
-                        text = "${selectedRegion.name} · ${selectedRegion.code}",
-                        color = DangerColors.Safe,
-                        fontSize = 11.5.sp,
-                        lineHeight = 16.sp,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                } else {
-                    Text(
-                        text = "Не выбран · выберите из 85 регионов",
-                        color = DangerColors.TextMuted,
-                        fontSize = 11.5.sp,
-                        lineHeight = 16.sp,
-                    )
-                }
+                Text(
+                    text = subtitle,
+                    color = if (selectedCodes.isNotEmpty()) DangerColors.Safe else DangerColors.TextMuted,
+                    fontSize = 11.5.sp,
+                    lineHeight = 16.sp,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
             Spacer(Modifier.width(8.dp))
             Text(
@@ -801,49 +827,79 @@ private fun RegionSelector(
                 letterSpacing = 0.8.sp,
             )
         }
-        DropdownMenu(
-            expanded = expanded,
-            onDismissRequest = { expanded = false },
-            modifier = Modifier.heightIn(max = 360.dp).widthIn(min = 280.dp, max = 360.dp),
-        ) {
-            DropdownMenuItem(
-                text = {
-                    Text(
-                        text = "Не выбран",
-                        color = DangerColors.TextSecondary,
-                        fontSize = 13.sp,
-                    )
-                },
-                onClick = {
-                    expanded = false
-                    onSelectedRegionChange(null)
-                },
-            )
-            RegionCatalog.all.forEach { region ->
-                val selected = region.code == selectedRegion?.code
-                DropdownMenuItem(
-                    text = {
-                        Column {
-                            Text(
-                                text = region.name,
-                                color = if (selected) DangerColors.Safe else DangerColors.TextPrimary,
-                                fontSize = 13.sp,
-                                lineHeight = 17.sp,
-                                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+        if (expanded) {
+            Spacer(Modifier.height(8.dp))
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(17.dp))
+                    .background(DangerColors.PanelElevated.copy(alpha = 0.55f))
+                    .border(1.dp, DangerColors.Border.copy(alpha = 0.9f), RoundedCornerShape(17.dp))
+                    .padding(13.dp),
+            ) {
+                OutlinedTextField(
+                    value = query,
+                    onValueChange = { query = it },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .bringIntoViewRequester(bringIntoViewRequester)
+                        .focusRequester(focusRequester),
+                    singleLine = true,
+                    placeholder = {
+                        Text("Поиск по названию", color = DangerColors.TextMuted, fontSize = 11.5.sp)
+                    },
+                    textStyle = androidx.compose.ui.text.TextStyle(color = DangerColors.TextPrimary, fontSize = 13.sp),
+                )
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    text = selectedRegionsCounter(selectedCodes),
+                    color = if (selectedCodes.isNotEmpty()) DangerColors.Safe else DangerColors.TextSecondary,
+                    fontSize = 11.sp,
+                    lineHeight = 15.sp,
+                )
+                Spacer(Modifier.height(6.dp))
+                LazyColumn(modifier = Modifier.fillMaxWidth().heightIn(max = 320.dp)) {
+                    items(filtered, key = { it.code }) { region ->
+                        val checked = region.code in selectedCodes
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable(role = Role.Button) {
+                                    onSelectedRegionsChange(toggleSelectedRegion(selectedCodes, region.code))
+                                }
+                                .padding(vertical = 4.dp, horizontal = 2.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Checkbox(
+                                checked = checked,
+                                onCheckedChange = null,
                             )
-                            Text(
-                                text = region.code,
-                                color = DangerColors.TextMuted,
-                                fontSize = 10.sp,
-                                lineHeight = 13.sp,
-                                fontFamily = FontFamily.Monospace,
-                            )
+                            Spacer(Modifier.width(8.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text(
+                                    text = region.name,
+                                    color = if (checked) DangerColors.Safe else DangerColors.TextPrimary,
+                                    fontSize = 12.5.sp,
+                                    lineHeight = 16.sp,
+                                    fontWeight = if (checked) FontWeight.SemiBold else FontWeight.Normal,
+                                )
+                                Text(
+                                    text = region.code,
+                                    color = DangerColors.TextMuted,
+                                    fontSize = 9.5.sp,
+                                    lineHeight = 12.sp,
+                                    fontFamily = FontFamily.Monospace,
+                                )
+                            }
                         }
-                    },
-                    onClick = {
-                        expanded = false
-                        onSelectedRegionChange(region.code)
-                    },
+                    }
+                }
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    text = "Пустой выбор — без фильтра по регионам",
+                    color = DangerColors.TextMuted,
+                    fontSize = 10.sp,
+                    lineHeight = 14.sp,
                 )
             }
         }
@@ -1415,13 +1471,18 @@ private fun MapLegendCard() {
 
 /** Раздел «Состояние мониторинга» под строкой «Расширенные настройки». */
 @Composable
-private fun MonitoringStatusSection(diagnostics: MonitoringDiagnostics) {
+private fun MonitoringStatusSection(
+    diagnostics: MonitoringDiagnostics,
+    backgroundEnabled: Boolean,
+    onBackgroundMonitoringChange: (Boolean) -> Unit,
+) {
     val context = LocalContext.current
-    val statusText = monitoringStatusText(diagnostics)
-    val statusColor = when (diagnostics.serviceState) {
-        MonitoringServiceState.ACTIVE -> DangerColors.Safe
-        MonitoringServiceState.STOPPED -> DangerColors.TextSecondary
-        MonitoringServiceState.FAILED -> DangerColors.DangerBright
+    val cardState = monitoringCardState(backgroundEnabled, diagnostics)
+    val statusText = monitoringCardStatusText(cardState)
+    val statusColor = when (cardState) {
+        MonitoringCardState.WORKING -> DangerColors.Safe
+        MonitoringCardState.BACKGROUND_DISABLED -> DangerColors.TextSecondary
+        MonitoringCardState.SUSPENDED_BY_SYSTEM -> DangerColors.Warning
     }
     Column(
         modifier = Modifier
@@ -1455,6 +1516,27 @@ private fun MonitoringStatusSection(diagnostics: MonitoringDiagnostics) {
                     lineHeight = 17.sp,
                     fontWeight = FontWeight.SemiBold,
                 )
+                monitoringCardHintText(cardState)?.let { hint ->
+                    Spacer(Modifier.height(3.dp))
+                    Text(
+                        text = hint,
+                        color = DangerColors.TextSecondary,
+                        fontSize = 11.sp,
+                        lineHeight = 15.sp,
+                    )
+                }
+                if (cardState == MonitoringCardState.SUSPENDED_BY_SYSTEM &&
+                    diagnostics.serviceState == MonitoringServiceState.FAILED &&
+                    !diagnostics.failureReason.isNullOrBlank()
+                ) {
+                    Spacer(Modifier.height(3.dp))
+                    Text(
+                        text = "Причина: ${diagnostics.failureReason}",
+                        color = DangerColors.DangerBright,
+                        fontSize = 11.sp,
+                        lineHeight = 15.sp,
+                    )
+                }
             }
         }
         Spacer(Modifier.height(12.dp))
@@ -1483,18 +1565,33 @@ private fun MonitoringStatusSection(diagnostics: MonitoringDiagnostics) {
             )
         }
         Spacer(Modifier.height(12.dp))
-        OutlinedButton(
-            onClick = { openBatteryOptimizationSettings(context) },
-            modifier = Modifier.fillMaxWidth().height(44.dp),
-            shape = RoundedCornerShape(14.dp),
-            border = BorderStroke(1.dp, DangerColors.Warning.copy(alpha = 0.5f)),
-            colors = ButtonDefaults.outlinedButtonColors(contentColor = DangerColors.Warning),
-        ) {
-            Text(
-                text = "Настройки батареи",
-                fontSize = 13.sp,
-                fontWeight = FontWeight.SemiBold,
-            )
+        when (cardState) {
+            MonitoringCardState.BACKGROUND_DISABLED -> {
+                Button(
+                    onClick = { onBackgroundMonitoringChange(true) },
+                    modifier = Modifier.fillMaxWidth().height(44.dp),
+                    shape = RoundedCornerShape(14.dp),
+                ) {
+                    Text("Включить фон", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                }
+            }
+            MonitoringCardState.SUSPENDED_BY_SYSTEM,
+            MonitoringCardState.WORKING,
+            -> {
+                OutlinedButton(
+                    onClick = { openBatteryOptimizationSettings(context) },
+                    modifier = Modifier.fillMaxWidth().height(44.dp),
+                    shape = RoundedCornerShape(14.dp),
+                    border = BorderStroke(1.dp, DangerColors.Warning.copy(alpha = 0.5f)),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = DangerColors.Warning),
+                ) {
+                    Text(
+                        text = "Настройки батареи",
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                }
+            }
         }
     }
 }

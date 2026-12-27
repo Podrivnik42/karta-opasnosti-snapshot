@@ -44,6 +44,7 @@ data class DangerScreenState(
     /** Только самое новое событие ALERT; null, когда 10-секундный показ завершён. */
     val bannerEvent: DangerEvent? = null,
     val selectedRegionCode: String? = null,
+    val selectedRegionCodes: List<String> = emptyList(),
     val selectedRouteRef: String? = null,
     val backgroundMonitoringEnabled: Boolean = false,
     /** Системная TTS-озвучка новых событий; по умолчанию включена. */
@@ -169,6 +170,7 @@ class DangerViewModel(private val engine: MonitoringEngine) : ViewModel() {
                 soundEnabled = preferences.soundEnabled,
                 bannerEvent = alerts.bannerEvent,
                 selectedRegionCode = preferences.selectedRegionCode,
+                selectedRegionCodes = preferences.selectedRegionCodes,
                 selectedRouteRef = preferences.selectedRouteRef,
                 backgroundMonitoringEnabled = preferences.backgroundMonitoringEnabled,
                 ttsEnabled = preferences.ttsEnabled,
@@ -193,6 +195,7 @@ class DangerViewModel(private val engine: MonitoringEngine) : ViewModel() {
                 active = engine.monitorState.value.active,
                 soundEnabled = initialPreferences.soundEnabled,
                 selectedRegionCode = initialPreferences.selectedRegionCode,
+                selectedRegionCodes = initialPreferences.selectedRegionCodes,
                 selectedRouteRef = initialPreferences.selectedRouteRef,
                 backgroundMonitoringEnabled = initialPreferences.backgroundMonitoringEnabled,
                 ttsEnabled = initialPreferences.ttsEnabled,
@@ -224,7 +227,11 @@ class DangerViewModel(private val engine: MonitoringEngine) : ViewModel() {
 
     fun setSelectedRegionCode(code: String?) = engine.setSelectedRegionCode(code)
 
+    fun setSelectedRegionCodes(codes: List<String>) = engine.setSelectedRegionCodes(codes)
+
     fun setSelectedRouteRef(ref: String?) = engine.setSelectedRouteRef(ref)
+
+    fun clearEventHistory() = engine.clearEventHistory()
 
     fun setBackgroundMonitoringEnabled(enabled: Boolean) =
         engine.setBackgroundMonitoringEnabled(enabled)

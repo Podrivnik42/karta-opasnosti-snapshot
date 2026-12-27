@@ -66,6 +66,10 @@ import ru.kartaopasnosti.data.model.DangerEvent
 import ru.kartaopasnosti.data.model.EarlySignalStatus
 import ru.kartaopasnosti.data.model.earlyOfficialLinkDelay
 import ru.kartaopasnosti.data.model.earlyVisibleNotifications
+import ru.kartaopasnosti.data.model.earlyYellowRegionCodes as computeEarlyYellowRegions
+import ru.kartaopasnosti.data.model.earlyConfirmedRegionCodes
+import ru.kartaopasnosti.data.model.confirmedEarlySignals
+import ru.kartaopasnosti.data.model.newestConfirmedEarlySignal
 import ru.kartaopasnosti.ui.components.DangerControlColumn
 import ru.kartaopasnosti.ui.components.AlertBannerHost
 import ru.kartaopasnosti.ui.components.MapTopRightControls
@@ -170,6 +174,7 @@ fun DangerRoute(viewModel: DangerViewModel) {
         onUserCameraAction = viewModel::cancelAutoZoom,
         onSoundToggle = viewModel::toggleSound,
         onSelectedRegionChange = viewModel::setSelectedRegionCode,
+        onSelectedRegionsChange = viewModel::setSelectedRegionCodes,
         onSelectedRouteChange = viewModel::setSelectedRouteRef,
         onBackgroundMonitoringChange = { enabled ->
             viewModel.setBackgroundMonitoringEnabled(enabled)
@@ -180,6 +185,7 @@ fun DangerRoute(viewModel: DangerViewModel) {
         onSettingsOpened = viewModel::refreshSupportConfig,
         onRefreshMap = viewModel::refreshMapNow,
         onFeedPanelLog = viewModel::logFeedPanelDiagnostic,
+        onClearHistory = viewModel::clearEventHistory,
     )
 }
 
@@ -197,6 +203,7 @@ fun DangerScreen(
     onUserCameraAction: () -> Unit,
     onSoundToggle: () -> Unit,
     onSelectedRegionChange: (String?) -> Unit,
+    onSelectedRegionsChange: (List<String>) -> Unit = { onSelectedRegionChange(it.firstOrNull()) },
     onSelectedRouteChange: (String?) -> Unit = {},
     onBackgroundMonitoringChange: (Boolean) -> Unit,
     onTtsEnabledChange: (Boolean) -> Unit,
@@ -205,6 +212,7 @@ fun DangerScreen(
     onSettingsOpened: () -> Unit,
     onRefreshMap: () -> Unit,
     onFeedPanelLog: (String) -> Unit,
+    onClearHistory: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val assets = context.applicationContext.assets
@@ -229,7 +237,6 @@ fun DangerScreen(
     var routePickerRef by rememberSaveable { mutableStateOf<String?>(null) }
     // Временная подсветка маршрута: только память процесса, не DataStore и не rememberSaveable.
     var transientRouteRef by remember { mutableStateOf<String?>(null) }
-    var autoFocusRouteSearch by remember { mutableStateOf(false) }
         val openUpdatesRequest = LocalOpenUpdatesRequest.current
         LaunchedEffect(openUpdatesRequest) { if (openUpdatesRequest > 0) showSettings = true }
         var viewportSize by remember { mutableStateOf(IntSize.Zero) }
@@ -324,6 +331,7 @@ fun DangerScreen(
                 now = System.currentTimeMillis(),
             )
         }
+        val confirmedEarly = remember(state.earlySignals) { confirmedEarlySignals(state.earlySignals) }
         val routeHitByEvent: Map<Long, RouteThreatMatch?> = remember(
             state.events, state.selectedRouteRef, cityDirectory, roads,
         ) {
@@ -373,17 +381,20 @@ fun DangerScreen(
             }
         }
         val bannerCityName = state.bannerEvent?.let(cityNameForEvent)
-        val earlyYellowRegionCodes = remember(earlyNotifications) {
-            earlyNotifications
-                .filter { it.status == EarlySignalStatus.ACTIVE }
-                .map { it.regionCode }
-                .distinct()
+        val earlyMapNow = System.currentTimeMillis()
+        val earlyYellowRegionCodes = remember(
+            state.earlySignals, state.settings.earlySignalsEnabled, state.active, earlyMapNow,
+        ) {
+            computeEarlyYellowRegions(
+                signals = state.earlySignals,
+                enabled = state.settings.earlySignalsEnabled,
+                now = earlyMapNow,
+                activeRegionCodes = state.active.map { it.regionCode }.toSet(),
+            )
         }
-        val activeRegionCodes = remember(state.active, earlyNotifications) {
+        val activeRegionCodes = remember(state.active, state.earlySignals, state.settings.earlySignalsEnabled) {
             (state.active.map { it.regionCode } +
-                earlyNotifications
-                    .filter { it.status == EarlySignalStatus.CONFIRMED_OFFICIAL }
-                    .map { it.regionCode })
+                earlyConfirmedRegionCodes(state.earlySignals, state.settings.earlySignalsEnabled))
                 .distinct()
         }
 
@@ -493,13 +504,11 @@ fun DangerScreen(
                 sourceMode = state.settings.sourceMode,
                 connection = state.connection,
                 errorMessage = state.errorMessage,
-                activeCount = state.active.size,
                 bannerEvent = state.bannerEvent,
                 bannerCityName = bannerCityName,
                 refreshing = state.mapRefreshing,
                 onSettingsClick = {
                     onSettingsOpened()
-                    autoFocusRouteSearch = false
                     showSettings = true
                 },
                 onZoomIn = zoomInAction,
@@ -509,8 +518,6 @@ fun DangerScreen(
                 modifier = Modifier.width(screenProfile.chipWidthDp.dp),
                 compact = screenProfile.compact,
                 earlyBannerSignal = if (state.settings.earlySignalsEnabled) state.earlyBannerSignal else null,
-                earlyCount = earlyNotifications.size,
-                earlyEnabled = state.settings.earlySignalsEnabled,
                 selectedRouteRef = routeSelection.chipRef,
                 onClearSelectedRoute = { changeSelectedRoute(null) },
                 selectedRouteAlert = selectedRouteAlert,
@@ -520,11 +527,6 @@ fun DangerScreen(
                             focusTargetForRouteAlertTarget(target, cityDirectory, world)?.let(focusMapTarget)
                         }
                     }
-                },
-                onRouteSearchClick = {
-                    onSettingsOpened()
-                    autoFocusRouteSearch = true
-                    showSettings = true
                 },
             )
         }
@@ -635,6 +637,18 @@ fun DangerScreen(
                     earlyNotifications = earlyNotifications,
                     routeHitForEvent = { event -> routeHitByEvent[event.id] },
                     routeHitForEarly = { signal -> routeHitByEarly[signal.id] },
+                    onClearHistory = onClearHistory,
+                    activeCount = state.active.size,
+                    earlyCount = earlyNotifications.size,
+                    earlyEnabled = state.settings.earlySignalsEnabled,
+                    confirmedEarlyCount = confirmedEarly.size,
+                    onConfirmedEarlyClick = {
+                        if (world != null && cityDirectory != null) {
+                            newestConfirmedEarlySignal(state.earlySignals)?.let { signal ->
+                                focusTargetForEarlySignal(signal, cityDirectory, world)?.let(focusMapTarget)
+                            }
+                        }
+                    },
                 )
             }
         }
@@ -644,13 +658,13 @@ fun DangerScreen(
                 state = state,
                 onDismiss = {
                     showSettings = false
-                    autoFocusRouteSearch = false
                 },
                 onSourceModeChange = onSettingsSourceModeChange,
                 onRemoteUrlChange = onSettingsRemoteUrlChange,
                 onPollIntervalChange = onSettingsPollIntervalChange,
                 onAutoZoomChange = onSettingsAutoZoomChange,
                 onSelectedRegionChange = onSelectedRegionChange,
+                onSelectedRegionsChange = onSelectedRegionsChange,
                 onBackgroundMonitoringChange = onBackgroundMonitoringChange,
                 onTtsEnabledChange = onTtsEnabledChange,
                 onEarlySignalsEnabledChange = onEarlySignalsEnabledChange,
@@ -658,7 +672,6 @@ fun DangerScreen(
                 roads = roads,
                 onSelectedRouteChange = changeSelectedRoute,
                 selectedRouteRef = routeSelection.settingsRef,
-                autoFocusRouteSearch = autoFocusRouteSearch,
                 onOpenStatistics = {
                     showSettings = false
                     showStatistics = true
@@ -668,6 +681,16 @@ fun DangerScreen(
         if (showStatistics) {
             StatisticsScreen(
                 earlySignals = state.earlySignals,
+                selectedRegionCodes = state.selectedRegionCodes,
+                selectedRouteRef = routeSelection.settingsRef,
+                roads = roads,
+                cities = cityDirectory,
+                world = world,
+                refreshKey = state.events.maxOfOrNull { it.id } ?: 0L,
+                onFocusTarget = { target ->
+                    focusMapTarget(target)
+                    showStatistics = false
+                },
                 onBack = { showStatistics = false },
                 onShowRegionOnMap = { code ->
                     val targetModel = camera.model

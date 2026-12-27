@@ -406,11 +406,19 @@ class MonitoringEngine private constructor(context: Context) {
 
     /** Устанавливает «Мой регион» (null снимает выбор); сохраняется в DataStore. */
     fun setSelectedRegionCode(code: String?) {
-        val normalized = code?.let { RegionCatalog.find(it)?.code }
-        _userPreferences.value = _userPreferences.value.copy(selectedRegionCode = normalized)
-        settingsRepository.setMyRegionCode(normalized)
+        setSelectedRegionCodes(listOfNotNull(code))
+    }
+
+    /** Д-3: несколько регионов; первый — приоритетный «Мой регион» (TTS/карта при запуске). */
+    fun setSelectedRegionCodes(codes: List<String>) {
+        val normalized = codes.mapNotNull { RegionCatalog.find(it)?.code }.distinct()
+        _userPreferences.value = _userPreferences.value.copy(
+            selectedRegionCodes = normalized,
+            selectedRegionCode = normalized.firstOrNull(),
+        )
+        settingsRepository.setMyRegionCode(normalized.firstOrNull())
         scope.launch {
-            runCatching { userPreferencesRepository.setSelectedRegionCode(normalized) }
+            runCatching { userPreferencesRepository.setSelectedRegionCodes(normalized) }
         }
     }
 
@@ -423,6 +431,12 @@ class MonitoringEngine private constructor(context: Context) {
                 .onFailure { eventLog.log("Route", "persist_error ${it.message}") }
         }
         eventLog.log("Route", "selected=${normalized ?: "none"}")
+    }
+
+    /** Д-6: очистка только истории ленты; активные угрозы и остальные данные не меняются. */
+    fun clearEventHistory() {
+        manualUpdates.tryEmit(DangerUpdate.ClearHistory)
+        eventLog.log("History", "cleared")
     }
 
     /** Осознанное включение/выключение фонового Foreground Service; сохраняется в DataStore. */

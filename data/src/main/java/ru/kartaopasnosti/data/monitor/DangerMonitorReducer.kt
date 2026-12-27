@@ -27,10 +27,11 @@ import ru.kartaopasnosti.data.model.EventKind
  * старые снапшоты дают событие только при первом появлении пары.
  * Запись status=cancel или исчезновение пары из полного снимка создаёт отдельное
  * событие ALL_CLEAR. История только накапливается (до [MAX_EVENTS] записей)
- * и не очищается при отбое или смене источника.
+ * и не очищается при отбое или смене источника; явная очистка — ClearHistory.
  */
 object DangerMonitorReducer {
-    const val MAX_EVENTS = 200
+    /** Д-6: 1000 лёгких записей (текст+мета) — кольцевой буфер, старые вытесняются. */
+    const val MAX_EVENTS = 1000
 
     /** Ключ активной записи: логический ключ + activated_at (без учёта пустых значений). */
     private data class ActiveRecordKey(
@@ -63,6 +64,9 @@ object DangerMonitorReducer {
                 connection = ConnectionStatus.ERROR,
                 errorMessage = update.message,
             )
+
+            // Д-6: очищаем только историю ленты; активные угрозы, источник и id сохраняются.
+            DangerUpdate.ClearHistory -> state.copy(events = emptyList())
 
             is DangerUpdate.Snapshot -> applySnapshot(state, update.records, update.receivedAt)
         }

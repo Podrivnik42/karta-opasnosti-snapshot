@@ -380,4 +380,17 @@ class AlertEffectsTest {
         runCurrent()
         assertEquals(2, harness.speech.announcements.size)
     }
+
+    @Test
+    fun battleAlertIsStillNotifiedWhenItsRegionIsNotInSelectedList() = runTest {
+        // Д-3: выбранные регионы влияют на приоритет/TTS первого, но не отключают боевые оповещения.
+        val harness = Harness(this, selectedRegionCode = "RU-MOW", ttsEnabled = true)
+        val otherRegion = alert(1L, regionCode = "RU-SPE", type = DangerType.MISSILE, level = DangerLevel.ATTACK)
+        harness.effects.onEvents(listOf(otherRegion), now = 1_000L)
+        runCurrent()
+        assertEquals("боевое событие другого региона всё равно оповещается", 1, harness.notifier.notificationCount)
+        assertEquals(0, harness.notifier.specialNotificationCount)
+        assertEquals(1, harness.speech.announcements.size)
+        assertFalse("обычный регион не получает TTS-приоритет первого выбранного", harness.speech.announcements.single().second)
+    }
 }

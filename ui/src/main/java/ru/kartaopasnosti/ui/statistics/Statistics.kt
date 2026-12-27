@@ -10,6 +10,10 @@ import kotlinx.serialization.json.Json
 import ru.kartaopasnosti.data.model.DangerEvent
 import ru.kartaopasnosti.data.model.DangerType
 import ru.kartaopasnosti.data.model.EventKind
+import ru.kartaopasnosti.ui.map.CityHotPoints
+import ru.kartaopasnosti.ui.map.RoadRoute
+import ru.kartaopasnosti.ui.roads.RouteThreatPolicy
+import ru.kartaopasnosti.ui.regions.regionMatchesSelection
 
 const val STATISTICS_RETENTION_MILLIS = 72L * 3_600_000L
 
@@ -123,4 +127,82 @@ object StatisticsAggregator {
             RegionStat(code, rows.size, DangerType.entries.associateWith { t -> rows.count { it.danger_type == t.name } },
                 rows.minOfOrNull { it.received_at }, rows.maxOfOrNull { it.received_at })
         }.sortedByDescending { it.total }
+
+    /** Д-4: события только выбранных регионов; пустой список = фильтр не активен. */
+    fun selectedRegionsAlerts(
+        records: List<StatisticsRecord>,
+        now: Long,
+        hours: Int,
+        selectedRegionCodes: List<String>,
+    ): List<StatisticsRecord> = alerts(records, now, hours).filter {
+        regionMatchesSelection(selectedRegionCodes, it.region_code)
+    }
+
+    /** Д-4: топ-5 населённых пунктов по числу ALERT-событий за период. */
+    fun topSettlements(
+        records: List<StatisticsRecord>,
+        now: Long,
+        hours: Int,
+        selectedRegionCodes: List<String>,
+        limit: Int = 5,
+    ): List<SettlementStat> =
+        selectedRegionsAlerts(records, now, hours, selectedRegionCodes)
+            .mapNotNull { row ->
+                val place = row.place?.trim()?.takeIf { it.isNotEmpty() } ?: return@mapNotNull null
+                place to row
+            }
+            .groupBy { it.first }
+            .map { (place, rows) ->
+                SettlementStat(
+                    place = place,
+                    regionCode = rows.first().second.region_code,
+                    total = rows.size,
+                    lastAt = rows.maxOf { it.second.received_at },
+                )
+            }
+            .sortedWith(compareByDescending<SettlementStat> { it.total }.thenBy { it.place })
+            .take(limit)
+
+    /** Д-4: события на выбранной трассе в буфере 50 км / пересекаемом регионе (Д-2). */
+    fun routeAlerts(
+        records: List<StatisticsRecord>,
+        now: Long,
+        hours: Int,
+        route: RoadRoute?,
+        cities: CityHotPoints?,
+    ): List<StatisticsRecord> {
+        if (route == null) return emptyList()
+        return alerts(records, now, hours).filter { row ->
+            RouteThreatPolicy.match(row.place, row.region_code, cities, route) != null
+        }
+    }
+
+    /** Строки вкладки «Трасса»: НП/регион и число событий в буфере; для фокуса карты. */
+    fun routeRows(
+        records: List<StatisticsRecord>,
+        now: Long,
+        hours: Int,
+        route: RoadRoute?,
+        cities: CityHotPoints?,
+    ): List<SettlementStat> =
+        routeAlerts(records, now, hours, route, cities)
+            .groupBy { it.place?.trim()?.takeIf { p -> p.isNotEmpty() } ?: it.region_code }
+            .map { (label, rows) ->
+                SettlementStat(
+                    place = rows.first().place?.trim()?.takeIf { it.isNotEmpty() },
+                    regionCode = rows.first().region_code,
+                    total = rows.size,
+                    lastAt = rows.maxOf { it.received_at },
+                    label = label,
+                )
+            }
+            .sortedWith(compareByDescending<SettlementStat> { it.total }.thenBy { it.label })
 }
+
+data class SettlementStat(
+    val place: String?,
+    val regionCode: String,
+    val total: Int,
+    val lastAt: Long,
+    val label: String = place ?: regionCode,
+)

@@ -40,9 +40,12 @@ class EarlySignalsTest(unittest.TestCase):
         b = self.event("BelgorodDRONE", "Летит ударный БПЛА, Шебекино", 3)
         s = es.make_signals([a, b], now=NOW + timedelta(minutes=4))[0]
         self.assertEqual(("confident", 2), (s["confidence"], s["confirmations"]))
-    def test_display_ttl15_but_link_survives3h(self):
+    def test_display_ttl120_and_link_survives3h(self):
         a = self.event("lpr1_Belgorod_alarm", "Опасность БПЛА, Шебекино", 0)
-        self.assertEqual("expired_display", es.make_signals([a], now=NOW + timedelta(minutes=16))[0]["status"])
+        self.assertEqual(es.TTL_DISPLAY, timedelta(minutes=120))
+        self.assertEqual("active", es.make_signals([a], now=NOW + timedelta(minutes=15))[0]["status"])
+        self.assertEqual("active", es.make_signals([a], now=NOW + timedelta(minutes=119))[0]["status"])
+        self.assertEqual("expired_unconfirmed", es.make_signals([a], now=NOW + timedelta(minutes=120))[0]["status"])
         official = [{"region_code": "RU-BEL", "danger_type": "drone", "activated_at": (NOW + timedelta(minutes=95)).isoformat()}]
         s = es.make_signals([a], official, now=NOW + timedelta(minutes=100))[0]
         self.assertEqual("confirmed_official", s["status"]); self.assertEqual(95.0, s["delay_minutes"])

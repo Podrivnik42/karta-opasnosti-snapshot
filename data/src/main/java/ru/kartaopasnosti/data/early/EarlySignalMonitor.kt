@@ -98,7 +98,7 @@ class EarlySignalMonitor(private val clock: () -> Long = System::currentTimeMill
         return EarlyApplyResult(added = added, newlyActive = newlyActive, changes = changes)
     }
 
-    /** Тик часов: active -> expired_display на display_until, затем -> expired_unconfirmed на link_until. */
+    /** Тик часов: ранний сигнал живёт на карте до 120 минут, затем -> expired_unconfirmed. */
     @Synchronized
     fun tick(now: Long): List<EarlyStatusChange> {
         val current = _state.value.signals
@@ -184,13 +184,12 @@ class EarlySignalMonitor(private val clock: () -> Long = System::currentTimeMill
 
     private fun advance(signal: EarlySignal, now: Long): EarlySignal? {
         var next = signal
-        // TTL уведомления в ленте — строго 15 минут от activated_at (first_at),
-        // а не от времени последнего поста/серверного display_until. first_at/last_at
-        // уже разобраны строгим OffsetDateTime/Instant, поэтому TZ устройства не участвует.
-        if (next.status == EarlySignalStatus.ACTIVE && now >= next.notificationExpiresAt) {
-            next = next.copy(status = EarlySignalStatus.EXPIRED_DISPLAY)
-        }
-        if (next.status == EarlySignalStatus.EXPIRED_DISPLAY && now >= next.linkUntil) {
+        // Д-7: TTL карты — 120 минут (activated_at + EARLY_MAP_TTL_MS, не менее display_until).
+        // Уведомления ленты по-прежнему имеют отдельный TTL 15 минут (notificationExpiresAt),
+        // а окно связки 3 часа (linkUntil) не меняется.
+        if ((next.status == EarlySignalStatus.ACTIVE || next.status == EarlySignalStatus.EXPIRED_DISPLAY) &&
+            now >= next.mapExpiresAt
+        ) {
             next = next.copy(status = EarlySignalStatus.EXPIRED_UNCONFIRMED)
         }
         return next.takeIf { it.status != signal.status }

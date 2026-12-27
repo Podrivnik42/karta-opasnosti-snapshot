@@ -73,7 +73,7 @@ class RoutePickerFilterTest {
     }
 
     @Test
-    fun headerSearchButtonOpensSettingsWithRouteSearchFocus() {
+    fun brandChipHasNoSearchIconAndSettingsSearchStillWorks() {
         val column = listOf(
             File("src/main/java/ru/kartaopasnosti/ui/components/DangerControlColumn.kt"),
             File("ui/src/main/java/ru/kartaopasnosti/ui/components/DangerControlColumn.kt"),
@@ -86,12 +86,23 @@ class RoutePickerFilterTest {
             File("src/main/java/ru/kartaopasnosti/ui/settings/SettingsSheet.kt"),
             File("ui/src/main/java/ru/kartaopasnosti/ui/settings/SettingsSheet.kt"),
         ).first { it.exists() }.readText(Charsets.UTF_8)
-        assertTrue(column.contains("contentDescription = \"Поиск трассы\""))
-        assertTrue(column.contains("onRouteSearchClick"))
-        assertTrue(screen.contains("autoFocusRouteSearch = true"))
-        assertTrue(screen.contains("onRouteSearchClick = {"))
-        assertTrue(screen.contains("autoFocusRouteSearch = autoFocusRouteSearch"))
-        assertTrue(settings.contains("focusRequester.requestFocus()"))
-        assertTrue(settings.contains("bringIntoViewRequester.bringIntoView()"))
+        assertFalse(column.contains("contentDescription = \"Поиск трассы\""))
+        assertFalse(column.contains("onRouteSearchClick"))
+        assertFalse(column.contains("RouteSearchButton"))
+        assertFalse(column.contains("Icons.Filled.Search"))
+        val headerBlock = column.substring(column.indexOf("MapHeader("), column.indexOf("MapControls("))
+        assertFalse("чип ИНФОРМ БЮРО без кликов", headerBlock.contains(".clickable"))
+        assertFalse(headerBlock.contains("IconButton"))
+        assertFalse(headerBlock.contains("onClick"))
+        assertFalse(screen.contains("onRouteSearchClick"))
+        assertFalse(screen.contains("autoFocusRouteSearch = true"))
+        // Поиск трасс доступен только из настроек и работает как прежде.
+        assertTrue(settings.contains("OutlinedTextField("))
+        assertTrue(settings.contains("filterRoadRoutes(it, query)"))
+        assertTrue(settings.contains("roadSearchCountLabel(routes.size)"))
+        assertTrue(settings.contains("ROAD_SEARCH_EMPTY_TEXT"))
+        assertTrue("фокус вызывается после компоновки с защитой", settings.contains("withFrameNanos { }"))
+        assertTrue(settings.contains("runCatching { bringIntoViewRequester.bringIntoView() }"))
+        assertTrue(settings.contains("runCatching { focusRequester.requestFocus() }"))
     }
 }

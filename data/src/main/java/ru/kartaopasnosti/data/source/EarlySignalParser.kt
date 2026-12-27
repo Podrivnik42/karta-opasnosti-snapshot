@@ -12,6 +12,8 @@ import ru.kartaopasnosti.data.model.EarlySignal
 import ru.kartaopasnosti.data.model.EarlySignalConfidence
 import ru.kartaopasnosti.data.model.EarlySignalStatus
 import ru.kartaopasnosti.data.model.EarlySignalType
+import ru.kartaopasnosti.data.model.Corroboration
+import ru.kartaopasnosti.data.model.CorroborationStrength
 import ru.kartaopasnosti.data.model.EarlySource
 import ru.kartaopasnosti.data.model.RegionCatalog
 
@@ -26,7 +28,7 @@ class EarlySignalFormatException(message: String) : IllegalArgumentException(mes
 object EarlySignalParser {
     private val json = Json { ignoreUnknownKeys = true }
     private const val MAX_SIGNALS = 5_000
-    private const val DISPLAY_TTL_MS = 15L * 60_000L
+    private const val DISPLAY_TTL_MS = 120L * 60_000L
     private const val LINK_TTL_MS = 3L * 60L * 60_000L
     /** В раннем пуле Курская область приходит как RU-KUR; канон APK/снапшота — RU-KRS. */
     private val REGION_ALIASES = mapOf("RU-KUR" to "RU-KRS")
@@ -102,11 +104,7 @@ object EarlySignalParser {
         val confidence = EarlySignalConfidence.fromWire(o.str("confidence").orEmpty())
             ?: if (confirmations >= 2) EarlySignalConfidence.CONFIDENT else EarlySignalConfidence.WEAK
         val status = EarlySignalStatus.fromWire(o.str("status").orEmpty())
-            ?: when {
-                now >= link -> EarlySignalStatus.EXPIRED_UNCONFIRMED
-                now >= display -> EarlySignalStatus.EXPIRED_DISPLAY
-                else -> EarlySignalStatus.ACTIVE
-            }
+            ?: if (now >= display || now >= link) EarlySignalStatus.EXPIRED_UNCONFIRMED else EarlySignalStatus.ACTIVE
         return EarlySignal(
             id = id,
             regionCode = region,
@@ -124,7 +122,25 @@ object EarlySignalParser {
             confirmedAt = instantOrNull(o.str("confirmed_at")),
             delayMinutes = (o["delay_minutes"] as? JsonPrimitive)?.content?.toDoubleOrNull(),
             clearedAt = instantOrNull(o.str("cleared_at")),
+            corroboration = o.optionalCorroboration(),
         )
+    }
+
+    private fun JsonObject.optionalCorroboration(): Corroboration? {
+        val element = this["corroboration"] ?: return null
+        if (element is JsonNull) return null
+        val obj = element as? JsonObject ?: return null
+        val rawTypes = obj["types"] as? JsonArray ?: return null
+        val types = rawTypes.mapNotNull { item ->
+            val primitive = item as? JsonPrimitive
+            if (primitive == null || primitive is JsonNull || !primitive.isString) null
+            else primitive.content.trim().takeIf { it.isNotEmpty() }
+        }
+        if (types.isEmpty() || types.size != rawTypes.size) return null
+        val strengthPrimitive = obj["strength"] as? JsonPrimitive ?: return null
+        if (strengthPrimitive is JsonNull || !strengthPrimitive.isString) return null
+        val strength = CorroborationStrength.fromWire(strengthPrimitive.content) ?: return null
+        return Corroboration(types.distinct(), strength)
     }
 
     private fun instantOrNull(raw: String?): Long? {

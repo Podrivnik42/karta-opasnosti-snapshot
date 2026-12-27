@@ -37,7 +37,8 @@ fun focusTargetForRouteAlertTarget(
     world: WorldMap,
 ): MapFocusTarget? = focusTargetForPlace(target.place, target.regionCode, cities, world)
 
-private fun focusTargetForPlace(
+/** Общий city→region fallback для строк ленты и строк статистики. */
+fun focusTargetForPlace(
     place: String?,
     regionCode: String,
     cities: CityHotPoints,

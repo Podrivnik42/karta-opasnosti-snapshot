@@ -65,3 +65,25 @@ fun monitoringStatusText(diagnostics: MonitoringDiagnostics): String = when (dia
     MonitoringServiceState.STOPPED -> "Сервис остановлен"
     MonitoringServiceState.FAILED -> "Падает: ${diagnostics.failureReason ?: "неизвестная причина"}"
 }
+
+/** Д-5: три честных состояния карточки — по тумблеру и фактическому сервису, не по lastError. */
+enum class MonitoringCardState { BACKGROUND_DISABLED, SUSPENDED_BY_SYSTEM, WORKING }
+
+fun monitoringCardState(backgroundEnabled: Boolean, diagnostics: MonitoringDiagnostics): MonitoringCardState =
+    when {
+        !backgroundEnabled -> MonitoringCardState.BACKGROUND_DISABLED
+        diagnostics.serviceState == MonitoringServiceState.ACTIVE -> MonitoringCardState.WORKING
+        else -> MonitoringCardState.SUSPENDED_BY_SYSTEM
+    }
+
+fun monitoringCardStatusText(state: MonitoringCardState): String = when (state) {
+    MonitoringCardState.BACKGROUND_DISABLED -> "Фоновый режим выключен в настройках приложения"
+    MonitoringCardState.SUSPENDED_BY_SYSTEM -> "Фоновый сервис приостановлен системой"
+    MonitoringCardState.WORKING -> "Работает"
+}
+
+fun monitoringCardHintText(state: MonitoringCardState): String? = when (state) {
+    MonitoringCardState.BACKGROUND_DISABLED -> "Данные обновляются при открытии приложения"
+    MonitoringCardState.SUSPENDED_BY_SYSTEM -> "Проверьте настройки батареи и автозапуск"
+    MonitoringCardState.WORKING -> null
+}

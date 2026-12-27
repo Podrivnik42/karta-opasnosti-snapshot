@@ -52,17 +52,19 @@ class EarlySignalUiAuditTest {
         assertTrue(screen.contains("earlyEnabled = state.settings.earlySignalsEnabled"))
         assertTrue(screen.contains("earlyBannerSignal = if (state.settings.earlySignalsEnabled) state.earlyBannerSignal else null"))
 
+        val feedSource = source("ui/src/main/java/ru/kartaopasnosti/ui/components/EventFeed.kt")
+        assertTrue(feedSource.contains("EarlyCounterChip("))
+        assertTrue(feedSource.contains("earlyCounterShouldShow(earlyEnabled, earlyCount)"))
         val column = source("ui/src/main/java/ru/kartaopasnosti/ui/components/DangerControlColumn.kt")
-        assertTrue(column.contains("EarlyCounterChip("))
-        assertTrue(column.contains("earlyCounterShouldShow(earlyEnabled, earlyCount)"))
+        assertFalse("Д-9: ранний чип перенесён в бар ленты", column.contains("EarlyCounterChip("))
         val mapControls = source("ui/src/main/java/ru/kartaopasnosti/ui/components/MapControls.kt")
         assertTrue("Общий MapChip для счётчика угроз и РАННИХ", mapControls.contains("internal fun MapChip("))
         val statusChipStart = mapControls.indexOf("fun MapStatusChip(")
         assertTrue(mapControls.substring(statusChipStart).contains("MapChip("))
         assertTrue(
-            "Счётчик РАННИХ стоит между Активных угроз и MapControls",
-            column.indexOf("MapStatusChip(") < column.indexOf("EarlyCounterChip(") &&
-                column.indexOf("EarlyCounterChip(") < column.indexOf("MapControls("),
+            "Д-9: в баре ленты порядок Активных → Ранних → Подтверждённых",
+            feedSource.indexOf("MapStatusChip(") < feedSource.indexOf("EarlyCounterChip(") &&
+                feedSource.indexOf("EarlyCounterChip(") < feedSource.indexOf("ConfirmedEarlyCounterChip("),
         )
         val chip = source("ui/src/main/java/ru/kartaopasnosti/ui/components/EarlyCounterChip.kt")
         assertTrue(chip.contains("⚡ РАННИХ: \$count"))
@@ -111,7 +113,7 @@ class EarlySignalUiAuditTest {
         assertFalse(canvas.contains("flightClock"))
         assertTrue(screen.contains("earlyRegionCodes = earlyYellowRegionCodes"))
         assertFalse(screen.contains("earlyFlightSignals"))
-        assertTrue(screen.contains("EarlySignalStatus.CONFIRMED_OFFICIAL"))
+        assertTrue(screen.contains("earlyConfirmedRegionCodes"))
         val stats = source("ui/src/main/java/ru/kartaopasnosti/ui/statistics/StatisticsScreen.kt")
         assertTrue(stats.contains("РАННИЙ СЛОЙ · КАЧЕСТВО ПУЛА"))
         assertTrue(stats.contains("24 ч:"))

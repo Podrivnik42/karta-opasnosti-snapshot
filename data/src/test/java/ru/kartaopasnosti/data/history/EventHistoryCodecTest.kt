@@ -40,8 +40,8 @@ class EventHistoryCodecTest {
     }
 
     @Test
-    fun historyIsLimitedTo200NewestAndClearRowsAreRetained() {
-        val ascending = (1L..205L).map { id ->
+    fun historyIsLimitedTo1000NewestAndClearRowsAreRetained() {
+        val ascending = (1L..1005L).map { id ->
             DangerEvent(
                 id = id,
                 occurredAt = id * 1_000L,
@@ -55,8 +55,8 @@ class EventHistoryCodecTest {
         }
 
         val decoded = EventHistoryCodec.decode(EventHistoryCodec.encode(ascending))
-        assertEquals(200, decoded.size)
-        assertEquals(205L, decoded.first().id)
+        assertEquals(1000, decoded.size)
+        assertEquals(1005L, decoded.first().id)
         assertEquals(6L, decoded.last().id)
         assertTrue(decoded.zipWithNext().all { (newer, older) -> newer.id > older.id })
         assertTrue(decoded.any { it.kind == EventKind.ALL_CLEAR })
@@ -90,6 +90,27 @@ class EventHistoryCodecTest {
         assertEquals(1, decoded.size)
         assertEquals(7L, decoded.single().id)
         assertEquals(null, decoded.single().activatedAt)
+    }
+
+    @Test
+    fun existingHistoryOf200EntriesMigratesWithoutReset() {
+        val existing = (1L..200L).map { id ->
+            DangerEvent(
+                id = id,
+                occurredAt = id * 1_000L,
+                regionCode = "RU-MOW",
+                regionName = "Москва",
+                dangerType = DangerType.AIR,
+                level = DangerLevel.WARNING,
+                activatedAt = "legacy-%03d".format(id),
+                kind = EventKind.ALERT,
+            )
+        }
+        val decoded = EventHistoryCodec.decode(EventHistoryCodec.encode(existing))
+        assertEquals(200, decoded.size)
+        assertEquals(200L, decoded.first().id)
+        assertEquals(1L, decoded.last().id)
+        assertEquals(existing.map { it.id }.toSet(), decoded.map { it.id }.toSet())
     }
 
     @Test

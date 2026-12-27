@@ -14,6 +14,7 @@ import ru.kartaopasnosti.data.model.EarlySignalConfidence
 import ru.kartaopasnosti.data.model.EarlySignalStatus
 import ru.kartaopasnosti.data.model.EarlySignalType
 import ru.kartaopasnosti.data.model.EventKind
+import ru.kartaopasnosti.data.model.earlySignalVisibleOnMap
 import ru.kartaopasnosti.data.source.EarlySignalParser
 import ru.kartaopasnosti.data.source.siblingUrl
 
@@ -54,16 +55,18 @@ class EarlySignalMonitorTest {
     }
 
     @Test
-    fun displayTtl15MinutesAndLinkWindow3HoursAreIndependent() {
+    fun mapTtl120MinutesAndLinkWindow3HoursAreIndependent() {
         val monitor = EarlySignalMonitor { now }
         monitor.apply(listOf(signal()), now)
         assertTrue(monitor.tick(now + display - 1).isEmpty())
-        val displayed = monitor.tick(now + display)
-        assertEquals(EarlySignalStatus.EXPIRED_DISPLAY, displayed.single().to)
+        assertTrue("15 минут — только TTL уведомления, статус ещё ACTIVE", monitor.tick(now + display).isEmpty())
+        assertTrue(earlySignalVisibleOnMap(monitor.state.value.signals.single(), now + display))
+        assertTrue(monitor.tick(now + 120 * 60_000L - 1).isEmpty())
+        val expired = monitor.tick(now + 120 * 60_000L)
+        assertEquals(EarlySignalStatus.EXPIRED_UNCONFIRMED, expired.single().to)
         assertFalse(monitor.state.value.signals.single().visibleOnMap)
         assertTrue(monitor.tick(now + link - 1).isEmpty())
-        val final = monitor.tick(now + link)
-        assertEquals(EarlySignalStatus.EXPIRED_UNCONFIRMED, final.single().to)
+        assertEquals(EarlySignalStatus.EXPIRED_UNCONFIRMED, monitor.state.value.signals.single().status)
     }
 
     @Test
@@ -71,7 +74,7 @@ class EarlySignalMonitorTest {
         val monitor = EarlySignalMonitor { now }
         monitor.apply(listOf(signal()), now)
         monitor.tick(now + display + 1)
-        assertEquals(EarlySignalStatus.EXPIRED_DISPLAY, monitor.state.value.signals.single().status)
+        assertEquals(EarlySignalStatus.ACTIVE, monitor.state.value.signals.single().status)
         val officialAt = now + 20 * 60_000L
         val event = DangerEvent(
             id = 1,

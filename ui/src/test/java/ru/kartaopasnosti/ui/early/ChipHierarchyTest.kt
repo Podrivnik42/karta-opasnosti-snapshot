@@ -31,7 +31,7 @@ class ChipHierarchyTest {
         assertTrue(mapControls.contains("DangerColors.Panel.copy(alpha = 0.86f)"))
         assertTrue(mapControls.contains("color = textColor"))
         assertTrue(mapControls.contains("fontWeight = textWeight"))
-        assertTrue(column.contains("activeThreats = true"))
+        assertTrue(feed.contains("activeThreats = true"))
     }
 
     @Test
@@ -43,7 +43,8 @@ class ChipHierarchyTest {
         assertTrue(earlyChip.contains("borderWidth = 0.5.dp"))
         assertTrue(earlyChip.contains("color = accent.copy(alpha = 0.72f)"))
         assertTrue(earlyChip.contains("⚡ РАННИХ: \$count"))
-        assertFalse("Кликабельность чипа РАННИХ отложена", earlyChip.contains("clickable"))
+        val earlyOnly = earlyChip.substring(earlyChip.indexOf("fun EarlyCounterChip("), earlyChip.indexOf("fun ConfirmedEarlyCounterChip("))
+        assertFalse("Кликабельность чипа РАННИХ отложена", earlyOnly.contains("clickable"))
         assertTrue("Ранний чип сохраняет общий MapChip", earlyChip.contains("MapChip("))
     }
 
@@ -60,7 +61,7 @@ class ChipHierarchyTest {
         assertFalse("Ранний чип скрыт при N=0", earlyCounterShouldShow(enabled = true, visibleCount = 0))
         assertTrue("Ранний чип виден при N=1", earlyCounterShouldShow(enabled = true, visibleCount = 1))
         assertFalse("При «Только официальные» ранний чип скрыт", earlyCounterShouldShow(enabled = false, visibleCount = 1))
-        assertTrue(column.contains("if (earlyCounterShouldShow(earlyEnabled, earlyCount))"))
+        assertTrue(feed.contains("if (earlyCounterShouldShow(earlyEnabled, earlyCount))"))
     }
 
     @Test
@@ -77,7 +78,7 @@ class ChipHierarchyTest {
         assertTrue(screen.contains("focusTargetForEarlySignal(signal, cityDirectory, world)?.let(focusMapTarget)"))
 
         assertTrue(focus.contains("fun focusTargetForEarlySignal("))
-        assertTrue(focus.contains("private fun focusTargetForPlace("))
+        assertTrue(focus.contains("fun focusTargetForPlace("))
         assertTrue(focus.contains("focusTargetForPlace(signal.place, signal.regionCode, cities, world)"))
         assertTrue(focus.contains("focusTargetForPlace(event.place, event.regionCode, cities, world)"))
     }

@@ -69,6 +69,7 @@ data class EarlySignal(
     val confirmedAt: Long? = null,
     val delayMinutes: Double? = null,
     val clearedAt: Long? = null,
+    val corroboration: Corroboration? = null,
 ) {
     val regionName: String
         get() = RegionCatalog.findForFeed(regionCode)?.name ?: regionCode
@@ -91,6 +92,10 @@ data class EarlySignal(
     val notificationExpiresAt: Long
         get() = activatedAt + EARLY_NOTIFICATION_TTL_MS
 
+    /** Д-7: карта показывает ранний сигнал до 120 минут (не менее серверного display_until). */
+    val mapExpiresAt: Long
+        get() = maxOf(displayUntil, activatedAt + EARLY_MAP_TTL_MS)
+
     /** Бейдж подтверждённого уведомления; null — уведомление ещё не подтверждено. */
     val notificationBadge: String?
         get() = if (status == EarlySignalStatus.CONFIRMED_OFFICIAL) {
@@ -102,6 +107,45 @@ data class EarlySignal(
 
 /** TTL системного уведомления слоя 2 (с момента activated_at). */
 const val EARLY_NOTIFICATION_TTL_MS = 15L * 60_000L
+
+/** Д-7: TTL раннего слоя на карте — 120 минут (паритет с TTL боевых 120 минут). */
+const val EARLY_MAP_TTL_MS = 120L * 60_000L
+
+fun earlySignalVisibleOnMap(signal: EarlySignal, now: Long): Boolean =
+    signal.status == EarlySignalStatus.ACTIVE && now >= signal.activatedAt && now < signal.mapExpiresAt
+
+/** Жёлтые ранние регионы: только ACTIVE в новом 120-минутном окне и не под активным боем. */
+fun earlyYellowRegionCodes(
+    signals: List<EarlySignal>,
+    enabled: Boolean,
+    now: Long,
+    activeRegionCodes: Set<String>,
+): List<String> = if (!enabled) emptyList() else signals
+    .filter { earlySignalVisibleOnMap(it, now) && it.regionCode !in activeRegionCodes }
+    .map { it.regionCode }
+    .distinct()
+
+/** Подтверждённые официально ранние сигналы отображаются красной боевой палитрой. */
+fun earlyConfirmedRegionCodes(signals: List<EarlySignal>, enabled: Boolean): List<String> =
+    if (!enabled) emptyList() else signals
+        .filter { it.status == EarlySignalStatus.CONFIRMED_OFFICIAL }
+        .map { it.regionCode }
+        .distinct()
+
+/** Д-8: подтверждение официально — статусом confirmed_official или strong corroboration с official. */
+fun EarlySignal.hasOfficialConfirmation(): Boolean =
+    status == EarlySignalStatus.CONFIRMED_OFFICIAL ||
+        corroboration?.let { it.strength == CorroborationStrength.STRONG && "official" in it.types } == true
+
+fun confirmedEarlySignals(signals: List<EarlySignal>): List<EarlySignal> =
+    signals.filter { it.hasOfficialConfirmation() }
+
+fun newestConfirmedEarlySignal(signals: List<EarlySignal>): EarlySignal? =
+    confirmedEarlySignals(signals).maxByOrNull { it.lastAt }
+
+fun confirmedEarlyCounterShouldShow(count: Int): Boolean = count > 0
+
+fun confirmedEarlyCounterText(count: Int): String = "ПОДТВЕРЖДЁННЫХ: $count"
 
 /**
  * Видимость системного уведомления слоя 2 в ленте. Баннеры on-screen к этой
