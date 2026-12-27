@@ -83,6 +83,7 @@ fun DangerMapCanvas(
     cityBoundaries: CityBoundaries? = null,
     rivers: Rivers? = null,
     onCityTap: (CityTapTarget) -> Unit = {},
+    onRiverTap: (String) -> Unit = {},
 ) {
     val regionPaths = remember(world) {
         world.regions.associate { region -> region.code to buildRegionPath(region) }
@@ -154,6 +155,8 @@ fun DangerMapCanvas(
     val currentOnRoadLineTap by rememberUpdatedState(onRoadLineTap)
     val currentOnMapEmptyTap by rememberUpdatedState(onMapEmptyTap)
     val currentOnCityTap by rememberUpdatedState(onCityTap)
+    val currentRivers by rememberUpdatedState(rivers)
+    val currentOnRiverTap by rememberUpdatedState(onRiverTap)
 
     Canvas(
         modifier = modifier.pointerInput(camera) {
@@ -181,17 +184,24 @@ fun DangerMapCanvas(
                         val cityHit = cityLabelHits.hit(down.position.x, down.position.y)
                         if (cityHit != null) {
                             currentOnCityTap(CityTapTarget(cityHit.name, cityHit.lat, cityHit.lon))
-                        } else when (val target = resolveRoadTap(
-                            x = down.position.x,
-                            y = down.position.y,
-                            badgeHits = roadBadgeHits.hits,
-                            roads = currentRoads,
-                            model = camera.model,
-                            pose = camera.pose,
-                        )) {
-                            is RoadTapTarget.Badge -> currentOnRoadTap(target.ref)
-                            is RoadTapTarget.Line -> currentOnRoadLineTap(target.ref)
-                            RoadTapTarget.Empty -> currentOnMapEmptyTap()
+                        } else {
+                            val riverHit = hitTestRiver(
+                                currentRivers, camera.model, camera.pose, down.position.x, down.position.y,
+                            )
+                            if (riverHit != null) {
+                                currentOnRiverTap(riverHit.name)
+                            } else when (val target = resolveRoadTap(
+                                x = down.position.x,
+                                y = down.position.y,
+                                badgeHits = roadBadgeHits.hits,
+                                roads = currentRoads,
+                                model = camera.model,
+                                pose = camera.pose,
+                            )) {
+                                is RoadTapTarget.Badge -> currentOnRoadTap(target.ref)
+                                is RoadTapTarget.Line -> currentOnRoadLineTap(target.ref)
+                                RoadTapTarget.Empty -> currentOnMapEmptyTap()
+                            }
                         }
                     }
                 } finally {

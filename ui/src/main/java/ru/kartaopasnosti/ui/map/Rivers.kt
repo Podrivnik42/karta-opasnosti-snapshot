@@ -19,10 +19,18 @@ data class RiverFeature(
     val maxX: Double,
     val maxY: Double,
     val rawLines: List<List<LonLat>> = emptyList(),
+    val nameRu: String? = null,
+    val osmWidth: String? = null,
+    val navigable: Boolean? = null,
+    val waterway: String? = null,
+    val lengthKm: Double = 0.0,
 )
 
 class Rivers(val rivers: List<RiverFeature>) {
     val size: Int get() = rivers.size
+    fun find(name: String?): RiverFeature? = rivers.firstOrNull {
+        it.name.equals(name, ignoreCase = true) || it.nameRu?.equals(name, ignoreCase = true) == true
+    }
 }
 
 @Serializable
@@ -32,6 +40,10 @@ private data class RawRiver(
     val rank: Int = 9,
     val label: List<Double> = emptyList(),
     val lines: List<List<List<Double>>> = emptyList(),
+    val nr: String? = null,
+    val w: String? = null,
+    val nav: Boolean? = null,
+    val wt: String? = null,
 )
 
 @Serializable
@@ -65,7 +77,14 @@ object RiversAssetLoader {
             val rawLines = river.lines.map { line -> line.mapNotNull { pair ->
                 if (pair.size >= 2) LonLat(pair[0], pair[1]) else null
             } }
-            RiverFeature(river.n.trim(), river.c == 1, river.rank, paths, label, minX, minY, maxX, maxY, rawLines)
+            var lengthKm = 0.0
+            for (line in rawLines) {
+                for (i in 0 until line.size - 1) lengthKm += riverKm(line[i].lat, line[i].lon, line[i + 1].lat, line[i + 1].lon)
+            }
+            RiverFeature(
+                river.n.trim(), river.c == 1, river.rank, paths, label, minX, minY, maxX, maxY,
+                rawLines, river.nr, river.w, river.nav, river.wt, lengthKm,
+            )
         }
         return Rivers(rows)
     }

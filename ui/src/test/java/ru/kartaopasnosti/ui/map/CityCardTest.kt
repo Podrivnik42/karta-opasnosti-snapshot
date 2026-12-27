@@ -85,7 +85,7 @@ class CityCardTest {
         assertTrue(canvas.contains("cityLabelHits.hit(down.position.x, down.position.y)"))
         assertTrue(canvas.contains("skipOnCollision = true"))
         assertTrue(canvas.contains("val placed = drawOutlinedMapLabel("))
-        assertTrue(screen.contains("onCityTap = { cityCardTarget = it }"))
+        assertTrue(screen.contains("onCityTap = { cityCardTarget = it"))
         assertTrue(screen.contains("CityCardOverlay("))
         assertTrue(screen.contains("onClose = { cityCardTarget = null }"))
         assertTrue(screen.contains("cityCardTarget = null"))

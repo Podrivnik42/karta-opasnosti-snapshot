@@ -20,7 +20,7 @@ data class CitySearchSuggestion(
     val regionName: String,
 )
 
-private fun ringContains(ring: FloatArray, x: Double, y: Double): Boolean {
+internal fun ringContains(ring: FloatArray, x: Double, y: Double): Boolean {
     if (ring.size < 6) return false
     var inside = false
     var j = ring.size - 2
@@ -37,7 +37,7 @@ private fun ringContains(ring: FloatArray, x: Double, y: Double): Boolean {
     return inside
 }
 
-private fun regionContainsPoint(region: RegionShape, x: Double, y: Double): Boolean {
+internal fun regionContainsPoint(region: RegionShape, x: Double, y: Double): Boolean {
     if (x < region.bounds.minX || x > region.bounds.maxX || y < region.bounds.minY || y > region.bounds.maxY) return false
     return region.polygons.any { polygon ->
         val rings = polygon.rings

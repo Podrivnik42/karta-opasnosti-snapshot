@@ -99,6 +99,8 @@ import ru.kartaopasnosti.ui.map.CityTapTarget
 import ru.kartaopasnosti.ui.map.buildCityCard
 import ru.kartaopasnosti.ui.map.Rivers
 import ru.kartaopasnosti.ui.map.RiversAssetLoader
+import ru.kartaopasnosti.ui.map.RiverCardOverlay
+import ru.kartaopasnosti.ui.map.buildRiverCard
 import ru.kartaopasnosti.ui.map.MapFocusTarget
 import ru.kartaopasnosti.ui.statistics.StatisticsScreen
 import ru.kartaopasnosti.ui.map.MapCameraState
@@ -262,6 +264,7 @@ fun DangerScreen(
     var transientRouteRef by remember { mutableStateOf<String?>(null) }
     var citySearchOpen by remember { mutableStateOf(false) }
         var cityCardTarget by remember { mutableStateOf<CityTapTarget?>(null) }
+        var riverCardName by remember { mutableStateOf<String?>(null) }
         var feedCityFilter by remember { mutableStateOf<String?>(null) }
         val borderContour: UkraineBorder? = remember(assets) {
             runCatching { UkraineBorderAssetLoader.load(assets) }.getOrNull()
@@ -421,6 +424,7 @@ fun DangerScreen(
                 rivers = rivers,
             )
         }
+        val riverCardData = riverCardName?.let { buildRiverCard(it, rivers, settlements, world) }
         val filteredFeedEvents = if (feedCityFilter == null) state.events else state.events.filter { event ->
             cityNameForEvent(event)?.equals(feedCityFilter, ignoreCase = true) == true ||
                 event.place?.trim()?.equals(feedCityFilter, ignoreCase = true) == true
@@ -613,7 +617,13 @@ fun DangerScreen(
                 settlements = settlements,
                 cityBoundaries = boundaries,
                 rivers = rivers,
-                onCityTap = { cityCardTarget = it },
+                onCityTap = { cityCardTarget = it; riverCardName = null },
+                onRiverTap = { name ->
+                    if (riverCardName != null || cityCardTarget != null) {
+                        riverCardName = null
+                        cityCardTarget = null
+                    } else riverCardName = name
+                },
                     selectedRouteRef = routeSelection.settingsRef,
                     transientRouteRef = routeSelection.transientRef,
                     onRoadTap = { ref -> routePickerRef = ref },
@@ -622,6 +632,7 @@ fun DangerScreen(
                         transientRouteRef = null
                         citySearchOpen = false
                         cityCardTarget = null
+                        riverCardName = null
                     },
                 )
             } else {
@@ -736,6 +747,14 @@ fun DangerScreen(
                             cityCardTarget = null
                         },
                     )
+                }
+            }
+            if (riverCardData != null) {
+                androidx.compose.foundation.layout.Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    RiverCardOverlay(data = riverCardData, onClose = { riverCardName = null })
                 }
             }
         }
