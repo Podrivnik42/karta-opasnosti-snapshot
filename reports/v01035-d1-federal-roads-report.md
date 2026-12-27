@@ -36,3 +36,20 @@
 ## Границы
 
 Изменения только серверных/UI-исходников и локального ассета; APK, подпись, публикация, RuStore, GitHub/Pages не трогались. Следующий отчёт — Д-2.
+
+## ДОПОЛНЕНИЕ (перед сборкой) — атрибуция OSM/ODbL
+
+Добавлена точная строка **«Данные дорожной сети © участники OpenStreetMap (лицензия ODbL)»**:
+
+- в экран «Информация и условия» / «О программе» (`LegalInfoBottomSheet`) — после блока лицензии и авторства, перед подсказкой закрытия;
+- в настройках, в разделе **«ВЫБРАННАЯ ТРАССА»** (`SettingsSheet.RouteSelector`) — свободная строка-подпись под выбором/сбросом.
+
+Текст вынесен в `ROAD_DATA_ATTRIBUTION` и используется в обоих местах. Тесты не добавлялись (по дополнению); выполнена только проверка компиляции `:ui:compileDebugKotlin` → **BUILD SUCCESSFUL** (`.tooling/v01035-attribution-compile.log`), без `assembleRelease` и без сборки APK.
+
+**Изменённые файлы дополнения:**
+
+1. `ui/src/main/java/ru/kartaopasnosti/ui/settings/LegalInfoBottomSheet.kt`
+2. `ui/src/main/java/ru/kartaopasnosti/ui/settings/SettingsSheet.kt`
+3. `reports/v01035-d1-federal-roads-report.md` (этот раздел)
+4. `DeepSeek Harness/Дневник.md`
+5. `HANDOFF.md`

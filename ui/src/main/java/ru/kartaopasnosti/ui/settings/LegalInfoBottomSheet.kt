@@ -64,6 +64,9 @@ const val LICENSE_TITLE = "Лицензия и авторство"
 const val LICENSE_TEXT =
     "Код и справочники распространяются по лицензии MIT. © 2026 ИНФОРМ БЮРО. Автор — «Турист»."
 
+/** Обязательная атрибуция локального дорожного слоя (Д-1). */
+const val ROAD_DATA_ATTRIBUTION = "Данные дорожной сети © участники OpenStreetMap (лицензия ODbL)"
+
 /**
  * Модальный BottomSheet с правовым блоком. Тап в любом месте содержимого
  * (а также по затемнению/системной кнопке «Назад») закрывает окно.
@@ -176,6 +179,13 @@ fun LegalInfoBottomSheet(onDismiss: () -> Unit) {
                 color = DangerColors.TextSecondary,
                 fontSize = 13.5.sp,
                 lineHeight = 21.sp,
+            )
+            Spacer(Modifier.height(10.dp))
+            Text(
+                text = ROAD_DATA_ATTRIBUTION,
+                color = DangerColors.TextMuted,
+                fontSize = 11.5.sp,
+                lineHeight = 16.sp,
             )
             Spacer(Modifier.height(18.dp))
             Text(

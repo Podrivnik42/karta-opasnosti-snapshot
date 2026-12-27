@@ -563,6 +563,13 @@ private fun RouteSelector(
                     fontWeight = FontWeight.SemiBold,
                 )
             }
+            Text(
+                text = ROAD_DATA_ATTRIBUTION,
+                color = DangerColors.TextMuted,
+                fontSize = 10.5.sp,
+                lineHeight = 14.sp,
+                modifier = Modifier.padding(start = 13.dp, end = 13.dp, bottom = 10.dp),
+            )
         }
         DropdownMenu(
             expanded = expanded,
