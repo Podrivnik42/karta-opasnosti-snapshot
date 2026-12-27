@@ -24,6 +24,8 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
@@ -125,6 +127,11 @@ fun DangerMapCanvas(
     val riverPaths = remember(rivers) {
         rivers?.rivers?.associateWith { river -> buildRiverPath(river) }.orEmpty()
     }
+    val staticRasterCache = remember { AndroidStaticRasterCache() }
+    val staticRasterEpoch = remember(world, cityBoundaries, rivers, roads, selectedRouteRef, transientRouteRef) {
+        listOf(world, cityBoundaries, rivers, roads, selectedRouteRef, transientRouteRef)
+            .fold(17) { acc, value -> 31 * acc + (value?.hashCode() ?: 0) }
+    }
     val roadBadgeHits = remember { RoadBadgeHitRegistry() }
     val cityLabelHits = remember { CityLabelHitRegistry() }
     val landFills = remember {
@@ -224,6 +231,30 @@ fun DangerMapCanvas(
         val scale = currentModel.scale(currentPose).toFloat()
         if (scale <= 0f) return@Canvas
 
+        // Д-20.1: четыре статических слоя — из ограниченного bitmap-кэша; сдвиг/зум
+        // переиспользует готовый растр, новая сетка/зум/снапшот инвалидирует ключ.
+        val rasterKey = MapRasterKey(
+            snapshotEpoch = staticRasterEpoch,
+            zoomBucket = rasterZoomBucket(currentPose.logZoom),
+            gridX = rasterGridKey(currentPose.centerX, currentPose.centerY).first,
+            gridY = rasterGridKey(currentPose.centerX, currentPose.centerY).second,
+        )
+        staticRasterCache.retainViewport(rasterKey.snapshotEpoch, rasterKey.zoomBucket, rasterKey.gridX, rasterKey.gridY)
+        var rasterBitmap = staticRasterCache.get(rasterKey)
+        if (rasterBitmap == null) {
+            rasterBitmap = StaticMapRasterRenderer.render(
+                size.width.toInt(), size.height.toInt(), density, currentModel, currentPose, world,
+                landFills.map { it.toArgb() },
+                DangerColors.LandOutline.copy(alpha = 0.78f).toArgb(),
+                DangerColors.UnmonitoredFill.copy(alpha = 0.10f).toArgb(),
+                DangerColors.UnmonitoredOutline.copy(alpha = 0.86f).toArgb(),
+                projectedRoads, selectedRouteRef, transientRouteRef, rivers, cityBoundaries, settlements,
+                roadLayerVisibleAtZoom(currentPose.logZoom), android.graphics.Color.argb(122, 0x8F, 0xA8, 0xBC),
+            )
+            if (rasterBitmap != null) staticRasterCache.put(rasterKey, rasterBitmap)
+        }
+        if (rasterBitmap != null) drawImage(rasterBitmap.asImageBitmap(), topLeft = Offset.Zero)
+
         withTransform({
             translate(
                 left = size.width / 2f - currentPose.centerX.toFloat() * scale,
@@ -232,14 +263,14 @@ fun DangerMapCanvas(
             scale(scaleX = scale, scaleY = -scale, pivot = Offset.Zero)
         }) {
             // Сначала едва заметная координатная сетка, затем заливки и контуры субъектов.
-            graticulePaths.forEach { path ->
+            if (rasterBitmap == null) graticulePaths.forEach { path ->
                 drawPath(
                     path = path,
                     color = Color(0xFF6DA9CE).copy(alpha = 0.085f),
                     style = Stroke(width = 0.6.dp.toPx() / scale),
                 )
             }
-            world.regions.forEachIndexed { index, region ->
+            if (rasterBitmap == null) world.regions.forEachIndexed { index, region ->
                 val path = regionPaths[region.code] ?: return@forEachIndexed
                 drawPath(
                     path = path,
@@ -252,7 +283,7 @@ fun DangerMapCanvas(
                     style = Fill,
                 )
             }
-            world.regions.forEach { region ->
+            if (rasterBitmap == null) world.regions.forEach { region ->
                 val path = regionPaths[region.code] ?: return@forEach
                 drawPath(
                     path = path,
@@ -271,7 +302,7 @@ fun DangerMapCanvas(
 
             // Д-1/Правка 4: невыбранные федеральные трассы — тонкая нейтральная линия
             // ПОД ранними и боевыми слоями. Выбранная/временная подсветка рисуется выше боя.
-            if (projectedRoads != null && roadLayerVisibleAtZoom(currentPose.logZoom)) {
+            if (rasterBitmap == null && projectedRoads != null && roadLayerVisibleAtZoom(currentPose.logZoom)) {
                 projectedRoads.routes.forEach { route ->
                     if (route.ref == selectedRouteRef || route.ref == transientRouteRef) return@forEach
                     val path = roadPaths?.get(route.ref) ?: return@forEach
@@ -348,7 +379,7 @@ fun DangerMapCanvas(
             }
 
             // Д-18: реки — выше заливки/границ регионов, ниже городов, трасс и подписей.
-            if (rivers != null) {
+            if (rasterBitmap == null && rivers != null) {
                 visibleRiverFeatures(rivers, currentModel, currentPose, size.width, size.height).forEach { river ->
                     val path = riverPaths[river] ?: return@forEach
                     drawPath(
@@ -364,7 +395,7 @@ fun DangerMapCanvas(
 
             // Д-16: административные границы городов — выше заливки регионов, ниже трасс,
             // госграницы, маркеров и подписей; тонкие и приглушённые, по tier и viewport.
-            if (cityBoundaries != null && settlements != null) {
+            if (rasterBitmap == null && cityBoundaries != null && settlements != null) {
                 visibleCityBoundaries(
                     cityBoundaries, settlements, currentModel, currentPose, size.width, size.height,
                 ).forEach { boundary ->
