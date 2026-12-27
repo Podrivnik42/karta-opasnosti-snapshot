@@ -1,0 +1,140 @@
+{
+  "apk": "C:\\Users\\Turist\\Documents\\deepseek-harness\\default-workspace\\dist\\karta-opasnosti_v0.10.35_2026-12-27.apk",
+  "bytes": 3297910,
+  "sha256": "FBA2A30AFA86126CE896FCDC6BA9CACE195855536EC9F443FAD0B3AE57E71142",
+  "secret_hits_apk": 0,
+  "tracked_files": 481,
+  "secret_hits_tracked_source": 0,
+  "secret_files_source": [],
+  "r8": {
+    "classes_total": 4373,
+    "renamed": 4258,
+    "kept": 115,
+    "mapping_bytes": 33865783,
+    "early_classes_in_mapping": 35,
+    "has_federal_roads": true,
+    "has_route_threat_policy": false,
+    "has_route_picker": true,
+    "has_corroboration": true,
+    "has_route_speech_helper": true
+  },
+  "roads_asset": {
+    "present": true,
+    "raw_bytes": 179285,
+    "compressed_bytes": 60543,
+    "sha256": "25657AB331073326A3D227424E0F0DC1D03C82D7088EA4E507AD271F8AD14FB6"
+  },
+  "has_early_sources_asset": true,
+  "has_manifest": true,
+  "dex_strings": {
+    "roads_attribution": true,
+    "route_speech": true,
+    "selected_route_chip": true,
+    "official_badge": true,
+    "weak_badge": true
+  },
+  "delta": {
+    "prev_apk_bytes": 3201183,
+    "cur_apk_bytes": 3297910,
+    "delta_bytes": 96727,
+    "delta_percent": 3.02,
+    "entries": {
+      "classes.dex": {
+        "prev": [
+          2957484,
+          1422842
+        ],
+        "cur": [
+          3029352,
+          1457571
+        ],
+        "raw_delta": 71868,
+        "compressed_delta": 34729
+      },
+      "resources.arsc": {
+        "prev": [
+          118568,
+          118568
+        ],
+        "cur": [
+          121896,
+          121896
+        ],
+        "raw_delta": 3328,
+        "compressed_delta": 3328
+      },
+      "AndroidManifest.xml": {
+        "prev": [
+          13920,
+          3129
+        ],
+        "cur": [
+          13920,
+          3130
+        ],
+        "raw_delta": 0,
+        "compressed_delta": 1
+      },
+      "assets/federal_roads.json": {
+        "prev": [
+          0,
+          0
+        ],
+        "cur": [
+          179285,
+          60543
+        ],
+        "raw_delta": 179285,
+        "compressed_delta": 60543
+      },
+      "assets/rf-border-line.json": {
+        "prev": [
+          1112962,
+          377322
+        ],
+        "cur": [
+          1112962,
+          377322
+        ],
+        "raw_delta": 0,
+        "compressed_delta": 0
+      },
+      "assets/regions.json": {
+        "prev": [
+          1676958,
+          584899
+        ],
+        "cur": [
+          1676958,
+          584899
+        ],
+        "raw_delta": 0,
+        "compressed_delta": 0
+      },
+      "assets/cities-hot-points.json": {
+        "prev": [
+          36094,
+          5578
+        ],
+        "cur": [
+          34534,
+          5539
+        ],
+        "raw_delta": -1560,
+        "compressed_delta": -39
+      },
+      "assets/early_sources.json": {
+        "prev": [
+          2139,
+          646
+        ],
+        "cur": [
+          2139,
+          646
+        ],
+        "raw_delta": 0,
+        "compressed_delta": 0
+      }
+    }
+  }
+}

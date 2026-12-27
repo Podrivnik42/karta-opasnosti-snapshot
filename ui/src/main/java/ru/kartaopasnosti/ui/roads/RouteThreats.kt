@@ -134,6 +134,28 @@ data class RouteSelectionProjection(
     fun afterEmptyTap(): RouteSelectionProjection = copy(transientRef = null)
 }
 
+const val ROUTE_NOT_SELECTED_TEXT = "Трасса не выбрана"
+
+/** Правка 8: подзаголовок карточки «Выбранная трасса» — «<номер> — <название>». */
+fun selectedRouteCardSubtitle(route: RoadRoute?): String = when {
+    route == null -> ROUTE_NOT_SELECTED_TEXT
+    route.name.isBlank() || route.name == route.ref -> route.ref
+    else -> "${route.ref} — ${route.name}"
+}
+
+/**
+ * Правка 8: чисто UI-состояние раскрытия редактора (не DataStore).
+ * open() раскрывает и запрашивает автофокус; collapse() сворачивает и сбрасывает запрос.
+ */
+data class RouteEditorUiState(
+    val expanded: Boolean = false,
+    val focusPending: Boolean = false,
+) {
+    fun open(): RouteEditorUiState = RouteEditorUiState(expanded = true, focusPending = true)
+
+    fun collapse(): RouteEditorUiState = RouteEditorUiState()
+}
+
 /** Порядок уведомлений: боевые > трасса > обычные. */
 enum class RouteNotificationPriority(val rank: Int) { BATTLE(0), ROUTE(1), ORDINARY(2) }
 

@@ -52,7 +52,8 @@ class CorroborationBadgeUiTest {
         val settings = src("ui/src/main/java/ru/kartaopasnosti/ui/settings/SettingsSheet.kt")
         assertTrue(settings.contains("ВЫБРАННАЯ ТРАССА"))
         assertTrue(settings.contains("Трасса не выбрана"))
-        assertTrue(settings.contains("Выбрано:"))
+        assertTrue(settings.contains("Выбранная трасса"))
+        assertTrue(settings.contains("ВЫБРАТЬ"))
         val picker = src("ui/src/main/java/ru/kartaopasnosti/ui/components/RoutePickerDialog.kt")
         assertTrue(picker.contains("ТРАССА: "))
     }

@@ -9,6 +9,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -77,7 +78,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
@@ -112,6 +118,8 @@ import ru.kartaopasnosti.ui.monitoring.MonitoringDiagnostics
 import ru.kartaopasnosti.ui.monitoring.MonitoringServiceState
 import ru.kartaopasnosti.ui.monitoring.formatLocalTime
 import ru.kartaopasnosti.ui.monitoring.monitoringStatusText
+import ru.kartaopasnosti.ui.roads.RouteEditorUiState
+import ru.kartaopasnosti.ui.roads.selectedRouteCardSubtitle
 import ru.kartaopasnosti.ui.theme.DangerColors
 
 /**
@@ -518,127 +526,207 @@ private fun RouteSelector(
     onSelectedRouteChange: (String?) -> Unit,
     autoFocusSearch: Boolean = false,
 ) {
+    // Правка 8: раскрытие/сворачивание — только UI-состояние, не DataStore.
+    var editor by remember { mutableStateOf(RouteEditorUiState()) }
     var query by rememberSaveable { mutableStateOf("") }
     val focusRequester = remember { FocusRequester() }
     val bringIntoViewRequester = remember { BringIntoViewRequester() }
-    LaunchedEffect(autoFocusSearch) {
-        if (autoFocusSearch) {
-            bringIntoViewRequester.bringIntoView()
-            focusRequester.requestFocus()
-        }
-    }
     val selectedRoute = roads?.find(selectedRef)
+    val subtitle = selectedRouteCardSubtitle(selectedRoute)
     val filtered = remember(roads, query) {
         roads?.let { filterRoadRoutes(it, query) } ?: emptyList()
     }
     val routes = remember(filtered) { filtered.sortedBy { it.ref } }
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(17.dp))
-            .background(DangerColors.PanelElevated.copy(alpha = 0.55f))
-            .border(1.dp, DangerColors.Border.copy(alpha = 0.9f), RoundedCornerShape(17.dp))
-            .padding(13.dp),
-    ) {
-        // Правка 6: поиск — первая строка раздела «ВЫБРАННАЯ ТРАССА».
-        OutlinedTextField(
-            value = query,
-            onValueChange = { query = it },
+    LaunchedEffect(autoFocusSearch) {
+        if (autoFocusSearch) editor = editor.open()
+    }
+    LaunchedEffect(editor.expanded, editor.focusPending) {
+        if (editor.expanded && editor.focusPending) {
+            bringIntoViewRequester.bringIntoView()
+            focusRequester.requestFocus()
+            editor = editor.copy(focusPending = false)
+        }
+    }
+    val closeEditor: () -> Unit = {
+        query = ""
+        editor = editor.collapse()
+    }
+    Column(Modifier.fillMaxWidth()) {
+        // Свёрнутая карточка в стиле «Мой регион»: иконка-квадратик, заголовок,
+        // подзаголовок-состояние и «ВЫБРАТЬ» справа. Тап по всей карточке раскрывает редактор.
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .bringIntoViewRequester(bringIntoViewRequester)
-                .focusRequester(focusRequester),
-            singleLine = true,
-            placeholder = {
-                Text("Поиск по номеру или названию", color = DangerColors.TextMuted, fontSize = 11.5.sp)
-            },
-            textStyle = androidx.compose.ui.text.TextStyle(color = DangerColors.TextPrimary, fontSize = 13.sp),
-        )
-        Spacer(Modifier.height(6.dp))
-        Text(
-            text = roadSearchCountLabel(routes.size),
-            color = DangerColors.TextSecondary,
-            fontSize = 11.sp,
-            lineHeight = 15.sp,
-        )
-        Spacer(Modifier.height(3.dp))
-        Text(
-            text = when {
-                roads == null -> "Дорожный слой недоступен"
-                selectedRoute != null -> "Выбрано: ${selectedRoute.title}"
-                else -> "Трасса не выбрана"
-            },
-            color = if (selectedRoute != null) DangerColors.Accent else DangerColors.TextMuted,
-            fontSize = 11.5.sp,
-            lineHeight = 16.sp,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-        )
-        Spacer(Modifier.height(6.dp))
-        LazyColumn(modifier = Modifier.fillMaxWidth().heightIn(max = 300.dp)) {
-            item(key = "route-none") {
-                Row(
+                .clip(RoundedCornerShape(17.dp))
+                .background(DangerColors.PanelElevated.copy(alpha = 0.55f))
+                .border(1.dp, DangerColors.Border.copy(alpha = 0.9f), RoundedCornerShape(17.dp))
+                .clickable(role = Role.Button) { editor = editor.open() }
+                .padding(13.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(38.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(DangerColors.Accent.copy(alpha = 0.12f))
+                    .border(1.dp, DangerColors.Accent.copy(alpha = 0.24f), RoundedCornerShape(12.dp)),
+                contentAlignment = Alignment.Center,
+            ) {
+                RouteCardIcon(tint = DangerColors.Accent)
+            }
+            Spacer(Modifier.width(11.dp))
+            Column(Modifier.weight(1f)) {
+                Text(
+                    text = "Выбранная трасса",
+                    color = DangerColors.TextPrimary,
+                    fontSize = 14.sp,
+                    lineHeight = 19.sp,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    text = subtitle,
+                    color = if (selectedRoute != null) DangerColors.Accent else DangerColors.TextMuted,
+                    fontSize = 11.5.sp,
+                    lineHeight = 16.sp,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            Spacer(Modifier.width(8.dp))
+            Text(
+                text = "ВЫБРАТЬ",
+                color = DangerColors.Accent,
+                fontSize = 9.sp,
+                lineHeight = 12.sp,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = 0.8.sp,
+            )
+        }
+        if (editor.expanded) {
+            Spacer(Modifier.height(8.dp))
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(17.dp))
+                    .background(DangerColors.PanelElevated.copy(alpha = 0.55f))
+                    .border(1.dp, DangerColors.Border.copy(alpha = 0.9f), RoundedCornerShape(17.dp))
+                    .padding(13.dp),
+            ) {
+                // Правка 8: поиск — первая строка раскрытого редактора.
+                OutlinedTextField(
+                    value = query,
+                    onValueChange = { query = it },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clickable(role = Role.Button) { onSelectedRouteChange(null) }
-                        .padding(vertical = 8.dp, horizontal = 2.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        text = "Трасса не выбрана",
-                        color = if (selectedRef == null) DangerColors.Accent else DangerColors.TextPrimary,
-                        fontSize = 13.sp,
-                        lineHeight = 17.sp,
-                        fontWeight = if (selectedRef == null) FontWeight.SemiBold else FontWeight.Normal,
-                    )
-                }
-            }
-            if (routes.isEmpty()) {
-                item(key = "route-empty") {
-                    Text(
-                        text = ROAD_SEARCH_EMPTY_TEXT,
-                        color = DangerColors.TextSecondary,
-                        fontSize = 12.sp,
-                        modifier = Modifier.padding(vertical = 10.dp),
-                    )
-                }
-            } else {
-                items(routes, key = { it.ref }) { route ->
-                    val selected = route.ref == selectedRoute?.ref
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable(role = Role.Button) { onSelectedRouteChange(route.ref) }
-                            .padding(vertical = 8.dp, horizontal = 2.dp),
-                    ) {
-                        Text(
-                            text = route.ref,
-                            color = if (selected) DangerColors.Accent else DangerColors.TextPrimary,
-                            fontSize = 13.sp,
-                            lineHeight = 17.sp,
-                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-                        )
-                        if (route.name.isNotBlank() && route.name != route.ref) {
+                        .bringIntoViewRequester(bringIntoViewRequester)
+                        .focusRequester(focusRequester),
+                    singleLine = true,
+                    placeholder = {
+                        Text("Поиск по номеру или названию", color = DangerColors.TextMuted, fontSize = 11.5.sp)
+                    },
+                    textStyle = androidx.compose.ui.text.TextStyle(color = DangerColors.TextPrimary, fontSize = 13.sp),
+                )
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    text = roadSearchCountLabel(routes.size),
+                    color = DangerColors.TextSecondary,
+                    fontSize = 11.sp,
+                    lineHeight = 15.sp,
+                )
+                Spacer(Modifier.height(6.dp))
+                LazyColumn(modifier = Modifier.fillMaxWidth().heightIn(max = 300.dp)) {
+                    item(key = "route-none") {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable(role = Role.Button) {
+                                    onSelectedRouteChange(null)
+                                    closeEditor()
+                                }
+                                .padding(vertical = 8.dp, horizontal = 2.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
                             Text(
-                                text = route.name,
-                                color = if (selected) DangerColors.Accent else DangerColors.TextMuted,
-                                fontSize = 10.sp,
-                                lineHeight = 13.sp,
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis,
+                                text = "Трасса не выбрана",
+                                color = if (selectedRef == null) DangerColors.Accent else DangerColors.TextPrimary,
+                                fontSize = 13.sp,
+                                lineHeight = 17.sp,
+                                fontWeight = if (selectedRef == null) FontWeight.SemiBold else FontWeight.Normal,
                             )
                         }
                     }
+                    if (routes.isEmpty()) {
+                        item(key = "route-empty") {
+                            Text(
+                                text = ROAD_SEARCH_EMPTY_TEXT,
+                                color = DangerColors.TextSecondary,
+                                fontSize = 12.sp,
+                                modifier = Modifier.padding(vertical = 10.dp),
+                            )
+                        }
+                    } else {
+                        items(routes, key = { it.ref }) { route ->
+                            val selected = route.ref == selectedRoute?.ref
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable(role = Role.Button) {
+                                        onSelectedRouteChange(route.ref)
+                                        closeEditor()
+                                    }
+                                    .padding(vertical = 8.dp, horizontal = 2.dp),
+                            ) {
+                                Text(
+                                    text = route.ref,
+                                    color = if (selected) DangerColors.Accent else DangerColors.TextPrimary,
+                                    fontSize = 13.sp,
+                                    lineHeight = 17.sp,
+                                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                                )
+                                if (route.name.isNotBlank() && route.name != route.ref) {
+                                    Text(
+                                        text = route.name,
+                                        color = if (selected) DangerColors.Accent else DangerColors.TextMuted,
+                                        fontSize = 10.sp,
+                                        lineHeight = 13.sp,
+                                        maxLines = 2,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                }
+                            }
+                        }
+                    }
                 }
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    text = ROAD_DATA_ATTRIBUTION,
+                    color = DangerColors.TextMuted,
+                    fontSize = 10.5.sp,
+                    lineHeight = 14.sp,
+                )
             }
         }
-        Spacer(Modifier.height(8.dp))
-        Text(
-            text = ROAD_DATA_ATTRIBUTION,
-            color = DangerColors.TextMuted,
-            fontSize = 10.5.sp,
-            lineHeight = 14.sp,
+    }
+}
+
+@Composable
+private fun RouteCardIcon(tint: Color) {
+    Canvas(Modifier.size(20.dp)) {
+        val w = size.width
+        val h = size.height
+        val path = Path().apply {
+            moveTo(w * 0.20f, h * 0.82f)
+            cubicTo(w * 0.08f, h * 0.48f, w * 0.62f, h * 0.54f, w * 0.55f, h * 0.30f)
+            cubicTo(w * 0.50f, h * 0.14f, w * 0.88f, h * 0.20f, w * 0.82f, h * 0.46f)
+        }
+        drawPath(
+            path = path,
+            color = tint,
+            style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round),
         )
+        drawCircle(color = tint, radius = 2.2.dp.toPx(), center = Offset(w * 0.20f, h * 0.82f))
+        drawCircle(color = tint, radius = 2.2.dp.toPx(), center = Offset(w * 0.82f, h * 0.46f))
     }
 }
 
