@@ -1,0 +1,295 @@
+{
+  "apk": "C:\\Users\\Turist\\Documents\\deepseek-harness\\default-workspace\\dist\\karta-opasnosti_v0.10.39_2026-12-27.apk",
+  "bytes": 4296004,
+  "sha256": "CB8363893A88C263B86AD95C8DDE1BE63A9AE669C374A1E29E9677D33FB3C4BE",
+  "secret_hits_apk": 0,
+  "tracked_files": 740,
+  "secret_hits_tracked_source": 0,
+  "secret_files_source": [],
+  "r8": {
+    "classes_total": 4478,
+    "renamed": 4362,
+    "kept": 116,
+    "mapping_bytes": 36001212,
+    "early_classes_in_mapping": 36,
+    "has_federal_roads": true,
+    "has_route_threat_policy": false,
+    "has_route_picker": true,
+    "has_corroboration": true,
+    "has_route_speech_helper": true,
+    "has_city_directory": true,
+    "has_city_search": true,
+    "has_statistics_export": true,
+    "has_city_card": true,
+    "has_route_city_binding": true,
+    "has_city_boundaries": true,
+    "has_rivers": true,
+    "has_utm": true,
+    "has_river_card": true,
+    "has_region_centers": true,
+    "has_scrollable_sheet": true
+  },
+  "roads_asset": {
+    "present": true,
+    "raw_bytes": 224588,
+    "compressed_bytes": 74748,
+    "sha256": "136438D188D281C93CF8B9341EE093F240CBE8DC399E572674B8150824A0712F",
+    "routes": 128,
+    "city_bindings": 2146
+  },
+  "has_early_sources_asset": true,
+  "cities_asset": {
+    "present": true,
+    "raw_bytes": 217590,
+    "compressed_bytes": 58376,
+    "sha256": "A51E7D948916BE2D2C5CA838E68696399A84AAEF33372D8B7F1FC5B31E73206D",
+    "count": 2673,
+    "tiers": {
+      "1": 18,
+      "2": 72,
+      "3": 95,
+      "4": 953,
+      "5": 1535
+    },
+    "major": 103,
+    "population_present": 2643,
+    "types": {
+      "1": 1138,
+      "2": 810,
+      "3": 725
+    },
+    "elevation_present": 2673
+  },
+  "has_manifest": true,
+  "city_boundaries.json": {
+    "raw_bytes": 2403970,
+    "compressed_bytes": 757684,
+    "sha256": "E3BE4BFE000FDD72DFC4A57CB854418EFD4E3F9A719246418A1B1FF9D48C9040",
+    "polygons": 2673,
+    "actual": 516,
+    "conditional": 2157
+  },
+  "russia-ukraine-border.json": {
+    "raw_bytes": 60750,
+    "compressed_bytes": 18648,
+    "sha256": "5FA1040B247DB15B438610F2660AFC7E01BB2B4B842BE726A5D1A76F230C034F",
+    "segments": 1452
+  },
+  "rivers_russia.json": {
+    "raw_bytes": 231019,
+    "compressed_bytes": 80030,
+    "sha256": "2B24AB5D677659903219DC7A39E0265A6F1C05024FEF4416C4659F64E69545F3",
+    "rivers": 151,
+    "major": 28
+  },
+  "region_centers.json": {
+    "raw_bytes": 10168,
+    "compressed_bytes": 2900,
+    "sha256": "1656F54CE620419C5020CB0A7228B3F07376BCDD5D11291E84BD5A643A730152",
+    "centers": 89
+  },
+  "dex_strings": {
+    "roads_attribution": true,
+    "route_speech": true,
+    "selected_route_chip": true,
+    "official_badge": true,
+    "weak_badge": true,
+    "confirmed_chip": true,
+    "clear_feed_dialog": true,
+    "monitoring_disabled": true,
+    "monitoring_suspended": true,
+    "monitoring_working": true,
+    "settlement_attribution": true,
+    "distance_tab": true,
+    "ukraine_caption": true,
+    "export_button": true,
+    "export_csv_comment": true,
+    "export_distance_header": true,
+    "city_search_chip": true,
+    "city_search_region_fallback": true,
+    "city_search_not_found": true,
+    "city_card_close": true,
+    "city_card_border": true,
+    "city_card_events": true,
+    "city_card_area": true,
+    "city_card_routes": true,
+    "feed_city_focus": true,
+    "route_tts_city": true,
+    "utm_row": true,
+    "elevation_row": true,
+    "river_card_row": true,
+    "conditional_boundary_note": true,
+    "river_card_close": true,
+    "river_card_cities": true,
+    "river_card_speed": true,
+    "river_card_navigable": true,
+    "d17_type_cuts": true,
+    "d17_route_regions": true,
+    "d17_selected_subtitle": true,
+    "d17_old_journal": true
+  },
+  "delta": {
+    "prev_apk_bytes": 4296000,
+    "cur_apk_bytes": 4296004,
+    "delta_bytes": 4,
+    "delta_percent": 0.0,
+    "entries": {
+      "classes.dex": {
+        "prev": [
+          3169460,
+          1522372
+        ],
+        "cur": [
+          3171336,
+          1523364
+        ],
+        "raw_delta": 1876,
+        "compressed_delta": 992
+      },
+      "resources.arsc": {
+        "prev": [
+          121896,
+          121896
+        ],
+        "cur": [
+          121896,
+          121896
+        ],
+        "raw_delta": 0,
+        "compressed_delta": 0
+      },
+      "AndroidManifest.xml": {
+        "prev": [
+          13920,
+          3130
+        ],
+        "cur": [
+          13920,
+          3131
+        ],
+        "raw_delta": 0,
+        "compressed_delta": 1
+      },
+      "assets/federal_roads.json": {
+        "prev": [
+          224588,
+          74748
+        ],
+        "cur": [
+          224588,
+          74748
+        ],
+        "raw_delta": 0,
+        "compressed_delta": 0
+      },
+      "assets/cities_russia.json": {
+        "prev": [
+          217590,
+          58376
+        ],
+        "cur": [
+          217590,
+          58376
+        ],
+        "raw_delta": 0,
+        "compressed_delta": 0
+      },
+      "assets/city_boundaries.json": {
+        "prev": [
+          2403970,
+          757684
+        ],
+        "cur": [
+          2403970,
+          757684
+        ],
+        "raw_delta": 0,
+        "compressed_delta": 0
+      },
+      "assets/russia-ukraine-border.json": {
+        "prev": [
+          60750,
+          18648
+        ],
+        "cur": [
+          60750,
+          18648
+        ],
+        "raw_delta": 0,
+        "compressed_delta": 0
+      },
+      "assets/rivers_russia.json": {
+        "prev": [
+          231019,
+          80030
+        ],
+        "cur": [
+          231019,
+          80030
+        ],
+        "raw_delta": 0,
+        "compressed_delta": 0
+      },
+      "assets/region_centers.json": {
+        "prev": [
+          10168,
+          2900
+        ],
+        "cur": [
+          10168,
+          2900
+        ],
+        "raw_delta": 0,
+        "compressed_delta": 0
+      },
+      "assets/rf-border-line.json": {
+        "prev": [
+          1112962,
+          377322
+        ],
+        "cur": [
+          1112962,
+          377322
+        ],
+        "raw_delta": 0,
+        "compressed_delta": 0
+      },
+      "assets/regions.json": {
+        "prev": [
+          1676958,
+          584899
+        ],
+        "cur": [
+          1676958,
+          584899
+        ],
+        "raw_delta": 0,
+        "compressed_delta": 0
+      },
+      "assets/cities-hot-points.json": {
+        "prev": [
+          34534,
+          5539
+        ],
+        "cur": [
+          34534,
+          5539
+        ],
+        "raw_delta": 0,
+        "compressed_delta": 0
+      },
+      "assets/early_sources.json": {
+        "prev": [
+          2139,
+          646
+        ],
+        "cur": [
+          2139,
+          646
+        ],
+        "raw_delta": 0,
+        "compressed_delta": 0
+      }
+    }
+  }
+}

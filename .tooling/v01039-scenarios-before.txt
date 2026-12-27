@@ -1,0 +1,24 @@
+﻿=== before scenario A-pan ===
+Total frames rendered: 232
+Janky frames: 116 (50.00%)
+50th percentile: 200ms
+90th percentile: 250ms
+95th percentile: 250ms
+99th percentile: 250ms
+Number Missed Vsync: 116
+=== before scenario B-zoom ===
+Total frames rendered: 298
+Janky frames: 151 (50.67%)
+50th percentile: 200ms
+90th percentile: 250ms
+95th percentile: 250ms
+99th percentile: 300ms
+Number Missed Vsync: 83
+=== before scenario C-mixed ===
+Total frames rendered: 164
+Janky frames: 82 (50.00%)
+50th percentile: 200ms
+90th percentile: 300ms
+95th percentile: 300ms
+99th percentile: 400ms
+Number Missed Vsync: 81
