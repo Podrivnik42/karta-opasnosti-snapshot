@@ -79,6 +79,7 @@ fun DangerMapCanvas(
     onRoadTap: (String) -> Unit = {},
     onRoadLineTap: (String) -> Unit = {},
     onMapEmptyTap: () -> Unit = {},
+    settlements: CityDirectory? = null,
 ) {
     val regionPaths = remember(world) {
         world.regions.associate { region -> region.code to buildRegionPath(region) }
@@ -471,6 +472,28 @@ fun DangerMapCanvas(
         // на 2.0 — все; место занимают только в свободных от регионов/маркеров/бейджей местах.
         if (cityMarkers.isNotEmpty()) {
             visibleCityLabels(cityMarkers, currentPose.logZoom).forEach { city ->
+                val screen = currentModel.worldToScreen(
+                    AlbersRussia.project(city.lon, city.lat),
+                    currentPose,
+                )
+                drawOutlinedMapLabel(
+                    screen, city.name, fillPaint, strokePaint, metrics, placedLabels,
+                    skipOnCollision = true,
+                )
+            }
+        }
+
+        // Д-12: полный справочник НП России. Viewport-фильтр до отрисовки, пять эшелонов,
+        // дедупликация с событийными НП и collision-skip после регионов/трасс/событийных городов.
+        if (settlements != null) {
+            visibleDirectoryCityLabels(
+                directory = settlements,
+                eventCities = cityMarkers,
+                model = currentModel,
+                pose = currentPose,
+                canvasWidth = size.width,
+                canvasHeight = size.height,
+            ).forEach { city ->
                 val screen = currentModel.worldToScreen(
                     AlbersRussia.project(city.lon, city.lat),
                     currentPose,

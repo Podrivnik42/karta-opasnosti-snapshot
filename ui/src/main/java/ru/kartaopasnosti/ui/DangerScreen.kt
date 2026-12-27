@@ -82,6 +82,8 @@ import ru.kartaopasnosti.ui.map.FederalRoadsAssetLoader
 import ru.kartaopasnosti.ui.map.CityHotPoint
 import ru.kartaopasnosti.ui.map.CityHotPoints
 import ru.kartaopasnosti.ui.map.CityHotPointsLoader
+import ru.kartaopasnosti.ui.map.CityDirectory
+import ru.kartaopasnosti.ui.map.CityDirectoryAssetLoader
 import ru.kartaopasnosti.ui.map.focusTargetForEvent
 import ru.kartaopasnosti.ui.map.focusTargetForEarlySignal
 import ru.kartaopasnosti.ui.map.focusTargetForRouteAlertTarget
@@ -105,7 +107,12 @@ import ru.kartaopasnosti.ui.alerts.PipelineConstants
 
 private sealed interface MapLoadState {
     data object Loading : MapLoadState
-    data class Ready(val world: WorldMap, val cities: CityHotPoints, val roads: FederalRoads? = null) : MapLoadState
+    data class Ready(
+        val world: WorldMap,
+        val cities: CityHotPoints,
+        val roads: FederalRoads? = null,
+        val settlements: CityDirectory? = null,
+    ) : MapLoadState
     data class Error(val message: String) : MapLoadState
 }
 
@@ -223,6 +230,7 @@ fun DangerScreen(
                     world = RegionAssetLoader.load(assets),
                     cities = CityHotPointsLoader.load(assets),
                     roads = runCatching { FederalRoadsAssetLoader.load(assets) }.getOrNull(),
+                    settlements = runCatching { CityDirectoryAssetLoader.load(assets) }.getOrNull(),
                 )
             }
                 .getOrElse { error ->
@@ -318,6 +326,7 @@ fun DangerScreen(
         val world = (mapState as? MapLoadState.Ready)?.world
         val cityDirectory = (mapState as? MapLoadState.Ready)?.cities
         val roads = (mapState as? MapLoadState.Ready)?.roads
+        val settlements = (mapState as? MapLoadState.Ready)?.settlements
         val selectedRoute = roads?.find(state.selectedRouteRef)
         val changeSelectedRoute: (String?) -> Unit = { ref ->
             transientRouteRef = null
@@ -548,6 +557,7 @@ fun DangerScreen(
                     onMapTouchStart = onMapTouchStart,
                     onMapTouchEnd = onMapTouchEnd,
                     roads = roads,
+                    settlements = settlements,
                     selectedRouteRef = routeSelection.settingsRef,
                     transientRouteRef = routeSelection.transientRef,
                     onRoadTap = { ref -> routePickerRef = ref },

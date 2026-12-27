@@ -727,6 +727,13 @@ private fun RouteSelector(
                     fontSize = 10.5.sp,
                     lineHeight = 14.sp,
                 )
+                Spacer(Modifier.height(3.dp))
+                Text(
+                    text = SETTLEMENT_DATA_ATTRIBUTION,
+                    color = DangerColors.TextMuted,
+                    fontSize = 10.5.sp,
+                    lineHeight = 14.sp,
+                )
             }
         }
     }
