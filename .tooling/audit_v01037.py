@@ -89,6 +89,7 @@ result["r8"] = {
     "has_city_boundaries": any("CityBoundaries" in a for a in names),
     "has_rivers": any("Rivers" in a for a in names) or "RiversAssetLoader" in mapping_text,
     "has_utm": "wgs84ToUtm" in mapping_text,
+    "has_river_card": "RiverCard" in mapping_text,
 }
 
 with zipfile.ZipFile(APK) as z:
@@ -171,6 +172,10 @@ with zipfile.ZipFile(APK) as z:
         "elevation_row": mutf8("Высота") in dex_blob,
         "river_card_row": mutf8("Река") in dex_blob,
         "conditional_boundary_note": mutf8("Граница условная (в OSM не нанесена)") in dex_blob,
+        "river_card_close": mutf8("Закрыть карточку реки") in dex_blob,
+        "river_card_cities": mutf8("Города на реке") in dex_blob,
+        "river_card_speed": mutf8("Скорость течения") in dex_blob,
+        "river_card_navigable": mutf8("Судоходная") in dex_blob,
     }
     # Полный листинг ключевых сжатых размеров для объяснения дельты.
     cur = {i.filename: (i.file_size, i.compress_size) for i in z.infolist()}

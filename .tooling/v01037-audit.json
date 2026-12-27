@@ -1,16 +1,16 @@
 {
   "apk": "C:\\Users\\Turist\\Documents\\deepseek-harness\\default-workspace\\dist\\karta-opasnosti_v0.10.37_2026-12-27.apk",
-  "bytes": 4276332,
-  "sha256": "19B5543982725345E948C4CC99C7FE89BF859AB1778A20928FEA85951C24521B",
+  "bytes": 4276592,
+  "sha256": "A5D088F874DAA56BFE48A0D54583CB0829B2F503DCE66C46EEA9774DEDE1716C",
   "secret_hits_apk": 0,
-  "tracked_files": 636,
+  "tracked_files": 669,
   "secret_hits_tracked_source": 0,
   "secret_files_source": [],
   "r8": {
-    "classes_total": 4468,
-    "renamed": 4352,
+    "classes_total": 4471,
+    "renamed": 4355,
     "kept": 116,
-    "mapping_bytes": 35547475,
+    "mapping_bytes": 35683920,
     "early_classes_in_mapping": 36,
     "has_federal_roads": true,
     "has_route_threat_policy": false,
@@ -24,7 +24,8 @@
     "has_route_city_binding": true,
     "has_city_boundaries": true,
     "has_rivers": true,
-    "has_utm": true
+    "has_utm": true,
+    "has_river_card": true
   },
   "roads_asset": {
     "present": true,
@@ -73,9 +74,9 @@
     "segments": 1452
   },
   "rivers_russia.json": {
-    "raw_bytes": 229879,
-    "compressed_bytes": 79771,
-    "sha256": "AF72C30A06EFF6F31D1E9D1794899631333C4951AD15BAB2036B456534BC887B",
+    "raw_bytes": 231019,
+    "compressed_bytes": 80030,
+    "sha256": "2B24AB5D677659903219DC7A39E0265A6F1C05024FEF4416C4659F64E69545F3",
     "rivers": 151,
     "major": 28
   },
@@ -109,13 +110,17 @@
     "utm_row": true,
     "elevation_row": true,
     "river_card_row": true,
-    "conditional_boundary_note": true
+    "conditional_boundary_note": true,
+    "river_card_close": true,
+    "river_card_cities": true,
+    "river_card_speed": true,
+    "river_card_navigable": true
   },
   "delta": {
     "prev_apk_bytes": 3371417,
-    "cur_apk_bytes": 4276332,
-    "delta_bytes": 904915,
-    "delta_percent": 26.84,
+    "cur_apk_bytes": 4276592,
+    "delta_bytes": 905175,
+    "delta_percent": 26.85,
     "entries": {
       "classes.dex": {
         "prev": [
@@ -123,11 +128,11 @@
           1492887
         ],
         "cur": [
-          3146876,
-          1512199
+          3156724,
+          1516248
         ],
-        "raw_delta": 40744,
-        "compressed_delta": 19312
+        "raw_delta": 50592,
+        "compressed_delta": 23361
       },
       "resources.arsc": {
         "prev": [
@@ -207,11 +212,11 @@
           0
         ],
         "cur": [
-          229879,
-          79771
+          231019,
+          80030
         ],
-        "raw_delta": 229879,
-        "compressed_delta": 79771
+        "raw_delta": 231019,
+        "compressed_delta": 80030
       },
       "assets/rf-border-line.json": {
         "prev": [
