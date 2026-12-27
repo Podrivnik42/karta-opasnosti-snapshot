@@ -1,0 +1,176 @@
+{
+  "observed_at_utc": "2026-12-27T04:37:37.596062+00:00",
+  "enabled_max": [
+    "id3328480152_gos",
+    "id2721208619_gos2",
+    "opovspb",
+    "id5027285419_gos",
+    "info_bpla_borisovka",
+    "info_bpla_grayvoron",
+    "CHUrazovo",
+    "p_volokonovka",
+    "info_bpla_yaruga_rakitnoe",
+    "Info_bpla_Shebekino",
+    "info_bpla_volokonovka"
+  ],
+  "official_channels": [
+    "id3328480152_gos",
+    "id2721208619_gos2",
+    "opovspb",
+    "id5027285419_gos"
+  ],
+  "district_channels": [
+    "info_bpla_borisovka",
+    "info_bpla_grayvoron",
+    "CHUrazovo",
+    "p_volokonovka",
+    "info_bpla_yaruga_rakitnoe",
+    "Info_bpla_Shebekino",
+    "info_bpla_volokonovka"
+  ],
+  "official_report": [
+    {
+      "channel": "id3328480152_gos",
+      "mode": "names",
+      "posts": 10,
+      "events": 7,
+      "regions": 0,
+      "status": "ok"
+    },
+    {
+      "channel": "id2721208619_gos2",
+      "mode": "names",
+      "posts": 10,
+      "events": 0,
+      "regions": 0,
+      "status": "ok"
+    },
+    {
+      "channel": "opovspb",
+      "mode": "names",
+      "posts": 10,
+      "events": 0,
+      "regions": 0,
+      "status": "ok"
+    },
+    {
+      "channel": "id5027285419_gos",
+      "mode": "names",
+      "posts": 10,
+      "events": 0,
+      "regions": 0,
+      "status": "ok"
+    }
+  ],
+  "official_active_items": 0,
+  "official_dedup_items": 0,
+  "early_stats": {
+    "total": 8,
+    "confident": 2,
+    "weak": 6,
+    "confirmed_official": 0,
+    "cleared_by_source": 3,
+    "expired_unconfirmed": 5,
+    "active": 0
+  },
+  "early_signals": 8,
+  "stats": {
+    "requests": 11,
+    "ok": 11,
+    "http_429": 0,
+    "http_5xx": 0,
+    "http_other": 0,
+    "network_errors": 0,
+    "bytes": 284305,
+    "share_429": 0.0,
+    "share_5xx": 0.0,
+    "by_channel": {
+      "id3328480152_gos": {
+        "requests": 1,
+        "ok": 1,
+        "http_429": 0,
+        "http_5xx": 0,
+        "errors": 0
+      },
+      "id2721208619_gos2": {
+        "requests": 1,
+        "ok": 1,
+        "http_429": 0,
+        "http_5xx": 0,
+        "errors": 0
+      },
+      "opovspb": {
+        "requests": 1,
+        "ok": 1,
+        "http_429": 0,
+        "http_5xx": 0,
+        "errors": 0
+      },
+      "id5027285419_gos": {
+        "requests": 1,
+        "ok": 1,
+        "http_429": 0,
+        "http_5xx": 0,
+        "errors": 0
+      },
+      "info_bpla_borisovka": {
+        "requests": 1,
+        "ok": 1,
+        "http_429": 0,
+        "http_5xx": 0,
+        "errors": 0
+      },
+      "info_bpla_grayvoron": {
+        "requests": 1,
+        "ok": 1,
+        "http_429": 0,
+        "http_5xx": 0,
+        "errors": 0
+      },
+      "CHUrazovo": {
+        "requests": 1,
+        "ok": 1,
+        "http_429": 0,
+        "http_5xx": 0,
+        "errors": 0
+      },
+      "p_volokonovka": {
+        "requests": 1,
+        "ok": 1,
+        "http_429": 0,
+        "http_5xx": 0,
+        "errors": 0
+      },
+      "info_bpla_yaruga_rakitnoe": {
+        "requests": 1,
+        "ok": 1,
+        "http_429": 0,
+        "http_5xx": 0,
+        "errors": 0
+      },
+      "Info_bpla_Shebekino": {
+        "requests": 1,
+        "ok": 1,
+        "http_429": 0,
+        "http_5xx": 0,
+        "errors": 0
+      },
+      "info_bpla_volokonovka": {
+        "requests": 1,
+        "ok": 1,
+        "http_429": 0,
+        "http_5xx": 0,
+        "errors": 0
+      }
+    }
+  },
+  "elapsed_seconds": 2.844,
+  "budget": {
+    "enabled_channels": 11,
+    "interval_seconds": 60,
+    "requests_per_hour": 660,
+    "average_requests_per_second": 0.1833,
+    "max_latency_target_seconds": 180,
+    "poll_interval_seconds": 60
+  }
+}

@@ -15,9 +15,10 @@ class EarlySignalsTest(unittest.TestCase):
         self.cfg = {s["id"]: s for s in self.sources["sources"]}
     def event(self, sid, text, minutes=0):
         return es.extract({"post_id": sid + str(minutes), "at": NOW + timedelta(minutes=minutes), "text": text}, self.cfg[sid], self.filters, self.cities)
-    def test_pool_has_eight_enabled_and_three_disabled(self):
-        self.assertEqual(8, sum(s["enabled"] for s in self.sources["sources"]))
+    def test_pool_has_fifteen_enabled_and_three_disabled(self):
+        self.assertEqual(15, sum(s["enabled"] for s in self.sources["sources"]))
         self.assertEqual(3, sum(not s["enabled"] for s in self.sources["sources"]))
+        self.assertEqual(18, len(self.sources["sources"]))
         self.assertEqual("https://t.me/s/lpr1_Belgorod_alarm", self.cfg["lpr1_Belgorod_alarm"]["url"])
     def test_types_places_and_direction(self):
         e = self.event("lpr1_Belgorod_alarm", "Ракетная опасность! Грайворон, в направлении Белгорода", 1)

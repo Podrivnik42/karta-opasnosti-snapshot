@@ -129,7 +129,7 @@ class SourceRegistryTest(unittest.TestCase):
             self.assertEqual(["battle"], s["layers"], sid)
             self.assertEqual(60, s["poll_seconds"], sid)
             self.assertEqual(regions, s["regions"], sid)
-            self.assertFalse(s["enabled"], sid)
+            self.assertTrue(s["enabled"], sid)
         # Не прошли п.1–2: Харьковский join вернул общую заглавную, Рязань без URL.
         self.assertNotIn("lpralarm_kharkiv", self.by_id)
         self.assertNotIn("rschs_31", self.by_id)
@@ -137,6 +137,7 @@ class SourceRegistryTest(unittest.TestCase):
     def test_wave3b_verified_entries_and_duplicate_control(self):
         self.assertEqual("official", self.by_id["id5027285419_gos"]["role"])
         self.assertEqual(70, self.by_id["id5027285419_gos"]["trust_score"])
+        self.assertTrue(self.by_id["id5027285419_gos"]["enabled"])
         district = ("info_bpla_borisovka", "info_bpla_grayvoron", "CHUrazovo", "p_volokonovka",
                     "info_bpla_yaruga_rakitnoe", "Info_bpla_Shebekino", "info_bpla_volokonovka")
         for sid in district:
@@ -146,7 +147,7 @@ class SourceRegistryTest(unittest.TestCase):
             self.assertEqual(70, s["trust_score"], sid)
             self.assertEqual(["early"], s["layers"], sid)
             self.assertEqual(["RU-BEL"], s["regions"], sid)
-            self.assertFalse(s["enabled"], sid)
+            self.assertTrue(s["enabled"], sid)
         for sid in ("vrv_radar", "locatorru_max"):
             s = self.by_id[sid]
             self.assertEqual("aggregator", s["role"], sid)
@@ -159,8 +160,9 @@ class SourceRegistryTest(unittest.TestCase):
         # Дубль-контроль: rschs_31 не создан; существующий mchs31 остаётся единственной записью.
         self.assertNotIn("rschs_31", self.by_id)
         self.assertEqual("mchs31", next(s["id"] for s in self.data["sources"] if s["id"] == "mchs31"))
-        # Верифицированные каналы не включены в прод-пул.
-        self.assertFalse(any(self.by_id[sid]["enabled"] for sid in district))
+        # MS-2b: районные и 4 official MAX включены (enabled=true), агрегаторы-контроль — нет.
+        self.assertTrue(all(self.by_id[sid]["enabled"] for sid in district))
+        self.assertFalse(any(self.by_id[sid]["enabled"] for sid in ("vrv_radar", "locatorru_max")))
 
     def test_poll_policy_and_layer_invariants(self):
         for s in self.data["sources"]:

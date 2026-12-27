@@ -13,6 +13,8 @@ import urllib.request
 import urllib.error
 import time
 
+import max_adapter
+
 TTL_DISPLAY = timedelta(minutes=15)
 CLUSTER_WINDOW = timedelta(minutes=15)
 LINK_WINDOW = timedelta(hours=3)
@@ -45,19 +47,11 @@ def parse_telegram_html(page: str):
 
 def parse_max_html(page: str):
     """Публичная MAX-страница: li.channel-posts__item + time[datetime]; preview текста."""
-    result = []
-    blocks = re.findall(r'<li class="channel-posts__item.*?(?=<li class="channel-posts__item|</ul>)', page, re.S)
-    for i, block in enumerate(blocks):
-        t = re.search(r'<time[^>]*datetime="([^"]+)"', block)
-        if not t:
-            continue
-        text = html.unescape(re.sub(r"<[^>]+>", " ", block))
-        text = re.sub(r"\d{1,2} [а-яё]+ \d{4}, \d\d:\d\d", "", re.sub(r"\s+", " ", text)).strip()
-        result.append({"post_id": f"max-{i}", "at": parse_timestamp(t.group(1)).astimezone(timezone.utc), "text": text})
-    return sorted(result, key=lambda p: p["at"])
+    return max_adapter.parse_max_posts(page)
 
 def fetch_public(url: str, timeout=20):
-    req = urllib.request.Request(url, headers={"User-Agent": "KartaOpasnosti-EarlySignal/1.0"})
+    ua = max_adapter.user_agent_for(url) if "max.ru" in url else "KartaOpasnosti-EarlySignal/1.0"
+    req = urllib.request.Request(url, headers={"User-Agent": ua, "Accept": "text/html"})
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return r.read().decode("utf-8", "replace")
 
@@ -263,7 +257,9 @@ def build_from_store(directory: Path, sources, filters, places, official=None, n
     for source in sources:
         if not source.get("enabled"):
             continue
-        is_official = source.get("source_type") == "official"
+        # role=primary у районной MAX-сети: source_type=official в реестре, но
+        # события идут в ранний слой, а не в боевой official-поток (как у губернатора).
+        is_official = source.get("source_type") == "official" and source.get("role", "official") == "official"
         for post in load_store(directory, source["id"]):
             item = extract(post, source, filters, places)
             if "blocked" in item:

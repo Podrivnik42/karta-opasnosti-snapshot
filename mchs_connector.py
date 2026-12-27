@@ -24,6 +24,8 @@ import re, json, sys, argparse, urllib.request, urllib.error
 from pathlib import Path
 from datetime import datetime, timezone, timedelta
 
+import max_adapter
+
 TZ = timezone(timedelta(hours=3))
 
 
@@ -357,7 +359,34 @@ def build_candidates():
     """Только живые каналы: подтверждённые МЧС + агрегаторы."""
     channels = _build_alive_mchs()
     channels.update({k: dict(v) for k, v in CHANNELS_SPECIAL.items()})
+    channels.update(_build_max_official_channels())
     return channels
+
+
+def _build_max_official_channels():
+    """Включённые (enabled=true) official MAX-каналы боевого слоя из реестра."""
+    path = Path(__file__).resolve().with_name("source_registry.json")
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    out = {}
+    for source in data.get("sources", []):
+        if (source.get("network") == "max" and source.get("role") == "official"
+                and source.get("enabled") and "battle" in source.get("layers", [])):
+            cfg = {
+                "mode": "names",
+                "source": source.get("display_name") or source["id"],
+                "source_type": "official",
+                "network": "max",
+                "url": source["url"],
+                "parser": "max_html",
+            }
+            regions = source.get("regions") or []
+            if len(regions) == 1 and regions[0] != "*":
+                cfg["region_code"] = regions[0]
+            out[source["id"]] = cfg
+    return out
 
 
 def _detect_regions(text, allowed_regions=None):
@@ -582,7 +611,13 @@ def consolidate(events, cfg, now=None):
 def scan_channel(channel, cfg):
     entry = {"channel": channel, "mode": cfg["mode"], "posts": 0, "events": 0, "regions": 0, "status": "ok"}
     try:
-        messages = fetch_channel_messages(channel)
+        if cfg.get("network") == "max":
+            page = max_adapter.fetch_max_html(cfg["url"], channel=channel)
+            posts = max_adapter.parse_max_posts(page)
+            _MAX_RINGS.setdefault(channel, max_adapter.MaxPostRing()).merge(posts)
+            messages = [(p["at"], p["text"]) for p in posts]
+        else:
+            messages = fetch_channel_messages(channel)
     except Exception as ex:
         entry["status"] = "not_found" if "404" in str(ex) else "error"
         entry["error"] = str(ex)
@@ -609,6 +644,9 @@ def scan_channel(channel, cfg):
     if entry["posts"] == 0:
         entry["status"] = "empty"
     return items, entry
+
+
+_MAX_RINGS = {}
 
 
 LEVEL_ORDER = {"warning": 0, "attack": 1}
