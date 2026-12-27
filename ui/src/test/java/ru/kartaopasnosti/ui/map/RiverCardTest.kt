@@ -86,8 +86,9 @@ class RiverCardTest {
         assertTrue(source.contains("Глубина"))
         assertTrue(source.contains("Скорость течения"))
         assertTrue(source.contains("Города на реке"))
-        assertTrue(source.contains("contentDescription = \"Закрыть карточку реки\""))
-        assertTrue(source.contains("BackHandler(onBack = onClose)"))
+        assertTrue(source.contains("closeContentDescription = \"Закрыть карточку реки\""))
+        assertTrue(source.contains("ScrollableSheet("))
+        assertTrue(src("src/main/java/ru/kartaopasnosti/ui/components/ScrollableSheet.kt").contains("BackHandler(onBack = onClose)"))
         assertTrue(source.contains("\"Судоходная\""))
     }
 

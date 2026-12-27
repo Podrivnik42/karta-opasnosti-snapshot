@@ -12,22 +12,21 @@ class D17CardsAndUiLayerTest {
 
     @Test
     fun cityAndRiverCardsHaveFixedHeaderScrollableBodyAndGestureIsolation() {
-        for (path in listOf(
-            "src/main/java/ru/kartaopasnosti/ui/map/CityCard.kt",
-            "src/main/java/ru/kartaopasnosti/ui/map/RiverCard.kt",
-        )) {
-            val s = src(path)
-            val header = s.indexOf("Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically)")
-            val body = s.indexOf("Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()))")
-            assertNotNull("$path: header", header)
-            assertNotNull("$path: body", body)
-            assert(body > header)
-            assert(s.contains(".heightIn(max = 560.dp)"))
-            assert(s.contains(".clickable(enabled = true, onClick = {})"))
-            assert(s.contains("BackHandler(onBack = onClose)"))
-            assert(s.contains("IconButton(onClick = onClose"))
-            assert(s.contains("contentDescription = \"Закрыть карточку"))
-        }
+        val sheet = src("src/main/java/ru/kartaopasnosti/ui/components/ScrollableSheet.kt")
+        val header = sheet.indexOf("Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically)")
+        val body = sheet.indexOf("Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), content = content)")
+        assertNotNull("header", header); assertNotNull("body", body); assert(body > header)
+        assert(sheet.contains(".heightIn(max = maxHeight)"))
+        assert(sheet.contains(".clickable(enabled = true, onClick = {})"))
+        assert(sheet.contains("BackHandler(onBack = onClose)"))
+        assert(sheet.contains("IconButton(onClick = onClose"))
+        assert(sheet.contains("closeContentDescription"))
+        val city = src("src/main/java/ru/kartaopasnosti/ui/map/CityCard.kt")
+        val river = src("src/main/java/ru/kartaopasnosti/ui/map/RiverCard.kt")
+        assert(city.contains("ScrollableSheet(title = data.name"))
+        assert(river.contains("ScrollableSheet(title = data.name"))
+        assert(city.contains("closeContentDescription = \"Закрыть карточку\""))
+        assert(river.contains("closeContentDescription = \"Закрыть карточку реки\""))
         val screen = src("src/main/java/ru/kartaopasnosti/ui/DangerScreen.kt")
         assert(screen.contains("CityCardOverlay("))
         assert(screen.contains("RiverCardOverlay("))

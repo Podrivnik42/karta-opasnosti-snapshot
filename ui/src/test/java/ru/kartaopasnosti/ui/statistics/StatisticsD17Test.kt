@@ -118,7 +118,8 @@ class StatisticsD17Test {
     @Test
     fun entireStatisticsScreenScrollsAndExportButtonIsInFlow() {
         val screen = src("src/main/java/ru/kartaopasnosti/ui/statistics/StatisticsScreen.kt")
-        assertTrue(screen.contains("Modifier.fillMaxSize().verticalScroll(rememberScrollState()).background(DangerColors.Night)"))
+        assertTrue(screen.contains("ScrollableBody("))
+        assertTrue(src("src/main/java/ru/kartaopasnosti/ui/components/ScrollableSheet.kt").contains("Column(modifier.verticalScroll(rememberScrollState()), content = content)"))
         assertFalse(screen.contains("LazyColumn"))
         val button = screen.indexOf("ВЫГРУЗИТЬ СТАТИСТИКУ")
         val distanceBranch = screen.indexOf("StatisticsTab.DISTANCE ->")

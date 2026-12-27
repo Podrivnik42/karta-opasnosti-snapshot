@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ru.kartaopasnosti.data.model.RegionCatalog
 import ru.kartaopasnosti.ui.theme.DangerColors
+import ru.kartaopasnosti.ui.components.ScrollableSheet
 import kotlin.math.cos
 import kotlin.math.hypot
 
@@ -150,26 +151,7 @@ fun hitTestRiver(
 
 @Composable
 fun RiverCardOverlay(data: RiverCardData, onClose: () -> Unit, modifier: Modifier = Modifier) {
-    BackHandler(onBack = onClose)
-    Column(
-        modifier = modifier
-            .padding(16.dp)
-            .widthIn(max = 360.dp)
-            .fillMaxWidth()
-            .heightIn(max = 560.dp)
-            .clip(RoundedCornerShape(18.dp))
-            .background(DangerColors.Panel.copy(alpha = 0.97f))
-            .border(1.dp, DangerColors.BorderBright.copy(alpha = 0.6f), RoundedCornerShape(18.dp))
-            .clickable(enabled = true, onClick = {})
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-    ) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(data.name, color = DangerColors.TextPrimary, fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-            IconButton(onClick = onClose, modifier = Modifier.padding(0.dp)) {
-                Icon(Icons.Filled.Close, contentDescription = "Закрыть карточку реки", tint = DangerColors.TextSecondary)
-            }
-        }
-        Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
+    ScrollableSheet(title = data.name, onClose = onClose, modifier = modifier, closeContentDescription = "Закрыть карточку реки") {
         RiverRow("Тип", data.typeLabel)
         RiverRow("Класс", data.classLabel)
         RiverRow("Протяжённость", data.lengthLabel)
@@ -180,7 +162,6 @@ fun RiverCardOverlay(data: RiverCardData, onClose: () -> Unit, modifier: Modifie
         RiverRow("Тип русла", data.waterwayLabel)
         RiverRow("Глубина", data.depthLabel)
         RiverRow("Скорость течения", data.speedLabel)
-        }
     }
 }
 

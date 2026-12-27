@@ -118,6 +118,13 @@ fun DangerMapCanvas(
     val roadPaths = remember(projectedRoads) {
         projectedRoads?.routes?.associate { route -> route.ref to buildRoadPath(route) }
     }
+    // Д-20: геометрия городских границ и рек строится один раз на ассет, а не каждый кадр.
+    val cityBoundaryPaths = remember(cityBoundaries) {
+        cityBoundaries?.polygons?.associateWith { boundary -> buildCityBoundaryPath(boundary) }.orEmpty()
+    }
+    val riverPaths = remember(rivers) {
+        rivers?.rivers?.associateWith { river -> buildRiverPath(river) }.orEmpty()
+    }
     val roadBadgeHits = remember { RoadBadgeHitRegistry() }
     val cityLabelHits = remember { CityLabelHitRegistry() }
     val landFills = remember {
@@ -343,13 +350,7 @@ fun DangerMapCanvas(
             // Д-18: реки — выше заливки/границ регионов, ниже городов, трасс и подписей.
             if (rivers != null) {
                 visibleRiverFeatures(rivers, currentModel, currentPose, size.width, size.height).forEach { river ->
-                    val path = Path()
-                    river.paths.forEach { flat ->
-                        if (flat.size < 4) return@forEach
-                        path.moveTo(flat[0], flat[1])
-                        var i = 2
-                        while (i + 1 < flat.size) { path.lineTo(flat[i], flat[i + 1]); i += 2 }
-                    }
+                    val path = riverPaths[river] ?: return@forEach
                     drawPath(
                         path = path,
                         color = Color(0xFF5D8FBA).copy(alpha = if (river.major) 0.58f else 0.42f),
@@ -367,16 +368,7 @@ fun DangerMapCanvas(
                 visibleCityBoundaries(
                     cityBoundaries, settlements, currentModel, currentPose, size.width, size.height,
                 ).forEach { boundary ->
-                    val path = Path()
-                    boundary.rings.forEach { ring ->
-                        if (ring.size < 6) return@forEach
-                        path.moveTo(ring[0], ring[1])
-                        var i = 2
-                        while (i + 1 < ring.size) {
-                            path.lineTo(ring[i], ring[i + 1]); i += 2
-                        }
-                        path.close()
-                    }
+                    val path = cityBoundaryPaths[boundary] ?: return@forEach
                     drawPath(
                         path = path,
                         color = Color(0xFF8FA8BC).copy(alpha = 0.08f),
@@ -684,6 +676,33 @@ private fun DrawScope.drawOutlinedMapLabel(
     nativeCanvas.drawText(text, placed.left, baseline, strokePaint)
     nativeCanvas.drawText(text, placed.left, baseline, fillPaint)
     return placed
+}
+
+private fun buildCityBoundaryPath(boundary: CityBoundary): Path {
+    val path = Path()
+    boundary.rings.forEach { ring ->
+        if (ring.size < 6) return@forEach
+        path.moveTo(ring[0], ring[1])
+        var i = 2
+        while (i + 1 < ring.size) {
+            path.lineTo(ring[i], ring[i + 1]); i += 2
+        }
+        path.close()
+    }
+    return path
+}
+
+private fun buildRiverPath(river: RiverFeature): Path {
+    val path = Path()
+    river.paths.forEach { flat ->
+        if (flat.size < 4) return@forEach
+        path.moveTo(flat[0], flat[1])
+        var i = 2
+        while (i + 1 < flat.size) {
+            path.lineTo(flat[i], flat[i + 1]); i += 2
+        }
+    }
+    return path
 }
 
 private fun buildRoadPath(route: ProjectedRoadRoute): Path {

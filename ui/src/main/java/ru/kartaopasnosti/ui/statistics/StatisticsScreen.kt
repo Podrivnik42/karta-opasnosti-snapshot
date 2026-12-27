@@ -38,6 +38,7 @@ import ru.kartaopasnosti.ui.map.RoadRoute
 import ru.kartaopasnosti.ui.map.WorldMap
 import ru.kartaopasnosti.ui.map.focusTargetForPlace
 import ru.kartaopasnosti.ui.theme.DangerColors
+import ru.kartaopasnosti.ui.components.ScrollableBody
 import ru.kartaopasnosti.ui.monitoring.formatLocalTime
 
 private enum class StatisticsLevel { OVERVIEW, TYPES, REGIONS, REGION }
@@ -70,6 +71,9 @@ fun StatisticsScreen(
     }
     // Журнал статистики не зависит от истории ленты: её очистка не меняет счётчики.
     val records = remember(refreshKey) { journal.read(now) }
+    // Д-20: агрегаты по регионам считаются один раз на снимок журнала, а не при каждом раскрытии.
+    val regionCounts24 = remember(records, now) { StatisticsAggregator.regionAlertCounts(records, now, 24) }
+    val regionCounts48 = remember(records, now) { StatisticsAggregator.regionAlertCounts(records, now, 48) }
     var period by remember { mutableIntStateOf(24) }
     var level by remember { mutableStateOf(StatisticsLevel.OVERVIEW) }
     var selectedType by remember { mutableStateOf<DangerType?>(null) }
@@ -133,8 +137,8 @@ fun StatisticsScreen(
             tab = StatisticsTab.ALL
         }
     }
-    Column(
-        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).background(DangerColors.Night)
+    ScrollableBody(
+        modifier = Modifier.fillMaxSize().background(DangerColors.Night)
             .statusBarsPadding().navigationBarsPadding().padding(16.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -332,12 +336,6 @@ fun StatisticsScreen(
                         if (!available) {
                             Info("Нет данных о удалённости в старом журнале")
                         } else {
-                            val regionCounts24 = remember(records, now) {
-                                StatisticsAggregator.regionAlertCounts(records, now, 24)
-                            }
-                            val regionCounts48 = remember(records, now) {
-                                StatisticsAggregator.regionAlertCounts(records, now, 48)
-                            }
                             val zoneCenters = regionCenters?.inZone(zone).orEmpty()
                                 .sortedBy { regionDisplayName(it.code) }
                             if (zoneCenters.isEmpty()) {

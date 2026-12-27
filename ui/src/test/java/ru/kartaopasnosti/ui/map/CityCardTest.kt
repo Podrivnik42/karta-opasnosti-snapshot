@@ -71,8 +71,9 @@ class CityCardTest {
         assertEquals(1, activeEventsCountForCity("Домодедово", active, listOf(hot)))
         val source = src("src/main/java/ru/kartaopasnosti/ui/map/CityCard.kt")
         assertTrue(source.contains("События: \${data.activeEvents}"))
-        assertTrue(source.contains("BackHandler(onBack = onClose)"))
-        assertTrue(source.contains("contentDescription = \"Закрыть карточку\""))
+        assertTrue(source.contains("ScrollableSheet("))
+        assertTrue(source.contains("closeContentDescription = \"Закрыть карточку\""))
+        assertTrue(src("src/main/java/ru/kartaopasnosti/ui/components/ScrollableSheet.kt").contains("BackHandler(onBack = onClose)"))
         assertTrue(source.contains("onEventsClick"))
     }
 
