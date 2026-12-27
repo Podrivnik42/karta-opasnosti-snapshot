@@ -7,6 +7,9 @@ import kotlinx.serialization.json.Json
 /** Д-16: административный полигон города (кольца x,y,x,y в проекции Альбера). */
 data class CityBoundary(
     val name: String,
+    val lat: Double = 0.0,
+    val lon: Double = 0.0,
+    val conditional: Boolean = false,
     val rings: List<FloatArray>,
     val minX: Double = 0.0,
     val minY: Double = 0.0,
@@ -16,12 +19,23 @@ data class CityBoundary(
 
 class CityBoundaries(val polygons: List<CityBoundary>) {
     val size: Int get() = polygons.size
-    private val byName: Map<String, CityBoundary> = polygons.associateBy { it.name.lowercase() }
-    fun find(name: String): CityBoundary? = byName[name.lowercase()]
+    fun find(name: String, lat: Double? = null, lon: Double? = null): CityBoundary? {
+        val exact = if (lat != null && lon != null) polygons.firstOrNull {
+            it.name.equals(name, ignoreCase = true) && kotlin.math.abs(it.lat - lat) < 1e-4 && kotlin.math.abs(it.lon - lon) < 1e-4
+        } else null
+        return exact ?: polygons.firstOrNull { it.name.equals(name, ignoreCase = true) }
+    }
+    fun isConditional(name: String, lat: Double? = null, lon: Double? = null): Boolean = find(name, lat, lon)?.conditional == true
 }
 
 @Serializable
-private data class RawCityBoundary(val n: String, val rings: List<List<List<Double>>>)
+private data class RawCityBoundary(
+    val n: String,
+    val lat: Double = 0.0,
+    val lon: Double = 0.0,
+    val c: Int = 0,
+    val rings: List<List<List<Double>>>,
+)
 
 @Serializable
 private data class RawCityBoundaries(val polygons: List<RawCityBoundary>)
@@ -53,7 +67,7 @@ object CityBoundaryAssetLoader {
             if (rings.isEmpty()) return@mapNotNull null
             val allX = rings.flatMap { r -> (0 until r.size step 2).map { r[it].toDouble() } }
             val allY = rings.flatMap { r -> (1 until r.size step 2).map { r[it].toDouble() } }
-            CityBoundary(name, rings, allX.min(), allY.min(), allX.max(), allY.max())
+            CityBoundary(name, p.lat, p.lon, p.c != 0, rings, allX.min(), allY.min(), allX.max(), allY.max())
         }
         return CityBoundaries(rows)
     }
@@ -77,7 +91,10 @@ fun visibleCityBoundaries(
 ): List<CityBoundary> {
     if (boundaries == null || directory == null) return emptyList()
     return boundaries.polygons.filter { boundary ->
-        val city = directory.findByName(boundary.name) ?: return@filter false
+        val city = directory.cities.firstOrNull {
+            it.name.equals(boundary.name, ignoreCase = true) &&
+                kotlin.math.abs(it.lat - boundary.lat) < 1e-4 && kotlin.math.abs(it.lon - boundary.lon) < 1e-4
+        } ?: directory.findByName(boundary.name) ?: return@filter false
         if (!directoryCityLabelVisibleAtZoom(city, pose.logZoom)) return@filter false
         val minScreen = model.worldToScreen(MapPoint(boundary.minX, boundary.minY), pose)
         val maxScreen = model.worldToScreen(MapPoint(boundary.maxX, boundary.maxY), pose)

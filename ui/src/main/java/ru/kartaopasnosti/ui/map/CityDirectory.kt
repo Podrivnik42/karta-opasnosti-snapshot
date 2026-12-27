@@ -16,6 +16,8 @@ data class DirectoryCity(
     val population: Int? = null,
     /** 1 — город, 2 — ПГТ, 3 — прочий НП (компактный код ассета). */
     val typeCode: Int = 3,
+    /** Высота над уровнем моря, м (Open-Meteo; null → «—»). */
+    val elevation: Int? = null,
 )
 
 class CityDirectory(val cities: List<DirectoryCity>) {
@@ -53,6 +55,7 @@ private data class RawDirectoryCity(
     val t: Int = 5,
     val p: Int? = null,
     val k: Int = 3,
+    val elev: Int? = null,
 )
 
 @Serializable
@@ -80,6 +83,7 @@ object CityDirectoryCodec {
                 tier = city.t.coerceIn(1, 5),
                 population = city.p?.takeIf { it > 0 },
                 typeCode = city.k.coerceIn(1, 3),
+                elevation = city.elev,
             )
         }
         return CityDirectory(rows)

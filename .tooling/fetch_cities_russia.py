@@ -17,6 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / ".tooling/cities_russia_overpass.json"
 ASSET = ROOT / "app/src/main/assets/cities_russia.json"
+ELEVATIONS = ROOT / ".tooling/cities_elevations_map.json"
 QUERY = (
     '[out:json][timeout:240];'
     'area["ISO3166-1"="RU"][admin_level=2]->.a;'
@@ -145,6 +146,7 @@ def main() -> None:
     data = json.loads(RAW.read_text(encoding="utf-8"))
     major = REGIONAL_CENTERS | MILLION_CITIES | FEDERAL_DISTRICT_CENTERS | HERO_CITIES | existing_major_names()
     seen: set[tuple[str, float, float]] = set()
+    elevations = json.loads(ELEVATIONS.read_text(encoding="utf-8")) if ELEVATIONS.exists() else {}
     rows = []
     for element in data.get("elements", []):
         tags = element.get("tags") or {}
@@ -172,6 +174,9 @@ def main() -> None:
         kind = settlement_kind(tags)
         if kind != 3:
             item["k"] = kind
+        elev = elevations.get(f"{name}|{lat}|{lon}")
+        if isinstance(elev, (int, float)):
+            item["elev"] = int(round(elev))
         rows.append(item)
     rows.sort(key=lambda row: (row["n"].lower(), row["lat"], row["lon"]))
     payload = {

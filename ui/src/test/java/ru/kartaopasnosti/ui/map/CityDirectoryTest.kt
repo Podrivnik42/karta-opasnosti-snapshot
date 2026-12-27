@@ -26,7 +26,7 @@ class CityDirectoryTest {
     @Test
     fun assetContainsFullOsmDirectoryAndFiveTierPopulationDistribution() {
         val file = assetFile()
-        assertTrue("cities_russia.json должен быть компактным (≤200 КБ)", file.length() <= 200_000)
+        assertTrue("cities_russia.json с высотами должен быть компактным (≤250 КБ)", file.length() <= 250_000)
         val dir = directory()
         assertEquals(2673, dir.size)
         assertEquals(103, dir.majorCount)

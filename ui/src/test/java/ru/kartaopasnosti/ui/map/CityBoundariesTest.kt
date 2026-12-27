@@ -5,6 +5,12 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import kotlin.math.cos
+import kotlin.math.hypot
 
 class CityBoundariesTest {
     private fun file(asset: String): File =
@@ -17,20 +23,45 @@ class CityBoundariesTest {
     )
 
     @Test
-    fun assetContainsSimplifiedPolygonsForSubsetOfDirectoryAndFitsWeightBudget() {
+    fun assetCoversAll2673WithActualAndConditionalPolygonsAndRadiiByTier() {
         val raw = file("city_boundaries.json").readText(Charsets.UTF_8)
         val boundaries = CityBoundaryAssetLoader.decode(raw)
         val dir = CityDirectoryCodec.decode(file("cities_russia.json").readText(Charsets.UTF_8))
-        assertEquals(506, boundaries.size)
-        assertTrue(file("city_boundaries.json").length() in 500_000..1_500_000)
-        assertTrue(boundaries.polygons.all { dir.findByName(it.name) != null })
+        assertEquals(2673, boundaries.size)
+        assertEquals(516, boundaries.polygons.count { !it.conditional })
+        assertEquals(2157, boundaries.polygons.count { it.conditional })
+        assertEquals(2673, boundaries.polygons.count { !it.conditional } + boundaries.polygons.count { it.conditional })
+        assertTrue(file("city_boundaries.json").length() <= 2_500_000)
+        assertTrue(boundaries.polygons.all { b -> dir.cities.any { it.name == b.name && kotlin.math.abs(it.lat - b.lat) < 1e-4 && kotlin.math.abs(it.lon - b.lon) < 1e-4 } })
         assertTrue(boundaries.polygons.all { it.rings.isNotEmpty() })
-        // Города без полигона в OSM не ломают слой: их просто нет в списке.
-        assertTrue(dir.size > boundaries.size)
-        val noPolygon = dir.cities.first { boundaries.find(it.name) == null }
-        assertFalse(visibleCityBoundaries(
-            boundaries, CityDirectory(listOf(noPolygon)), camera(), camera().overview.copy(logZoom = 5f), 1000f, 700f,
-        ).any { it.name == noPolygon.name })
+        val json = Json.parseToJsonElement(raw).jsonObject
+        val radii = json["conditional_radius_km"]!!.jsonObject.mapValues { it.value.jsonPrimitive.content.toDouble() }
+        assertEquals(mapOf("1" to 8.0, "2" to 5.0, "3" to 3.0, "4" to 1.5, "5" to 0.8), radii)
+        for (tier in 1..5) {
+            val sample = json["polygons"]!!.jsonArray.first { element ->
+                val o = element.jsonObject
+                val cVal = o["c"]?.jsonPrimitive?.content
+                val name = o["n"]!!.jsonPrimitive.content
+                val lat = o["lat"]!!.jsonPrimitive.content.toDouble()
+                val lon = o["lon"]!!.jsonPrimitive.content.toDouble()
+                cVal == "1" && dir.cities.any {
+                    it.name == name && kotlin.math.abs(it.lat - lat) < 1e-4 &&
+                        kotlin.math.abs(it.lon - lon) < 1e-4 && it.tier == tier
+                }
+            }.jsonObject
+            val ring = sample["rings"]!!.jsonArray.first().jsonArray
+            val lat = sample["lat"]!!.jsonPrimitive.content.toDouble()
+            val lon = sample["lon"]!!.jsonPrimitive.content.toDouble()
+            val maxKm = ring.maxOf { point ->
+                val pair = point.jsonArray
+                val dlat = pair[1].jsonPrimitive.content.toDouble() - lat
+                val dlon = (pair[0].jsonPrimitive.content.toDouble() - lon) * cos(Math.toRadians(lat))
+                hypot(dlat, dlon) * 111.195
+            }
+            assertEquals(radii.getValue(tier.toString()), maxKm, 0.25)
+        }
+        // Пустой источник не ломает слой (без полигона — просто нет границы).
+        assertTrue(visibleCityBoundaries(CityBoundaries(emptyList()), dir, camera(), camera().overview.copy(logZoom = 5f), 1000f, 700f).isEmpty())
     }
 
     @Test
@@ -47,7 +78,7 @@ class CityBoundariesTest {
                 flat[i * 2] = p.x.toFloat(); flat[i * 2 + 1] = p.y.toFloat()
                 minX = minOf(minX, p.x); maxX = maxOf(maxX, p.x); minY = minOf(minY, p.y); maxY = maxOf(maxY, p.y)
             }
-            return CityBoundary(name, listOf(flat), minX, minY, maxX, maxY)
+            return CityBoundary(name = name, lat = lat, lon = lon, rings = listOf(flat), minX = minX, minY = minY, maxX = maxX, maxY = maxY)
         }
         val nearBoundary = boundary("Тест-Москва", 55.7505, 37.6175)
         val farBoundary = boundary("Тест-Дальний", -89.0, 100.0)
@@ -73,6 +104,11 @@ class CityBoundariesTest {
         assertTrue(canvas.indexOf("visibleCityBoundaries(") < canvas.indexOf("roadHighlights(selectedRouteRef"))
         assertTrue(canvas.indexOf("visibleCityBoundaries(") < canvas.indexOf("drawRoadBadges("))
         assertTrue(canvas.contains("skipOnCollision = true"))
+        assertTrue(canvas.contains("Stroke(width = 1.4.dp.toPx() / scale"))
+        assertTrue(canvas.contains("Color(0xFF8FA8BC).copy(alpha = 0.08f)"))
+        assertTrue(canvas.contains("style = Fill"))
+        val card = src("src/main/java/ru/kartaopasnosti/ui/map/CityCard.kt")
+        assertTrue(card.contains("Граница условная (в OSM не нанесена)"))
         assertTrue(screen.contains("cityBoundaries = boundaries"))
         assertTrue(screen.contains("CityBoundaryAssetLoader.load(assets)"))
     }

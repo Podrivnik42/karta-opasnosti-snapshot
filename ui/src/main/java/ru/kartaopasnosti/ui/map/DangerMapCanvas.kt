@@ -81,6 +81,7 @@ fun DangerMapCanvas(
     onMapEmptyTap: () -> Unit = {},
     settlements: CityDirectory? = null,
     cityBoundaries: CityBoundaries? = null,
+    rivers: Rivers? = null,
     onCityTap: (CityTapTarget) -> Unit = {},
 ) {
     val regionPaths = remember(world) {
@@ -328,6 +329,27 @@ fun DangerMapCanvas(
                 }
             }
 
+            // Д-18: реки — выше заливки/границ регионов, ниже городов, трасс и подписей.
+            if (rivers != null) {
+                visibleRiverFeatures(rivers, currentModel, currentPose, size.width, size.height).forEach { river ->
+                    val path = Path()
+                    river.paths.forEach { flat ->
+                        if (flat.size < 4) return@forEach
+                        path.moveTo(flat[0], flat[1])
+                        var i = 2
+                        while (i + 1 < flat.size) { path.lineTo(flat[i], flat[i + 1]); i += 2 }
+                    }
+                    drawPath(
+                        path = path,
+                        color = Color(0xFF5D8FBA).copy(alpha = if (river.major) 0.58f else 0.42f),
+                        style = Stroke(
+                            width = riverLineWidthDp(river.major).dp.toPx() / scale,
+                            join = StrokeJoin.Round, cap = StrokeCap.Round,
+                        ),
+                    )
+                }
+            }
+
             // Д-16: административные границы городов — выше заливки регионов, ниже трасс,
             // госграницы, маркеров и подписей; тонкие и приглушённые, по tier и viewport.
             if (cityBoundaries != null && settlements != null) {
@@ -346,8 +368,13 @@ fun DangerMapCanvas(
                     }
                     drawPath(
                         path = path,
-                        color = Color(0xFF8FA8BC).copy(alpha = 0.24f),
-                        style = Stroke(width = 0.6.dp.toPx() / scale, join = StrokeJoin.Round),
+                        color = Color(0xFF8FA8BC).copy(alpha = 0.08f),
+                        style = Fill,
+                    )
+                    drawPath(
+                        path = path,
+                        color = Color(0xFF8FA8BC).copy(alpha = 0.58f),
+                        style = Stroke(width = 1.4.dp.toPx() / scale, join = StrokeJoin.Round),
                     )
                 }
             }
@@ -544,6 +571,19 @@ fun DangerMapCanvas(
             }
         }
         cityLabelHits.hits = collectedCityHits
+
+        // Д-18: подписи рек по эшелонам; после городов — общий collision-skip.
+        if (rivers != null) {
+            visibleRiverFeatures(rivers, currentModel, currentPose, size.width, size.height)
+                .filter { it.name.isNotBlank() && riverLabelVisibleAtZoom(it.major, currentPose.logZoom) }
+                .forEach { river ->
+                    val screen = currentModel.worldToScreen(river.labelPoint, currentPose)
+                    drawOutlinedMapLabel(
+                        screen, river.name, fillPaint, strokePaint, metrics, placedLabels,
+                        skipOnCollision = true,
+                    )
+                }
+        }
 
         // 3. Контуры всех «Моих регионов» — одинаково зелёные, поверх всех подписей.
         // Ширина делится на scale, поэтому контур одинаково заметен в любом зуме.

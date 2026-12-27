@@ -4,7 +4,7 @@ OSM admin_level=6 (городские округа) + relation place=city/town b
 сопоставление с cities_russia.json по имени/вхождению точки; генерализация Shapely.
 """
 from __future__ import annotations
-import json, re, sys, time
+import json, math, re, sys, time
 from pathlib import Path
 from shapely.geometry import LineString, Point, shape
 from shapely.ops import unary_union, polygonize
@@ -14,8 +14,10 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "app/src/main/assets/city_boundaries.json"
 ADMIN6 = ROOT / ".tooling/admin6_overpass.json"
 CITYREL = ROOT / ".tooling/city_boundaries_overpass.json"
+EXTRA = ROOT / ".tooling/admin7_10_named_overpass.json"
 DIR = ROOT / "app/src/main/assets/cities_russia.json"
 TOL = 0.004
+RADIUS_KM = {1: 8.0, 2: 5.0, 3: 3.0, 4: 1.5, 5: 0.8}
 
 
 def norm(text: str) -> str:
@@ -58,10 +60,21 @@ def main():
                 or not any(x in low for x in ("муниципальный", "район", "сельсовет"))):
             candidates.append(rel)
     cityrels = json.loads(CITYREL.read_text(encoding="utf-8")).get("elements", [])
-    print("candidates admin6", len(candidates), "city rels", len(cityrels), flush=True)
+    extrarels = json.loads(EXTRA.read_text(encoding="utf-8")).get("elements", []) if EXTRA.exists() else []
+    all_rels = candidates + cityrels + extrarels
+    dedup = []
+    seen_ids = set()
+    for rel in all_rels:
+        key = rel.get("id")
+        if key in seen_ids:
+            continue
+        seen_ids.add(key)
+        dedup.append(rel)
+    all_rels = dedup
+    print("candidates admin6", len(candidates), "city rels", len(cityrels), "extra admin7-10", len(extrarels), flush=True)
     out = {}
     started = time.time()
-    for index, rel in enumerate(candidates + cityrels):
+    for index, rel in enumerate(all_rels):
         tags = rel.get("tags") or {}
         name = tags.get("name", "")
         geom = assemble(rel)
@@ -89,26 +102,50 @@ def main():
         if not rings:
             continue
         for c, _ in chosen:
-            key = c["n"]
+            key = (c["n"], float(c["lat"]), float(c["lon"]))
             # Если городу уже назначен полигон, оставляем более крупный (основной округ).
             area = sum(abs(sum(x1 * y2 - x2 * y1 for (x1, y1), (x2, y2) in zip(r, r[1:] + r[:1]))) for r in rings)
             if key not in out or area > out[key]["area"]:
                 out[key] = {"area": area, "rings": rings}
         if index % 50 == 0:
             print("progress", index, "matched", len(out), "sec", round(time.time() - started, 1), flush=True)
+    actual = len(out)
+    synthetic = 0
+    for city in cities:
+        name = city["n"]
+        lat, lon = float(city["lat"]), float(city["lon"])
+        key = (name, lat, lon)
+        if key in out:
+            continue
+        radius_km = RADIUS_KM[int(city.get("t", 5))]
+        dlat = radius_km / 111.32
+        dlon = radius_km / (111.32 * max(0.05, math.cos(math.radians(lat))))
+        ring = []
+        for k in range(24):
+            angle = 2 * math.pi * k / 24
+            ring.append([round(lon + dlon * math.cos(angle), 5), round(lat + dlat * math.sin(angle), 5)])
+        ring.append(ring[0])
+        out[key] = {"area": 0.0, "rings": [ring], "synthetic": True}
+        synthetic += 1
     polygons = []
-    for name in sorted(out):
-        polygons.append({"n": name, "rings": out[name]["rings"]})
+    for (name, lat, lon) in sorted(out):
+        entry = {"n": name, "lat": lat, "lon": lon, "rings": out[(name, lat, lon)]["rings"]}
+        if out[(name, lat, lon)].get("synthetic"):
+            entry["c"] = 1
+        polygons.append(entry)
     payload = {
         "source": "OpenStreetMap: boundary=administrative (admin_level=6 городские округа + place=city/town relations), ODbL",
         "license": "ODbL",
         "simplify_tolerance_deg": TOL,
         "osm_base": admin.get("osm3s", {}).get("timestamp_osm_base"),
+        "actual_polygons": actual,
+        "conditional_polygons": synthetic,
+        "conditional_radius_km": RADIUS_KM,
         "polygons": polygons,
     }
     raw = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8") + b"\n"
     OUT.write_bytes(raw)
-    print("DONE polygons", len(polygons), "bytes", len(raw), "sec", round(time.time() - started, 1))
+    print("DONE polygons", len(polygons), "actual", actual, "conditional", synthetic, "bytes", len(raw), "sec", round(time.time() - started, 1))
 
 
 if __name__ == "__main__":

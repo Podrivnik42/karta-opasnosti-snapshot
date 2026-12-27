@@ -97,6 +97,8 @@ import ru.kartaopasnosti.ui.map.UkraineBorderAssetLoader
 import ru.kartaopasnosti.ui.map.CityCardOverlay
 import ru.kartaopasnosti.ui.map.CityTapTarget
 import ru.kartaopasnosti.ui.map.buildCityCard
+import ru.kartaopasnosti.ui.map.Rivers
+import ru.kartaopasnosti.ui.map.RiversAssetLoader
 import ru.kartaopasnosti.ui.map.MapFocusTarget
 import ru.kartaopasnosti.ui.statistics.StatisticsScreen
 import ru.kartaopasnosti.ui.map.MapCameraState
@@ -122,6 +124,7 @@ private sealed interface MapLoadState {
         val roads: FederalRoads? = null,
         val settlements: CityDirectory? = null,
         val boundaries: CityBoundaries? = null,
+        val rivers: Rivers? = null,
     ) : MapLoadState
     data class Error(val message: String) : MapLoadState
 }
@@ -242,6 +245,7 @@ fun DangerScreen(
                     roads = runCatching { FederalRoadsAssetLoader.load(assets) }.getOrNull(),
                     settlements = runCatching { CityDirectoryAssetLoader.load(assets) }.getOrNull(),
                     boundaries = runCatching { CityBoundaryAssetLoader.load(assets) }.getOrNull(),
+                    rivers = runCatching { RiversAssetLoader.load(assets) }.getOrNull(),
                 )
             }
                 .getOrElse { error ->
@@ -345,6 +349,7 @@ fun DangerScreen(
         val roads = (mapState as? MapLoadState.Ready)?.roads
         val settlements = (mapState as? MapLoadState.Ready)?.settlements
         val boundaries = (mapState as? MapLoadState.Ready)?.boundaries
+        val rivers = (mapState as? MapLoadState.Ready)?.rivers
         val selectedRoute = roads?.find(state.selectedRouteRef)
         val changeSelectedRoute: (String?) -> Unit = { ref ->
             transientRouteRef = null
@@ -412,6 +417,8 @@ fun DangerScreen(
                 name = target.name, lat = target.lat, lon = target.lon,
                 directory = settlements, world = world, roads = roads, border = borderContour,
                 active = state.active, hotPoints = cityDirectory?.all ?: emptyList(),
+                boundaries = boundaries,
+                rivers = rivers,
             )
         }
         val filteredFeedEvents = if (feedCityFilter == null) state.events else state.events.filter { event ->
@@ -605,6 +612,7 @@ fun DangerScreen(
                     roads = roads,
                 settlements = settlements,
                 cityBoundaries = boundaries,
+                rivers = rivers,
                 onCityTap = { cityCardTarget = it },
                     selectedRouteRef = routeSelection.settingsRef,
                     transientRouteRef = routeSelection.transientRef,

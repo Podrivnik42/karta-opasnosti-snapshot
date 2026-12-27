@@ -1,16 +1,16 @@
 {
   "apk": "C:\\Users\\Turist\\Documents\\deepseek-harness\\default-workspace\\dist\\karta-opasnosti_v0.10.37_2026-12-27.apk",
-  "bytes": 3846621,
-  "sha256": "41CFF4C58F57C3A92297B795BC5EA14825160686234C70CDD811F892564D60CC",
+  "bytes": 4276332,
+  "sha256": "19B5543982725345E948C4CC99C7FE89BF859AB1778A20928FEA85951C24521B",
   "secret_hits_apk": 0,
-  "tracked_files": 626,
+  "tracked_files": 636,
   "secret_hits_tracked_source": 0,
   "secret_files_source": [],
   "r8": {
-    "classes_total": 4457,
-    "renamed": 4341,
+    "classes_total": 4468,
+    "renamed": 4352,
     "kept": 116,
-    "mapping_bytes": 35449312,
+    "mapping_bytes": 35547475,
     "early_classes_in_mapping": 36,
     "has_federal_roads": true,
     "has_route_threat_policy": false,
@@ -22,7 +22,9 @@
     "has_statistics_export": true,
     "has_city_card": true,
     "has_route_city_binding": true,
-    "has_city_boundaries": true
+    "has_city_boundaries": true,
+    "has_rivers": true,
+    "has_utm": true
   },
   "roads_asset": {
     "present": true,
@@ -35,9 +37,9 @@
   "has_early_sources_asset": true,
   "cities_asset": {
     "present": true,
-    "raw_bytes": 189023,
-    "compressed_bytes": 52296,
-    "sha256": "E04081507FE11DDE00FBAEA3F0B3C19CD0CEF7BB0B6422D4831D857702993287",
+    "raw_bytes": 217590,
+    "compressed_bytes": 58376,
+    "sha256": "A51E7D948916BE2D2C5CA838E68696399A84AAEF33372D8B7F1FC5B31E73206D",
     "count": 2673,
     "tiers": {
       "1": 18,
@@ -52,20 +54,30 @@
       "1": 1138,
       "2": 810,
       "3": 725
-    }
+    },
+    "elevation_present": 2673
   },
   "has_manifest": true,
   "city_boundaries.json": {
-    "raw_bytes": 1161297,
-    "compressed_bytes": 413951,
-    "sha256": "933A9B4C344B00A05705E35EDC691F3832140F8FE61947CFDE11F4B3DBF6DEDA",
-    "polygons": 506
+    "raw_bytes": 2403970,
+    "compressed_bytes": 757684,
+    "sha256": "E3BE4BFE000FDD72DFC4A57CB854418EFD4E3F9A719246418A1B1FF9D48C9040",
+    "polygons": 2673,
+    "actual": 516,
+    "conditional": 2157
   },
   "russia-ukraine-border.json": {
     "raw_bytes": 60750,
     "compressed_bytes": 18648,
     "sha256": "5FA1040B247DB15B438610F2660AFC7E01BB2B4B842BE726A5D1A76F230C034F",
     "segments": 1452
+  },
+  "rivers_russia.json": {
+    "raw_bytes": 229879,
+    "compressed_bytes": 79771,
+    "sha256": "AF72C30A06EFF6F31D1E9D1794899631333C4951AD15BAB2036B456534BC887B",
+    "rivers": 151,
+    "major": 28
   },
   "dex_strings": {
     "roads_attribution": true,
@@ -93,13 +105,17 @@
     "city_card_area": true,
     "city_card_routes": true,
     "feed_city_focus": true,
-    "route_tts_city": true
+    "route_tts_city": true,
+    "utm_row": true,
+    "elevation_row": true,
+    "river_card_row": true,
+    "conditional_boundary_note": true
   },
   "delta": {
     "prev_apk_bytes": 3371417,
-    "cur_apk_bytes": 3846621,
-    "delta_bytes": 475204,
-    "delta_percent": 14.1,
+    "cur_apk_bytes": 4276332,
+    "delta_bytes": 904915,
+    "delta_percent": 26.84,
     "entries": {
       "classes.dex": {
         "prev": [
@@ -107,11 +123,11 @@
           1492887
         ],
         "cur": [
-          3132644,
-          1505757
+          3146876,
+          1512199
         ],
-        "raw_delta": 26512,
-        "compressed_delta": 12870
+        "raw_delta": 40744,
+        "compressed_delta": 19312
       },
       "resources.arsc": {
         "prev": [
@@ -155,11 +171,11 @@
           40554
         ],
         "cur": [
-          189023,
-          52296
+          217590,
+          58376
         ],
-        "raw_delta": 36964,
-        "compressed_delta": 11742
+        "raw_delta": 65531,
+        "compressed_delta": 17822
       },
       "assets/city_boundaries.json": {
         "prev": [
@@ -167,11 +183,11 @@
           0
         ],
         "cur": [
-          1161297,
-          413951
+          2403970,
+          757684
         ],
-        "raw_delta": 1161297,
-        "compressed_delta": 413951
+        "raw_delta": 2403970,
+        "compressed_delta": 757684
       },
       "assets/russia-ukraine-border.json": {
         "prev": [
@@ -184,6 +200,18 @@
         ],
         "raw_delta": 60750,
         "compressed_delta": 18648
+      },
+      "assets/rivers_russia.json": {
+        "prev": [
+          0,
+          0
+        ],
+        "cur": [
+          229879,
+          79771
+        ],
+        "raw_delta": 229879,
+        "compressed_delta": 79771
       },
       "assets/rf-border-line.json": {
         "prev": [

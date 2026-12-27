@@ -87,6 +87,8 @@ result["r8"] = {
     "has_city_card": any("CityCard" in a for a in names),
     "has_route_city_binding": "RouteCityBindingKt" in mapping_text,
     "has_city_boundaries": any("CityBoundaries" in a for a in names),
+    "has_rivers": any("Rivers" in a for a in names) or "RiversAssetLoader" in mapping_text,
+    "has_utm": "wgs84ToUtm" in mapping_text,
 }
 
 with zipfile.ZipFile(APK) as z:
@@ -113,9 +115,10 @@ with zipfile.ZipFile(APK) as z:
         "major": sum(1 for c in city_data["cities"] if c.get("m")),
         "population_present": sum(1 for c in city_data["cities"] if c.get("p")),
         "types": {str(k): sum(1 for c in city_data["cities"] if c.get("k", 3) == k) for k in (1, 2, 3)},
+        "elevation_present": sum(1 for c in city_data["cities"] if "elev" in c),
     }
     result["has_manifest"] = "AndroidManifest.xml" in names_in_zip
-    for asset_name in ("city_boundaries.json", "russia-ukraine-border.json"):
+    for asset_name in ("city_boundaries.json", "russia-ukraine-border.json", "rivers_russia.json"):
         info = z.getinfo("assets/" + asset_name)
         raw_asset = z.read("assets/" + asset_name)
         result[asset_name] = {
@@ -123,7 +126,14 @@ with zipfile.ZipFile(APK) as z:
             "sha256": sha(raw_asset),
         }
         if asset_name == "city_boundaries.json":
-            result[asset_name]["polygons"] = len(json.loads(raw_asset.decode("utf-8"))["polygons"])
+            cb = json.loads(raw_asset.decode("utf-8"))
+            result[asset_name]["polygons"] = len(cb["polygons"])
+            result[asset_name]["actual"] = cb.get("actual_polygons")
+            result[asset_name]["conditional"] = cb.get("conditional_polygons")
+        elif asset_name == "rivers_russia.json":
+            rd = json.loads(raw_asset.decode("utf-8"))
+            result[asset_name]["rivers"] = len(rd["rivers"])
+            result[asset_name]["major"] = sum(1 for r in rd["rivers"] if r.get("c") == 1)
         else:
             result[asset_name]["segments"] = len(json.loads(raw_asset.decode("utf-8"))["segments"])
     road_data = json.loads(z.read("assets/federal_roads.json").decode("utf-8"))
@@ -157,6 +167,10 @@ with zipfile.ZipFile(APK) as z:
         "city_card_routes": mutf8("Трассы") in dex_blob,
         "feed_city_focus": mutf8("ГОРОД: ") in dex_blob,
         "route_tts_city": mutf8("Угроза на выбранной трассе ") in dex_blob,
+        "utm_row": mutf8("Плоские координаты (UTM)") in dex_blob,
+        "elevation_row": mutf8("Высота") in dex_blob,
+        "river_card_row": mutf8("Река") in dex_blob,
+        "conditional_boundary_note": mutf8("Граница условная (в OSM не нанесена)") in dex_blob,
     }
     # Полный листинг ключевых сжатых размеров для объяснения дельты.
     cur = {i.filename: (i.file_size, i.compress_size) for i in z.infolist()}
@@ -167,6 +181,7 @@ with zipfile.ZipFile(PREV) as z:
 
 keys = ["classes.dex", "resources.arsc", "AndroidManifest.xml", "assets/federal_roads.json",
         "assets/cities_russia.json", "assets/city_boundaries.json", "assets/russia-ukraine-border.json",
+        "assets/rivers_russia.json",
         "assets/rf-border-line.json", "assets/regions.json", "assets/cities-hot-points.json",
         "assets/early_sources.json"]
 delta = {}

@@ -95,6 +95,10 @@ data class CityCardData(
     val borderZone: String?,
     val routes: List<String>,
     val activeEvents: Int,
+    val elevation: Int? = null,
+    val utmText: String = "",
+    val boundaryConditional: Boolean = false,
+    val riverName: String? = null,
     val areaLabel: String = "—",
 )
 
@@ -117,6 +121,8 @@ fun buildCityCard(
     border: UkraineBorder?,
     active: List<ActiveDanger>,
     hotPoints: List<CityHotPoint>,
+    boundaries: CityBoundaries? = null,
+    rivers: Rivers? = null,
 ): CityCardData {
     val dir = directory?.findByName(name)
     val probe = dir ?: DirectoryCity(name, lat, lon)
@@ -134,6 +140,10 @@ fun buildCityCard(
         borderZone = distance?.let(::borderZoneForDistance),
         routes = routesForCity(name, roads),
         activeEvents = activeEventsCountForCity(name, active, hotPoints),
+        elevation = dir?.elevation,
+        utmText = wgs84ToUtm(lat, lon).text(),
+        boundaryConditional = boundaries?.isConditional(name, lat, lon) == true,
+        riverName = riverForCity(rivers, lat, lon),
         areaLabel = "—",
     )
 }
@@ -168,13 +178,25 @@ fun CityCardOverlay(
         CardRow("Тип НП", data.typeLabel)
         CardRow("Население", data.population?.let { String.format(Locale.ROOT, "%,d", it).replace(',', ' ') } ?: "—")
         CardRow("Координаты", String.format(Locale.ROOT, "%.4f, %.4f", data.lat, data.lon))
+        CardRow("Плоские координаты (UTM)", data.utmText)
+        CardRow("Высота", data.elevation?.let { "~$it м н.у.м." } ?: "—")
         CardRow(
             "До границы с Украиной",
             data.distanceKm?.let { String.format(Locale.ROOT, "%.2f км", it) } ?: "—",
         )
         CardRow("Зона", data.borderZone ?: "—")
         CardRow("Трассы", data.routes.takeIf { it.isNotEmpty() }?.joinToString(", ") ?: "—")
+        CardRow("Река", data.riverName ?: "—")
         CardRow("Площадь", data.areaLabel)
+        if (data.boundaryConditional) {
+            Text(
+                "Граница условная (в OSM не нанесена)",
+                color = DangerColors.TextMuted,
+                fontSize = 11.5.sp,
+                lineHeight = 15.sp,
+                modifier = Modifier.padding(vertical = 3.dp),
+            )
+        }
         if (data.activeEvents > 0) {
             Spacer(Modifier.padding(top = 4.dp))
             Text(
