@@ -1,0 +1,2138 @@
+{
+  "schema_version": 1,
+  "updated_at": "2026-12-27T11:45:00+07:00",
+  "notes": "Единый реестр источников TZ-MULTISRC-V3-6601 (MS-1) + волна 3 «Конвейер доверия» (27.12.2026 04:21). role: primary|official|aggregator|control; trust_score 0–100 — стартовые значения (official 70, lpr1 80, aggregators 50, marketly Radar 0; прочие community-primary 50, control 50). control/aggregator с layers=['control'] — только корроборация/контроль, самостоятельных событий не создают. runtime-проводка и суточный trust-job — последующие подшаги; волна 3а верифицирована (reports/multisrc-wave3a-report.md), волна 3б верифицирована (reports/multisrc-wave3b-report.md); в прод-пул каналы не включены (enabled=false). MS-2b: включены 4 official MAX (battle) + 7 районных MAX Белгородской (primary/early); LPRalarm join-каналы остаются enabled=false (join-заглушки без постов). Публикуемый снапшот/пуш — отдельной командой владельца.",
+  "poll_policy_seconds": {
+    "official": 60,
+    "community": 120,
+    "control": 21600
+  },
+  "sources": [
+    {
+      "id": "mchs11",
+      "display_name": "ГУ МЧС @mchs11 (автопоиск)",
+      "network": "tg",
+      "url": "https://t.me/s/mchs11",
+      "regions": [
+        "RU-KO"
+      ],
+      "source_type": "official",
+      "role": "official",
+      "layers": [
+        "battle"
+      ],
+      "parser_profiles": {
+        "battle": "mchs_single"
+      },
+      "clear_rule": "standard_cancel_lexicon",
+      "enabled": true,
+      "poll_seconds": 60,
+      "added_at": null,
+      "first_post_at": null,
+      "legacy": {
+        "battle_source": "ГУ МЧС @mchs11 (автопоиск)",
+        "battle_source_type": "official"
+      },
+      "trust_score": 70
+    },
+    {
+      "id": "mchs28",
+      "display_name": "ГУ МЧС @mchs28 (автопоиск)",
+      "network": "tg",
+      "url": "https://t.me/s/mchs28",
+      "regions": [
+        "RU-AMU"
+      ],
+      "source_type": "official",
+      "role": "official",
+      "layers": [
+        "battle"
+      ],
+      "parser_profiles": {
+        "battle": "mchs_single"
+      },
+      "clear_rule": "standard_cancel_lexicon",
+      "enabled": true,
+      "poll_seconds": 60,
+      "added_at": null,
+      "first_post_at": null,
+      "legacy": {
+        "battle_source": "ГУ МЧС @mchs28 (автопоиск)",
+        "battle_source_type": "official"
+      },
+      "trust_score": 70
+    },
+    {
+      "id": "mchs29",
+      "display_name": "ГУ МЧС @mchs29 (автопоиск)",
+      "network": "tg",
+      "url": "https://t.me/s/mchs29",
+      "regions": [
+        "RU-ARK"
+      ],
+      "source_type": "official",
+      "role": "official",
+      "layers": [
+        "battle"
+      ],
+      "parser_profiles": {
+        "battle": "mchs_single"
+      },
+      "clear_rule": "standard_cancel_lexicon",
+      "enabled": true,
+      "poll_seconds": 60,
+      "added_at": null,
+      "first_post_at": null,
+      "legacy": {
+        "battle_source": "ГУ МЧС @mchs29 (автопоиск)",
+        "battle_source_type": "official"
+      },
+      "trust_score": 70
+    },
+    {
+      "id": "mchs30",
+      "display_name": "ГУ МЧС @mchs30 (автопоиск)",
+      "network": "tg",
+      "url": "https://t.me/s/mchs30",
+      "regions": [
+        "RU-AST"
+      ],
+      "source_type": "official",
+      "role": "official",
+      "layers": [
+        "battle"
+      ],
+      "parser_profiles": {
+        "battle": "mchs_single"
+      },
+      "clear_rule": "standard_cancel_lexicon",
+      "enabled": true,
+      "poll_seconds": 60,
+      "added_at": null,
+      "first_post_at": null,
+      "legacy": {
+        "battle_source": "ГУ МЧС @mchs30 (автопоиск)",
+        "battle_source_type": "official"
+      },
+      "trust_score": 70
+    },
+    {
+      "id": "mchs31",
+      "display_name": "ГУ МЧС @mchs31 (автопоиск)",
+      "network": "tg",
+      "url": "https://t.me/s/mchs31",
+      "regions": [
+        "RU-BEL"
+      ],
+      "source_type": "official",
+      "role": "official",
+      "layers": [
+        "battle"
+      ],
+      "parser_profiles": {
+        "battle": "mchs_single"
+      },
+      "clear_rule": "standard_cancel_lexicon",
+      "enabled": true,
+      "poll_seconds": 60,
+      "added_at": null,
+      "first_post_at": null,
+      "legacy": {
+        "battle_source": "ГУ МЧС @mchs31 (автопоиск)",
+        "battle_source_type": "official"
+      },
+      "trust_score": 70
+    },
+    {
+      "id": "mchs32",
+      "display_name": "ГУ МЧС @mchs32 (автопоиск)",
+      "network": "tg",
+      "url": "https://t.me/s/mchs32",
+      "regions": [
+        "RU-BRY"
+      ],
+      "source_type": "official",
+      "role": "official",
+      "layers": [
+        "battle"
+      ],
+      "parser_profiles": {
+        "battle": "mchs_single"
+      },
+      "clear_rule": "standard_cancel_lexicon",
+      "enabled": true,
+      "poll_seconds": 60,
+      "added_at": null,
+      "first_post_at": null,
+      "legacy": {
+        "battle_source": "ГУ МЧС @mchs32 (автопоиск)",
+        "battle_source_type": "official"
+      },
+      "trust_score": 70
+    },
+    {
+      "id": "mchs33",
+      "display_name": "ГУ МЧС @mchs33 (автопоиск)",
+      "network": "tg",
+      "url": "https://t.me/s/mchs33",
+      "regions": [
+        "RU-VLA"
+      ],
+      "source_type": "official",
+      "role": "official",
+      "layers": [
+        "battle"
+      ],
+      "parser_profiles": {
+        "battle": "mchs_single"
+      },
+      "clear_rule": "standard_cancel_lexicon",
+      "enabled": true,
+      "poll_seconds": 60,
+      "added_at": null,
+      "first_post_at": null,
+      "legacy": {
+        "battle_source": "ГУ МЧС @mchs33 (автопоиск)",
+        "battle_source_type": "official"
+      },
+      "trust_score": 70
+    },
+    {
+      "id": "mchs34",
+      "display_name": "ГУ МЧС @mchs34 (автопоиск)",
+      "network": "tg",
+      "url": "https://t.me/s/mchs34",
+      "regions": [
+        "RU-VGG"
+      ],
+      "source_type": "official",
+      "role": "official",
+      "layers": [
+        "battle"
+      ],
+      "parser_profiles": {
+        "battle": "mchs_single"
+      },
+      "clear_rule": "standard_cancel_lexicon",
+      "enabled": true,
+      "poll_seconds": 60,
+      "added_at": null,
+      "first_post_at": null,
+      "legacy": {
+        "battle_source": "ГУ МЧС @mchs34 (автопоиск)",
+        "battle_source_type": "official"
+      },
+      "trust_score": 70
+    },
+    {
+      "id": "mchs35",
+      "display_name": "ГУ МЧС @mchs35 (автопоиск)",
+      "network": "tg",
+      "url": "https://t.me/s/mchs35",
+      "regions": [
+        "RU-VLG"
+      ],
+      "source_type": "official",
+      "role": "official",
+      "layers": [
+        "battle"
+      ],
+      "parser_profiles": {
+        "battle": "mchs_single"
+      },
+      "clear_rule": "standard_cancel_lexicon",
+      "enabled": true,
+      "poll_seconds": 60,
+      "added_at": null,
+      "first_post_at": null,
+      "legacy": {
+        "battle_source": "ГУ МЧС @mchs35 (автопоиск)",
+        "battle_source_type": "official"
+      },
+      "trust_score": 70
+    },
+    {
+      "id": "mchs36",
+      "display_name": "ГУ МЧС @mchs36 (автопоиск)",
+      "network": "tg",
+      "url": "https://t.me/s/mchs36",
+      "regions": [
+        "RU-VOR"
+      ],
+      "source_type": "official",
+      "role": "official",
+      "layers": [
+        "battle"
+      ],
+      "parser_profiles": {
+        "battle": "mchs_single"
+      },
+      "clear_rule": "standard_cancel_lexicon",
+      "enabled": true,
+      "poll_seconds": 60,
+      "added_at": null,
+      "first_post_at": null,
+      "legacy": {
+        "battle_source": "ГУ МЧС @mchs36 (автопоиск)",
+        "battle_source_type": "official"
+      },
+      "trust_score": 70
+    },
+    {
+      "id": "mchs39",
+      "display_name": "ГУ МЧС @mchs39 (автопоиск)",
+      "network": "tg",
+      "url": "https://t.me/s/mchs39",
+      "regions": [
+        "RU-KGD"
+      ],
+      "source_type": "official",
+      "role": "official",
+      "layers": [
+        "battle"
+      ],
+      "parser_profiles": {
+        "battle": "mchs_single"
+      },
+      "clear_rule": "standard_cancel_lexicon",
+      "enabled": true,
+      "poll_seconds": 60,
+      "added_at": null,
+      "first_post_at": null,
+      "legacy": {
+        "battle_source": "ГУ МЧС @mchs39 (автопоиск)",
+        "battle_source_type": "official"
+      },
+      "trust_score": 70
+    },
+    {
+      "id": "mchs40",
+      "display_name": "ГУ МЧС @mchs40 (автопоиск)",
+      "network": "tg",
+      "url": "https://t.me/s/mchs40",
+      "regions": [
+        "RU-KLU"
+      ],
+      "source_type": "official",
+      "role": "official",
+      "layers": [
+        "battle"
+      ],
+      "parser_profiles": {
+        "battle": "mchs_single"
+      },
+      "clear_rule": "standard_cancel_lexicon",
+      "enabled": true,
+      "poll_seconds": 60,
+      "added_at": null,
+      "first_post_at": null,
+      "legacy": {
+        "battle_source": "ГУ МЧС @mchs40 (автопоиск)",
+        "battle_source_type": "official"
+      },
+      "trust_score": 70
+    },
+    {
+      "id": "mchs46",
+      "display_name": "ГУ МЧС @mchs46 (автопоиск)",
+      "network": "tg",
+      "url": "https://t.me/s/mchs46",
+      "regions": [
+        "RU-KRS"
+      ],
+      "source_type": "official",
+      "role": "official",
+      "layers": [
+        "battle"
+      ],
+      "parser_profiles": {
+        "battle": "mchs_single"
+      },
+      "clear_rule": "standard_cancel_lexicon",
+      "enabled": true,
+      "poll_seconds": 60,
+      "added_at": null,
+      "first_post_at": null,
+      "legacy": {
+        "battle_source": "ГУ МЧС @mchs46 (автопоиск)",
+        "battle_source_type": "official"
+      },
+      "trust_score": 70
+    },
+    {
+      "id": "mchs51",
+      "display_name": "ГУ МЧС @mchs51 (автопоиск)",
+      "network": "tg",
+      "url": "https://t.me/s/mchs51",
+      "regions": [
+        "RU-MUR"
+      ],
+      "source_type": "official",
+      "role": "official",
+      "layers": [
+        "battle"
+      ],
+      "parser_profiles": {
+        "battle": "mchs_single"
+      },
+      "clear_rule": "standard_cancel_lexicon",
+      "enabled": true,
+      "poll_seconds": 60,
+      "added_at": null,
+      "first_post_at": null,
+      "legacy": {
+        "battle_source": "ГУ МЧС @mchs51 (автопоиск)",
+        "battle_source_type": "official"
+      },
+      "trust_score": 70
+    },
+    {
+      "id": "mchs52",
+      "display_name": "ГУ МЧС @mchs52 (автопоиск)",
+      "network": "tg",
+      "url": "https://t.me/s/mchs52",
+      "regions": [
+        "RU-NIZ"
+      ],
+      "source_type": "official",
+      "role": "official",
+      "layers": [
+        "battle"
+      ],
+      "parser_profiles": {
+        "battle": "mchs_single"
+      },
+      "clear_rule": "standard_cancel_lexicon",
+      "enabled": true,
+      "poll_seconds": 60,
+      "added_at": null,
+      "first_post_at": null,
+      "legacy": {
+        "battle_source": "ГУ МЧС @mchs52 (автопоиск)",
+        "battle_source_type": "official"
+      },
+      "trust_score": 70
+    },
+    {
+      "id": "mchs54",
+      "display_name": "ГУ МЧС @mchs54 (автопоиск)",
+      "network": "tg",
+      "url": "https://t.me/s/mchs54",
+      "regions": [
+        "RU-NVS"
+      ],
+      "source_type": "official",
+      "role": "official",
+      "layers": [
+        "battle"
+      ],
+      "parser_profiles": {
+        "battle": "mchs_single"
+      },
+      "clear_rule": "standard_cancel_lexicon",
+      "enabled": true,
+      "poll_seconds": 60,
+      "added_at": null,
+      "first_post_at": null,
+      "legacy": {
+        "battle_source": "ГУ МЧС @mchs54 (автопоиск)",
+        "battle_source_type": "official"
+      },
+      "trust_score": 70
+    },
+    {
+      "id": "mchs55",
+      "display_name": "ГУ МЧС @mchs55 (автопоиск)",
+      "network": "tg",
+      "url": "https://t.me/s/mchs55",
+      "regions": [
+        "RU-OMS"
+      ],
+      "source_type": "official",
+      "role": "official",
+      "layers": [
+        "battle"
+      ],
+      "parser_profiles": {
+        "battle": "mchs_single"
+      },
+      "clear_rule": "standard_cancel_lexicon",
+      "enabled": true,
+      "poll_seconds": 60,
+      "added_at": null,
+      "first_post_at": null,
+      "legacy": {
+        "battle_source": "ГУ МЧС @mchs55 (автопоиск)",
+        "battle_source_type": "official"
+      },
+      "trust_score": 70
+    },
+    {
+      "id": "mchs58",
+      "display_name": "ГУ МЧС @mchs58 (автопоиск)",
+      "network": "tg",
+      "url": "https://t.me/s/mchs58",
+      "regions": [
+        "RU-PNZ"
+      ],
+      "source_type": "official",
+      "role": "official",
+      "layers": [
+        "battle"
+      ],
+      "parser_profiles": {
+        "battle": "mchs_single"
+      },
+      "clear_rule": "standard_cancel_lexicon",
+      "enabled": true,
+      "poll_seconds": 60,
+      "added_at": null,
+      "first_post_at": null,
+      "legacy": {
+        "battle_source": "ГУ МЧС @mchs58 (автопоиск)",
+        "battle_source_type": "official"
+      },
+      "trust_score": 70
+    },
+    {
+      "id": "mchs66",
+      "display_name": "ГУ МЧС @mchs66 (автопоиск)",
+      "network": "tg",
+      "url": "https://t.me/s/mchs66",
+      "regions": [
+        "RU-SVE"
+      ],
+      "source_type": "official",
+      "role": "official",
+      "layers": [
+        "battle"
+      ],
+      "parser_profiles": {
+        "battle": "mchs_single"
+      },
+      "clear_rule": "standard_cancel_lexicon",
+      "enabled": true,
+      "poll_seconds": 60,
+      "added_at": null,
+      "first_post_at": null,
+      "legacy": {
+        "battle_source": "ГУ МЧС @mchs66 (автопоиск)",
+        "battle_source_type": "official"
+      },
+      "trust_score": 70
+    },
+    {
+      "id": "mchs77",
+      "display_name": "ГУ МЧС @mchs77 (автопоиск)",
+      "network": "tg",
+      "url": "https://t.me/s/mchs77",
+      "regions": [
+        "RU-MOW"
+      ],
+      "source_type": "official",
+      "role": "official",
+      "layers": [
+        "battle"
+      ],
+      "parser_profiles": {
+        "battle": "mchs_single"
+      },
+      "clear_rule": "standard_cancel_lexicon",
+      "enabled": true,
+      "poll_seconds": 60,
+      "added_at": null,
+      "first_post_at": null,
+      "legacy": {
+        "battle_source": "ГУ МЧС @mchs77 (автопоиск)",
+        "battle_source_type": "official"
+      },
+      "trust_score": 70
+    },
+    {
+      "id": "mchs86",
+      "display_name": "ГУ МЧС @mchs86 (автопоиск)",
+      "network": "tg",
+      "url": "https://t.me/s/mchs86",
+      "regions": [
+        "RU-KHM"
+      ],
+      "source_type": "official",
+      "role": "official",
+      "layers": [
+        "battle"
+      ],
+      "parser_profiles": {
+        "battle": "mchs_single"
+      },
+      "clear_rule": "standard_cancel_lexicon",
+      "enabled": true,
+      "poll_seconds": 60,
+      "added_at": null,
+      "first_post_at": null,
+      "legacy": {
+        "battle_source": "ГУ МЧС @mchs86 (автопоиск)",
+        "battle_source_type": "official"
+      },
+      "trust_score": 70
+    },
+    {
+      "id": "radar_russia_monitor",
+      "display_name": "Радар⚡️Россия (@radar_russia_monitor)",
+      "network": "tg",
+      "url": "https://t.me/s/radar_russia_monitor",
+      "regions": [
+        "*"
+      ],
+      "source_type": "community",
+      "role": "aggregator",
+      "layers": [
+        "battle"
+      ],
+      "parser_profiles": {
+        "battle": "tg_names"
+      },
+      "clear_rule": "standard_cancel_lexicon",
+      "enabled": true,
+      "poll_seconds": 120,
+      "added_at": null,
+      "first_post_at": null,
+      "legacy": {
+        "battle_source": "Радар⚡️Россия (@radar_russia_monitor)",
+        "battle_source_type": "aggregator"
+      },
+      "notes": "Текущий runtime помечает как aggregator; целевая классификация TZ 2.1 — community primary.",
+      "trust_score": 0
+    },
+    {
+      "id": "bplarussiaru",
+      "display_name": "БПЛА Россия (@bplarussiaru)",
+      "network": "tg",
+      "url": "https://t.me/s/bplarussiaru",
+      "regions": [
+        "*"
+      ],
+      "source_type": "community",
+      "role": "aggregator",
+      "layers": [
+        "battle"
+      ],
+      "parser_profiles": {
+        "battle": "tg_names"
+      },
+      "clear_rule": "standard_cancel_lexicon",
+      "enabled": true,
+      "poll_seconds": 120,
+      "added_at": null,
+      "first_post_at": null,
+      "legacy": {
+        "battle_source": "БПЛА Россия (@bplarussiaru)",
+        "battle_source_type": "aggregator"
+      },
+      "notes": "Текущий runtime помечает как aggregator; целевая классификация TZ 2.1 — community primary.",
+      "trust_score": 0
+    },
+    {
+      "id": "radarrussiia",
+      "display_name": "Радар Россия (@radarrussiia)",
+      "network": "tg",
+      "url": "https://t.me/s/radarrussiia",
+      "regions": [
+        "*"
+      ],
+      "source_type": "community",
+      "role": "aggregator",
+      "layers": [
+        "control"
+      ],
+      "parser_profiles": {
+        "control": "control_report"
+      },
+      "clear_rule": "not_applicable",
+      "enabled": true,
+      "poll_seconds": 21600,
+      "added_at": null,
+      "first_post_at": null,
+      "legacy": {
+        "battle_source": "Радар Россия (@radarrussiia)",
+        "battle_source_type": "aggregator"
+      },
+      "notes": "Только контроль полноты (решение владельца 27.12); в боевую FIFO не входит. В текущем runtime ещё присутствует в боевом снапшоте — вывод при внедрении MS-3/MS-5.",
+      "trust_score": 0
+    },
+    {
+      "id": "radar_plus_bpla",
+      "display_name": "Радар+ БПЛА (@radar_plus_bpla)",
+      "network": "tg",
+      "url": "https://t.me/s/radar_plus_bpla",
+      "regions": [
+        "*"
+      ],
+      "source_type": "community",
+      "role": "aggregator",
+      "layers": [
+        "control"
+      ],
+      "parser_profiles": {
+        "control": "control_report"
+      },
+      "clear_rule": "not_applicable",
+      "enabled": true,
+      "poll_seconds": 21600,
+      "added_at": null,
+      "first_post_at": null,
+      "legacy": {
+        "battle_source": "Радар+ БПЛА (@radar_plus_bpla)",
+        "battle_source_type": "aggregator"
+      },
+      "notes": "Только контроль полноты (решение владельца 27.12); в боевую FIFO не входит. В текущем runtime ещё присутствует в боевом снапшоте — вывод при внедрении MS-3/MS-5.",
+      "trust_score": 0
+    },
+    {
+      "id": "radar_ru_russiaa",
+      "display_name": "Радар Россия (@radar_ru_russiaa)",
+      "network": "tg",
+      "url": "https://t.me/s/radar_ru_russiaa",
+      "regions": [
+        "*"
+      ],
+      "source_type": "community",
+      "role": "aggregator",
+      "layers": [
+        "battle"
+      ],
+      "parser_profiles": {
+        "battle": "tg_names"
+      },
+      "clear_rule": "standard_cancel_lexicon",
+      "enabled": true,
+      "poll_seconds": 120,
+      "added_at": null,
+      "first_post_at": null,
+      "legacy": {
+        "battle_source": "Радар Россия (@radar_ru_russiaa)",
+        "battle_source_type": "aggregator"
+      },
+      "notes": "Текущий runtime помечает как aggregator; целевая классификация TZ 2.1 — community primary.",
+      "trust_score": 0
+    },
+    {
+      "id": "radar_moscoww",
+      "display_name": "Радар Москва (@radar_moscoww)",
+      "network": "tg",
+      "url": "https://t.me/s/radar_moscoww",
+      "regions": [
+        "*"
+      ],
+      "source_type": "community",
+      "role": "aggregator",
+      "layers": [
+        "battle"
+      ],
+      "parser_profiles": {
+        "battle": "tg_names"
+      },
+      "clear_rule": "standard_cancel_lexicon",
+      "enabled": true,
+      "poll_seconds": 120,
+      "added_at": null,
+      "first_post_at": null,
+      "legacy": {
+        "battle_source": "Радар Москва (@radar_moscoww)",
+        "battle_source_type": "aggregator"
+      },
+      "notes": "Текущий runtime помечает как aggregator; целевая классификация TZ 2.1 — community primary.",
+      "trust_score": 0
+    },
+    {
+      "id": "radar_peterburg",
+      "display_name": "Радар СПб (@radar_peterburg)",
+      "network": "tg",
+      "url": "https://t.me/s/radar_peterburg",
+      "regions": [
+        "*"
+      ],
+      "source_type": "community",
+      "role": "aggregator",
+      "layers": [
+        "battle"
+      ],
+      "parser_profiles": {
+        "battle": "tg_names"
+      },
+      "clear_rule": "standard_cancel_lexicon",
+      "enabled": true,
+      "poll_seconds": 120,
+      "added_at": null,
+      "first_post_at": null,
+      "legacy": {
+        "battle_source": "Радар СПб (@radar_peterburg)",
+        "battle_source_type": "aggregator"
+      },
+      "notes": "Текущий runtime помечает как aggregator; целевая классификация TZ 2.1 — community primary.",
+      "trust_score": 0
+    },
+    {
+      "id": "radar_rostovv",
+      "display_name": "Радар Ростов (@radar_rostovv)",
+      "network": "tg",
+      "url": "https://t.me/s/radar_rostovv",
+      "regions": [
+        "*"
+      ],
+      "source_type": "community",
+      "role": "aggregator",
+      "layers": [
+        "battle"
+      ],
+      "parser_profiles": {
+        "battle": "tg_names"
+      },
+      "clear_rule": "standard_cancel_lexicon",
+      "enabled": true,
+      "poll_seconds": 120,
+      "added_at": null,
+      "first_post_at": null,
+      "legacy": {
+        "battle_source": "Радар Ростов (@radar_rostovv)",
+        "battle_source_type": "aggregator"
+      },
+      "notes": "Текущий runtime помечает как aggregator; целевая классификация TZ 2.1 — community primary.",
+      "trust_score": 0
+    },
+    {
+      "id": "radar_bryanskk",
+      "display_name": "Радар Брянск (@radar_bryanskk)",
+      "network": "tg",
+      "url": "https://t.me/s/radar_bryanskk",
+      "regions": [
+        "*"
+      ],
+      "source_type": "community",
+      "role": "aggregator",
+      "layers": [
+        "battle"
+      ],
+      "parser_profiles": {
+        "battle": "tg_names"
+      },
+      "clear_rule": "standard_cancel_lexicon",
+      "enabled": true,
+      "poll_seconds": 120,
+      "added_at": null,
+      "first_post_at": null,
+      "legacy": {
+        "battle_source": "Радар Брянск (@radar_bryanskk)",
+        "battle_source_type": "aggregator"
+      },
+      "notes": "Текущий runtime помечает как aggregator; целевая классификация TZ 2.1 — community primary.",
+      "trust_score": 0
+    },
+    {
+      "id": "radar_ru_smolensk",
+      "display_name": "Радар Смоленск (@radar_ru_smolensk)",
+      "network": "tg",
+      "url": "https://t.me/s/radar_ru_smolensk",
+      "regions": [
+        "*"
+      ],
+      "source_type": "community",
+      "role": "aggregator",
+      "layers": [
+        "battle"
+      ],
+      "parser_profiles": {
+        "battle": "tg_names"
+      },
+      "clear_rule": "standard_cancel_lexicon",
+      "enabled": true,
+      "poll_seconds": 120,
+      "added_at": null,
+      "first_post_at": null,
+      "legacy": {
+        "battle_source": "Радар Смоленск (@radar_ru_smolensk)",
+        "battle_source_type": "aggregator"
+      },
+      "notes": "Текущий runtime помечает как aggregator; целевая классификация TZ 2.1 — community primary.",
+      "trust_score": 0
+    },
+    {
+      "id": "radarb31",
+      "display_name": "Радар Брянск (@radarb31)",
+      "network": "tg",
+      "url": "https://t.me/s/radarb31",
+      "regions": [
+        "*"
+      ],
+      "source_type": "community",
+      "role": "aggregator",
+      "layers": [
+        "battle"
+      ],
+      "parser_profiles": {
+        "battle": "tg_names"
+      },
+      "clear_rule": "standard_cancel_lexicon",
+      "enabled": true,
+      "poll_seconds": 120,
+      "added_at": null,
+      "first_post_at": null,
+      "legacy": {
+        "battle_source": "Радар Брянск (@radarb31)",
+        "battle_source_type": "aggregator"
+      },
+      "notes": "Текущий runtime помечает как aggregator; целевая классификация TZ 2.1 — community primary.",
+      "trust_score": 0
+    },
+    {
+      "id": "operativno31",
+      "display_name": "Оперштаб Белгородской области (@operativno31)",
+      "network": "tg",
+      "url": "https://t.me/s/operativno31",
+      "regions": [
+        "RU-BEL"
+      ],
+      "source_type": "official",
+      "role": "official",
+      "layers": [
+        "battle",
+        "early"
+      ],
+      "parser_profiles": {
+        "battle": "tg_names",
+        "early": "lpr1"
+      },
+      "clear_rule": "standard_cancel_lexicon",
+      "enabled": true,
+      "poll_seconds": 60,
+      "added_at": null,
+      "first_post_at": null,
+      "legacy": {
+        "battle_source": "Оперштаб Белгородской области (@operativno31)",
+        "battle_source_type": "aggregator",
+        "early_label": "Белгородская область",
+        "early_source_type": null
+      },
+      "notes": "Целевой source_type=official по TZ 2.1; текущий runtime до миграции — aggregator.",
+      "trust_score": 70
+    },
+    {
+      "id": "gusev_36",
+      "display_name": "Гусев Воронеж (@gusev_36)",
+      "network": "tg",
+      "url": "https://t.me/s/gusev_36",
+      "regions": [
+        "RU-VOR"
+      ],
+      "source_type": "official",
+      "role": "official",
+      "layers": [
+        "battle"
+      ],
+      "parser_profiles": {
+        "battle": "tg_names"
+      },
+      "clear_rule": "standard_cancel_lexicon",
+      "enabled": true,
+      "poll_seconds": 60,
+      "added_at": null,
+      "first_post_at": null,
+      "legacy": {
+        "battle_source": "Гусев Воронеж (@gusev_36)",
+        "battle_source_type": "aggregator"
+      },
+      "notes": "Целевой source_type=official по TZ 2.1; текущий runtime до миграции — aggregator.",
+      "trust_score": 70
+    },
+    {
+      "id": "gubernator_46",
+      "display_name": "Губернатор Курской области (@gubernator_46)",
+      "network": "tg",
+      "url": "https://t.me/s/gubernator_46",
+      "regions": [
+        "RU-KRS"
+      ],
+      "source_type": "official",
+      "role": "official",
+      "layers": [
+        "battle",
+        "early"
+      ],
+      "parser_profiles": {
+        "battle": "tg_names",
+        "early": "lpr1"
+      },
+      "clear_rule": "standard_cancel_lexicon",
+      "enabled": true,
+      "poll_seconds": 60,
+      "added_at": null,
+      "first_post_at": null,
+      "legacy": {
+        "battle_source": "Губернатор Курской области (@gubernator_46)",
+        "battle_source_type": "official",
+        "early_label": "Курская область",
+        "early_source_type": "official"
+      },
+      "trust_score": 70
+    },
+    {
+      "id": "tularegion71",
+      "display_name": "Тульская область (@tularegion71)",
+      "network": "tg",
+      "url": "https://t.me/s/tularegion71",
+      "regions": [
+        "RU-TUL"
+      ],
+      "source_type": "official",
+      "role": "official",
+      "layers": [
+        "battle"
+      ],
+      "parser_profiles": {
+        "battle": "tg_names"
+      },
+      "clear_rule": "standard_cancel_lexicon",
+      "enabled": true,
+      "poll_seconds": 60,
+      "added_at": null,
+      "first_post_at": null,
+      "legacy": {
+        "battle_source": "Тульская область (@tularegion71)",
+        "battle_source_type": "aggregator"
+      },
+      "notes": "Целевой source_type=official по TZ 2.1; текущий runtime до миграции — aggregator.",
+      "trust_score": 70
+    },
+    {
+      "id": "lpr1Bryansk_alarm",
+      "display_name": "Брянск тревога (@lpr1Bryansk_alarm)",
+      "network": "tg",
+      "url": "https://t.me/s/lpr1Bryansk_alarm",
+      "regions": [
+        "RU-BRY"
+      ],
+      "source_type": "community",
+      "role": "primary",
+      "layers": [
+        "battle",
+        "early"
+      ],
+      "parser_profiles": {
+        "battle": "tg_names",
+        "early": "lpr1"
+      },
+      "clear_rule": "standard_cancel_lexicon",
+      "enabled": true,
+      "poll_seconds": 120,
+      "added_at": null,
+      "first_post_at": null,
+      "legacy": {
+        "battle_source": "Брянск тревога (@lpr1Bryansk_alarm)",
+        "battle_source_type": "aggregator"
+      },
+      "aliases": [
+        "lpr1_Bryansk_alarm"
+      ],
+      "notes": "Запрошенное имя lpr1_Bryansk_alarm; фактический публичный канал после переименования — lpr1Bryansk_alarm (см. mchs_connector.py). community; включается также в ранний слой по ревью Алисы.",
+      "trust_score": 80
+    },
+    {
+      "id": "Lpr1LDPR_alarm",
+      "display_name": "ЛНР/ДНР оповещения (@Lpr1LDPR_alarm)",
+      "network": "tg",
+      "url": "https://t.me/s/Lpr1LDPR_alarm",
+      "regions": [
+        "RU-LNR",
+        "RU-DNR"
+      ],
+      "source_type": "community",
+      "role": "primary",
+      "layers": [
+        "battle"
+      ],
+      "parser_profiles": {
+        "battle": "tg_names"
+      },
+      "clear_rule": "standard_cancel_lexicon",
+      "enabled": true,
+      "poll_seconds": 120,
+      "added_at": null,
+      "first_post_at": null,
+      "legacy": {
+        "battle_source": "ЛНР/ДНР оповещения (@Lpr1LDPR_alarm)",
+        "battle_source_type": "aggregator"
+      },
+      "notes": "Текущий runtime помечает как aggregator; целевая классификация TZ 2.1 — community primary.",
+      "trust_score": 80
+    },
+    {
+      "id": "lpr1Kherson_alarm",
+      "display_name": "Херсон/Запорожье оповещения (@lpr1Kherson_alarm)",
+      "network": "tg",
+      "url": "https://t.me/s/lpr1Kherson_alarm",
+      "regions": [
+        "RU-KHER",
+        "RU-ZAP"
+      ],
+      "source_type": "community",
+      "role": "primary",
+      "layers": [
+        "battle"
+      ],
+      "parser_profiles": {
+        "battle": "tg_names"
+      },
+      "clear_rule": "standard_cancel_lexicon",
+      "enabled": true,
+      "poll_seconds": 120,
+      "added_at": null,
+      "first_post_at": null,
+      "legacy": {
+        "battle_source": "Херсон/Запорожье оповещения (@lpr1Kherson_alarm)",
+        "battle_source_type": "aggregator"
+      },
+      "notes": "Текущий runtime помечает как aggregator; целевая классификация TZ 2.1 — community primary.",
+      "trust_score": 80
+    },
+    {
+      "id": "lpr1_Belgorod_alarm",
+      "display_name": "lpr1_Belgorod_alarm (Белгородская область)",
+      "network": "tg",
+      "url": "https://t.me/s/lpr1_Belgorod_alarm",
+      "regions": [
+        "RU-BEL"
+      ],
+      "source_type": "community",
+      "role": "primary",
+      "layers": [
+        "early"
+      ],
+      "parser_profiles": {
+        "early": "lpr1"
+      },
+      "clear_rule": "standard_cancel_lexicon",
+      "enabled": true,
+      "poll_seconds": 120,
+      "added_at": null,
+      "first_post_at": null,
+      "legacy": {
+        "early_label": "Белгородская область",
+        "early_source_type": null
+      },
+      "trust_score": 80
+    },
+    {
+      "id": "BelgorodDRONE",
+      "display_name": "BelgorodDRONE (Белгородская область)",
+      "network": "tg",
+      "url": "https://t.me/s/BelgorodDRONE",
+      "regions": [
+        "RU-BEL"
+      ],
+      "source_type": "community",
+      "role": "primary",
+      "layers": [
+        "early"
+      ],
+      "parser_profiles": {
+        "early": "belgorod_drone"
+      },
+      "clear_rule": "standard_cancel_lexicon",
+      "enabled": true,
+      "poll_seconds": 120,
+      "added_at": null,
+      "first_post_at": null,
+      "legacy": {
+        "early_label": "Белгородская область",
+        "early_source_type": null
+      },
+      "trust_score": 50
+    },
+    {
+      "id": "lpr1_Kursk_alarm",
+      "display_name": "lpr1_Kursk_alarm (Курская область)",
+      "network": "tg",
+      "url": "https://t.me/s/lpr1_Kursk_alarm",
+      "regions": [
+        "RU-KRS"
+      ],
+      "source_type": "community",
+      "role": "primary",
+      "layers": [
+        "early"
+      ],
+      "parser_profiles": {
+        "early": "lpr1"
+      },
+      "clear_rule": "standard_cancel_lexicon",
+      "enabled": true,
+      "poll_seconds": 120,
+      "added_at": null,
+      "first_post_at": null,
+      "legacy": {
+        "early_label": "Курская область",
+        "early_source_type": null
+      },
+      "trust_score": 80
+    },
+    {
+      "id": "lpr1_LDPR_alarm",
+      "display_name": "lpr1_LDPR_alarm (ЛНР / ДНР)",
+      "network": "tg",
+      "url": "https://t.me/s/lpr1_LDPR_alarm",
+      "regions": [
+        "RU-LNR",
+        "RU-DNR"
+      ],
+      "source_type": "community",
+      "role": "primary",
+      "layers": [
+        "early"
+      ],
+      "parser_profiles": {
+        "early": "lpr1"
+      },
+      "clear_rule": "standard_cancel_lexicon",
+      "enabled": true,
+      "poll_seconds": 120,
+      "added_at": null,
+      "first_post_at": null,
+      "legacy": {
+        "early_label": "ЛНР / ДНР",
+        "early_source_type": null
+      },
+      "trust_score": 80
+    },
+    {
+      "id": "lpr1_Kherson_alarm",
+      "display_name": "lpr1_Kherson_alarm (Херсонская / Запорожская область)",
+      "network": "tg",
+      "url": "https://t.me/s/lpr1_Kherson_alarm",
+      "regions": [
+        "RU-KHER",
+        "RU-ZAP"
+      ],
+      "source_type": "community",
+      "role": "primary",
+      "layers": [
+        "early"
+      ],
+      "parser_profiles": {
+        "early": "lpr1"
+      },
+      "clear_rule": "standard_cancel_lexicon",
+      "enabled": true,
+      "poll_seconds": 120,
+      "added_at": null,
+      "first_post_at": null,
+      "legacy": {
+        "early_label": "Херсонская / Запорожская область",
+        "early_source_type": null
+      },
+      "trust_score": 80
+    },
+    {
+      "id": "lpr1_Crimea_Alarm",
+      "display_name": "lpr1_Crimea_Alarm (Крым / Севастополь)",
+      "network": "tg",
+      "url": "https://t.me/s/lpr1_Crimea_Alarm",
+      "regions": [
+        "RU-CR",
+        "RU-SEV"
+      ],
+      "source_type": "community",
+      "role": "primary",
+      "layers": [
+        "early"
+      ],
+      "parser_profiles": {
+        "early": "lpr1"
+      },
+      "clear_rule": "standard_cancel_lexicon",
+      "enabled": true,
+      "poll_seconds": 120,
+      "added_at": null,
+      "first_post_at": null,
+      "legacy": {
+        "early_label": "Крым / Севастополь",
+        "early_source_type": null
+      },
+      "trust_score": 80
+    },
+    {
+      "id": "LPRalarm",
+      "display_name": "LPRalarm (ЛНР)",
+      "network": "max",
+      "url": "https://max.ru/LPRalarm",
+      "regions": [
+        "RU-LNR"
+      ],
+      "source_type": "community",
+      "role": "primary",
+      "layers": [
+        "early"
+      ],
+      "parser_profiles": {
+        "early": "max_html"
+      },
+      "clear_rule": "standard_cancel_lexicon",
+      "enabled": false,
+      "poll_seconds": 120,
+      "added_at": null,
+      "first_post_at": null,
+      "legacy": {
+        "early_label": "ЛНР",
+        "early_source_type": null
+      },
+      "notes": "Telegram LPRalarm; MAX-зеркало — тест будущего парсинга MAX",
+      "trust_score": 80
+    },
+    {
+      "id": "radar_lnr",
+      "display_name": "radar_lnr (ЛНР)",
+      "network": "tg",
+      "url": "https://t.me/s/radar_lnr",
+      "regions": [
+        "RU-LNR"
+      ],
+      "source_type": "community",
+      "role": "primary",
+      "layers": [
+        "early"
+      ],
+      "parser_profiles": {
+        "early": "lpr1"
+      },
+      "clear_rule": "standard_cancel_lexicon",
+      "enabled": false,
+      "poll_seconds": 120,
+      "added_at": null,
+      "first_post_at": null,
+      "legacy": {
+        "early_label": "ЛНР",
+        "early_source_type": null
+      },
+      "trust_score": 50
+    },
+    {
+      "id": "crimea_radar82",
+      "display_name": "crimea_radar82 (Крым / Севастополь)",
+      "network": "max",
+      "url": "https://max.ru/crimea_radar82",
+      "regions": [
+        "RU-CR",
+        "RU-SEV"
+      ],
+      "source_type": "community",
+      "role": "primary",
+      "layers": [
+        "early"
+      ],
+      "parser_profiles": {
+        "early": "max_html"
+      },
+      "clear_rule": "standard_cancel_lexicon",
+      "enabled": false,
+      "poll_seconds": 120,
+      "added_at": null,
+      "first_post_at": null,
+      "legacy": {
+        "early_label": "Крым / Севастополь",
+        "early_source_type": null
+      },
+      "notes": "MAX; источник указывает LPRalarm",
+      "trust_score": 50
+    },
+    {
+      "id": "locatorru",
+      "display_name": "Локатор (@locatorru)",
+      "network": "tg",
+      "url": "https://t.me/s/locatorru",
+      "regions": [
+        "*"
+      ],
+      "source_type": "community",
+      "role": "aggregator",
+      "layers": [
+        "control"
+      ],
+      "parser_profiles": {
+        "control": "control_report"
+      },
+      "clear_rule": "not_applicable",
+      "enabled": true,
+      "poll_seconds": 21600,
+      "added_at": null,
+      "first_post_at": null,
+      "notes": "Контрольный агрегатор (решение владельца 27.12): только сверка полноты/латентности, в боевую FIFO не входит, резервом не назначается.",
+      "trust_score": 50
+    },
+    {
+      "id": "bplarussia_web",
+      "display_name": "bplarussia.ru — контроль",
+      "network": "web",
+      "url": "https://bplarussia.ru/",
+      "regions": [
+        "*"
+      ],
+      "source_type": "community",
+      "role": "control",
+      "layers": [
+        "control"
+      ],
+      "parser_profiles": {
+        "control": "control_web"
+      },
+      "clear_rule": "not_applicable",
+      "enabled": true,
+      "poll_seconds": 21600,
+      "added_at": null,
+      "first_post_at": null,
+      "notes": "Контрольный агрегатор (решение владельца 27.12): только сверка полноты/латентности, в боевую FIFO не входит, резервом не назначается.",
+      "trust_score": 50
+    },
+    {
+      "id": "maxln_web",
+      "display_name": "app.maxln.ru (Радар России) — контроль",
+      "network": "web",
+      "url": "https://app.maxln.ru/",
+      "regions": [
+        "*"
+      ],
+      "source_type": "community",
+      "role": "control",
+      "layers": [
+        "control"
+      ],
+      "parser_profiles": {
+        "control": "control_web"
+      },
+      "clear_rule": "not_applicable",
+      "enabled": true,
+      "poll_seconds": 21600,
+      "added_at": null,
+      "first_post_at": null,
+      "notes": "Контрольный агрегатор (решение владельца 27.12): только сверка полноты/латентности, в боевую FIFO не входит, резервом не назначается.",
+      "trust_score": 50
+    },
+    {
+      "id": "bplaalert_web",
+      "display_name": "bplaalert.ru — контроль",
+      "network": "web",
+      "url": "https://bplaalert.ru/",
+      "regions": [
+        "*"
+      ],
+      "source_type": "community",
+      "role": "control",
+      "layers": [
+        "control"
+      ],
+      "parser_profiles": {
+        "control": "control_web"
+      },
+      "clear_rule": "not_applicable",
+      "enabled": true,
+      "poll_seconds": 21600,
+      "added_at": null,
+      "first_post_at": null,
+      "notes": "Контрольный агрегатор (решение владельца 27.12): только сверка полноты/латентности, в боевую FIFO не входит, резервом не назначается.",
+      "trust_score": 50
+    },
+    {
+      "id": "bpla911_web",
+      "display_name": "bpla911.com — контроль",
+      "network": "web",
+      "url": "https://bpla911.com/",
+      "regions": [
+        "*"
+      ],
+      "source_type": "community",
+      "role": "control",
+      "layers": [
+        "control"
+      ],
+      "parser_profiles": {
+        "control": "control_web"
+      },
+      "clear_rule": "not_applicable",
+      "enabled": true,
+      "poll_seconds": 21600,
+      "added_at": null,
+      "first_post_at": null,
+      "notes": "Контрольный агрегатор (решение владельца 27.12): только сверка полноты/латентности, в боевую FIFO не входит, резервом не назначается.",
+      "trust_score": 50
+    },
+    {
+      "id": "nc1_airports",
+      "display_name": "NC-1 airports — NOTAM/статусы аэропортов",
+      "network": "web",
+      "url": "https://www.favt.gov.ru/",
+      "regions": [
+        "*"
+      ],
+      "source_type": "official",
+      "role": "control",
+      "trust_score": 50,
+      "layers": [
+        "control"
+      ],
+      "parser_profiles": {
+        "control": "notam_airport_status"
+      },
+      "clear_rule": "not_applicable",
+      "enabled": true,
+      "poll_seconds": 21600,
+      "added_at": "2026-12-27T04:50:00+07:00",
+      "first_post_at": null,
+      "notes": "NC-1 airports: NOTAM/статусы аэропортов; окно сопоставления ±60 мин к событию. Только корроборация, самостоятельных событий не создаёт; парсинг — MS-5. trust_score 50 — стартовое значение control до суточного scoring."
+    },
+    {
+      "id": "nc2_map_aggregator",
+      "display_name": "NC-2 map-aggregator — gdeletit.ru",
+      "network": "web",
+      "url": "https://gdeletit.ru/",
+      "regions": [
+        "*"
+      ],
+      "source_type": "community",
+      "role": "control",
+      "trust_score": 50,
+      "layers": [
+        "control"
+      ],
+      "parser_profiles": {
+        "control": "map_aggregator_5min"
+      },
+      "clear_rule": "not_applicable",
+      "enabled": true,
+      "poll_seconds": 21600,
+      "added_at": "2026-12-27T04:50:00+07:00",
+      "first_post_at": null,
+      "notes": "NC-2 map-aggregator: выбран gdeletit.ru — HTML/JS с JSON fetch-клиентом (удобнее для кванта 5 мин); квант 5 мин. Только корроборация, самостоятельных событий не создаёт; парсинг — MS-5. trust_score 50 — стартовое значение control до суточного scoring."
+    },
+    {
+      "id": "lpralarm_crimea",
+      "display_name": "Республика Крым, Севастополь Оповещения, тревоги",
+      "network": "max",
+      "url": "https://max.ru/join/DOoizVuiuVLm-zeEMPCItWCODPhdCmN4T2M6o5qoN7g",
+      "regions": [
+        "RU-CR",
+        "RU-SEV"
+      ],
+      "source_type": "community",
+      "role": "primary",
+      "trust_score": 80,
+      "layers": [
+        "early"
+      ],
+      "parser_profiles": {
+        "early": "max_html"
+      },
+      "clear_rule": "standard_cancel_lexicon",
+      "enabled": false,
+      "poll_seconds": 120,
+      "added_at": "2026-12-27T05:25:00+07:00",
+      "first_post_at": null,
+      "aliases": [
+        "Республика Крым и Севастополь"
+      ],
+      "notes": "Верифицирован волна 3а: 3×GET 200 (join-лендинг LPRalarm, title канала); 0 видимых постов без вступления; активность не подтверждена (живой, пуст); источник ссылки — https://max.ru/LPRalarm/AaJexMCkMo4; парсинг/включение — отдельной командой. MS-2b: не включается в сбор — join-лендинг без публичных постов; остаётся «картой источников» до решения MS-5/фазы 2."
+    },
+    {
+      "id": "lpralarm_krasnodar",
+      "display_name": "Краснодарский Край оповещения, тревоги",
+      "network": "max",
+      "url": "https://max.ru/join/lu_tOyS1cXp_EC9k3jXYK5NQzjg6thUNQfiDwXxVfVM",
+      "regions": [
+        "RU-KDA"
+      ],
+      "source_type": "community",
+      "role": "primary",
+      "trust_score": 80,
+      "layers": [
+        "early"
+      ],
+      "parser_profiles": {
+        "early": "max_html"
+      },
+      "clear_rule": "standard_cancel_lexicon",
+      "enabled": false,
+      "poll_seconds": 120,
+      "added_at": "2026-12-27T05:25:00+07:00",
+      "first_post_at": null,
+      "aliases": [
+        "Краснодарский край"
+      ],
+      "notes": "Верифицирован волна 3а: 3×GET 200 (join-лендинг LPRalarm, title канала); 0 видимых постов без вступления; активность не подтверждена (живой, пуст); источник ссылки — https://max.ru/LPRalarm/AaJexMCkMo4; парсинг/включение — отдельной командой. MS-2b: не включается в сбор — join-лендинг без публичных постов; остаётся «картой источников» до решения MS-5/фазы 2."
+    },
+    {
+      "id": "lpralarm_rostov",
+      "display_name": "Ростовская область тревоги оповещения",
+      "network": "max",
+      "url": "https://max.ru/join/_CGaToFGWNErDVRtK2cpRAHfJGk0gbjQsxbQGsHH2Dk",
+      "regions": [
+        "RU-ROS"
+      ],
+      "source_type": "community",
+      "role": "primary",
+      "trust_score": 80,
+      "layers": [
+        "early"
+      ],
+      "parser_profiles": {
+        "early": "max_html"
+      },
+      "clear_rule": "standard_cancel_lexicon",
+      "enabled": false,
+      "poll_seconds": 120,
+      "added_at": "2026-12-27T05:25:00+07:00",
+      "first_post_at": null,
+      "aliases": [
+        "Ростовская область"
+      ],
+      "notes": "Верифицирован волна 3а: 3×GET 200 (join-лендинг LPRalarm, title канала); 0 видимых постов без вступления; активность не подтверждена (живой, пуст); источник ссылки — https://max.ru/LPRalarm/AaJexMCkMo4; парсинг/включение — отдельной командой. MS-2b: не включается в сбор — join-лендинг без публичных постов; остаётся «картой источников» до решения MS-5/фазы 2."
+    },
+    {
+      "id": "lpralarm_belgorod",
+      "display_name": "Белгородская область оповещения, тревоги",
+      "network": "max",
+      "url": "https://max.ru/join/FDb4xA3Vlf08CzD9GoZRucPqSoMPdls9SfZ-AQXM9sA",
+      "regions": [
+        "RU-BEL"
+      ],
+      "source_type": "community",
+      "role": "primary",
+      "trust_score": 80,
+      "layers": [
+        "early"
+      ],
+      "parser_profiles": {
+        "early": "max_html"
+      },
+      "clear_rule": "standard_cancel_lexicon",
+      "enabled": false,
+      "poll_seconds": 120,
+      "added_at": "2026-12-27T05:25:00+07:00",
+      "first_post_at": null,
+      "aliases": [
+        "Белгородская область"
+      ],
+      "notes": "Верифицирован волна 3а: 3×GET 200 (join-лендинг LPRalarm, title канала); 0 видимых постов без вступления; активность не подтверждена (живой, пуст); источник ссылки — https://max.ru/LPRalarm/AaJexMCkMo4; парсинг/включение — отдельной командой. MS-2b: не включается в сбор — join-лендинг без публичных постов; остаётся «картой источников» до решения MS-5/фазы 2."
+    },
+    {
+      "id": "lpralarm_kursk",
+      "display_name": "Курская область оповещения и тревоги",
+      "network": "max",
+      "url": "https://max.ru/join/dI7wzWJIZllkZv-o_I80daMfe_sTRA7au1PNkET_Ic4",
+      "regions": [
+        "RU-KRS"
+      ],
+      "source_type": "community",
+      "role": "primary",
+      "trust_score": 80,
+      "layers": [
+        "early"
+      ],
+      "parser_profiles": {
+        "early": "max_html"
+      },
+      "clear_rule": "standard_cancel_lexicon",
+      "enabled": false,
+      "poll_seconds": 120,
+      "added_at": "2026-12-27T05:25:00+07:00",
+      "first_post_at": null,
+      "aliases": [
+        "Курская область"
+      ],
+      "notes": "Верифицирован волна 3а: 3×GET 200 (join-лендинг LPRalarm, title канала); 0 видимых постов без вступления; активность не подтверждена (живой, пуст); источник ссылки — https://max.ru/LPRalarm/AaJexMCkMo4; парсинг/включение — отдельной командой. MS-2b: не включается в сбор — join-лендинг без публичных постов; остаётся «картой источников» до решения MS-5/фазы 2."
+    },
+    {
+      "id": "lpralarm_bryansk",
+      "display_name": "Брянская область оповещения и тревоги",
+      "network": "max",
+      "url": "https://max.ru/join/TVZX4MwEIC4hnIQHg7lksJorO3TqrHHmw1M8YIWE5Pc",
+      "regions": [
+        "RU-BRY"
+      ],
+      "source_type": "community",
+      "role": "primary",
+      "trust_score": 80,
+      "layers": [
+        "early"
+      ],
+      "parser_profiles": {
+        "early": "max_html"
+      },
+      "clear_rule": "standard_cancel_lexicon",
+      "enabled": false,
+      "poll_seconds": 120,
+      "added_at": "2026-12-27T05:25:00+07:00",
+      "first_post_at": null,
+      "aliases": [
+        "Брянская область"
+      ],
+      "notes": "Верифицирован волна 3а: 3×GET 200 (join-лендинг LPRalarm, title канала); 0 видимых постов без вступления; активность не подтверждена (живой, пуст); источник ссылки — https://max.ru/LPRalarm/AaJexMCkMo4; парсинг/включение — отдельной командой. MS-2b: не включается в сбор — join-лендинг без публичных постов; остаётся «картой источников» до решения MS-5/фазы 2."
+    },
+    {
+      "id": "lpralarm_orlov",
+      "display_name": "Орловская область оповещения, тревоги",
+      "network": "max",
+      "url": "https://max.ru/join/zYPcflRPh6s0tml9QhN8xJuYRgDJGvEuU1ozKOe1hvc",
+      "regions": [
+        "RU-ORL"
+      ],
+      "source_type": "community",
+      "role": "primary",
+      "trust_score": 80,
+      "layers": [
+        "early"
+      ],
+      "parser_profiles": {
+        "early": "max_html"
+      },
+      "clear_rule": "standard_cancel_lexicon",
+      "enabled": false,
+      "poll_seconds": 120,
+      "added_at": "2026-12-27T05:25:00+07:00",
+      "first_post_at": null,
+      "aliases": [
+        "Орловская область"
+      ],
+      "notes": "Верифицирован волна 3а: 3×GET 200 (join-лендинг LPRalarm, title канала); 0 видимых постов без вступления; активность не подтверждена (живой, пуст); источник ссылки — https://max.ru/LPRalarm/AaJexMCkMo4; парсинг/включение — отдельной командой. MS-2b: не включается в сбор — join-лендинг без публичных постов; остаётся «картой источников» до решения MS-5/фазы 2."
+    },
+    {
+      "id": "lpralarm_voronezh",
+      "display_name": "Воронежская область, оповещения, тревоги",
+      "network": "max",
+      "url": "https://max.ru/join/pvwYeO2fRto6m6MLvs2pituMfdDHmVzUqVlHVionQmU",
+      "regions": [
+        "RU-VOR"
+      ],
+      "source_type": "community",
+      "role": "primary",
+      "trust_score": 80,
+      "layers": [
+        "early"
+      ],
+      "parser_profiles": {
+        "early": "max_html"
+      },
+      "clear_rule": "standard_cancel_lexicon",
+      "enabled": false,
+      "poll_seconds": 120,
+      "added_at": "2026-12-27T05:25:00+07:00",
+      "first_post_at": null,
+      "aliases": [
+        "Воронежская область"
+      ],
+      "notes": "Верифицирован волна 3а: 3×GET 200 (join-лендинг LPRalarm, title канала); 0 видимых постов без вступления; активность не подтверждена (живой, пуст); источник ссылки — https://max.ru/LPRalarm/AaJexMCkMo4; парсинг/включение — отдельной командой. MS-2b: не включается в сбор — join-лендинг без публичных постов; остаётся «картой источников» до решения MS-5/фазы 2."
+    },
+    {
+      "id": "lpralarm_kherson_zaporozhye",
+      "display_name": "Херсонская область РФ Запорожская область РФ оповещения",
+      "network": "max",
+      "url": "https://max.ru/join/m8G4WK26u_2bRwnse9RLm6qbeNPLtWHlpaAoR0Z9WvU",
+      "regions": [
+        "RU-KHER",
+        "RU-ZAP"
+      ],
+      "source_type": "community",
+      "role": "primary",
+      "trust_score": 80,
+      "layers": [
+        "early"
+      ],
+      "parser_profiles": {
+        "early": "max_html"
+      },
+      "clear_rule": "standard_cancel_lexicon",
+      "enabled": false,
+      "poll_seconds": 120,
+      "added_at": "2026-12-27T05:25:00+07:00",
+      "first_post_at": null,
+      "aliases": [
+        "Херсонская и Запорожская области"
+      ],
+      "notes": "Верифицирован волна 3а: 3×GET 200 (join-лендинг LPRalarm, title канала); 0 видимых постов без вступления; активность не подтверждена (живой, пуст); источник ссылки — https://max.ru/LPRalarm/AaJexMCkMo4; парсинг/включение — отдельной командой. MS-2b: не включается в сбор — join-лендинг без публичных постов; остаётся «картой источников» до решения MS-5/фазы 2."
+    },
+    {
+      "id": "lpralarm_lnr_dnr",
+      "display_name": "Луганская Донецкая Народные Республики оповещения, тревоги",
+      "network": "max",
+      "url": "https://max.ru/join/bL2xNkbH4VezLWjJG2u5dVqLuXhiqm_7oxsjX9oJPKE",
+      "regions": [
+        "RU-LNR",
+        "RU-DNR"
+      ],
+      "source_type": "community",
+      "role": "primary",
+      "trust_score": 80,
+      "layers": [
+        "early"
+      ],
+      "parser_profiles": {
+        "early": "max_html"
+      },
+      "clear_rule": "standard_cancel_lexicon",
+      "enabled": false,
+      "poll_seconds": 120,
+      "added_at": "2026-12-27T05:25:00+07:00",
+      "first_post_at": null,
+      "aliases": [
+        "Луганская и Донецкая Народные Республики"
+      ],
+      "notes": "Верифицирован волна 3а: 3×GET 200 (join-лендинг LPRalarm, title канала); 0 видимых постов без вступления; активность не подтверждена (живой, пуст); источник ссылки — https://max.ru/LPRalarm/AaJexMCkMo4; парсинг/включение — отдельной командой. MS-2b: не включается в сбор — join-лендинг без публичных постов; остаётся «картой источников» до решения MS-5/фазы 2."
+    },
+    {
+      "id": "id3328480152_gos",
+      "display_name": "РСЧС Владимирская область",
+      "network": "max",
+      "url": "https://max.ru/id3328480152_gos",
+      "regions": [
+        "RU-VLA"
+      ],
+      "source_type": "official",
+      "role": "official",
+      "trust_score": 70,
+      "layers": [
+        "battle"
+      ],
+      "parser_profiles": {
+        "battle": "max_html"
+      },
+      "clear_rule": "standard_cancel_lexicon",
+      "enabled": true,
+      "poll_seconds": 60,
+      "added_at": "2026-12-27T05:25:00+07:00",
+      "first_post_at": "2026-12-20T22:25:00+03:00",
+      "aliases": [
+        "Владимирская область"
+      ],
+      "notes": "Верифицирован волна 3а: 3×GET 200, канал; постов за 72ч: 5; последний пост: 2026-12-26T09:03:58+03:00; активность: живой; включение — отдельной командой."
+    },
+    {
+      "id": "id2721208619_gos2",
+      "display_name": "РСЧС Хабаровский край",
+      "network": "max",
+      "url": "https://max.ru/id2721208619_gos2",
+      "regions": [
+        "RU-KHA"
+      ],
+      "source_type": "official",
+      "role": "official",
+      "trust_score": 70,
+      "layers": [
+        "battle"
+      ],
+      "parser_profiles": {
+        "battle": "max_html"
+      },
+      "clear_rule": "standard_cancel_lexicon",
+      "enabled": true,
+      "poll_seconds": 60,
+      "added_at": "2026-12-27T05:25:00+07:00",
+      "first_post_at": "2026-09-18T05:40:37+03:00",
+      "aliases": [
+        "Хабаровский край"
+      ],
+      "notes": "Верифицирован волна 3а: 3×GET 200, канал; постов за 72ч: 0; последний пост: 2026-11-19T06:08:49+03:00; активность: живой, пуст; включение — отдельной командой."
+    },
+    {
+      "id": "opovspb",
+      "display_name": "ОПОВЕЩЕНИЕ населения Санкт-Петербурга",
+      "network": "max",
+      "url": "https://max.ru/opovspb",
+      "regions": [
+        "RU-SPE"
+      ],
+      "source_type": "official",
+      "role": "official",
+      "trust_score": 70,
+      "layers": [
+        "battle"
+      ],
+      "parser_profiles": {
+        "battle": "max_html"
+      },
+      "clear_rule": "standard_cancel_lexicon",
+      "enabled": true,
+      "poll_seconds": 60,
+      "added_at": "2026-12-27T05:25:00+07:00",
+      "first_post_at": "2026-11-25T13:43:59+03:00",
+      "aliases": [
+        "Санкт-Петербург"
+      ],
+      "notes": "Верифицирован волна 3а: 3×GET 200, канал; постов за 72ч: 1; последний пост: 2026-12-26T15:31:32+03:00; активность: живой; включение — отдельной командой."
+    },
+    {
+      "id": "id5027285419_gos",
+      "display_name": "РСЧС Московская область",
+      "network": "max",
+      "url": "https://max.ru/id5027285419_gos",
+      "regions": [
+        "RU-MOS"
+      ],
+      "source_type": "official",
+      "role": "official",
+      "trust_score": 70,
+      "layers": [
+        "battle"
+      ],
+      "parser_profiles": {
+        "battle": "max_html"
+      },
+      "poll_seconds": 60,
+      "clear_rule": "standard_cancel_lexicon",
+      "enabled": true,
+      "added_at": "2026-12-27T05:35:00+07:00",
+      "first_post_at": "2026-12-03T20:04:55+03:00",
+      "aliases": [
+        "РСЧС Московская область"
+      ],
+      "notes": "Верифицирован волна 3б: 3×GET 200, канал; постов за 72ч: 3; последний пост: 2026-12-26T11:29:19+03:00; активность: живой; включение — отдельной командой."
+    },
+    {
+      "id": "info_bpla_borisovka",
+      "display_name": "Оповещение БПЛА Борисовка",
+      "network": "max",
+      "url": "https://max.ru/info_bpla_borisovka",
+      "regions": [
+        "RU-BEL"
+      ],
+      "source_type": "official",
+      "role": "primary",
+      "trust_score": 70,
+      "layers": [
+        "early"
+      ],
+      "parser_profiles": {
+        "early": "max_html"
+      },
+      "poll_seconds": 60,
+      "clear_rule": "standard_cancel_lexicon",
+      "enabled": true,
+      "added_at": "2026-12-27T05:35:00+07:00",
+      "first_post_at": "2026-12-24T16:12:13+03:00",
+      "aliases": [
+        "Оповещение БПЛА Борисовка"
+      ],
+      "notes": "Верифицирован волна 3б: 3×GET 200, канал; постов за 72ч: 10; последний пост: 2026-12-26T14:33:27+03:00; активность: живой; включение — отдельной командой."
+    },
+    {
+      "id": "info_bpla_grayvoron",
+      "display_name": "Оповещение БПЛА Грайворон",
+      "network": "max",
+      "url": "https://max.ru/info_bpla_grayvoron",
+      "regions": [
+        "RU-BEL"
+      ],
+      "source_type": "official",
+      "role": "primary",
+      "trust_score": 70,
+      "layers": [
+        "early"
+      ],
+      "parser_profiles": {
+        "early": "max_html"
+      },
+      "poll_seconds": 60,
+      "clear_rule": "standard_cancel_lexicon",
+      "enabled": true,
+      "added_at": "2026-12-27T05:35:00+07:00",
+      "first_post_at": "2026-12-26T22:13:13+03:00",
+      "aliases": [
+        "Оповещение БПЛА Грайворон"
+      ],
+      "notes": "Верифицирован волна 3б: 3×GET 200, канал; постов за 72ч: 10; последний пост: 2026-12-27T00:12:35+03:00; активность: живой; включение — отдельной командой."
+    },
+    {
+      "id": "CHUrazovo",
+      "display_name": "ЧС: Валуйский МО",
+      "network": "max",
+      "url": "https://max.ru/CHUrazovo",
+      "regions": [
+        "RU-BEL"
+      ],
+      "source_type": "official",
+      "role": "primary",
+      "trust_score": 70,
+      "layers": [
+        "early"
+      ],
+      "parser_profiles": {
+        "early": "max_html"
+      },
+      "poll_seconds": 60,
+      "clear_rule": "standard_cancel_lexicon",
+      "enabled": true,
+      "added_at": "2026-12-27T05:35:00+07:00",
+      "first_post_at": "2026-12-26T18:16:31+03:00",
+      "aliases": [
+        "ЧС: Валуйский МО"
+      ],
+      "notes": "Верифицирован волна 3б: 3×GET 200, канал; постов за 72ч: 10; последний пост: 2026-12-26T20:35:19+03:00; активность: живой; включение — отдельной командой."
+    },
+    {
+      "id": "p_volokonovka",
+      "display_name": "🔷 Район (БПЛА) Волоконовка",
+      "network": "max",
+      "url": "https://max.ru/p_volokonovka",
+      "regions": [
+        "RU-BEL"
+      ],
+      "source_type": "official",
+      "role": "primary",
+      "trust_score": 70,
+      "layers": [
+        "early"
+      ],
+      "parser_profiles": {
+        "early": "max_html"
+      },
+      "poll_seconds": 60,
+      "clear_rule": "standard_cancel_lexicon",
+      "enabled": true,
+      "added_at": "2026-12-27T05:35:00+07:00",
+      "first_post_at": "2026-12-23T14:08:49+03:00",
+      "aliases": [
+        "Район (БПЛА) Волоконовка"
+      ],
+      "notes": "Верифицирован волна 3б: 3×GET 200, канал; постов за 72ч: 5; последний пост: 2026-12-26T22:04:07+03:00; активность: живой; включение — отдельной командой."
+    },
+    {
+      "id": "info_bpla_yaruga_rakitnoe",
+      "display_name": "Оповещение БПЛА Красная Яруга/Ракитное",
+      "network": "max",
+      "url": "https://max.ru/info_bpla_yaruga_rakitnoe",
+      "regions": [
+        "RU-BEL"
+      ],
+      "source_type": "official",
+      "role": "primary",
+      "trust_score": 70,
+      "layers": [
+        "early"
+      ],
+      "parser_profiles": {
+        "early": "max_html"
+      },
+      "poll_seconds": 60,
+      "clear_rule": "standard_cancel_lexicon",
+      "enabled": true,
+      "added_at": "2026-12-27T05:35:00+07:00",
+      "first_post_at": "2026-12-26T21:38:12+03:00",
+      "aliases": [
+        "Оповещение БПЛА Красная Яруга/Ракитное"
+      ],
+      "notes": "Верифицирован волна 3б: 3×GET 200, канал; постов за 72ч: 10; последний пост: 2026-12-27T01:00:03+03:00; активность: живой; включение — отдельной командой."
+    },
+    {
+      "id": "Info_bpla_Shebekino",
+      "display_name": "Информация по БПЛА Шебекино",
+      "network": "max",
+      "url": "https://max.ru/Info_bpla_Shebekino",
+      "regions": [
+        "RU-BEL"
+      ],
+      "source_type": "official",
+      "role": "primary",
+      "trust_score": 70,
+      "layers": [
+        "early"
+      ],
+      "parser_profiles": {
+        "early": "max_html"
+      },
+      "poll_seconds": 60,
+      "clear_rule": "standard_cancel_lexicon",
+      "enabled": true,
+      "added_at": "2026-12-27T05:35:00+07:00",
+      "first_post_at": "2026-12-26T20:32:05+03:00",
+      "aliases": [
+        "Информация по БПЛА Шебекино"
+      ],
+      "notes": "Верифицирован волна 3б: 3×GET 200, канал; постов за 72ч: 10; последний пост: 2026-12-26T22:15:57+03:00; активность: живой; включение — отдельной командой."
+    },
+    {
+      "id": "info_bpla_volokonovka",
+      "display_name": "Оповещение БПЛА Волоконовка",
+      "network": "max",
+      "url": "https://max.ru/info_bpla_volokonovka",
+      "regions": [
+        "RU-BEL"
+      ],
+      "source_type": "official",
+      "role": "primary",
+      "trust_score": 70,
+      "layers": [
+        "early"
+      ],
+      "parser_profiles": {
+        "early": "max_html"
+      },
+      "poll_seconds": 60,
+      "clear_rule": "standard_cancel_lexicon",
+      "enabled": true,
+      "added_at": "2026-12-27T05:35:00+07:00",
+      "first_post_at": "2025-12-02T17:53:17+03:00",
+      "aliases": [
+        "Оповещение БПЛА Волоконовка"
+      ],
+      "notes": "Верифицирован волна 3б: 3×GET 200, канал; постов за 72ч: 0; последний пост: 2026-03-22T15:21:41+03:00; активность: живой, пуст; включение — отдельной командой."
+    },
+    {
+      "id": "vrv_radar",
+      "display_name": "Радар ВРВ Оповещения по тылу",
+      "network": "max",
+      "url": "https://max.ru/vrv_radar",
+      "regions": [
+        "*"
+      ],
+      "source_type": "community",
+      "role": "aggregator",
+      "trust_score": 50,
+      "layers": [
+        "control"
+      ],
+      "parser_profiles": {
+        "control": "max_html"
+      },
+      "poll_seconds": 21600,
+      "clear_rule": "not_applicable",
+      "enabled": false,
+      "added_at": "2026-12-27T05:35:00+07:00",
+      "first_post_at": "2026-12-27T00:56:21+03:00",
+      "aliases": [
+        "Радар ВРВ Оповещения по тылу"
+      ],
+      "notes": "Верифицирован волна 3б: 3×GET 200, канал; постов за 72ч: 10; последний пост: 2026-12-27T01:15:14+03:00; активность: живой; только корроборация/контроль, самостоятельных событий не создаёт; включение — отдельной командой."
+    },
+    {
+      "id": "locatorru_max",
+      "display_name": "Локатор России",
+      "network": "max",
+      "url": "https://max.ru/locatorru",
+      "regions": [
+        "*"
+      ],
+      "source_type": "community",
+      "role": "aggregator",
+      "trust_score": 50,
+      "layers": [
+        "control"
+      ],
+      "parser_profiles": {
+        "control": "max_html"
+      },
+      "poll_seconds": 21600,
+      "clear_rule": "not_applicable",
+      "enabled": false,
+      "added_at": "2026-12-27T05:35:00+07:00",
+      "first_post_at": "2026-12-27T00:52:48+03:00",
+      "aliases": [
+        "Локатор России (MAX)"
+      ],
+      "notes": "Верифицирован волна 3б: 3×GET 200, канал; постов за 72ч: 10; последний пост: 2026-12-27T01:22:53+03:00; активность: живой; только корроборация/контроль, самостоятельных событий не создаёт; включение — отдельной командой."
+    }
+  ]
+}

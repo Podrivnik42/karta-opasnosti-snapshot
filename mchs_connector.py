@@ -24,6 +24,9 @@ import re, json, sys, argparse, urllib.request, urllib.error
 from pathlib import Path
 from datetime import datetime, timezone, timedelta
 
+import max_adapter
+import corroboration as corr
+
 TZ = timezone(timedelta(hours=3))
 
 
@@ -357,7 +360,34 @@ def build_candidates():
     """Только живые каналы: подтверждённые МЧС + агрегаторы."""
     channels = _build_alive_mchs()
     channels.update({k: dict(v) for k, v in CHANNELS_SPECIAL.items()})
+    channels.update(_build_max_official_channels())
     return channels
+
+
+def _build_max_official_channels():
+    """Включённые (enabled=true) official MAX-каналы боевого слоя из реестра."""
+    path = Path(__file__).resolve().with_name("source_registry.json")
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    out = {}
+    for source in data.get("sources", []):
+        if (source.get("network") == "max" and source.get("role") == "official"
+                and source.get("enabled") and "battle" in source.get("layers", [])):
+            cfg = {
+                "mode": "names",
+                "source": source.get("display_name") or source["id"],
+                "source_type": "official",
+                "network": "max",
+                "url": source["url"],
+                "parser": "max_html",
+            }
+            regions = source.get("regions") or []
+            if len(regions) == 1 and regions[0] != "*":
+                cfg["region_code"] = regions[0]
+            out[source["id"]] = cfg
+    return out
 
 
 def _detect_regions(text, allowed_regions=None):
@@ -582,7 +612,13 @@ def consolidate(events, cfg, now=None):
 def scan_channel(channel, cfg):
     entry = {"channel": channel, "mode": cfg["mode"], "posts": 0, "events": 0, "regions": 0, "status": "ok"}
     try:
-        messages = fetch_channel_messages(channel)
+        if cfg.get("network") == "max":
+            page = max_adapter.fetch_max_html(cfg["url"], channel=channel)
+            posts = max_adapter.parse_max_posts(page)
+            _MAX_RINGS.setdefault(channel, max_adapter.MaxPostRing()).merge(posts)
+            messages = [(p["at"], p["text"]) for p in posts]
+        else:
+            messages = fetch_channel_messages(channel)
     except Exception as ex:
         entry["status"] = "not_found" if "404" in str(ex) else "error"
         entry["error"] = str(ex)
@@ -611,6 +647,9 @@ def scan_channel(channel, cfg):
     return items, entry
 
 
+_MAX_RINGS = {}
+
+
 LEVEL_ORDER = {"warning": 0, "attack": 1}
 # Канонический порядок сигналов в словаре и эталонном DANGER_PATTERNS:
 # drone → missile → air → aviation. Нужен, чтобы составная авиационная
@@ -631,11 +670,12 @@ def source_priority(source):
     return 3      # прочие агрегаторы
 
 
-def dedup(items):
+def dedup(items, role_lookup=None):
     """Ключ дедупликации v0.4: (region_code, danger_type, activated_at, place).
     Приоритет источника: МЧС > губернатор/оперштаб > Радар > прочие;
     при равном приоритете — более серьёзный уровень."""
     best = {}
+    roles_by_key = {}
     for it in items:
         key = (
             it["region_code"],
@@ -643,6 +683,10 @@ def dedup(items):
             it.get("activated_at"),
             it.get("place"),
         )
+        if role_lookup is not None:
+            role = corr.resolve_role(it, role_lookup)
+            if role:
+                roles_by_key.setdefault(key, set()).add(role)
         cur = best.get(key)
         if cur is None:
             best[key] = it
@@ -652,8 +696,14 @@ def dedup(items):
             best[key] = it
         elif p_new == p_cur and LEVEL_ORDER.get(it["level"], 0) > LEVEL_ORDER.get(cur["level"], 0):
             best[key] = it
+    out = []
+    for key, it in best.items():
+        if role_lookup is not None:
+            it = dict(it)
+            it["corroboration"] = corr.corroborate(roles_by_key.get(key, set()))
+        out.append(it)
     return sorted(
-        best.values(),
+        out,
         key=lambda x: (
             x["region_code"],
             DANGER_ORDER.get(x["danger_type"], 99),
@@ -665,6 +715,12 @@ def dedup(items):
 
 def build_snapshot(channels=None, out="snapshot.json", report=None):
     channels = channels or build_candidates()
+    role_lookup = {}
+    try:
+        registry = json.loads((Path(__file__).resolve().with_name("source_registry.json")).read_text(encoding="utf-8"))
+        role_lookup = corr.roles_lookup(registry)
+    except (OSError, ValueError) as ex:
+        print(f"[CORROBORATION] реестр ролей недоступен: {type(ex).__name__}: {ex}; fallback по source_type")
     items = []
     report_rows = []
     for i, (ch, cfg) in enumerate(channels.items()):
@@ -681,25 +737,33 @@ def build_snapshot(channels=None, out="snapshot.json", report=None):
         codes = sorted({it["region_code"] for it in dropped if it["region_code"]})
         print(f"[SKIP] скрыто {len(dropped)} записей без полигона в regions.json: {', '.join(codes)}")
     items = [it for it in items if it.get("region_code") in ALLOWED_REGIONS]
-    dedup_items = dedup(items)
+    dedup_items = dedup(items, role_lookup=role_lookup)
+    # snapshot.json — legacy-контракт без corroboration; snapshot_v2.events — с ним.
+    legacy_items = [{k: v for k, v in it.items() if k != "corroboration"} for it in dedup_items]
     with open(out, "w", encoding="utf-8") as f:
-        json.dump(dedup_items, f, ensure_ascii=False, indent=2)
+        json.dump(legacy_items, f, ensure_ascii=False, indent=2)
     print(f"[OK] {out}: активных сигналов {len(dedup_items)} после дедупликации "
           f"(до: {len(items)}, формат: массив записей)")
     # Слой 2 «Ранний сигнал»: отдельный sidecar + versioned enriched snapshot.
     # snapshot.json остаётся прежним массивом официальных событий для старых клиентов.
     try:
         import early_signals as es
-        import tempfile
+        import shutil
         root = Path(__file__).resolve().parent
         sources, filters = es.load_config(root)
         places = json.loads((root / "cities-hot-points.json").read_text(encoding="utf-8"))["cities"]
-        with tempfile.TemporaryDirectory() as store:
+        out_dir = Path(out).resolve().parent
+        out_dir.mkdir(parents=True, exist_ok=True)
+        store_dir = out_dir / ".early-store-tmp"
+        shutil.rmtree(store_dir, ignore_errors=True)
+        store_dir.mkdir(parents=True, exist_ok=True)
+        try:
             for source in sources["sources"]:
                 if source.get("enabled"):
-                    es.collect_source(source, Path(store))
-            early = es.build_from_store(Path(store), sources["sources"], filters, places, official=dedup_items)
-        out_dir = Path(out).resolve().parent
+                    es.collect_source(source, store_dir)
+            early = es.build_from_store(store_dir, sources["sources"], filters, places, official=dedup_items)
+        finally:
+            shutil.rmtree(store_dir, ignore_errors=True)
         (out_dir / "r_signals.json").write_text(json.dumps(early, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         enriched = {"schema_version": 2, "generated_at": early["generated_at"], "events": dedup_items,
                     "r_signals": early["r_signals"], "stats": early["stats"]}

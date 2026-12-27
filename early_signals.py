@@ -13,6 +13,9 @@ import urllib.request
 import urllib.error
 import time
 
+import max_adapter
+import corroboration as corr
+
 TTL_DISPLAY = timedelta(minutes=15)
 CLUSTER_WINDOW = timedelta(minutes=15)
 LINK_WINDOW = timedelta(hours=3)
@@ -45,19 +48,11 @@ def parse_telegram_html(page: str):
 
 def parse_max_html(page: str):
     """Публичная MAX-страница: li.channel-posts__item + time[datetime]; preview текста."""
-    result = []
-    blocks = re.findall(r'<li class="channel-posts__item.*?(?=<li class="channel-posts__item|</ul>)', page, re.S)
-    for i, block in enumerate(blocks):
-        t = re.search(r'<time[^>]*datetime="([^"]+)"', block)
-        if not t:
-            continue
-        text = html.unescape(re.sub(r"<[^>]+>", " ", block))
-        text = re.sub(r"\d{1,2} [а-яё]+ \d{4}, \d\d:\d\d", "", re.sub(r"\s+", " ", text)).strip()
-        result.append({"post_id": f"max-{i}", "at": parse_timestamp(t.group(1)).astimezone(timezone.utc), "text": text})
-    return sorted(result, key=lambda p: p["at"])
+    return max_adapter.parse_max_posts(page)
 
 def fetch_public(url: str, timeout=20):
-    req = urllib.request.Request(url, headers={"User-Agent": "KartaOpasnosti-EarlySignal/1.0"})
+    ua = max_adapter.user_agent_for(url) if "max.ru" in url else "KartaOpasnosti-EarlySignal/1.0"
+    req = urllib.request.Request(url, headers={"User-Agent": ua, "Accept": "text/html"})
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return r.read().decode("utf-8", "replace")
 
@@ -120,7 +115,8 @@ def extract(post, source, filters, places):
     return {"kind": "CANCEL" if is_cancel else "ALERT", "region": region, "type": typ, "place": place["name"] if place else None,
             "place_coords": [place["lat"], place["lon"]] if place else None, "direction": detect_direction(text),
             "at": post["at"], "source_id": source["id"], "source_label": source.get("source") or source.get("nsource") or source["id"],
-            "text": text, "post_id": post["post_id"], "geo_missing": place is None}
+            "text": text, "post_id": post["post_id"], "geo_missing": place is None,
+            "role": source.get("role") or ("official" if source.get("source_type") == "official" else "primary")}
 
 def cluster_key(event):
     return (event["region"], event["type"], event.get("place") or "без геопривязки")
@@ -141,10 +137,11 @@ def cluster_events(events, now=None):
         target["events"].append(e)
     return clusters
 
-def make_signals(events, official=None, now=None):
+def make_signals(events, official=None, now=None, source_roles=None):
     """Слабый=1 источник; уверенный≥2. Отбой источника гасит; официальный ALERT в окне3ч связывает."""
     official = official or []
     now = now or datetime.now(timezone.utc)
+    source_roles = source_roles or {}
     result = []
     for c in cluster_events(events, now):
         if c["kind"] != "ALERT":
@@ -152,7 +149,12 @@ def make_signals(events, official=None, now=None):
         # Гигиена объёма: храним только сигналы не старше24ч и не более500 (что сработает раньше).
         if c["first_at"] < now - SIGNAL_RETENTION:
             continue
-        sig = {"id": f'{c["region"]}:{c["type"]}:{int(c["first_at"].timestamp())}', "region": c["region"], "type": c["type"], "place": c["place"], "source_ids": c["sources"], "confirmations": len(c["sources"]), "confidence": "confident" if len(c["sources"]) >= 2 else "weak", "first_at": c["first_at"], "last_at": c["last_at"], "display_until": c["last_at"] + TTL_DISPLAY, "link_until": c["first_at"] + LINK_WINDOW, "status": "active", "confirmed_by": None, "confirmed_at": None, "delay_minutes": None}
+        base_roles = []
+        for ev in c["events"]:
+            role = ev.get("role") or source_roles.get(ev.get("source_id"))
+            if role:
+                base_roles.append(role)
+        sig = {"id": f'{c["region"]}:{c["type"]}:{int(c["first_at"].timestamp())}', "region": c["region"], "type": c["type"], "place": c["place"], "source_ids": c["sources"], "confirmations": len(c["sources"]), "confidence": "confident" if len(c["sources"]) >= 2 else "weak", "first_at": c["first_at"], "last_at": c["last_at"], "display_until": c["last_at"] + TTL_DISPLAY, "link_until": c["first_at"] + LINK_WINDOW, "status": "active", "confirmed_by": None, "confirmed_at": None, "delay_minutes": None, "corroboration": corr.corroborate(base_roles)}
         for ce in cluster_events(events):
             if ce["kind"] == "CANCEL" and ce["key"] == c["key"] and c["first_at"] <= ce["first_at"] <= sig["display_until"]:
                 sig["status"] = "cleared_by_source"
@@ -167,6 +169,14 @@ def make_signals(events, official=None, now=None):
                 continue
             if c["first_at"] <= oat <= sig["link_until"]:
                 sig.update(status="confirmed_official", confirmed_at=oat.isoformat(), confirmed_by=o.get("source"), delay_minutes=round((oat - c["first_at"]).total_seconds() / 60, 1))
+                official_types = list((o.get("corroboration") or {}).get("types") or [])
+                if not official_types:
+                    role = o.get("role") or source_roles.get(o.get("source_id"))
+                    if not role and o.get("source_type") == "official":
+                        role = "official"
+                    if role:
+                        official_types = [role]
+                sig["corroboration"] = corr.corroborate(base_roles + official_types)
                 break
         if sig["status"] == "active" and now >= sig["display_until"]:
             sig["status"] = "expired_display"
@@ -256,14 +266,23 @@ def record_stats(signals):
             "expired_unconfirmed": sum(s["status"] == "expired_unconfirmed" for s in signals),
             "active": sum(s["status"] == "active" for s in signals)}
 
-def build_from_store(directory: Path, sources, filters, places, official=None, now=None):
+def build_from_store(directory: Path, sources, filters, places, official=None, now=None, source_roles=None):
     """Собрать r_signals из сохранённых постов; боевой массив не смешивается."""
+    if source_roles is None:
+        source_roles = {}
+        try:
+            registry = json.loads(Path(__file__).resolve().with_name("source_registry.json").read_text(encoding="utf-8"))
+            source_roles = corr.roles_lookup(registry)
+        except (OSError, ValueError):
+            pass
     events = []
     official = list(official or [])
     for source in sources:
         if not source.get("enabled"):
             continue
-        is_official = source.get("source_type") == "official"
+        # role=primary у районной MAX-сети: source_type=official в реестре, но
+        # события идут в ранний слой, а не в боевой official-поток (как у губернатора).
+        is_official = source.get("source_type") == "official" and source.get("role", "official") == "official"
         for post in load_store(directory, source["id"]):
             item = extract(post, source, filters, places)
             if "blocked" in item:
@@ -277,7 +296,7 @@ def build_from_store(directory: Path, sources, filters, places, official=None, n
             else:
                 events.append(item)
     now = now or datetime.now(timezone.utc)
-    signals = make_signals(events, official, now)
+    signals = make_signals(events, official, now, source_roles=source_roles)
     return {"generated_at": now.astimezone(timezone.utc).isoformat(), "r_signals": to_jsonable(signals), "stats": record_stats(signals)}
 
 if __name__ == "__main__":

@@ -2,16 +2,214 @@
   "version": 1,
   "poll_seconds": 60,
   "sources": [
-    {"id":"lpr1_Belgorod_alarm","url":"https://t.me/s/lpr1_Belgorod_alarm","label":"Белгородская область","regions":["RU-BEL"],"enabled":true,"parser":"lpr1"},
-    {"id":"BelgorodDRONE","url":"https://t.me/s/BelgorodDRONE","label":"Белгородская область","regions":["RU-BEL"],"enabled":true,"parser":"belgorod_drone"},
-    {"id":"operativno31","url":"https://t.me/s/operativno31","label":"Белгородская область","regions":["RU-BEL"],"enabled":true,"parser":"lpr1"},
-    {"id":"lpr1_Kursk_alarm","url":"https://t.me/s/lpr1_Kursk_alarm","label":"Курская область","regions":["RU-KUR"],"enabled":true,"parser":"lpr1"},
-    {"id":"gubernator_46","url":"https://t.me/s/gubernator_46","label":"Курская область","regions":["RU-KUR"],"enabled":true,"parser":"lpr1","source_type":"official"},
-    {"id":"lpr1_LDPR_alarm","url":"https://t.me/s/lpr1_LDPR_alarm","label":"ЛНР / ДНР","regions":["RU-LNR","RU-DNR"],"enabled":true,"parser":"lpr1"},
-    {"id":"lpr1_Kherson_alarm","url":"https://t.me/s/lpr1_Kherson_alarm","label":"Херсонская / Запорожская область","regions":["RU-KHER","RU-ZAP"],"enabled":true,"parser":"lpr1"},
-    {"id":"lpr1_Crimea_Alarm","url":"https://t.me/s/lpr1_Crimea_Alarm","label":"Крым / Севастополь","regions":["RU-CR","RU-SEV"],"enabled":true,"parser":"lpr1"},
-    {"id":"LPRalarm","url":"https://max.ru/LPRalarm","label":"ЛНР","regions":["RU-LNR"],"enabled":false,"parser":"max_html","note":"Telegram LPRalarm; MAX-зеркало — тест будущего парсинга MAX"},
-    {"id":"radar_lnr","url":"https://t.me/s/radar_lnr","label":"ЛНР","nsource":"181 Обстановка | Тревоги и опасности ЛНР","regions":["RU-LNR"],"enabled":false,"parser":"lpr1"},
-    {"id":"crimea_radar82","url":"https://max.ru/crimea_radar82","label":"Крым / Севастополь","regions":["RU-CR","RU-SEV"],"enabled":false,"parser":"max_html","note":"MAX; источник указывает LPRalarm"}
+    {
+      "id": "lpr1_Belgorod_alarm",
+      "url": "https://t.me/s/lpr1_Belgorod_alarm",
+      "label": "Белгородская область",
+      "regions": [
+        "RU-BEL"
+      ],
+      "enabled": true,
+      "parser": "lpr1"
+    },
+    {
+      "id": "BelgorodDRONE",
+      "url": "https://t.me/s/BelgorodDRONE",
+      "label": "Белгородская область",
+      "regions": [
+        "RU-BEL"
+      ],
+      "enabled": true,
+      "parser": "belgorod_drone"
+    },
+    {
+      "id": "operativno31",
+      "url": "https://t.me/s/operativno31",
+      "label": "Белгородская область",
+      "regions": [
+        "RU-BEL"
+      ],
+      "enabled": true,
+      "parser": "lpr1"
+    },
+    {
+      "id": "lpr1_Kursk_alarm",
+      "url": "https://t.me/s/lpr1_Kursk_alarm",
+      "label": "Курская область",
+      "regions": [
+        "RU-KUR"
+      ],
+      "enabled": true,
+      "parser": "lpr1"
+    },
+    {
+      "id": "gubernator_46",
+      "url": "https://t.me/s/gubernator_46",
+      "label": "Курская область",
+      "regions": [
+        "RU-KUR"
+      ],
+      "enabled": true,
+      "parser": "lpr1",
+      "source_type": "official"
+    },
+    {
+      "id": "lpr1_LDPR_alarm",
+      "url": "https://t.me/s/lpr1_LDPR_alarm",
+      "label": "ЛНР / ДНР",
+      "regions": [
+        "RU-LNR",
+        "RU-DNR"
+      ],
+      "enabled": true,
+      "parser": "lpr1"
+    },
+    {
+      "id": "lpr1_Kherson_alarm",
+      "url": "https://t.me/s/lpr1_Kherson_alarm",
+      "label": "Херсонская / Запорожская область",
+      "regions": [
+        "RU-KHER",
+        "RU-ZAP"
+      ],
+      "enabled": true,
+      "parser": "lpr1"
+    },
+    {
+      "id": "lpr1_Crimea_Alarm",
+      "url": "https://t.me/s/lpr1_Crimea_Alarm",
+      "label": "Крым / Севастополь",
+      "regions": [
+        "RU-CR",
+        "RU-SEV"
+      ],
+      "enabled": true,
+      "parser": "lpr1"
+    },
+    {
+      "id": "LPRalarm",
+      "url": "https://max.ru/LPRalarm",
+      "label": "ЛНР",
+      "regions": [
+        "RU-LNR"
+      ],
+      "enabled": false,
+      "parser": "max_html",
+      "note": "Telegram LPRalarm; MAX-зеркало — тест будущего парсинга MAX"
+    },
+    {
+      "id": "radar_lnr",
+      "url": "https://t.me/s/radar_lnr",
+      "label": "ЛНР",
+      "nsource": "181 Обстановка | Тревоги и опасности ЛНР",
+      "regions": [
+        "RU-LNR"
+      ],
+      "enabled": false,
+      "parser": "lpr1"
+    },
+    {
+      "id": "crimea_radar82",
+      "url": "https://max.ru/crimea_radar82",
+      "label": "Крым / Севастополь",
+      "regions": [
+        "RU-CR",
+        "RU-SEV"
+      ],
+      "enabled": false,
+      "parser": "max_html",
+      "note": "MAX; источник указывает LPRalarm"
+    },
+    {
+      "id": "info_bpla_borisovka",
+      "url": "https://max.ru/info_bpla_borisovka",
+      "label": "Белгородская область",
+      "regions": [
+        "RU-BEL"
+      ],
+      "enabled": true,
+      "parser": "max_html",
+      "source_type": "official",
+      "role": "primary",
+      "source": "Оповещение БПЛА Борисовка"
+    },
+    {
+      "id": "info_bpla_grayvoron",
+      "url": "https://max.ru/info_bpla_grayvoron",
+      "label": "Белгородская область",
+      "regions": [
+        "RU-BEL"
+      ],
+      "enabled": true,
+      "parser": "max_html",
+      "source_type": "official",
+      "role": "primary",
+      "source": "Оповещение БПЛА Грайворон"
+    },
+    {
+      "id": "CHUrazovo",
+      "url": "https://max.ru/CHUrazovo",
+      "label": "Белгородская область",
+      "regions": [
+        "RU-BEL"
+      ],
+      "enabled": true,
+      "parser": "max_html",
+      "source_type": "official",
+      "role": "primary",
+      "source": "ЧС: Валуйский МО"
+    },
+    {
+      "id": "p_volokonovka",
+      "url": "https://max.ru/p_volokonovka",
+      "label": "Белгородская область",
+      "regions": [
+        "RU-BEL"
+      ],
+      "enabled": true,
+      "parser": "max_html",
+      "source_type": "official",
+      "role": "primary",
+      "source": "🔷 Район (БПЛА) Волоконовка"
+    },
+    {
+      "id": "info_bpla_yaruga_rakitnoe",
+      "url": "https://max.ru/info_bpla_yaruga_rakitnoe",
+      "label": "Белгородская область",
+      "regions": [
+        "RU-BEL"
+      ],
+      "enabled": true,
+      "parser": "max_html",
+      "source_type": "official",
+      "role": "primary",
+      "source": "Оповещение БПЛА Красная Яруга/Ракитное"
+    },
+    {
+      "id": "Info_bpla_Shebekino",
+      "url": "https://max.ru/Info_bpla_Shebekino",
+      "label": "Белгородская область",
+      "regions": [
+        "RU-BEL"
+      ],
+      "enabled": true,
+      "parser": "max_html",
+      "source_type": "official",
+      "role": "primary",
+      "source": "Информация по БПЛА Шебекино"
+    },
+    {
+      "id": "info_bpla_volokonovka",
+      "url": "https://max.ru/info_bpla_volokonovka",
+      "label": "Белгородская область",
+      "regions": [
+        "RU-BEL"
+      ],
+      "enabled": true,
+      "parser": "max_html",
+      "source_type": "official",
+      "role": "primary",
+      "source": "Оповещение БПЛА Волоконовка"
+    }
   ]
 }
