@@ -1,16 +1,16 @@
 {
   "apk": "C:\\Users\\Turist\\Documents\\deepseek-harness\\default-workspace\\dist\\karta-opasnosti_v0.10.35_2026-12-27.apk",
-  "bytes": 3297142,
-  "sha256": "0E579A8D420BA4670F8652F80FDEFC2EA6F7B5AE1CB5BC85F31ED71383BE390F",
+  "bytes": 3297910,
+  "sha256": "FBA2A30AFA86126CE896FCDC6BA9CACE195855536EC9F443FAD0B3AE57E71142",
   "secret_hits_apk": 0,
-  "tracked_files": 472,
+  "tracked_files": 481,
   "secret_hits_tracked_source": 0,
   "secret_files_source": [],
   "r8": {
-    "classes_total": 4367,
-    "renamed": 4252,
+    "classes_total": 4373,
+    "renamed": 4258,
     "kept": 115,
-    "mapping_bytes": 33784951,
+    "mapping_bytes": 33865783,
     "early_classes_in_mapping": 35,
     "has_federal_roads": true,
     "has_route_threat_policy": false,
@@ -20,9 +20,9 @@
   },
   "roads_asset": {
     "present": true,
-    "raw_bytes": 175197,
-    "compressed_bytes": 59774,
-    "sha256": "175079995D3A22E2D4F39CB6259324C2503D217B4D98811CFD2905394C539F3B"
+    "raw_bytes": 179285,
+    "compressed_bytes": 60543,
+    "sha256": "25657AB331073326A3D227424E0F0DC1D03C82D7088EA4E507AD271F8AD14FB6"
   },
   "has_early_sources_asset": true,
   "has_manifest": true,
@@ -35,9 +35,9 @@
   },
   "delta": {
     "prev_apk_bytes": 3201183,
-    "cur_apk_bytes": 3297142,
-    "delta_bytes": 95959,
-    "delta_percent": 3.0,
+    "cur_apk_bytes": 3297910,
+    "delta_bytes": 96727,
+    "delta_percent": 3.02,
     "entries": {
       "classes.dex": {
         "prev": [
@@ -45,11 +45,11 @@
           1422842
         ],
         "cur": [
-          3024356,
-          1453919
+          3029352,
+          1457571
         ],
-        "raw_delta": 66872,
-        "compressed_delta": 31077
+        "raw_delta": 71868,
+        "compressed_delta": 34729
       },
       "resources.arsc": {
         "prev": [
@@ -81,11 +81,11 @@
           0
         ],
         "cur": [
-          175197,
-          59774
+          179285,
+          60543
         ],
-        "raw_delta": 175197,
-        "compressed_delta": 59774
+        "raw_delta": 179285,
+        "compressed_delta": 60543
       },
       "assets/rf-border-line.json": {
         "prev": [

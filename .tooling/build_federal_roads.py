@@ -158,6 +158,16 @@ def main():
             regions = sorted(code for code, region_geom in region_shapes if geom.intersects(region_geom))
         routes.append({"ref": ref, "name": name, "lines": lines, "regions": regions})
         stats.append((ref, len(ways_by_id), sum(len(x) for x in lines), len(lines)))
+    if shape is not None:
+        geoms = [unary_union([LineString(line) for line in r["lines"]]) for r in routes]
+        intersect_sets = [set() for _ in routes]
+        for i in range(len(routes)):
+            for j in range(i + 1, len(routes)):
+                if geoms[i].intersects(geoms[j]):
+                    intersect_sets[i].add(routes[j]["ref"])
+                    intersect_sets[j].add(routes[i]["ref"])
+        for route, refs in zip(routes, intersect_sets):
+            route["intersects"] = sorted(refs)
     out = {
         "schema_version": 1,
         "source": "OpenStreetMap contributors, ODbL 1.0",

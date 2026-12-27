@@ -19,6 +19,7 @@ import ru.kartaopasnosti.ui.map.CityHotPoints
 import ru.kartaopasnosti.ui.map.FederalRoads
 import ru.kartaopasnosti.ui.map.LonLat
 import ru.kartaopasnosti.ui.map.RoadRoute
+import ru.kartaopasnosti.ui.map.filterRoadRoutes
 
 class RouteThreatsTest {
     private val route = RoadRoute(
@@ -155,5 +156,38 @@ class RouteThreatsTest {
         assertNull(newestRouteAlertTarget(emptyList(), emptyList(), cities, route))
         assertEquals(SelectedRouteChipAction.FOCUS_ALERT_EVENT, selectedRouteChipAction(alert = true))
         assertEquals(SelectedRouteChipAction.CLEAR_SELECTION, selectedRouteChipAction(alert = false))
+    }
+
+    @Test
+    fun chipAndSettingsAlwaysReadSamePersistentRefAndTransientNeverLeaks() {
+        val chosen = RouteSelectionProjection().afterSettingsChoice("А-106")
+        assertEquals("А-106", chosen.chipRef)
+        assertEquals("А-106", chosen.settingsRef)
+
+        val transient = chosen.afterTransientTap("Р-158")
+        assertEquals("временная подсветка не меняет чип", "А-106", transient.chipRef)
+        assertEquals("временная подсветка не меняет настройки", "А-106", transient.settingsRef)
+        assertEquals("Р-158", transient.transientRef)
+
+        val noSelection = RouteSelectionProjection().afterTransientTap("А-106")
+        assertNull("без выбора чип отсутствует даже при временной подсветке", noSelection.chipRef)
+        assertNull("настройки показывают «не выбрана»", noSelection.settingsRef)
+
+        val reset = transient.afterReset()
+        assertNull(reset.chipRef)
+        assertNull(reset.settingsRef)
+        assertNull(reset.transientRef)
+
+        val roads = FederalRoads(
+            listOf(
+                RoadRoute("А-106", "Рублёво-Успенское шоссе", listOf(listOf(LonLat(37.0, 55.7), LonLat(37.1, 55.8)))),
+                route,
+            ),
+        )
+        val filteredChoice = filterRoadRoutes(roads, "106").single().ref
+        val persisted = RouteSelectionProjection().afterSettingsChoice(filteredChoice)
+        assertEquals("А-106", persisted.chipRef)
+        assertEquals("А-106", persisted.settingsRef)
+        assertEquals("А-106", normalizeSelectedRouteRef(persisted.settingsRef, roads))
     }
 }

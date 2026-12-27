@@ -28,6 +28,7 @@ data class RoadRoute(
     val name: String,
     val lines: List<List<LonLat>>,
     val regions: Set<String> = emptySet(),
+    val intersects: Set<String> = emptySet(),
 ) {
     val title: String get() = if (name.isBlank() || name == ref) ref else "$ref $name"
 }
@@ -54,6 +55,7 @@ private data class RawRoad(
     val name: String = "",
     val lines: List<List<List<Double>>>,
     val regions: List<String> = emptyList(),
+    val intersects: List<String> = emptyList(),
 )
 
 object FederalRoadsCodec {
@@ -85,7 +87,11 @@ object FederalRoadsCodec {
                     LonLat(lon, lat)
                 }
             }
-            RoadRoute(ref, road.name.trim(), lines, road.regions.map { it.trim() }.filter { it.isNotEmpty() }.toSet())
+            RoadRoute(
+                ref, road.name.trim(), lines,
+                road.regions.map { it.trim() }.filter { it.isNotEmpty() }.toSet(),
+                road.intersects.map { it.trim() }.filter { it.isNotEmpty() }.toSet(),
+            )
         }
         return FederalRoads(routes)
     }

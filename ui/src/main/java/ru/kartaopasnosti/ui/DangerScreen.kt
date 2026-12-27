@@ -95,6 +95,7 @@ import ru.kartaopasnosti.ui.theme.DangerTheme
 import ru.kartaopasnosti.ui.roads.RouteThreatPolicy
 import ru.kartaopasnosti.ui.roads.RouteThreatMatch
 import ru.kartaopasnosti.ui.roads.newestRouteAlertTarget
+import ru.kartaopasnosti.ui.roads.RouteSelectionProjection
 import ru.kartaopasnosti.ui.monitoring.MonitoringService
 import ru.kartaopasnosti.ui.alerts.PipelineConstants
 
@@ -228,6 +229,7 @@ fun DangerScreen(
     var routePickerRef by rememberSaveable { mutableStateOf<String?>(null) }
     // Временная подсветка маршрута: только память процесса, не DataStore и не rememberSaveable.
     var transientRouteRef by remember { mutableStateOf<String?>(null) }
+    var autoFocusRouteSearch by remember { mutableStateOf(false) }
         val openUpdatesRequest = LocalOpenUpdatesRequest.current
         LaunchedEffect(openUpdatesRequest) { if (openUpdatesRequest > 0) showSettings = true }
         var viewportSize by remember { mutableStateOf(IntSize.Zero) }
@@ -314,6 +316,7 @@ fun DangerScreen(
             transientRouteRef = null
             onSelectedRouteChange(ref)
         }
+        val routeSelection = RouteSelectionProjection(state.selectedRouteRef, transientRouteRef)
         val earlyNotifications = remember(state.earlySignals, state.settings.earlySignalsEnabled) {
             earlyVisibleNotifications(
                 signals = state.earlySignals,
@@ -494,7 +497,11 @@ fun DangerScreen(
                 bannerEvent = state.bannerEvent,
                 bannerCityName = bannerCityName,
                 refreshing = state.mapRefreshing,
-                onSettingsClick = { onSettingsOpened(); showSettings = true },
+                onSettingsClick = {
+                    onSettingsOpened()
+                    autoFocusRouteSearch = false
+                    showSettings = true
+                },
                 onZoomIn = zoomInAction,
                 onZoomOut = zoomOutAction,
                 onOverview = overviewAction,
@@ -504,7 +511,7 @@ fun DangerScreen(
                 earlyBannerSignal = if (state.settings.earlySignalsEnabled) state.earlyBannerSignal else null,
                 earlyCount = earlyNotifications.size,
                 earlyEnabled = state.settings.earlySignalsEnabled,
-                selectedRouteRef = state.selectedRouteRef,
+                selectedRouteRef = routeSelection.chipRef,
                 onClearSelectedRoute = { changeSelectedRoute(null) },
                 selectedRouteAlert = selectedRouteAlert,
                 onSelectedRouteAlertClick = {
@@ -513,6 +520,11 @@ fun DangerScreen(
                             focusTargetForRouteAlertTarget(target, cityDirectory, world)?.let(focusMapTarget)
                         }
                     }
+                },
+                onRouteSearchClick = {
+                    onSettingsOpened()
+                    autoFocusRouteSearch = true
+                    showSettings = true
                 },
             )
         }
@@ -544,8 +556,8 @@ fun DangerScreen(
                     onMapTouchStart = onMapTouchStart,
                     onMapTouchEnd = onMapTouchEnd,
                     roads = roads,
-                    selectedRouteRef = state.selectedRouteRef,
-                    transientRouteRef = transientRouteRef,
+                    selectedRouteRef = routeSelection.settingsRef,
+                    transientRouteRef = routeSelection.transientRef,
                     onRoadTap = { ref -> routePickerRef = ref },
                     onRoadLineTap = { ref -> transientRouteRef = ref },
                     onMapEmptyTap = { transientRouteRef = null },
@@ -630,7 +642,10 @@ fun DangerScreen(
         if (showSettings) {
             SettingsSheet(
                 state = state,
-                onDismiss = { showSettings = false },
+                onDismiss = {
+                    showSettings = false
+                    autoFocusRouteSearch = false
+                },
                 onSourceModeChange = onSettingsSourceModeChange,
                 onRemoteUrlChange = onSettingsRemoteUrlChange,
                 onPollIntervalChange = onSettingsPollIntervalChange,
@@ -642,6 +657,8 @@ fun DangerScreen(
                 onEarlySoundEnabledChange = onEarlySoundEnabledChange,
                 roads = roads,
                 onSelectedRouteChange = changeSelectedRoute,
+                selectedRouteRef = routeSelection.settingsRef,
+                autoFocusRouteSearch = autoFocusRouteSearch,
                 onOpenStatistics = {
                     showSettings = false
                     showStatistics = true
@@ -668,7 +685,7 @@ fun DangerScreen(
             RoutePickerDialog(
                 roads = roads,
                 initialRef = routePickerRef,
-                selectedRef = state.selectedRouteRef,
+                selectedRef = routeSelection.settingsRef,
                 onSelect = { ref ->
                     changeSelectedRoute(ref)
                     routePickerRef = null

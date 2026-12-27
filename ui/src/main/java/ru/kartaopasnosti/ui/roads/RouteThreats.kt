@@ -112,6 +112,28 @@ fun selectedRouteChipAction(alert: Boolean): SelectedRouteChipAction =
 fun normalizeSelectedRouteRef(ref: String?, roads: FederalRoads?): String? =
     ref?.trim()?.takeIf { it.isNotEmpty() && roads?.find(it) != null }
 
+/**
+ * Правка 7: одна проекция состояния для чипа и настроек.
+ * Чип и раздел «ВЫБРАННАЯ ТРАССА» всегда читают persistentRef (DataStore/UI-state);
+ * transientRef — только временная подсветка линии, она не попадает ни в чип, ни в настройки.
+ */
+data class RouteSelectionProjection(
+    val persistentRef: String? = null,
+    val transientRef: String? = null,
+) {
+    val chipRef: String? get() = persistentRef
+    val settingsRef: String? get() = persistentRef
+
+    fun afterSettingsChoice(ref: String?): RouteSelectionProjection =
+        copy(persistentRef = ref, transientRef = null)
+
+    fun afterReset(): RouteSelectionProjection = RouteSelectionProjection(null, null)
+
+    fun afterTransientTap(ref: String): RouteSelectionProjection = copy(transientRef = ref)
+
+    fun afterEmptyTap(): RouteSelectionProjection = copy(transientRef = null)
+}
+
 /** Порядок уведомлений: боевые > трасса > обычные. */
 enum class RouteNotificationPriority(val rank: Int) { BATTLE(0), ROUTE(1), ORDINARY(2) }
 

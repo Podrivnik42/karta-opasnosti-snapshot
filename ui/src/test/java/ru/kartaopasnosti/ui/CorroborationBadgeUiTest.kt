@@ -29,7 +29,9 @@ class CorroborationBadgeUiTest {
     fun selectedRouteUiIsWiredToChipPickerSettingsAndReset() {
         val screen = src("ui/src/main/java/ru/kartaopasnosti/ui/DangerScreen.kt")
         assertTrue(screen.contains("roads = roads"))
-        assertTrue(screen.contains("selectedRouteRef = state.selectedRouteRef"))
+        assertTrue(screen.contains("RouteSelectionProjection(state.selectedRouteRef, transientRouteRef)"))
+        assertTrue(screen.contains("selectedRouteRef = routeSelection.chipRef"))
+        assertTrue(screen.contains("selectedRouteRef = routeSelection.settingsRef"))
         assertTrue(screen.contains("onRoadTap = { ref -> routePickerRef = ref }"))
         assertTrue(screen.contains("onRoadLineTap = { ref -> transientRouteRef = ref }"))
         assertTrue(screen.contains("onMapEmptyTap = { transientRouteRef = null }"))
@@ -49,8 +51,8 @@ class CorroborationBadgeUiTest {
         assertTrue(column.contains("onSelectedRouteAlertClick"))
         val settings = src("ui/src/main/java/ru/kartaopasnosti/ui/settings/SettingsSheet.kt")
         assertTrue(settings.contains("ВЫБРАННАЯ ТРАССА"))
-        assertTrue(settings.contains("Сбросить"))
         assertTrue(settings.contains("Трасса не выбрана"))
+        assertTrue(settings.contains("Выбрано:"))
         val picker = src("ui/src/main/java/ru/kartaopasnosti/ui/components/RoutePickerDialog.kt")
         assertTrue(picker.contains("ТРАССА: "))
     }

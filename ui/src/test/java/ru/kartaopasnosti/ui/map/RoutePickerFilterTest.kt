@@ -2,6 +2,7 @@ package ru.kartaopasnosti.ui.map
 
 import java.io.File
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -37,17 +38,60 @@ class RoutePickerFilterTest {
     }
 
     @Test
-    fun dialogHasSearchAboveResultsCountAndEmptyState() {
+    fun tapDialogHasNoSearchAndKeepsIntersections() {
         val file = listOf(
             File("src/main/java/ru/kartaopasnosti/ui/components/RoutePickerDialog.kt"),
             File("ui/src/main/java/ru/kartaopasnosti/ui/components/RoutePickerDialog.kt"),
         ).first { it.exists() }
         val source = file.readText(Charsets.UTF_8)
-        val field = source.indexOf("OutlinedTextField(")
-        val count = source.indexOf("roadSearchCountLabel(routes.size)")
-        val results = source.indexOf("items(routes, key")
-        assertTrue(field >= 0 && count > field && results > count)
-        assertTrue(source.contains("onValueChange = { query = it }"))
-        assertTrue(source.contains("ROAD_SEARCH_EMPTY_TEXT"))
+        assertFalse(source.contains("OutlinedTextField"))
+        assertFalse(source.contains("Поиск по номеру или названию"))
+        assertFalse(source.contains("filterRoadRoutes"))
+        assertFalse(source.contains("Найдено:"))
+        assertTrue(source.contains("ТРАССА: "))
+        assertTrue(source.contains("Пересечения с другими трассами:"))
+        assertTrue(source.contains("items(routes, key"))
+    }
+
+    @Test
+    fun settingsSectionHasSearchAboveListResetOptionCountAndEmptyText() {
+        val file = listOf(
+            File("src/main/java/ru/kartaopasnosti/ui/settings/SettingsSheet.kt"),
+            File("ui/src/main/java/ru/kartaopasnosti/ui/settings/SettingsSheet.kt"),
+        ).first { it.exists() }
+        val source = file.readText(Charsets.UTF_8)
+        val selector = source.substring(source.indexOf("private fun RouteSelector("))
+        val field = selector.indexOf("OutlinedTextField(")
+        val count = selector.indexOf("roadSearchCountLabel(routes.size)")
+        val list = selector.indexOf("LazyColumn(")
+        val none = selector.indexOf("\"Трасса не выбрана\"", list)
+        assertTrue(field >= 0 && count > field && list > count)
+        assertTrue("первой опцией списка остаётся «Трасса не выбрана»", none > list)
+        assertTrue(selector.contains("filterRoadRoutes(it, query)"))
+        assertTrue(selector.contains("ROAD_SEARCH_EMPTY_TEXT"))
+        assertTrue(selector.contains("onValueChange = { query = it }"))
+    }
+
+    @Test
+    fun headerSearchButtonOpensSettingsWithRouteSearchFocus() {
+        val column = listOf(
+            File("src/main/java/ru/kartaopasnosti/ui/components/DangerControlColumn.kt"),
+            File("ui/src/main/java/ru/kartaopasnosti/ui/components/DangerControlColumn.kt"),
+        ).first { it.exists() }.readText(Charsets.UTF_8)
+        val screen = listOf(
+            File("src/main/java/ru/kartaopasnosti/ui/DangerScreen.kt"),
+            File("ui/src/main/java/ru/kartaopasnosti/ui/DangerScreen.kt"),
+        ).first { it.exists() }.readText(Charsets.UTF_8)
+        val settings = listOf(
+            File("src/main/java/ru/kartaopasnosti/ui/settings/SettingsSheet.kt"),
+            File("ui/src/main/java/ru/kartaopasnosti/ui/settings/SettingsSheet.kt"),
+        ).first { it.exists() }.readText(Charsets.UTF_8)
+        assertTrue(column.contains("contentDescription = \"Поиск трассы\""))
+        assertTrue(column.contains("onRouteSearchClick"))
+        assertTrue(screen.contains("autoFocusRouteSearch = true"))
+        assertTrue(screen.contains("onRouteSearchClick = {"))
+        assertTrue(screen.contains("autoFocusRouteSearch = autoFocusRouteSearch"))
+        assertTrue(settings.contains("focusRequester.requestFocus()"))
+        assertTrue(settings.contains("bringIntoViewRequester.bringIntoView()"))
     }
 }
