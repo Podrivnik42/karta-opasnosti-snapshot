@@ -1,0 +1,75 @@
+{
+  "observed_at_utc": "2026-12-27T04:50:55.628006+00:00",
+  "enabled_max": [
+    "id3328480152_gos",
+    "id2721208619_gos2",
+    "opovspb",
+    "id5027285419_gos",
+    "info_bpla_borisovka",
+    "info_bpla_grayvoron",
+    "CHUrazovo",
+    "p_volokonovka",
+    "info_bpla_yaruga_rakitnoe",
+    "Info_bpla_Shebekino",
+    "info_bpla_volokonovka"
+  ],
+  "official_report": [
+    {
+      "channel": "id3328480152_gos",
+      "mode": "names",
+      "posts": 10,
+      "events": 7,
+      "regions": 0,
+      "status": "ok"
+    },
+    {
+      "channel": "id2721208619_gos2",
+      "mode": "names",
+      "posts": 10,
+      "events": 0,
+      "regions": 0,
+      "status": "ok"
+    },
+    {
+      "channel": "opovspb",
+      "mode": "names",
+      "posts": 10,
+      "events": 0,
+      "regions": 0,
+      "status": "ok"
+    },
+    {
+      "channel": "id5027285419_gos",
+      "mode": "names",
+      "posts": 10,
+      "events": 0,
+      "regions": 0,
+      "status": "ok"
+    }
+  ],
+  "official_active_events": 0,
+  "legacy_has_corroboration": false,
+  "validator_errors": [],
+  "r_signal_validator_errors": [],
+  "events_strength": {},
+  "events_types": {},
+  "r_signals_strength": {
+    "none": 8
+  },
+  "r_signals_types": {
+    "primary": 8
+  },
+  "r_signals_status": {
+    "cleared_by_source": 3,
+    "expired_unconfirmed": 5
+  },
+  "early_stats": {
+    "total": 8,
+    "confident": 2,
+    "weak": 6,
+    "confirmed_official": 0,
+    "cleared_by_source": 3,
+    "expired_unconfirmed": 5,
+    "active": 0
+  }
+}

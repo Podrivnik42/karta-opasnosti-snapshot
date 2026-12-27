@@ -8,6 +8,55 @@ ALLOWED_ROLES = ("official", "primary", "aggregator", "control")
 ALLOWED_STRENGTHS = {"strong", "weak", "none"}
 
 
+def roles_lookup(registry: dict) -> dict:
+    """id / display_name / aliases / legacy-подписи → role из source_registry."""
+    lookup: dict[str, str] = {}
+    for source in registry.get("sources", []):
+        role = source.get("role")
+        if role not in ALLOWED_ROLES:
+            continue
+        keys = [source.get("id"), source.get("display_name")]
+        keys.extend(source.get("aliases") or [])
+        legacy = source.get("legacy") or {}
+        keys.extend((legacy.get("battle_source"), legacy.get("early_label")))
+        for key in keys:
+            if isinstance(key, str) and key:
+                lookup.setdefault(key, role)
+    return lookup
+
+
+def resolve_role(source, lookup: dict | None = None):
+    """Роль источника события: явный role/registry → fallback по source_type.
+
+    Явный role нужен для district MAX: source_type=official, но role=primary.
+    Без явной роли official source_type всегда даёт вклад role=official.
+    """
+    lookup = lookup or {}
+    if isinstance(source, str):
+        return lookup.get(source)
+    explicit = source.get("role") or source.get("source_role")
+    if explicit:
+        if explicit not in ALLOWED_ROLES:
+            raise ValueError(f"unknown corroboration role: {explicit!r}")
+        return explicit
+    for key in ("source_id", "id"):
+        value = source.get(key)
+        if value in lookup:
+            return lookup[value]
+    for key in ("source", "display_name"):
+        value = source.get(key)
+        if value in lookup:
+            return lookup[value]
+    source_type = source.get("source_type")
+    if source_type == "official":
+        return "official"
+    if source_type in ("aggregator", "control"):
+        return source_type
+    if source_type in ("community", "primary"):
+        return "primary"
+    return None
+
+
 def corroborate(roles) -> dict:
     """Возвращает объект corroboration по ролям источников события.
 
