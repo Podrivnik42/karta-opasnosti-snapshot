@@ -1,22 +1,25 @@
 {
   "apk": "C:\\Users\\Turist\\Documents\\deepseek-harness\\default-workspace\\dist\\karta-opasnosti_v0.10.36_2026-12-27.apk",
-  "bytes": 3314294,
-  "sha256": "EBD3E5BB35FA703AAB9B980D7F7D9AC8A193449AA6EC0BAA62AD2B3BD46F4583",
+  "bytes": 3371417,
+  "sha256": "5DFA9CEEDC222CECCB92A31125ECA1B195AE84450FE3B6E197141F96CC82773F",
   "secret_hits_apk": 0,
-  "tracked_files": 549,
+  "tracked_files": 598,
   "secret_hits_tracked_source": 0,
   "secret_files_source": [],
   "r8": {
-    "classes_total": 4394,
-    "renamed": 4278,
+    "classes_total": 4429,
+    "renamed": 4313,
     "kept": 116,
-    "mapping_bytes": 34554561,
+    "mapping_bytes": 35141636,
     "early_classes_in_mapping": 36,
     "has_federal_roads": true,
     "has_route_threat_policy": false,
     "has_route_picker": true,
     "has_corroboration": true,
-    "has_route_speech_helper": true
+    "has_route_speech_helper": true,
+    "has_city_directory": true,
+    "has_city_search": true,
+    "has_statistics_export": true
   },
   "roads_asset": {
     "present": true,
@@ -25,6 +28,21 @@
     "sha256": "25657AB331073326A3D227424E0F0DC1D03C82D7088EA4E507AD271F8AD14FB6"
   },
   "has_early_sources_asset": true,
+  "cities_asset": {
+    "present": true,
+    "raw_bytes": 152059,
+    "compressed_bytes": 40554,
+    "sha256": "21F4B4BCC391C61679ADB79CD73CF5DEDD0EA0D58B91E087D916BA894AC70EA2",
+    "count": 2673,
+    "tiers": {
+      "1": 18,
+      "2": 72,
+      "3": 95,
+      "4": 953,
+      "5": 1535
+    },
+    "major": 103
+  },
   "has_manifest": true,
   "dex_strings": {
     "roads_attribution": true,
@@ -36,13 +54,22 @@
     "clear_feed_dialog": true,
     "monitoring_disabled": true,
     "monitoring_suspended": true,
-    "monitoring_working": true
+    "monitoring_working": true,
+    "settlement_attribution": true,
+    "distance_tab": true,
+    "ukraine_caption": true,
+    "export_button": true,
+    "export_csv_comment": true,
+    "export_distance_header": true,
+    "city_search_chip": true,
+    "city_search_region_fallback": true,
+    "city_search_not_found": true
   },
   "delta": {
     "prev_apk_bytes": 3297910,
-    "cur_apk_bytes": 3314294,
-    "delta_bytes": 16384,
-    "delta_percent": 0.5,
+    "cur_apk_bytes": 3371417,
+    "delta_bytes": 73507,
+    "delta_percent": 2.23,
     "entries": {
       "classes.dex": {
         "prev": [
@@ -50,11 +77,11 @@
           1459929
         ],
         "cur": [
-          3068308,
-          1476287
+          3106132,
+          1492887
         ],
-        "raw_delta": 35396,
-        "compressed_delta": 16358
+        "raw_delta": 73220,
+        "compressed_delta": 32958
       },
       "resources.arsc": {
         "prev": [
@@ -91,6 +118,18 @@
         ],
         "raw_delta": 0,
         "compressed_delta": 0
+      },
+      "assets/cities_russia.json": {
+        "prev": [
+          0,
+          0
+        ],
+        "cur": [
+          152059,
+          40554
+        ],
+        "raw_delta": 152059,
+        "compressed_delta": 40554
       },
       "assets/rf-border-line.json": {
         "prev": [

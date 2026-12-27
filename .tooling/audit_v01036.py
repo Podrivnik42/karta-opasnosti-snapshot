@@ -81,6 +81,9 @@ result["r8"] = {
     "has_route_picker": any("RoutePickerDialog" in a for a in names),
     "has_corroboration": any("Corroboration" in a for a in names),
     "has_route_speech_helper": "routeThreatSpeechText" in mapping_text,
+    "has_city_directory": any("CityDirectory" in a for a in names),
+    "has_city_search": any("CitySearch" in a for a in names),
+    "has_statistics_export": any("StatisticsExport" in a for a in names),
 }
 
 with zipfile.ZipFile(APK) as z:
@@ -94,6 +97,18 @@ with zipfile.ZipFile(APK) as z:
         "sha256": sha(road),
     }
     result["has_early_sources_asset"] = "assets/early_sources.json" in names_in_zip
+    city_info = z.getinfo("assets/cities_russia.json")
+    city_raw = z.read("assets/cities_russia.json")
+    city_data = json.loads(city_raw.decode("utf-8"))
+    result["cities_asset"] = {
+        "present": True,
+        "raw_bytes": city_info.file_size,
+        "compressed_bytes": city_info.compress_size,
+        "sha256": sha(city_raw),
+        "count": len(city_data["cities"]),
+        "tiers": {str(t): sum(1 for c in city_data["cities"] if c.get("t", 5) == t) for t in range(1, 6)},
+        "major": sum(1 for c in city_data["cities"] if c.get("m")),
+    }
     result["has_manifest"] = "AndroidManifest.xml" in names_in_zip
     dex_blob = b"".join(z.read(n) for n in names_in_zip if n.endswith(".dex"))
     result["dex_strings"] = {
@@ -107,6 +122,15 @@ with zipfile.ZipFile(APK) as z:
         "monitoring_disabled": mutf8("Фоновый режим выключен в настройках приложения") in dex_blob,
         "monitoring_suspended": mutf8("Фоновый сервис приостановлен системой") in dex_blob,
         "monitoring_working": mutf8("Работает") in dex_blob,
+        "settlement_attribution": mutf8("Справочник населённых пунктов © участники OpenStreetMap (лицензия ODbL)") in dex_blob,
+        "distance_tab": mutf8("Удалённость") in dex_blob,
+        "ukraine_caption": mutf8("Расстояния считаются от границы с Украиной") in dex_blob,
+        "export_button": mutf8("ВЫГРУЗИТЬ СТАТИСТИКУ") in dex_blob,
+        "export_csv_comment": mutf8("# Расстояния считаются от границы с Украиной") in dex_blob,
+        "export_distance_header": mutf8("Расстояние до границы с Украиной, км") in dex_blob,
+        "city_search_chip": mutf8("ПОИСК ГОРОДА") in dex_blob,
+        "city_search_region_fallback": mutf8("Регион не определён") in dex_blob,
+        "city_search_not_found": mutf8("Ничего не найдено") in dex_blob,
     }
     # Полный листинг ключевых сжатых размеров для объяснения дельты.
     cur = {i.filename: (i.file_size, i.compress_size) for i in z.infolist()}
@@ -116,6 +140,7 @@ with zipfile.ZipFile(PREV) as z:
     prev_apk_size = PREV.stat().st_size
 
 keys = ["classes.dex", "resources.arsc", "AndroidManifest.xml", "assets/federal_roads.json",
+        "assets/cities_russia.json",
         "assets/rf-border-line.json", "assets/regions.json", "assets/cities-hot-points.json",
         "assets/early_sources.json"]
 delta = {}
