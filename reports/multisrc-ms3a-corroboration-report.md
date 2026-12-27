@@ -48,6 +48,33 @@
 - **r_signals:** `strong` **34** (`official+primary`), `none` **35** (`primary`), weak 0; счётчики/статусы прежние.
 - `validate_snapshot_v2` → **[]**. Это контрольный пересчёт baseline, а не публикация; живой MAX-прогон выше — отдельный факт.
 
-## Границы и ожидание
+## Границы (до публикации)
 
-APK, Android-ресурсы и клиентские парсеры не менялись. Корневые `snapshot.json`/`snapshot_v2.json`/`r_signals.json`/`latest.json` не обновлялись; push на GitHub/Pages не выполнялся. **ОЖИДАНИЕ ОДОБРЕНИЯ: публикация snapshot_v2 с corroboration → внешнее обновление Pages/GitHub; без отдельной команды владельца не выполняется.** MS-3b (клиент) и последующие шаги не начинались.
+APK, Android-ресурсы и клиентские парсеры не менялись. На момент локального прогона корневые `snapshot.json`/`snapshot_v2.json`/`r_signals.json`/`latest.json` не обновлялись; push на GitHub/Pages не выполнялся; MS-3b (клиент) и последующие шаги не начинались.
+
+## Публикация по одобрению владельца — выполнена 27.12.2026 ~12:22 НСК (05:22 UTC)
+
+Основание: явное одобрение владельца **«да, одобряю публикацию snapshot_v2 с corroboration»**.
+
+- В remote `main` отправлен runtime-коммит **`61149a4c379483780ed4387ebbcbcc2d4cc0409b`** (`publish(ms3a): enable MAX sources and attach role-based corroboration to snapshot_v2`): `corroboration.py`, `max_adapter.py`, `early_signals.py`, `mchs_connector.py`, `source_registry.json`, `early_sources.json`; существующие данные и workflow `.github/workflows/update.yml` сохранены.
+- Штатный `update-snapshot` запущен через `workflow_dispatch` (manifest_only=false): run **52061950095** → **success** (created 05:19:25Z, updated 05:21:18Z, head `61149a4…`); job `update` success, `python mchs_connector.py --out snapshot.json` + auto-commit success.
+- Auto-commit GitHub Actions: **`d28a71c244a62bdbcef64dd5527a878b206b7bf2`** — `update snapshot` (27.12.2026 05:21:14Z).
+- Pages deployment: run **52062148494** → **success** (created 05:21:17Z, updated 05:22:06Z, head `d28a71…`); build/deploy job success.
+
+### Проверка публичного Pages (GET с cache-buster)
+
+| Файл Pages | Байт | SHA-256 | Проверка |
+|---|---:|---|---|
+| `snapshot_v2.json` | **56 358** | `a346e6a01c40635e553eb6f10f037ce945d57df566906b27f321e8f3573e3c04` | `generated_at=2026-12-27T05:21:14.022177+00:00`; 3 events, 80 r_signals; `validate_snapshot_v2` → **[]**; corroboration есть у всех 3 events и всех 80 r_signals |
+| `snapshot.json` (legacy) | 1 130 | `f687cfd8185c699c7ccfcda504e9cb77abacb529e2d02d6e21bbd07db6b78def` | 3 events; **corroboration отсутствует** — legacy-контракт сохранён |
+| `r_signals.json` | 54 775 | `ce330ea75c6052fb90eee85bc9a053c27529bfdfe2a8cc784df035f010828efd` | 80 r_signals; у всех есть corroboration |
+| `latest.json` | 3 141 | `821301ec965b5e70f69d8af0cdd3ed93ab008a2b442c80c77a13f44184f15148` | не изменился: code=64, v0.10.34, SHA APK `ca9fd2f0…1b3a` |
+
+**Распределение strength опубликованного snapshot_v2 (05:21:14Z):**
+
+| Массив | strong | weak | none | types |
+|---|---:|---:|---:|---|
+| `events` (3) | 0 | 0 | **3** | `["aggregator"]` ×3 (все RU-KDA, drone) |
+| `r_signals` (80) | 0 | 0 | **80** | `["primary"]` ×80; 1 expired_display, 6 cleared_by_source, 73 expired_unconfirmed |
+
+Публичный URL: https://podrivnik42.github.io/karta-opasnosti-snapshot/snapshot_v2.json (проверен GET 200; SHA совпал с main auto-commit `d28a71…`). APK и `latest.json` не менялись; публикация выполнена штатным workflow, без ручной подмены файлов. MS-3b и дедуп-клиент не начинались.
