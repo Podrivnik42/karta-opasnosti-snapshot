@@ -12,7 +12,7 @@ data class MapRasterKey(
 
 fun rasterZoomBucket(logZoom: Float): Int = floor(logZoom * 2f).toInt()
 
-fun rasterGridKey(centerX: Double, centerY: Double, cellWorld: Double = 0.5): Pair<Int, Int> =
+fun rasterGridKey(centerX: Double, centerY: Double, cellWorld: Double = 4.0): Pair<Int, Int> =
     floor(centerX / cellWorld).toInt() to floor(centerY / cellWorld).toInt()
 
 /**

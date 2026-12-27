@@ -12,7 +12,9 @@ class MapRasterCacheTest {
     fun cacheStoresByZoomBucketAndGridPosition() {
         assertEquals(2, rasterZoomBucket(1.0f))
         assertEquals(3, rasterZoomBucket(1.5f))
-        assertEquals(3 to 4, rasterGridKey(1.7, 2.1))
+        assertEquals(0 to 0, rasterGridKey(1.7, 2.1))
+        assertEquals(0 to 0, rasterGridKey(3.9, 3.9))
+        assertEquals(1 to 1, rasterGridKey(4.1, 4.1))
         val c = MapRasterCache(1024)
         c.put(key, ByteArray(100))
         assertNotNull(c.get(key))
