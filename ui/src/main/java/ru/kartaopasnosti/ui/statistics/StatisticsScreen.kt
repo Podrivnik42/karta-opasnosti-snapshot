@@ -1,6 +1,9 @@
 package ru.kartaopasnosti.ui.statistics
 
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -11,7 +14,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -24,6 +29,7 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import ru.kartaopasnosti.data.model.DangerType
+import ru.kartaopasnosti.data.model.BORDER_ZONE_KEYS
 import ru.kartaopasnosti.data.model.EarlySignal
 import ru.kartaopasnosti.data.model.earlySignalStats
 import ru.kartaopasnosti.ui.map.CityHotPoints
@@ -41,6 +47,7 @@ private enum class StatisticsTab(val title: String) {
     ALL("Все"),
     SELECTED("Выбранные регионы"),
     ROUTE("Трасса"),
+    DISTANCE("Удалённость"),
 }
 
 @Composable
@@ -66,12 +73,21 @@ fun StatisticsScreen(
     var selectedType by remember { mutableStateOf<DangerType?>(null) }
     var selectedRegion by remember { mutableStateOf<String?>(null) }
     val selectedRoute = remember(roads, selectedRouteRef) { roads?.find(selectedRouteRef) }
-    val visibleTabs = if (selectedRoute != null) {
-        listOf(StatisticsTab.ALL, StatisticsTab.SELECTED, StatisticsTab.ROUTE)
-    } else {
-        listOf(StatisticsTab.ALL, StatisticsTab.SELECTED)
+    val visibleTabs = buildList {
+        add(StatisticsTab.ALL)
+        add(StatisticsTab.SELECTED)
+        if (selectedRoute != null) add(StatisticsTab.ROUTE)
+        add(StatisticsTab.DISTANCE)
     }
     var tab by remember { mutableStateOf(StatisticsTab.ALL) }
+    var showExportDialog by remember { mutableStateOf(false) }
+    val exportDirectory = remember(context) { statisticsExportDirectory(context) }
+    val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        cleanupStatisticsExportDirectory(exportDirectory)
+    }
+    DisposableEffect(context) {
+        onDispose { cleanupStatisticsExportDirectory(exportDirectory) }
+    }
     LaunchedEffect(selectedRouteRef) {
         if (selectedRoute == null && tab == StatisticsTab.ROUTE) tab = StatisticsTab.ALL
     }
@@ -84,6 +100,23 @@ fun StatisticsScreen(
         if (cities != null && world != null) {
             focusTargetForPlace(place, regionCode, cities, world)?.let(onFocusTarget)
         }
+    }
+    val exportInput = StatisticsExportInput(
+        now = now,
+        records = records,
+        earlySignals = earlySignals,
+        periodHours = period,
+        activeTabTitle = tab.title,
+        selectedRegionCodes = selectedRegionCodes,
+        selectedRoute = selectedRoute,
+        cities = cities,
+    )
+    fun launchExport(includeSummary: Boolean, includeJournal: Boolean) {
+        runCatching {
+            val files = writeStatisticsExportFiles(context, now, exportInput, includeSummary, includeJournal)
+            val send = statisticsExportIntent(context, files)
+            exportLauncher.launch(Intent.createChooser(send, "Выгрузить статистику"))
+        }.onFailure { cleanupStatisticsExportDirectory(exportDirectory) }
     }
     BackHandler(enabled = level != StatisticsLevel.OVERVIEW || tab != StatisticsTab.ALL) {
         if (level != StatisticsLevel.OVERVIEW) {
@@ -244,6 +277,76 @@ fun StatisticsScreen(
                     }
                 }
             }
+
+            StatisticsTab.DISTANCE -> {
+                PeriodSelector(period) { period = it }
+                val available = remember(records) { StatisticsAggregator.borderZoneDataAvailable(records) }
+                val counts24 = remember(records) { StatisticsAggregator.borderZoneCounts(records, now, 24) }
+                val counts48 = remember(records) { StatisticsAggregator.borderZoneCounts(records, now, 48) }
+                Info("События по удалённости от границы с Украиной")
+                Text(
+                    "Расстояния считаются от границы с Украиной",
+                    color = DangerColors.TextSecondary,
+                    fontSize = 12.sp,
+                    lineHeight = 17.sp,
+                    modifier = Modifier.padding(vertical = 4.dp),
+                )
+                BORDER_ZONE_KEYS.forEach { zone ->
+                    val c24 = counts24.getValue(zone)
+                    val c48 = counts48.getValue(zone)
+                    val text = if (!available) {
+                        "${borderZoneDisplayTitle(zone)} — 24 ч: — · 48 ч: —"
+                    } else {
+                        "${borderZoneDisplayTitle(zone)} — 24 ч: $c24 · 48 ч: $c48"
+                    }
+                    MenuRow(text) {
+                        if (available) {
+                            StatisticsAggregator.newestBorderZoneRecord(records, now, period, zone)?.let { rec ->
+                                focusPlace(rec.place, rec.region_code)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        Button(
+            onClick = { showExportDialog = true },
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text("ВЫГРУЗИТЬ СТАТИСТИКУ")
+        }
+        if (showExportDialog) {
+            AlertDialog(
+                onDismissRequest = { showExportDialog = false },
+                containerColor = DangerColors.Panel,
+                title = { Text("Выгрузить статистику", color = DangerColors.TextPrimary, fontWeight = FontWeight.Bold) },
+                text = {
+                    Column {
+                        listOf(
+                            Triple("Сводка (TXT)", true, false),
+                            Triple("Журнал (CSV)", false, true),
+                            Triple("Оба файла", true, true),
+                        ).forEach { (label, summary, journal) ->
+                            TextButton(
+                                onClick = {
+                                    showExportDialog = false
+                                    launchExport(summary, journal)
+                                },
+                                modifier = Modifier.fillMaxWidth(),
+                            ) {
+                                Text(label, color = DangerColors.Accent, fontWeight = FontWeight.SemiBold)
+                            }
+                        }
+                    }
+                },
+                confirmButton = {},
+                dismissButton = {
+                    TextButton(onClick = { showExportDialog = false }) {
+                        Text("Отмена", color = DangerColors.TextSecondary)
+                    }
+                },
+            )
         }
     }
 }

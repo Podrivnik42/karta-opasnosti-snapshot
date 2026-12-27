@@ -138,7 +138,14 @@ class CorroborationPipelineTest(unittest.TestCase):
             self.assertEqual(1, len(legacy))
             self.assertNotIn("corroboration", legacy[0])
             self.assertEqual(1, len(v2["events"]))
-            self.assertEqual(set(legacy[0]) | {"corroboration"}, set(v2["events"][0]))
+            # Д-10: snapshot_v2.events получает добавочные border_distance_km/border_zone;
+            # legacy snapshot.json остаётся прежним.
+            self.assertEqual(
+                set(legacy[0]) | {"corroboration", "border_distance_km", "border_zone"},
+                set(v2["events"][0]),
+            )
+            self.assertIn(v2["events"][0]["border_zone"], ("0-100", "100-500", "500-1000", ">1000"))
+            self.assertIsInstance(v2["events"][0]["border_distance_km"], (int, float))
             for key, value in legacy[0].items():
                 self.assertEqual(value, v2["events"][0][key], key)
             self.assertEqual({"types": ["official", "primary"], "strength": "strong"},

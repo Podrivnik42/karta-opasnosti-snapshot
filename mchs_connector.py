@@ -765,7 +765,15 @@ def build_snapshot(channels=None, out="snapshot.json", report=None):
         finally:
             shutil.rmtree(store_dir, ignore_errors=True)
         (out_dir / "r_signals.json").write_text(json.dumps(early, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        enriched = {"schema_version": 2, "generated_at": early["generated_at"], "events": dedup_items,
+        # Д-10: добавочные border_distance_km/border_zone только в snapshot_v2.events[].
+        # legacy snapshot.json (выше) остаётся прежним; r_signals не участвуют.
+        try:
+            from border_distance import enrich_events_with_border
+            v2_events = enrich_events_with_border(dedup_items)
+        except Exception as border_ex:
+            print(f"[BORDER] слой расстояний не рассчитан: {type(border_ex).__name__}: {border_ex}")
+            v2_events = dedup_items
+        enriched = {"schema_version": 2, "generated_at": early["generated_at"], "events": v2_events,
                     "r_signals": early["r_signals"], "stats": early["stats"]}
         (out_dir / "snapshot_v2.json").write_text(json.dumps(enriched, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         print(f"[EARLY] r_signals={len(early['r_signals'])}; snapshot_v2.json + r_signals.json")

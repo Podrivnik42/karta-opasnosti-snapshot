@@ -6,7 +6,7 @@ import ru.kartaopasnosti.ui.roads.RouteAlertTarget
 
 /** Цель явного клика по записи ленты: городская точка или bounding box региона. */
 sealed interface MapFocusTarget {
-    data class City(val point: MapPoint) : MapFocusTarget
+    data class City(val point: MapPoint, val logZoom: Float? = null) : MapFocusTarget
     data class Region(val bounds: MapBounds) : MapFocusTarget
 }
 
@@ -62,6 +62,6 @@ const val CITY_FOCUS_ZOOM_FACTOR = 10.0
  * целиком по центру своего bounding box (fitRegion).
  */
 fun MapCameraModel.poseForFocus(target: MapFocusTarget): CameraPose = when (target) {
-    is MapFocusTarget.City -> focusOnPoint(target.point)
+    is MapFocusTarget.City -> target.logZoom?.let { focusOnPointAtLogZoom(target.point, it) } ?: focusOnPoint(target.point)
     is MapFocusTarget.Region -> fitRegion(target.bounds)
 }

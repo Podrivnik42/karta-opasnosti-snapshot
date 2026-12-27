@@ -131,6 +131,10 @@ data class DangerRecord(
     val place: String? = null,
     /** corroboration из snapshot_v2; null — старый кэш/legacy без бейджа. */
     val corroboration: Corroboration? = null,
+    /** Д-10: расстояние до ближайшей точки границы РФ, км (snapshot_v2; старый снапшот → null). */
+    val borderDistanceKm: Double? = null,
+    /** Д-10: зона удалённости из snapshot_v2; null — поле отсутствует (старый снапшот). */
+    val borderZone: String? = null,
 ) {
     /** Удобный признак действующей тревоги для монитора и тестов. */
     val active: Boolean get() = status == DangerStatus.ACTIVE
@@ -212,6 +216,8 @@ data class DangerEvent(
     val place: String? = null,
     val dedupKey: String = historyDedupKey(regionCode, dangerType, activatedAt, occurredAt, place),
     val corroboration: Corroboration? = null,
+    val borderDistanceKm: Double? = null,
+    val borderZone: String? = null,
 ) {
     val key: DangerKey get() = DangerKey(regionCode, dangerType, normalizedPlaceKey(place))
 

@@ -13,6 +13,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import ru.kartaopasnosti.data.model.DangerRecord
 import ru.kartaopasnosti.data.model.Corroboration
+import ru.kartaopasnosti.data.model.normalizeBorderZone
 import ru.kartaopasnosti.data.model.CorroborationStrength
 import ru.kartaopasnosti.data.model.DangerLevel
 import ru.kartaopasnosti.data.model.DangerStatus
@@ -94,6 +95,8 @@ object DangerFeedParser {
             val activatedAt = obj.optionalActivatedAt(index)
             val place = obj.optionalPlace(index)
             val corroboration = obj.optionalCorroboration()
+            val borderDistanceKm = obj.optionalBorderDistanceKm()
+            val borderZone = obj.optionalBorderZone()
             val key = listOf(
                 region.code,
                 type.wireValue,
@@ -122,6 +125,8 @@ object DangerFeedParser {
                 updatedAt = updatedAt,
                 place = place,
                 corroboration = corroboration,
+                borderDistanceKm = borderDistanceKm,
+                borderZone = borderZone,
             )
         }
         return result
@@ -181,6 +186,18 @@ object DangerFeedParser {
         if (strengthPrimitive is JsonNull || !strengthPrimitive.isString) return null
         val strength = CorroborationStrength.fromWire(strengthPrimitive.content) ?: return null
         return Corroboration(types.distinct(), strength)
+    }
+
+    private fun JsonObject.optionalBorderDistanceKm(): Double? {
+        val primitive = this["border_distance_km"] as? JsonPrimitive ?: return null
+        if (primitive is JsonNull || primitive.isString) return null
+        return primitive.content.toDoubleOrNull()?.takeIf { it.isFinite() && it >= 0.0 }
+    }
+
+    private fun JsonObject.optionalBorderZone(): String? {
+        val primitive = this["border_zone"] as? JsonPrimitive ?: return null
+        if (primitive is JsonNull || !primitive.isString) return null
+        return normalizeBorderZone(primitive.content)
     }
 
     private fun JsonObject.requiredUpdatedAt(index: Int): String {

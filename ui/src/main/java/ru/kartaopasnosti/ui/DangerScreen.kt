@@ -88,6 +88,8 @@ import ru.kartaopasnosti.ui.map.focusTargetForEvent
 import ru.kartaopasnosti.ui.map.focusTargetForEarlySignal
 import ru.kartaopasnosti.ui.map.focusTargetForRouteAlertTarget
 import ru.kartaopasnosti.ui.map.poseForFocus
+import ru.kartaopasnosti.ui.map.AlbersRussia
+import ru.kartaopasnosti.ui.map.citySearchZoomForTier
 import ru.kartaopasnosti.ui.map.MapFocusTarget
 import ru.kartaopasnosti.ui.statistics.StatisticsScreen
 import ru.kartaopasnosti.ui.map.MapCameraState
@@ -245,6 +247,7 @@ fun DangerScreen(
     var routePickerRef by rememberSaveable { mutableStateOf<String?>(null) }
     // Временная подсветка маршрута: только память процесса, не DataStore и не rememberSaveable.
     var transientRouteRef by remember { mutableStateOf<String?>(null) }
+    var citySearchOpen by remember { mutableStateOf(false) }
         val openUpdatesRequest = LocalOpenUpdatesRequest.current
         LaunchedEffect(openUpdatesRequest) { if (openUpdatesRequest > 0) showSettings = true }
         var viewportSize by remember { mutableStateOf(IntSize.Zero) }
@@ -527,6 +530,19 @@ fun DangerScreen(
                 modifier = Modifier.width(screenProfile.chipWidthDp.dp),
                 compact = screenProfile.compact,
                 earlyBannerSignal = if (state.settings.earlySignalsEnabled) state.earlyBannerSignal else null,
+                cityDirectory = settlements,
+                mapWorld = world,
+                citySearchExpanded = citySearchOpen,
+                onCitySearchToggle = { citySearchOpen = !citySearchOpen },
+                onCitySearchDismiss = { citySearchOpen = false },
+                onCitySelected = { city, _ ->
+                    focusMapTarget(
+                        MapFocusTarget.City(
+                            point = AlbersRussia.project(city.lon, city.lat),
+                            logZoom = citySearchZoomForTier(city.tier),
+                        ),
+                    )
+                },
             )
         }
         Box(
@@ -562,7 +578,10 @@ fun DangerScreen(
                     transientRouteRef = routeSelection.transientRef,
                     onRoadTap = { ref -> routePickerRef = ref },
                     onRoadLineTap = { ref -> transientRouteRef = ref },
-                    onMapEmptyTap = { transientRouteRef = null },
+                    onMapEmptyTap = {
+                        transientRouteRef = null
+                        citySearchOpen = false
+                    },
                 )
             } else {
                 Box(Modifier.fillMaxSize())

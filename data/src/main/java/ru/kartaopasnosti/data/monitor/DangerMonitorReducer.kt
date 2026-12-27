@@ -138,6 +138,8 @@ object DangerMonitorReducer {
                 kind = EventKind.ALERT,
                 place = record.place,
                 corroboration = record.corroboration,
+                borderDistanceKm = record.borderDistanceKm,
+                borderZone = record.borderZone,
             )
             if (knownAlertKeys.add(candidate.dedupKey)) {
                 freshEvents += candidate

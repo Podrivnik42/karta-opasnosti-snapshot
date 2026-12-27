@@ -269,7 +269,11 @@ class MonitoringEngine private constructor(context: Context) {
             },
             eventLog = eventLog,
             onEventRecorded = { event, now, stale ->
-                statisticsJournal.append(event.toStatisticsRecord(now, stale), now)
+                val city = cityDirectory?.find(event.place)
+                statisticsJournal.append(
+                    event.toStatisticsRecord(now, stale, latitude = city?.lat, longitude = city?.lon),
+                    now,
+                )
             },
             routeRefForEvent = ::routeRefForEvent,
         )

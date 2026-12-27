@@ -10,6 +10,8 @@ import kotlinx.serialization.json.Json
 import ru.kartaopasnosti.data.model.DangerEvent
 import ru.kartaopasnosti.data.model.DangerType
 import ru.kartaopasnosti.data.model.EventKind
+import ru.kartaopasnosti.data.model.BORDER_ZONE_KEYS
+import ru.kartaopasnosti.data.model.Corroboration
 import ru.kartaopasnosti.ui.map.CityHotPoints
 import ru.kartaopasnosti.ui.map.RoadRoute
 import ru.kartaopasnosti.ui.roads.RouteThreatPolicy
@@ -27,9 +29,19 @@ data class StatisticsRecord(
     val place: String? = null,
     val source: String? = null,
     val flag: String,
+    val border_distance_km: Double? = null,
+    val border_zone: String? = null,
+    val latitude: Double? = null,
+    val longitude: Double? = null,
+    val corroboration: Corroboration? = null,
 )
 
-fun DangerEvent.toStatisticsRecord(now: Long, stale: Boolean) = StatisticsRecord(
+fun DangerEvent.toStatisticsRecord(
+    now: Long,
+    stale: Boolean,
+    latitude: Double? = null,
+    longitude: Double? = null,
+) = StatisticsRecord(
     received_at = now,
     activated_at = activatedAt,
     region_code = regionCode,
@@ -38,6 +50,11 @@ fun DangerEvent.toStatisticsRecord(now: Long, stale: Boolean) = StatisticsRecord
     place = place,
     source = null,
     flag = if (stale) "replay" else "fresh",
+    border_distance_km = borderDistanceKm,
+    border_zone = borderZone,
+    latitude = latitude,
+    longitude = longitude,
+    corroboration = corroboration,
 )
 
 object StatisticsCodec {
@@ -197,6 +214,30 @@ object StatisticsAggregator {
                 )
             }
             .sortedWith(compareByDescending<SettlementStat> { it.total }.thenBy { it.label })
+
+    /** Д-10: есть ли в журнале данные border_zone; старый журнал без поля → недоступно («—»). */
+    fun borderZoneDataAvailable(records: List<StatisticsRecord>): Boolean =
+        records.isEmpty() || records.any { it.border_zone != null }
+
+    /** Д-10: счётчики ALERT по четырём зонам за 24/48 ч; зоны без событий возвращаются с нулями. */
+    fun borderZoneCounts(
+        records: List<StatisticsRecord>,
+        now: Long,
+        hours: Int,
+    ): Map<String, Int> {
+        val inPeriod = alerts(records, now, hours)
+        return BORDER_ZONE_KEYS.associateWith { zone -> inPeriod.count { it.border_zone == zone } }
+    }
+
+    /** Д-10: самое новое событие указанной зоны (для фокуса по тапу строки). */
+    fun newestBorderZoneRecord(
+        records: List<StatisticsRecord>,
+        now: Long,
+        hours: Int,
+        zone: String,
+    ): StatisticsRecord? = alerts(records, now, hours)
+        .filter { it.border_zone == zone }
+        .maxByOrNull { it.received_at }
 }
 
 data class SettlementStat(
@@ -206,3 +247,11 @@ data class SettlementStat(
     val lastAt: Long,
     val label: String = place ?: regionCode,
 )
+
+fun borderZoneDisplayTitle(zone: String): String = when (zone) {
+    "0-100" -> "0–100 км"
+    "100-500" -> "100–500 км"
+    "500-1000" -> "500–1000 км"
+    ">1000" -> "Более 1000 км"
+    else -> zone
+}

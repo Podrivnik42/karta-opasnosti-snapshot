@@ -129,6 +129,20 @@ class MapCameraModel(
         )
     }
 
+    /** Д-13: фиксированный logZoom для зумо-лестницы поиска городов (защищённый клампом). */
+    fun focusOnPointAtLogZoom(point: MapPoint, logZoom: Float): CameraPose {
+        val clamped = logZoom.coerceIn(MIN_LOG_ZOOM, MAX_LOG_ZOOM)
+        val scale = overviewScale * 2.0.pow(clamped.toDouble())
+        return centeredPose(
+            worldX = point.x,
+            worldY = point.y,
+            targetX = zoomRect.centerX,
+            targetY = zoomRect.centerY,
+            scale = scale,
+            logZoom = clamped,
+        )
+    }
+
     /**
      * Применяет жест масштабирования и панорамирования.
      * Мировая точка под пальцами остаётся под пальцами после жеста.

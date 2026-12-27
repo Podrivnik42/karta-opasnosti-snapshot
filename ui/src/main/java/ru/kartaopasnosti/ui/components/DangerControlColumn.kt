@@ -51,6 +51,9 @@ import ru.kartaopasnosti.data.model.earlyCounterShouldShow
 import ru.kartaopasnosti.ui.BANNER_ZONE_HEIGHT_DP
 import ru.kartaopasnosti.ui.CHIP_BACKGROUND_ALPHA
 import ru.kartaopasnosti.ui.theme.DangerColors
+import ru.kartaopasnosti.ui.map.CityDirectory
+import ru.kartaopasnosti.ui.map.DirectoryCity
+import ru.kartaopasnosti.ui.map.WorldMap
 
 /**
  * v0.10.20: блок без общей непрозрачной колонки. Между отдельными полупрозрачными
@@ -74,6 +77,12 @@ fun DangerControlColumn(
     modifier: Modifier = Modifier,
     compact: Boolean = false,
     earlyBannerSignal: EarlySignal? = null,
+    cityDirectory: CityDirectory? = null,
+    mapWorld: WorldMap? = null,
+    citySearchExpanded: Boolean = false,
+    onCitySearchToggle: () -> Unit = {},
+    onCitySearchDismiss: () -> Unit = {},
+    onCitySelected: (DirectoryCity, String?) -> Unit = { _, _ -> },
 ) {
     Column(
         modifier = modifier.statusBarsPadding().padding(top = 6.dp, bottom = 6.dp),
@@ -110,6 +119,17 @@ fun DangerControlColumn(
             onRefresh = onRefresh,
             refreshing = refreshing,
             horizontal = true,
+            compact = compact,
+        )
+        Spacer(Modifier.height(4.dp))
+        // Д-13: чип «ПОИСК ГОРОДА» под зум-панелью; редактор раскрывается здесь же.
+        CitySearchSection(
+            directory = cityDirectory,
+            world = mapWorld,
+            expanded = citySearchExpanded,
+            onToggle = onCitySearchToggle,
+            onDismiss = onCitySearchDismiss,
+            onCitySelected = onCitySelected,
             compact = compact,
         )
         AnimatedVisibility(
