@@ -1,16 +1,16 @@
 {
   "apk": "C:\\Users\\Turist\\Documents\\deepseek-harness\\default-workspace\\dist\\karta-opasnosti_v0.10.35_2026-12-27.apk",
-  "bytes": 3280758,
-  "sha256": "80C23E581DC3CFD08328A4258F52AE0D6D910D9EDABC9D640A696EB80FF2154E",
+  "bytes": 3297142,
+  "sha256": "0E579A8D420BA4670F8652F80FDEFC2EA6F7B5AE1CB5BC85F31ED71383BE390F",
   "secret_hits_apk": 0,
-  "tracked_files": 462,
+  "tracked_files": 472,
   "secret_hits_tracked_source": 0,
   "secret_files_source": [],
   "r8": {
-    "classes_total": 4358,
-    "renamed": 4243,
+    "classes_total": 4367,
+    "renamed": 4252,
     "kept": 115,
-    "mapping_bytes": 33673087,
+    "mapping_bytes": 33784951,
     "early_classes_in_mapping": 35,
     "has_federal_roads": true,
     "has_route_threat_policy": false,
@@ -35,9 +35,9 @@
   },
   "delta": {
     "prev_apk_bytes": 3201183,
-    "cur_apk_bytes": 3280758,
-    "delta_bytes": 79575,
-    "delta_percent": 2.49,
+    "cur_apk_bytes": 3297142,
+    "delta_bytes": 95959,
+    "delta_percent": 3.0,
     "entries": {
       "classes.dex": {
         "prev": [
@@ -45,11 +45,11 @@
           1422842
         ],
         "cur": [
-          3013704,
-          1449052
+          3024356,
+          1453919
         ],
-        "raw_delta": 56220,
-        "compressed_delta": 26210
+        "raw_delta": 66872,
+        "compressed_delta": 31077
       },
       "resources.arsc": {
         "prev": [

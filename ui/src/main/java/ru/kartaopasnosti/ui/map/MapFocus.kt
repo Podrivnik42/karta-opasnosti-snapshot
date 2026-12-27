@@ -2,6 +2,7 @@ package ru.kartaopasnosti.ui.map
 
 import ru.kartaopasnosti.data.model.DangerEvent
 import ru.kartaopasnosti.data.model.EarlySignal
+import ru.kartaopasnosti.ui.roads.RouteAlertTarget
 
 /** Цель явного клика по записи ленты: городская точка или bounding box региона. */
 sealed interface MapFocusTarget {
@@ -28,6 +29,13 @@ fun focusTargetForEarlySignal(
     cities: CityHotPoints,
     world: WorldMap,
 ): MapFocusTarget? = focusTargetForPlace(signal.place, signal.regionCode, cities, world)
+
+/** Фокус по тапу на alert-чип трассы: тот же city→region fallback, что у строки ленты. */
+fun focusTargetForRouteAlertTarget(
+    target: RouteAlertTarget,
+    cities: CityHotPoints,
+    world: WorldMap,
+): MapFocusTarget? = focusTargetForPlace(target.place, target.regionCode, cities, world)
 
 private fun focusTargetForPlace(
     place: String?,

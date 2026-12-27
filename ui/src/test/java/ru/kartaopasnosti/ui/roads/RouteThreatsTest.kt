@@ -10,6 +10,9 @@ import ru.kartaopasnosti.data.model.EarlySignal
 import ru.kartaopasnosti.data.model.EarlySignalConfidence
 import ru.kartaopasnosti.data.model.EarlySignalStatus
 import ru.kartaopasnosti.data.model.EarlySignalType
+import ru.kartaopasnosti.data.model.ActiveDanger
+import ru.kartaopasnosti.data.model.DangerLevel
+import ru.kartaopasnosti.data.model.DangerType
 import ru.kartaopasnosti.data.settings.UserPreferences
 import ru.kartaopasnosti.ui.map.CityHotPoint
 import ru.kartaopasnosti.ui.map.CityHotPoints
@@ -121,5 +124,36 @@ class RouteThreatsTest {
         assertEquals(listOf("route", "ordinary"), ordered.map { it.id })
         assertEquals(2, ordered.first().confirmations)
         assertEquals(EarlySignalConfidence.CONFIDENT, ordered.first().confidence)
+    }
+
+    @Test
+    fun chipAlertUsesActiveOnRouteAndRegionFallbackAndPicksNewestEvent() {
+        val cities = cityAtKm(0.0)
+        fun active(place: String?, region: String, since: Long, type: DangerType = DangerType.DRONE) = ActiveDanger(
+            regionCode = region, regionName = region, dangerType = type, level = DangerLevel.ATTACK,
+            activatedAt = null, since = since, sourceUpdatedAt = "", place = place,
+        )
+        fun early(id: String, place: String?, lastAt: Long) = EarlySignal(
+            id = id, regionCode = "RU-BEL", type = EarlySignalType.DRONE, place = place,
+            sourceIds = listOf("a", "b"), confirmations = 2,
+            confidence = EarlySignalConfidence.CONFIDENT,
+            firstAt = lastAt, lastAt = lastAt, displayUntil = lastAt + 10, linkUntil = lastAt + 20,
+            status = EarlySignalStatus.ACTIVE,
+        )
+        val onRoute = active("Тест", "RU-BEL", 100)
+        val onRouteRegion = active(null, "RU-BEL", 150, DangerType.MISSILE)
+        val earlyOnRoute = early("e1", "Тест", 300)
+        val targets = routeAlertTargets(listOf(onRoute, onRouteRegion), listOf(earlyOnRoute), cities, route)
+        assertEquals(3, targets.size)
+        assertTrue("ON_ROUTE даёт alert", targets.any { it.place == "Тест" && !it.isEarly })
+        assertTrue("ON_ROUTE_REGION даёт alert", targets.any { it.place == null && !it.isEarly })
+        assertEquals("самое новое событие — early с lastAt=300", "early:e1", newestRouteAlertTarget(
+            listOf(onRoute, onRouteRegion), listOf(earlyOnRoute), cities, route,
+        )?.id)
+        assertTrue("без активных событий alert нет", routeAlertTargets(emptyList(), emptyList(), cities, route).isEmpty())
+        // После «истечения/очистки» списки активных пусты → чип возвращается в обычный вид.
+        assertNull(newestRouteAlertTarget(emptyList(), emptyList(), cities, route))
+        assertEquals(SelectedRouteChipAction.FOCUS_ALERT_EVENT, selectedRouteChipAction(alert = true))
+        assertEquals(SelectedRouteChipAction.CLEAR_SELECTION, selectedRouteChipAction(alert = false))
     }
 }

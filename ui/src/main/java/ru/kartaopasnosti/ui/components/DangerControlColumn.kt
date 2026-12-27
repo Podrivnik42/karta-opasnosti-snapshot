@@ -1,6 +1,12 @@
 package ru.kartaopasnosti.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -20,6 +26,7 @@ import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -64,6 +71,8 @@ fun DangerControlColumn(
     earlyEnabled: Boolean = false,
     selectedRouteRef: String? = null,
     onClearSelectedRoute: () -> Unit = {},
+    selectedRouteAlert: Boolean = false,
+    onSelectedRouteAlertClick: () -> Unit = {},
 ) {
     Column(
         modifier = modifier.statusBarsPadding().padding(top = 6.dp, bottom = 6.dp),
@@ -108,17 +117,47 @@ fun DangerControlColumn(
         }
         if (!selectedRouteRef.isNullOrBlank()) {
             Spacer(Modifier.height(4.dp))
+            val blink = if (selectedRouteAlert) {
+                val transition = rememberInfiniteTransition(label = "Трасса: тревога")
+                val value by transition.animateFloat(
+                    initialValue = 0.30f,
+                    targetValue = 1f,
+                    animationSpec = infiniteRepeatable(
+                        animation = tween(durationMillis = 480, easing = FastOutSlowInEasing),
+                        repeatMode = RepeatMode.Reverse,
+                    ),
+                    label = "Мигание чипа трассы",
+                )
+                value
+            } else {
+                1f
+            }
             Box(
                 modifier = Modifier
                     .clip(RoundedCornerShape(10.dp))
-                    .background(DangerColors.Accent.copy(alpha = 0.12f))
-                    .border(1.dp, DangerColors.Accent.copy(alpha = 0.52f), RoundedCornerShape(10.dp))
-                    .clickable(role = Role.Button, onClick = onClearSelectedRoute)
+                    .background(
+                        if (selectedRouteAlert) DangerColors.Danger.copy(alpha = 0.10f + 0.16f * blink)
+                        else DangerColors.Accent.copy(alpha = 0.12f),
+                    )
+                    .border(
+                        1.dp,
+                        if (selectedRouteAlert) DangerColors.DangerBright.copy(alpha = 0.50f + 0.50f * blink)
+                        else DangerColors.Accent.copy(alpha = 0.52f),
+                        RoundedCornerShape(10.dp),
+                    )
+                    .clickable(
+                        role = Role.Button,
+                        onClick = if (selectedRouteAlert) onSelectedRouteAlertClick else onClearSelectedRoute,
+                    )
                     .padding(horizontal = 10.dp, vertical = 5.dp),
             ) {
                 Text(
                     text = selectedRouteChipText(selectedRouteRef),
-                    color = DangerColors.Accent,
+                    color = if (selectedRouteAlert) {
+                        DangerColors.DangerBright.copy(alpha = 0.60f + 0.40f * blink)
+                    } else {
+                        DangerColors.Accent
+                    },
                     fontSize = if (compact) 8.5.sp else 10.sp,
                     lineHeight = if (compact) 11.sp else 13.sp,
                     fontWeight = FontWeight.Bold,

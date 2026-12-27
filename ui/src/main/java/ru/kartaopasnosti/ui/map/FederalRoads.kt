@@ -6,12 +6,18 @@ import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sqrt
+import java.util.Locale
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
 const val FEDERAL_ROADS_ASSET_NAME = "federal_roads.json"
 const val MAX_FEDERAL_ROADS_ASSET_BYTES = 500 * 1024
-const val ROAD_LABEL_MIN_SPACING_PX = 160f
+const val ROAD_LABEL_MIN_SPACING_PX = 280f
+const val ROAD_BADGE_MIN_ZOOM = 1f
+const val ROAD_BADGE_BG_ALPHA = 0.36f
+const val ROAD_BADGE_FONT_SP = 7.5f
+const val ROAD_BADGE_HEIGHT_DP = 15f
+const val ROAD_BADGE_TEXT_ARGB = 0xFFA9BCCB
 const val ROAD_BUFFER_RADIUS_KM = 50.0
 const val ROAD_COLOR_ARGB = 0xFF8FA8BC
 const val SELECTED_ROAD_COLOR_ARGB = 0xFF4CDDF7
@@ -108,6 +114,71 @@ data class ProjectedRoads(val routes: List<ProjectedRoadRoute>) {
 }
 
 data class RoadLabelCandidate(val ref: String, val point: ScreenPoint)
+
+data class RoadBadgeHit(val ref: String, val rect: LabelRect)
+
+/** Геометрия бейджей последнего кадра: нужна тапу, чтобы отличить бейдж от линии. */
+class RoadBadgeHitRegistry {
+    var hits: List<RoadBadgeHit> = emptyList()
+
+    fun hit(x: Float, y: Float): String? = hits.lastOrNull { hit ->
+        x >= hit.rect.left && x <= hit.rect.right && y >= hit.rect.top && y <= hit.rect.bottom
+    }?.ref
+}
+
+sealed interface RoadTapTarget {
+    data class Badge(val ref: String) : RoadTapTarget
+    data class Line(val ref: String) : RoadTapTarget
+    data object Empty : RoadTapTarget
+}
+
+fun resolveRoadTap(
+    x: Float,
+    y: Float,
+    badgeHits: List<RoadBadgeHit>,
+    roads: ProjectedRoads?,
+    model: MapCameraModel?,
+    pose: CameraPose?,
+    tolerancePx: Float = 14f,
+): RoadTapTarget {
+    badgeHits.lastOrNull { hit ->
+        x >= hit.rect.left && x <= hit.rect.right && y >= hit.rect.top && y <= hit.rect.bottom
+    }?.let { return RoadTapTarget.Badge(it.ref) }
+    if (roads == null || model == null || pose == null) return RoadTapTarget.Empty
+    val line = RoadGeometry.hitTest(roads, model, pose, x, y, tolerancePx)
+    return if (line != null) RoadTapTarget.Line(line) else RoadTapTarget.Empty
+}
+
+enum class RoadHighlightKind { SELECTED, TRANSIENT }
+
+data class RoadHighlight(val ref: String, val kind: RoadHighlightKind)
+
+/** Выбранная — сильная; временная — слабее. Обе подсвечивают ВСЕ полилинии своего ref. */
+fun roadHighlights(selectedRef: String?, transientRef: String?): List<RoadHighlight> {
+    val result = ArrayList<RoadHighlight>()
+    selectedRef?.takeIf { it.isNotBlank() }?.let { result += RoadHighlight(it, RoadHighlightKind.SELECTED) }
+    transientRef?.takeIf { it.isNotBlank() && it != selectedRef }
+        ?.let { result += RoadHighlight(it, RoadHighlightKind.TRANSIENT) }
+    return result
+}
+
+fun shouldShowRoadBadge(ref: String, selectedRef: String?, logZoom: Float): Boolean =
+    ref == selectedRef || logZoom >= ROAD_BADGE_MIN_ZOOM
+
+const val ROAD_SEARCH_EMPTY_TEXT = "Трасса не найдена"
+
+/** Правка 2: регистронезависимый live-фильтр по номеру (ref) и названию. */
+fun filterRoadRoutes(roads: FederalRoads, query: String): List<RoadRoute> {
+    val needle = query.trim().lowercase(Locale.ROOT)
+    if (needle.isEmpty()) return roads.routes
+    return roads.routes.filter { route ->
+        route.ref.lowercase(Locale.ROOT).contains(needle) ||
+            route.name.lowercase(Locale.ROOT).contains(needle) ||
+            route.title.lowercase(Locale.ROOT).contains(needle)
+    }
+}
+
+fun roadSearchCountLabel(count: Int): String = "Найдено: $count"
 
 object RoadGeometry {
     private const val EARTH_RADIUS_KM = 6371.0088
@@ -232,12 +303,13 @@ object RoadGeometry {
     }
 }
 
-/** Иерархия слоёв карты: дорога ниже ранних, ранние ниже боевых, всё ниже плашек. */
+/** Иерархия: невыбранные дороги → ранние → боевые → выбранная/временная → подписи/чипы. */
 enum class MapLayer(val rank: Int, val title: String) {
     ROAD(1, "дороги"),
     EARLY(2, "ранние регионы"),
     BATTLE(3, "боевые регионы"),
-    CHIPS_AND_PLANKS(4, "чипы и плашки"),
+    ROAD_HIGHLIGHT(4, "выбранная/временная трасса"),
+    CHIPS_AND_PLANKS(5, "чипы и плашки"),
 }
 
 fun roadLayerVisibleAtZoom(logZoom: Float): Boolean = logZoom >= MapCameraModel.MIN_LOG_ZOOM

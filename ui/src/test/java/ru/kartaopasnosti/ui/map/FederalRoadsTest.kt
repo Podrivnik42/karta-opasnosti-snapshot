@@ -3,6 +3,7 @@ package ru.kartaopasnosti.ui.map
 import java.io.File
 import kotlin.math.hypot
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -46,7 +47,8 @@ class FederalRoadsTest {
     fun layerHierarchyIsRoadBelowEarlyBattleAndChips() {
         assertTrue(MapLayer.ROAD.rank < MapLayer.EARLY.rank)
         assertTrue(MapLayer.EARLY.rank < MapLayer.BATTLE.rank)
-        assertTrue(MapLayer.BATTLE.rank < MapLayer.CHIPS_AND_PLANKS.rank)
+        assertTrue(MapLayer.BATTLE.rank < MapLayer.ROAD_HIGHLIGHT.rank)
+        assertTrue(MapLayer.ROAD_HIGHLIGHT.rank < MapLayer.CHIPS_AND_PLANKS.rank)
         val canvas = File("src/main/java/ru/kartaopasnosti/ui/map/DangerMapCanvas.kt")
             .takeIf { it.exists() }
             ?: File("ui/src/main/java/ru/kartaopasnosti/ui/map/DangerMapCanvas.kt")
@@ -55,6 +57,9 @@ class FederalRoadsTest {
         val earlyDraw = source.indexOf("if (earlyPaths.isNotEmpty())")
         val battleDraw = source.indexOf("if (activePaths.isNotEmpty())")
         assertTrue(roadDraw >= 0 && earlyDraw > roadDraw && battleDraw > earlyDraw)
+        val highlightDraw = source.indexOf("Правка 4: выбранная и временная")
+        val borderDraw = source.indexOf("if (borderPath != null)")
+        assertTrue("выбранная/временная трасса должна быть после боя и до границы", battleDraw < highlightDraw && highlightDraw < borderDraw)
         val screen = listOf(
             File("src/main/java/ru/kartaopasnosti/ui/DangerScreen.kt"),
             File("ui/src/main/java/ru/kartaopasnosti/ui/DangerScreen.kt"),
@@ -121,5 +126,63 @@ class FederalRoadsTest {
                 assertTrue("zoom=$zoom: подписи чаще N пикселей (d=$d)", d >= ROAD_LABEL_MIN_SPACING_PX - 0.01f)
             }
         }
+    }
+
+    @Test
+    fun badgesAreMutedAndAtZ0OnlySelectedRouteBadgeIsShown() {
+        assertEquals(280f, ROAD_LABEL_MIN_SPACING_PX)
+        assertTrue(ROAD_BADGE_BG_ALPHA in 0.35f..0.40f)
+        assertTrue(ROAD_BADGE_FONT_SP < 8.5f)
+        assertFalse(shouldShowRoadBadge("Р-158", "М-4", 0f))
+        assertFalse(shouldShowRoadBadge("Р-158", null, 0f))
+        assertTrue(shouldShowRoadBadge("Р-158", "М-4", ROAD_BADGE_MIN_ZOOM))
+        assertTrue(shouldShowRoadBadge("М-4", "М-4", 0f))
+    }
+
+    @Test
+    fun tapTargetIsBadgeOrLineElseEmptyAndHighlightsCoverAllRouteSegments() {
+        val model = camera()
+        val route = RoadRoute(
+            ref = "Р-158",
+            name = "тест",
+            lines = listOf(
+                listOf(LonLat(99.0, 55.0), LonLat(100.0, 55.2)),
+                listOf(LonLat(101.0, 55.4), LonLat(102.0, 55.6)),
+            ),
+        )
+        val projected = RoadGeometry.project(FederalRoads(listOf(route)))
+        assertEquals("подсветка должна охватывать все линии ref", 2, projected.find("Р-158")!!.paths.size)
+        val world = AlbersRussia.project(99.5, 55.1)
+        val screen = model.worldToScreen(MapPoint(world.x, world.y), model.overview)
+        assertEquals(
+            RoadTapTarget.Line("Р-158"),
+            resolveRoadTap(screen.x, screen.y, emptyList(), projected, model, model.overview),
+        )
+        val badge = RoadBadgeHit("Р-158", LabelRect(screen.x - 20f, screen.y - 10f, screen.x + 20f, screen.y + 10f))
+        assertEquals(
+            "тап по бейджу важнее линии",
+            RoadTapTarget.Badge("Р-158"),
+            resolveRoadTap(screen.x, screen.y, listOf(badge), projected, model, model.overview),
+        )
+        assertEquals(
+            RoadTapTarget.Empty,
+            resolveRoadTap(999f, 699f, emptyList(), projected, model, model.overview),
+        )
+        assertEquals(
+            listOf(RoadHighlight("Р-158", RoadHighlightKind.SELECTED)),
+            roadHighlights("Р-158", null),
+        )
+        assertEquals(
+            listOf(
+                RoadHighlight("Р-158", RoadHighlightKind.SELECTED),
+                RoadHighlight("М-4", RoadHighlightKind.TRANSIENT),
+            ),
+            roadHighlights("Р-158", "М-4"),
+        )
+        assertEquals(
+            "временная подсветка той же трассы не дублирует выбранную",
+            listOf(RoadHighlight("Р-158", RoadHighlightKind.SELECTED)),
+            roadHighlights("Р-158", "Р-158"),
+        )
     }
 }

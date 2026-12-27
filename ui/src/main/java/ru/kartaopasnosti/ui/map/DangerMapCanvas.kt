@@ -74,7 +74,10 @@ fun DangerMapCanvas(
     onMapTouchEnd: () -> Unit = {},
     roads: FederalRoads? = null,
     selectedRouteRef: String? = null,
+    transientRouteRef: String? = null,
     onRoadTap: (String) -> Unit = {},
+    onRoadLineTap: (String) -> Unit = {},
+    onMapEmptyTap: () -> Unit = {},
 ) {
     val regionPaths = remember(world) {
         world.regions.associate { region -> region.code to buildRegionPath(region) }
@@ -107,6 +110,7 @@ fun DangerMapCanvas(
     val roadPaths = remember(projectedRoads) {
         projectedRoads?.routes?.associate { route -> route.ref to buildRoadPath(route) }
     }
+    val roadBadgeHits = remember { RoadBadgeHitRegistry() }
     val landFills = remember {
         listOf(
             Color(0xFF122A3E),
@@ -140,6 +144,8 @@ fun DangerMapCanvas(
     val currentOnMapTouchEnd by rememberUpdatedState(onMapTouchEnd)
     val currentRoads by rememberUpdatedState(projectedRoads)
     val currentOnRoadTap by rememberUpdatedState(onRoadTap)
+    val currentOnRoadLineTap by rememberUpdatedState(onRoadLineTap)
+    val currentOnMapEmptyTap by rememberUpdatedState(onMapEmptyTap)
 
     Canvas(
         modifier = modifier.pointerInput(camera) {
@@ -164,12 +170,17 @@ fun DangerMapCanvas(
                         }
                     } while (event.changes.any { it.pressed })
                     if (maxDistance <= viewConfiguration.touchSlop) {
-                        val model = camera.model
-                        val pose = camera.pose
-                        val roadNetwork = currentRoads
-                        if (model != null && pose != null && roadNetwork != null) {
-                            RoadGeometry.hitTest(roadNetwork, model, pose, down.position.x, down.position.y)
-                                ?.let { currentOnRoadTap(it) }
+                        when (val target = resolveRoadTap(
+                            x = down.position.x,
+                            y = down.position.y,
+                            badgeHits = roadBadgeHits.hits,
+                            roads = currentRoads,
+                            model = camera.model,
+                            pose = camera.pose,
+                        )) {
+                            is RoadTapTarget.Badge -> currentOnRoadTap(target.ref)
+                            is RoadTapTarget.Line -> currentOnRoadLineTap(target.ref)
+                            RoadTapTarget.Empty -> currentOnMapEmptyTap()
                         }
                     }
                 } finally {
@@ -229,11 +240,11 @@ fun DangerMapCanvas(
                 )
             }
 
-            // Д-1: федеральные трассы — тонкая нейтральная линия ПОД ранними и боевыми слоями.
-            // Цвет не красный/не жёлтый; выбранная трасса — бирюзовый акцент.
+            // Д-1/Правка 4: невыбранные федеральные трассы — тонкая нейтральная линия
+            // ПОД ранними и боевыми слоями. Выбранная/временная подсветка рисуется выше боя.
             if (projectedRoads != null && roadLayerVisibleAtZoom(currentPose.logZoom)) {
                 projectedRoads.routes.forEach { route ->
-                    if (route.ref == selectedRouteRef) return@forEach
+                    if (route.ref == selectedRouteRef || route.ref == transientRouteRef) return@forEach
                     val path = roadPaths?.get(route.ref) ?: return@forEach
                     drawPath(
                         path = path,
@@ -244,29 +255,6 @@ fun DangerMapCanvas(
                             cap = StrokeCap.Round,
                         ),
                     )
-                }
-                selectedRouteRef?.let { ref ->
-                    val path = roadPaths?.get(ref)
-                    if (path != null) {
-                        drawPath(
-                            path = path,
-                            color = Color(0xFF06131F).copy(alpha = 0.92f),
-                            style = Stroke(
-                                width = (roadLineWidthDp(true) + 2.2f).dp.toPx() / scale,
-                                join = StrokeJoin.Round,
-                                cap = StrokeCap.Round,
-                            ),
-                        )
-                        drawPath(
-                            path = path,
-                            color = Color(SELECTED_ROAD_COLOR_ARGB),
-                            style = Stroke(
-                                width = roadLineWidthDp(true).dp.toPx() / scale,
-                                join = StrokeJoin.Round,
-                                cap = StrokeCap.Round,
-                            ),
-                        )
-                    }
                 }
             }
 
@@ -327,6 +315,45 @@ fun DangerMapCanvas(
                             cap = StrokeCap.Round,
                         ),
                     )
+                }
+            }
+
+            // Правка 4: выбранная и временная трассы — ПОВЕРХ ранних/боевых регионов,
+            // но ниже границы, маркеров, подписей, чипов и плашек.
+            if (projectedRoads != null && roadLayerVisibleAtZoom(currentPose.logZoom)) {
+                roadHighlights(selectedRouteRef, transientRouteRef).forEach { highlight ->
+                    val path = roadPaths?.get(highlight.ref) ?: return@forEach
+                    if (highlight.kind == RoadHighlightKind.SELECTED) {
+                        drawPath(
+                            path = path,
+                            color = Color(0xFF06131F).copy(alpha = 0.92f),
+                            style = Stroke(
+                                width = (roadLineWidthDp(true) + 2.2f).dp.toPx() / scale,
+                                join = StrokeJoin.Round,
+                                cap = StrokeCap.Round,
+                            ),
+                        )
+                        drawPath(
+                            path = path,
+                            color = Color(SELECTED_ROAD_COLOR_ARGB),
+                            style = Stroke(
+                                width = roadLineWidthDp(true).dp.toPx() / scale,
+                                join = StrokeJoin.Round,
+                                cap = StrokeCap.Round,
+                            ),
+                        )
+                    } else {
+                        // Временная — слабее: без тёмной подложки, ниже alpha, чуть тоньше.
+                        drawPath(
+                            path = path,
+                            color = Color(SELECTED_ROAD_COLOR_ARGB).copy(alpha = 0.55f),
+                            style = Stroke(
+                                width = 1.8f.dp.toPx() / scale,
+                                join = StrokeJoin.Round,
+                                cap = StrokeCap.Round,
+                            ),
+                        )
+                    }
                 }
             }
 
@@ -433,7 +460,9 @@ fun DangerMapCanvas(
                 model = currentModel,
                 pose = currentPose,
                 selectedRouteRef = selectedRouteRef,
+                logZoom = currentPose.logZoom,
                 placedLabels = placedLabels,
+                badgeHits = roadBadgeHits,
             )
         }
 
@@ -542,20 +571,25 @@ private fun DrawScope.drawRoadBadges(
     model: MapCameraModel,
     pose: CameraPose,
     selectedRouteRef: String?,
+    logZoom: Float,
     placedLabels: MutableList<LabelRect>,
+    badgeHits: RoadBadgeHitRegistry,
 ) {
     val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        textSize = 8.5.sp.toPx()
+        textSize = ROAD_BADGE_FONT_SP.sp.toPx()
         typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
         textAlign = Paint.Align.LEFT
     }
-    val padH = 5.5.dp.toPx()
-    val badgeHeight = 17.dp.toPx()
+    val padH = 4.5.dp.toPx()
+    val badgeHeight = ROAD_BADGE_HEIGHT_DP.dp.toPx()
     val edgeMargin = 8.dp.toPx()
     val gap = 3.dp.toPx()
-    projectedRoads.routes.forEach { route ->
+    val collectedHits = ArrayList<RoadBadgeHit>()
+    val ordered = projectedRoads.routes.sortedBy { if (it.ref == selectedRouteRef) 0 else 1 }
+    ordered.forEach { route ->
+        if (!shouldShowRoadBadge(route.ref, selectedRouteRef, logZoom)) return@forEach
         val selected = route.ref == selectedRouteRef
-        val candidates = RoadGeometry.labelCandidates(
+        var candidates = RoadGeometry.labelCandidates(
             route = route,
             model = model,
             pose = pose,
@@ -564,10 +598,25 @@ private fun DrawScope.drawRoadBadges(
             minSpacingPx = ROAD_LABEL_MIN_SPACING_PX,
             edgeMargin = edgeMargin,
         )
+        if (selected && candidates.isEmpty()) {
+            val first = route.paths.firstOrNull()
+            if (first != null && first.size >= 2) {
+                val screen = model.worldToScreen(MapPoint(first[0].toDouble(), first[1].toDouble()), pose)
+                candidates = listOf(
+                    RoadLabelCandidate(
+                        route.ref,
+                        ScreenPoint(
+                            screen.x.coerceIn(edgeMargin, size.width - edgeMargin),
+                            screen.y.coerceIn(edgeMargin, size.height - edgeMargin),
+                        ),
+                    ),
+                )
+            }
+        }
         for (candidate in candidates) {
             val textWidth = textPaint.measureText(route.ref)
             val badgeWidth = textWidth + padH * 2f
-            val placed = LabelPlacement.placeLabel(
+            var placed = LabelPlacement.placeLabel(
                 centerX = candidate.point.x,
                 centerY = candidate.point.y,
                 pillWidth = badgeWidth,
@@ -578,27 +627,48 @@ private fun DrawScope.drawRoadBadges(
                 beaconOffset = 0f,
                 gap = gap,
                 occupied = placedLabels,
-            ) ?: continue
+            )
+            if (placed == null) {
+                if (!selected) continue
+                // Бейдж выбранной трассы — всегда, включая Z0: при коллизии показываем
+                // его в ближайшей допустимой позиции (остальные бейджи не перекрываются).
+                val left = (candidate.point.x - badgeWidth / 2f)
+                    .coerceIn(edgeMargin, (size.width - edgeMargin - badgeWidth).coerceAtLeast(edgeMargin))
+                val top = (candidate.point.y - badgeHeight / 2f)
+                    .coerceIn(edgeMargin, (size.height - edgeMargin - badgeHeight).coerceAtLeast(edgeMargin))
+                placed = LabelRect(left, top, left + badgeWidth, top + badgeHeight)
+            }
             placedLabels += placed
+            collectedHits += RoadBadgeHit(route.ref, placed)
             val corner = badgeHeight / 2f
             drawRoundRect(
-                color = Color(0xFF08131E).copy(alpha = 0.92f),
+                color = Color(0xFF08131E).copy(alpha = if (selected) 0.40f else ROAD_BADGE_BG_ALPHA),
                 topLeft = Offset(placed.left, placed.top),
                 size = Size(badgeWidth, badgeHeight),
                 cornerRadius = CornerRadius(corner, corner),
             )
             drawRoundRect(
-                color = if (selected) Color(SELECTED_ROAD_COLOR_ARGB) else Color(ROAD_COLOR_ARGB).copy(alpha = 0.72f),
+                color = if (selected) {
+                    Color(SELECTED_ROAD_COLOR_ARGB).copy(alpha = 0.62f)
+                } else {
+                    Color(ROAD_COLOR_ARGB).copy(alpha = 0.32f)
+                },
                 topLeft = Offset(placed.left, placed.top),
                 size = Size(badgeWidth, badgeHeight),
                 cornerRadius = CornerRadius(corner, corner),
-                style = Stroke(width = if (selected) 1.1.dp.toPx() else 0.7.dp.toPx()),
+                style = Stroke(width = if (selected) 0.9.dp.toPx() else 0.6.dp.toPx()),
             )
-            textPaint.color = if (selected) Color(SELECTED_ROAD_COLOR_ARGB).toArgb() else Color(0xFFDCE8F2).toArgb()
+            textPaint.color = if (selected) {
+                Color(SELECTED_ROAD_COLOR_ARGB).copy(alpha = 0.90f).toArgb()
+            } else {
+                Color(ROAD_BADGE_TEXT_ARGB).toArgb()
+            }
             val baseline = placed.top + badgeHeight / 2f - (textPaint.ascent() + textPaint.descent()) / 2f
             drawContext.canvas.nativeCanvas.drawText(route.ref, placed.left + padH, baseline, textPaint)
+            if (selected) break
         }
     }
+    badgeHits.hits = collectedHits
 }
 
 private fun buildBorderPath(border: RfBorderShape): Path {

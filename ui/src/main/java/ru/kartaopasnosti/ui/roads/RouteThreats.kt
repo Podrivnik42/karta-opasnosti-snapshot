@@ -1,6 +1,7 @@
 package ru.kartaopasnosti.ui.roads
 
 import ru.kartaopasnosti.data.model.EarlySignal
+import ru.kartaopasnosti.data.model.ActiveDanger
 import ru.kartaopasnosti.ui.map.CityHotPoints
 import ru.kartaopasnosti.ui.map.FederalRoads
 import ru.kartaopasnosti.ui.map.ROAD_BUFFER_RADIUS_KM
@@ -52,6 +53,61 @@ fun routeThreatSpeechText(routeRef: String, regionName: String): String =
     "Угроза на выбранной трассе $routeRef, $regionName"
 
 fun selectedRouteChipText(routeRef: String): String = "ТРАССА: $routeRef"
+
+/** Активное событие на выбранной трассе; id/timestamp нужны для выбора самого нового. */
+data class RouteAlertTarget(
+    val id: String,
+    val isEarly: Boolean,
+    val timestamp: Long,
+    val place: String?,
+    val regionCode: String,
+)
+
+fun routeAlertTargets(
+    activeBattle: List<ActiveDanger>,
+    activeEarly: List<EarlySignal>,
+    cities: CityHotPoints?,
+    route: RoadRoute?,
+): List<RouteAlertTarget> {
+    if (route == null) return emptyList()
+    val result = ArrayList<RouteAlertTarget>()
+    activeBattle.forEach { danger ->
+        if (RouteThreatPolicy.match(danger.place, danger.regionCode, cities, route) != null) {
+            result += RouteAlertTarget(
+                id = "battle:${danger.regionCode}:${danger.dangerType.wireValue}:${danger.place ?: ""}:${danger.since}",
+                isEarly = false,
+                timestamp = danger.since,
+                place = danger.place,
+                regionCode = danger.regionCode,
+            )
+        }
+    }
+    activeEarly.forEach { signal ->
+        if (RouteThreatPolicy.match(signal, cities, route) != null) {
+            result += RouteAlertTarget(
+                id = "early:${signal.id}",
+                isEarly = true,
+                timestamp = signal.lastAt,
+                place = signal.place,
+                regionCode = signal.regionCode,
+            )
+        }
+    }
+    return result
+}
+
+fun newestRouteAlertTarget(
+    activeBattle: List<ActiveDanger>,
+    activeEarly: List<EarlySignal>,
+    cities: CityHotPoints?,
+    route: RoadRoute?,
+): RouteAlertTarget? = routeAlertTargets(activeBattle, activeEarly, cities, route).maxByOrNull { it.timestamp }
+
+enum class SelectedRouteChipAction { FOCUS_ALERT_EVENT, CLEAR_SELECTION }
+
+/** Тап по alert-чипу фокусирует, по обычному — снимает выбор. */
+fun selectedRouteChipAction(alert: Boolean): SelectedRouteChipAction =
+    if (alert) SelectedRouteChipAction.FOCUS_ALERT_EVENT else SelectedRouteChipAction.CLEAR_SELECTION
 
 fun normalizeSelectedRouteRef(ref: String?, roads: FederalRoads?): String? =
     ref?.trim()?.takeIf { it.isNotEmpty() && roads?.find(it) != null }
