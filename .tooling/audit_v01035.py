@@ -1,0 +1,130 @@
+"""Аудит APK v0.10.35 code65: R8/mapping, секреты, новые ассеты/классы, сравнение размера."""
+from pathlib import Path
+import hashlib
+import json
+import re
+import subprocess
+import sys
+import zipfile
+
+sys.stdout.reconfigure(encoding="utf-8")
+ROOT = Path(__file__).resolve().parents[1]
+APK = ROOT / "dist/karta-opasnosti_v0.10.35_2026-12-27.apk"
+PREV = ROOT / "dist/karta-opasnosti_v0.10.34_2026-12-27.apk"
+REPORT = ROOT / ".tooling/v01035-audit.json"
+GIT = ROOT / ".tooling/mingit/cmd/git.exe"
+
+
+def sha(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest().upper()
+
+
+def mutf8(text: str) -> bytes:
+    """DEX string_data: modified UTF-8 (BMP characters 1/2/3 байта)."""
+    out = bytearray()
+    raw = text.encode("utf-16-be")
+    for unit in [int.from_bytes(raw[i:i+2], "big") for i in range(0, len(raw), 2)]:
+        if 0 < unit <= 0x7F:
+            out.append(unit)
+        elif unit <= 0x7FF:
+            out += bytes([0xC0 | (unit >> 6), 0x80 | (unit & 0x3F)])
+        else:
+            out += bytes([0xE0 | (unit >> 12), 0x80 | ((unit >> 6) & 0x3F), 0x80 | (unit & 0x3F)])
+    return bytes(out)
+
+
+apk_bytes = APK.read_bytes()
+result = {"apk": str(APK), "bytes": len(apk_bytes), "sha256": sha(apk_bytes)}
+
+pats = [
+    rb"gh[pousr]_[A-Za-z0-9]{20,}", rb"github_pat_[A-Za-z0-9_]{20,}",
+    rb"AIza[0-9A-Za-z_-]{30,}", rb"AKIA[0-9A-Z]{16}",
+    rb"-----BEGIN (?:RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----",
+    rb"Bearer\s+[A-Za-z0-9._~+/-]{12,}=*", rb"sk-[A-Za-z0-9]{20,}",
+]
+result["secret_hits_apk"] = sum(len(re.findall(p, apk_bytes)) for p in pats)
+
+tracked = subprocess.run([str(GIT), "ls-files"], cwd=ROOT, capture_output=True).stdout.decode("utf-8", "replace").splitlines()
+source_hits = 0
+bad_files = []
+for rel in tracked:
+    p = ROOT / rel
+    try:
+        b = p.read_bytes()
+    except OSError:
+        continue
+    n = sum(len(re.findall(pat, b)) for pat in pats)
+    if n:
+        source_hits += n
+        bad_files.append((rel, n))
+result["tracked_files"] = len(tracked)
+result["secret_hits_tracked_source"] = source_hits
+result["secret_files_source"] = bad_files[:20]
+
+mapping = ROOT / "app/build/outputs/mapping/release/mapping.txt"
+mapping_text = mapping.read_text(encoding="utf-8", errors="replace")
+rows = []
+for line in mapping_text.splitlines():
+    m = re.match(r"^(\S+) -> (\S+):$", line)
+    if m:
+        rows.append(m.groups())
+renamed = [a for a, b in rows if a != b]
+names = [a for a, _ in rows]
+result["r8"] = {
+    "classes_total": len(rows),
+    "renamed": len(renamed),
+    "kept": len(rows) - len(renamed),
+    "mapping_bytes": mapping.stat().st_size,
+    "early_classes_in_mapping": sum(1 for a in names if "Early" in a),
+    "has_federal_roads": any("FederalRoads" in a for a in names),
+    "has_route_threat_policy": any("RouteThreatPolicy" in a for a in names),
+    "has_route_picker": any("RoutePickerDialog" in a for a in names),
+    "has_corroboration": any("Corroboration" in a for a in names),
+    "has_route_speech_helper": "routeThreatSpeechText" in mapping_text,
+}
+
+with zipfile.ZipFile(APK) as z:
+    names_in_zip = set(z.namelist())
+    info = z.getinfo("assets/federal_roads.json")
+    road = z.read("assets/federal_roads.json")
+    result["roads_asset"] = {
+        "present": True,
+        "raw_bytes": info.file_size,
+        "compressed_bytes": info.compress_size,
+        "sha256": sha(road),
+    }
+    result["has_early_sources_asset"] = "assets/early_sources.json" in names_in_zip
+    result["has_manifest"] = "AndroidManifest.xml" in names_in_zip
+    dex_blob = b"".join(z.read(n) for n in names_in_zip if n.endswith(".dex"))
+    result["dex_strings"] = {
+        "roads_attribution": mutf8("Данные дорожной сети © участники OpenStreetMap (лицензия ODbL)") in dex_blob,
+        "route_speech": mutf8("Угроза на выбранной трассе ") in dex_blob,
+        "selected_route_chip": mutf8("ТРАССА: ") in dex_blob,
+        "official_badge": mutf8("ПОДТВЕРЖДЕНО ОФИЦИАЛЬНО") in dex_blob,
+        "weak_badge": mutf8("ЧАСТИЧНО ПОДТВЕРЖДЕНО") in dex_blob,
+    }
+    # Полный листинг ключевых сжатых размеров для объяснения дельты.
+    cur = {i.filename: (i.file_size, i.compress_size) for i in z.infolist()}
+
+with zipfile.ZipFile(PREV) as z:
+    prev = {i.filename: (i.file_size, i.compress_size) for i in z.infolist()}
+    prev_apk_size = PREV.stat().st_size
+
+keys = ["classes.dex", "resources.arsc", "AndroidManifest.xml", "assets/federal_roads.json",
+        "assets/rf-border-line.json", "assets/regions.json", "assets/cities-hot-points.json",
+        "assets/early_sources.json"]
+delta = {}
+for key in keys:
+    a = prev.get(key, (0, 0))
+    b = cur.get(key, (0, 0))
+    delta[key] = {"prev": a, "cur": b, "raw_delta": b[0] - a[0], "compressed_delta": b[1] - a[1]}
+result["delta"] = {
+    "prev_apk_bytes": prev_apk_size,
+    "cur_apk_bytes": len(apk_bytes),
+    "delta_bytes": len(apk_bytes) - prev_apk_size,
+    "delta_percent": round((len(apk_bytes) - prev_apk_size) / prev_apk_size * 100, 2),
+    "entries": delta,
+}
+
+REPORT.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+print(json.dumps(result, ensure_ascii=False, indent=2))
