@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-27T04:46:49.162718+00:00",
+  "generated_at": "2026-12-27T05:21:14.022177+00:00",
   "r_signals": [
     {
       "id": "RU-LNR:drone:1798344192",
@@ -18,7 +18,39 @@
       "status": "expired_display",
       "confirmed_by": null,
       "confirmed_at": null,
-      "delay_minutes": null
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
+    },
+    {
+      "id": "RU-BEL:missile:1798332847",
+      "region": "RU-BEL",
+      "type": "missile",
+      "place": "Белгород",
+      "source_ids": [
+        "info_bpla_borisovka"
+      ],
+      "confirmations": 1,
+      "confidence": "weak",
+      "first_at": "2026-12-27T00:54:07+00:00",
+      "last_at": "2026-12-27T00:54:07+00:00",
+      "display_until": "2026-12-27T01:09:07+00:00",
+      "link_until": "2026-12-27T03:54:07+00:00",
+      "status": "cleared_by_source",
+      "confirmed_by": null,
+      "confirmed_at": null,
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      },
+      "cleared_at": "2026-12-27T01:08:18+00:00"
     },
     {
       "id": "RU-BEL:missile:1798332172",
@@ -37,7 +69,13 @@
       "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
-      "delay_minutes": null
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
     },
     {
       "id": "RU-KUR:missile:1798332133",
@@ -56,7 +94,13 @@
       "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
-      "delay_minutes": null
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
     },
     {
       "id": "RU-BEL:missile:1798331751",
@@ -65,18 +109,26 @@
       "place": "Белгород",
       "source_ids": [
         "BelgorodDRONE",
-        "operativno31"
+        "operativno31",
+        "CHUrazovo",
+        "p_volokonovka"
       ],
-      "confirmations": 2,
+      "confirmations": 4,
       "confidence": "confident",
       "first_at": "2026-12-27T00:35:51+00:00",
-      "last_at": "2026-12-27T00:38:05+00:00",
-      "display_until": "2026-12-27T00:53:05+00:00",
+      "last_at": "2026-12-27T00:38:13+00:00",
+      "display_until": "2026-12-27T00:53:13+00:00",
       "link_until": "2026-12-27T03:35:51+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
-      "delay_minutes": null
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
     },
     {
       "id": "RU-KUR:drone:1798330657",
@@ -95,7 +147,13 @@
       "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
-      "delay_minutes": null
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
     },
     {
       "id": "RU-KUR:drone:1798328462",
@@ -114,7 +172,13 @@
       "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
-      "delay_minutes": null
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
     },
     {
       "id": "RU-KUR:drone:1798328214",
@@ -133,7 +197,13 @@
       "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
-      "delay_minutes": null
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
     },
     {
       "id": "RU-KUR:drone:1798327465",
@@ -152,7 +222,13 @@
       "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
-      "delay_minutes": null
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
     },
     {
       "id": "RU-KUR:drone:1798326960",
@@ -171,7 +247,13 @@
       "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
-      "delay_minutes": null
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
     },
     {
       "id": "RU-CR:drone:1798326711",
@@ -191,6 +273,12 @@
       "confirmed_by": null,
       "confirmed_at": null,
       "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      },
       "cleared_at": "2026-12-26T23:17:08+00:00"
     },
     {
@@ -210,7 +298,13 @@
       "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
-      "delay_minutes": null
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
     },
     {
       "id": "RU-KUR:drone:1798326203",
@@ -229,7 +323,13 @@
       "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
-      "delay_minutes": null
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
     },
     {
       "id": "RU-KUR:drone:1798325767",
@@ -248,7 +348,13 @@
       "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
-      "delay_minutes": null
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
     },
     {
       "id": "RU-CR:drone:1798325109",
@@ -267,7 +373,13 @@
       "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
-      "delay_minutes": null
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
     },
     {
       "id": "RU-KUR:drone:1798324731",
@@ -286,7 +398,13 @@
       "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
-      "delay_minutes": null
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
     },
     {
       "id": "RU-KUR:drone:1798324669",
@@ -305,7 +423,13 @@
       "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
-      "delay_minutes": null
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
     },
     {
       "id": "RU-KUR:drone:1798323177",
@@ -324,7 +448,13 @@
       "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
-      "delay_minutes": null
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
     },
     {
       "id": "RU-KUR:drone:1798323055",
@@ -343,7 +473,13 @@
       "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
-      "delay_minutes": null
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
     },
     {
       "id": "RU-KUR:drone:1798322826",
@@ -362,7 +498,13 @@
       "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
-      "delay_minutes": null
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
     },
     {
       "id": "RU-CR:recon:1798322182",
@@ -381,7 +523,13 @@
       "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
-      "delay_minutes": null
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
     },
     {
       "id": "RU-KHER:drone:1798320006",
@@ -400,7 +548,64 @@
       "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
-      "delay_minutes": null
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
+    },
+    {
+      "id": "RU-BEL:fpv:1798319369",
+      "region": "RU-BEL",
+      "type": "fpv",
+      "place": "Грайворон",
+      "source_ids": [
+        "info_bpla_grayvoron"
+      ],
+      "confirmations": 1,
+      "confidence": "weak",
+      "first_at": "2026-12-26T21:09:29+00:00",
+      "last_at": "2026-12-26T21:09:29+00:00",
+      "display_until": "2026-12-26T21:24:29+00:00",
+      "link_until": "2026-12-27T00:09:29+00:00",
+      "status": "expired_unconfirmed",
+      "confirmed_by": null,
+      "confirmed_at": null,
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
+    },
+    {
+      "id": "RU-BEL:fpv:1798318192",
+      "region": "RU-BEL",
+      "type": "fpv",
+      "place": null,
+      "source_ids": [
+        "info_bpla_grayvoron"
+      ],
+      "confirmations": 1,
+      "confidence": "weak",
+      "first_at": "2026-12-26T20:49:52+00:00",
+      "last_at": "2026-12-26T20:49:52+00:00",
+      "display_until": "2026-12-26T21:04:52+00:00",
+      "link_until": "2026-12-26T23:49:52+00:00",
+      "status": "cleared_by_source",
+      "confirmed_by": null,
+      "confirmed_at": null,
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      },
+      "cleared_at": "2026-12-26T21:00:10+00:00"
     },
     {
       "id": "RU-ZAP:drone:1798317405",
@@ -419,7 +624,13 @@
       "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
-      "delay_minutes": null
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
     },
     {
       "id": "RU-KHER:drone:1798316514",
@@ -438,7 +649,13 @@
       "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
-      "delay_minutes": null
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
     },
     {
       "id": "RU-LNR:drone:1798316106",
@@ -457,7 +674,13 @@
       "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
-      "delay_minutes": null
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
     },
     {
       "id": "RU-LNR:drone:1798316065",
@@ -476,7 +699,13 @@
       "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
-      "delay_minutes": null
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
     },
     {
       "id": "RU-KHER:drone:1798315570",
@@ -495,7 +724,13 @@
       "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
-      "delay_minutes": null
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
     },
     {
       "id": "RU-LNR:drone:1798314860",
@@ -514,7 +749,13 @@
       "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
-      "delay_minutes": null
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
     },
     {
       "id": "RU-CR:drone:1798314654",
@@ -533,7 +774,13 @@
       "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
-      "delay_minutes": null
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
     },
     {
       "id": "RU-CR:drone:1798314564",
@@ -552,7 +799,13 @@
       "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
-      "delay_minutes": null
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
     },
     {
       "id": "RU-DNR:recon:1798313790",
@@ -571,7 +824,13 @@
       "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
-      "delay_minutes": null
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
     },
     {
       "id": "RU-ZAP:drone:1798313771",
@@ -590,7 +849,13 @@
       "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
-      "delay_minutes": null
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
     },
     {
       "id": "RU-LNR:drone:1798313706",
@@ -609,7 +874,13 @@
       "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
-      "delay_minutes": null
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
     },
     {
       "id": "RU-ZAP:drone:1798313704",
@@ -628,7 +899,13 @@
       "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
-      "delay_minutes": null
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
     },
     {
       "id": "RU-KUR:drone:1798313670",
@@ -647,7 +924,13 @@
       "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
-      "delay_minutes": null
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
     },
     {
       "id": "RU-DNR:recon:1798313194",
@@ -666,7 +949,13 @@
       "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
-      "delay_minutes": null
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
     },
     {
       "id": "RU-LNR:drone:1798312763",
@@ -685,7 +974,13 @@
       "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
-      "delay_minutes": null
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
     },
     {
       "id": "RU-DNR:drone:1798312756",
@@ -704,7 +999,13 @@
       "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
-      "delay_minutes": null
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
     },
     {
       "id": "RU-LNR:drone:1798312724",
@@ -723,7 +1024,13 @@
       "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
-      "delay_minutes": null
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
     },
     {
       "id": "RU-ZAP:drone:1798312319",
@@ -742,7 +1049,13 @@
       "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
-      "delay_minutes": null
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
     },
     {
       "id": "RU-ZAP:drone:1798312234",
@@ -761,7 +1074,13 @@
       "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
-      "delay_minutes": null
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
     },
     {
       "id": "RU-CR:drone:1798312234",
@@ -780,7 +1099,13 @@
       "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
-      "delay_minutes": null
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
     },
     {
       "id": "RU-LNR:drone:1798312230",
@@ -799,7 +1124,13 @@
       "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
-      "delay_minutes": null
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
     },
     {
       "id": "RU-ZAP:drone:1798312209",
@@ -818,7 +1149,13 @@
       "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
-      "delay_minutes": null
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
     },
     {
       "id": "RU-DNR:drone:1798311951",
@@ -837,7 +1174,13 @@
       "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
-      "delay_minutes": null
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
     },
     {
       "id": "RU-BEL:drone:1798311702",
@@ -856,7 +1199,13 @@
       "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
-      "delay_minutes": null
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
     },
     {
       "id": "RU-LNR:drone:1798311702",
@@ -875,7 +1224,13 @@
       "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
-      "delay_minutes": null
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
     },
     {
       "id": "RU-CR:drone:1798311615",
@@ -894,7 +1249,13 @@
       "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
-      "delay_minutes": null
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
     },
     {
       "id": "RU-DNR:drone:1798311604",
@@ -913,7 +1274,40 @@
       "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
-      "delay_minutes": null
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
+    },
+    {
+      "id": "RU-BEL:drone:1798311557",
+      "region": "RU-BEL",
+      "type": "drone",
+      "place": null,
+      "source_ids": [
+        "Info_bpla_Shebekino",
+        "p_volokonovka"
+      ],
+      "confirmations": 2,
+      "confidence": "confident",
+      "first_at": "2026-12-26T18:59:17+00:00",
+      "last_at": "2026-12-26T19:04:07+00:00",
+      "display_until": "2026-12-26T19:19:07+00:00",
+      "link_until": "2026-12-26T21:59:17+00:00",
+      "status": "cleared_by_source",
+      "confirmed_by": null,
+      "confirmed_at": null,
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      },
+      "cleared_at": "2026-12-26T19:15:57+00:00"
     },
     {
       "id": "RU-ZAP:drone:1798309768",
@@ -932,7 +1326,13 @@
       "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
-      "delay_minutes": null
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
     },
     {
       "id": "RU-ZAP:drone:1798308420",
@@ -951,7 +1351,13 @@
       "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
-      "delay_minutes": null
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
     },
     {
       "id": "RU-BEL:drone:1798307986",
@@ -959,18 +1365,25 @@
       "type": "drone",
       "place": null,
       "source_ids": [
-        "lpr1_Belgorod_alarm"
+        "lpr1_Belgorod_alarm",
+        "Info_bpla_Shebekino"
       ],
-      "confirmations": 1,
-      "confidence": "weak",
+      "confirmations": 2,
+      "confidence": "confident",
       "first_at": "2026-12-26T17:59:46+00:00",
-      "last_at": "2026-12-26T17:59:46+00:00",
-      "display_until": "2026-12-26T18:14:46+00:00",
+      "last_at": "2026-12-26T18:10:02+00:00",
+      "display_until": "2026-12-26T18:25:02+00:00",
       "link_until": "2026-12-26T20:59:46+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
-      "delay_minutes": null
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
     },
     {
       "id": "RU-BEL:drone:1798307169",
@@ -979,9 +1392,10 @@
       "place": "Красногвардейское",
       "source_ids": [
         "operativno31",
+        "p_volokonovka",
         "lpr1_Belgorod_alarm"
       ],
-      "confirmations": 2,
+      "confirmations": 3,
       "confidence": "confident",
       "first_at": "2026-12-26T17:46:09+00:00",
       "last_at": "2026-12-26T17:47:28+00:00",
@@ -990,7 +1404,13 @@
       "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
-      "delay_minutes": null
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
     },
     {
       "id": "RU-CR:drone:1798306321",
@@ -1009,7 +1429,13 @@
       "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
-      "delay_minutes": null
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
     },
     {
       "id": "RU-KUR:drone:1798305803",
@@ -1028,7 +1454,13 @@
       "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
-      "delay_minutes": null
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
     },
     {
       "id": "RU-BEL:drone:1798305769",
@@ -1049,6 +1481,12 @@
       "confirmed_by": null,
       "confirmed_at": null,
       "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      },
       "cleared_at": "2026-12-26T17:33:34+00:00"
     },
     {
@@ -1068,7 +1506,13 @@
       "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
-      "delay_minutes": null
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
     },
     {
       "id": "RU-BEL:drone:1798305666",
@@ -1077,9 +1521,10 @@
       "place": "Вейделевка",
       "source_ids": [
         "operativno31",
+        "CHUrazovo",
         "lpr1_Belgorod_alarm"
       ],
-      "confirmations": 2,
+      "confirmations": 3,
       "confidence": "confident",
       "first_at": "2026-12-26T17:21:06+00:00",
       "last_at": "2026-12-26T17:24:19+00:00",
@@ -1088,7 +1533,13 @@
       "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
-      "delay_minutes": null
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
     },
     {
       "id": "RU-KUR:drone:1798304973",
@@ -1107,7 +1558,13 @@
       "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
-      "delay_minutes": null
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
     },
     {
       "id": "RU-CR:drone:1798304784",
@@ -1126,7 +1583,13 @@
       "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
-      "delay_minutes": null
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
     },
     {
       "id": "RU-ZAP:drone:1798304533",
@@ -1145,7 +1608,13 @@
       "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
-      "delay_minutes": null
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
     },
     {
       "id": "RU-KHER:drone:1798303605",
@@ -1164,7 +1633,13 @@
       "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
-      "delay_minutes": null
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
     },
     {
       "id": "RU-KHER:recon:1798303313",
@@ -1183,7 +1658,13 @@
       "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
-      "delay_minutes": null
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
     },
     {
       "id": "RU-CR:recon:1798303313",
@@ -1202,7 +1683,13 @@
       "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
-      "delay_minutes": null
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
     },
     {
       "id": "RU-CR:drone:1798303202",
@@ -1221,7 +1708,13 @@
       "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
-      "delay_minutes": null
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
     },
     {
       "id": "RU-KHER:drone:1798303198",
@@ -1240,7 +1733,13 @@
       "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
-      "delay_minutes": null
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
     },
     {
       "id": "RU-KHER:drone:1798301986",
@@ -1259,7 +1758,13 @@
       "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
-      "delay_minutes": null
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
     },
     {
       "id": "RU-BEL:drone:1798295638",
@@ -1279,6 +1784,12 @@
       "confirmed_by": null,
       "confirmed_at": null,
       "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      },
       "cleared_at": "2026-12-26T14:47:01+00:00"
     },
     {
@@ -1298,7 +1809,13 @@
       "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
-      "delay_minutes": null
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
     },
     {
       "id": "RU-BEL:fpv:1798271497",
@@ -1317,7 +1834,13 @@
       "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
-      "delay_minutes": null
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
     },
     {
       "id": "RU-BEL:drone:1798269895",
@@ -1337,7 +1860,13 @@
       "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
-      "delay_minutes": null
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
     },
     {
       "id": "RU-BEL:drone:1798267897",
@@ -1357,7 +1886,13 @@
       "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
-      "delay_minutes": null
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
     },
     {
       "id": "RU-BEL:drone:1798267777",
@@ -1376,7 +1911,13 @@
       "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
-      "delay_minutes": null
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
     },
     {
       "id": "RU-BEL:drone:1798267110",
@@ -1395,7 +1936,13 @@
       "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
-      "delay_minutes": null
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
     },
     {
       "id": "RU-BEL:drone:1798266693",
@@ -1415,7 +1962,13 @@
       "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
-      "delay_minutes": null
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
     },
     {
       "id": "RU-BEL:recon:1798264651",
@@ -1434,7 +1987,13 @@
       "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
-      "delay_minutes": null
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
     },
     {
       "id": "RU-BEL:fpv:1798264592",
@@ -1453,16 +2012,22 @@
       "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
-      "delay_minutes": null
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
     }
   ],
   "stats": {
-    "total": 76,
-    "confident": 7,
-    "weak": 69,
+    "total": 80,
+    "confident": 9,
+    "weak": 71,
     "confirmed_official": 0,
-    "cleared_by_source": 3,
-    "expired_unconfirmed": 72,
+    "cleared_by_source": 6,
+    "expired_unconfirmed": 73,
     "active": 0
   }
 }
