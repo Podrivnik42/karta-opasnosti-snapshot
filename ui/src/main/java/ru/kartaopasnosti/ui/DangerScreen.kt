@@ -518,16 +518,6 @@ fun DangerScreen(
                 modifier = Modifier.width(screenProfile.chipWidthDp.dp),
                 compact = screenProfile.compact,
                 earlyBannerSignal = if (state.settings.earlySignalsEnabled) state.earlyBannerSignal else null,
-                selectedRouteRef = routeSelection.chipRef,
-                onClearSelectedRoute = { changeSelectedRoute(null) },
-                selectedRouteAlert = selectedRouteAlert,
-                onSelectedRouteAlertClick = {
-                    if (world != null && cityDirectory != null) {
-                        newestRouteAlert?.let { target ->
-                            focusTargetForRouteAlertTarget(target, cityDirectory, world)?.let(focusMapTarget)
-                        }
-                    }
-                },
             )
         }
         Box(
@@ -550,7 +540,7 @@ fun DangerScreen(
                     world = world,
                     camera = camera,
                     activeRegionCodes = activeRegionCodes,
-                    selectedRegionCode = state.selectedRegionCode,
+                    selectedRegionCodes = state.selectedRegionCodes,
                     cityMarkers = activeCityMarkers,
                     onUserGesture = onUserCameraAction,
                     modifier = Modifier.fillMaxSize(),
@@ -646,6 +636,16 @@ fun DangerScreen(
                         if (world != null && cityDirectory != null) {
                             newestConfirmedEarlySignal(state.earlySignals)?.let { signal ->
                                 focusTargetForEarlySignal(signal, cityDirectory, world)?.let(focusMapTarget)
+                            }
+                        }
+                    },
+                    selectedRouteRef = routeSelection.chipRef,
+                    selectedRouteAlert = selectedRouteAlert,
+                    onClearSelectedRoute = { changeSelectedRoute(null) },
+                    onSelectedRouteAlertClick = {
+                        if (world != null && cityDirectory != null) {
+                            newestRouteAlert?.let { target ->
+                                focusTargetForRouteAlertTarget(target, cityDirectory, world)?.let(focusMapTarget)
                             }
                         }
                     },

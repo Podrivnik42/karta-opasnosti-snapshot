@@ -115,9 +115,9 @@ class MainLayoutTest {
     fun chipOrderRemainsLogoCounterControlsAndRightCornerUntouched() {
         val logo = columnSource.indexOf("MapHeader(")
         val controls = columnSource.indexOf("MapControls(")
-        val routeChip = columnSource.indexOf("selectedRouteChipText(")
-        assertTrue("Д-9: зум-панель — первый ряд после логотипа", logo in 0 until controls && controls < routeChip)
+        assertTrue("Д-9: зум-панель — первый ряд после логотипа", logo in 0 until controls)
         assertFalse("Д-9: активные/ранние чипы ушли из левой колонки в бар ленты", columnSource.contains("MapStatusChip(") || columnSource.contains("EarlyCounterChip("))
+        assertFalse("Правка 10: трассовый чип ушёл в бар ленты", columnSource.contains("SelectedRouteChip(") || columnSource.contains("selectedRouteChipText("))
         assertTrue(screenSource.contains("MapTopRightControls(") && screenSource.contains("Alignment.TopEnd"))
         assertTrue(columnSource.contains("showRightControls = false"))
         assertEquals(208f, LAYER_COLUMN_WIDTH_DP)

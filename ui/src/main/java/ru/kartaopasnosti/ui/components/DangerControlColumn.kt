@@ -51,7 +51,6 @@ import ru.kartaopasnosti.data.model.earlyCounterShouldShow
 import ru.kartaopasnosti.ui.BANNER_ZONE_HEIGHT_DP
 import ru.kartaopasnosti.ui.CHIP_BACKGROUND_ALPHA
 import ru.kartaopasnosti.ui.theme.DangerColors
-import ru.kartaopasnosti.ui.roads.selectedRouteChipText
 
 /**
  * v0.10.20: блок без общей непрозрачной колонки. Между отдельными полупрозрачными
@@ -75,10 +74,6 @@ fun DangerControlColumn(
     modifier: Modifier = Modifier,
     compact: Boolean = false,
     earlyBannerSignal: EarlySignal? = null,
-    selectedRouteRef: String? = null,
-    onClearSelectedRoute: () -> Unit = {},
-    selectedRouteAlert: Boolean = false,
-    onSelectedRouteAlertClick: () -> Unit = {},
 ) {
     Column(
         modifier = modifier.statusBarsPadding().padding(top = 6.dp, bottom = 6.dp),
@@ -117,57 +112,6 @@ fun DangerControlColumn(
             horizontal = true,
             compact = compact,
         )
-        if (!selectedRouteRef.isNullOrBlank()) {
-            Spacer(Modifier.height(4.dp))
-            val blink = if (selectedRouteAlert) {
-                val transition = rememberInfiniteTransition(label = "Трасса: тревога")
-                val value by transition.animateFloat(
-                    initialValue = 0.30f,
-                    targetValue = 1f,
-                    animationSpec = infiniteRepeatable(
-                        animation = tween(durationMillis = 480, easing = FastOutSlowInEasing),
-                        repeatMode = RepeatMode.Reverse,
-                    ),
-                    label = "Мигание чипа трассы",
-                )
-                value
-            } else {
-                1f
-            }
-            Box(
-                modifier = Modifier
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(
-                        if (selectedRouteAlert) DangerColors.Danger.copy(alpha = 0.10f + 0.16f * blink)
-                        else DangerColors.Accent.copy(alpha = 0.12f),
-                    )
-                    .border(
-                        1.dp,
-                        if (selectedRouteAlert) DangerColors.DangerBright.copy(alpha = 0.50f + 0.50f * blink)
-                        else DangerColors.Accent.copy(alpha = 0.52f),
-                        RoundedCornerShape(10.dp),
-                    )
-                    .clickable(
-                        role = Role.Button,
-                        onClick = if (selectedRouteAlert) onSelectedRouteAlertClick else onClearSelectedRoute,
-                    )
-                    .padding(horizontal = 10.dp, vertical = 5.dp),
-            ) {
-                Text(
-                    text = selectedRouteChipText(selectedRouteRef),
-                    color = if (selectedRouteAlert) {
-                        DangerColors.DangerBright.copy(alpha = 0.60f + 0.40f * blink)
-                    } else {
-                        DangerColors.Accent
-                    },
-                    fontSize = if (compact) 8.5.sp else 10.sp,
-                    lineHeight = if (compact) 11.sp else 13.sp,
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = 0.5.sp,
-                    maxLines = 1,
-                )
-            }
-        }
         AnimatedVisibility(
             visible = connection == ConnectionStatus.ERROR && errorMessage != null,
             enter = fadeIn() + expandVertically(),

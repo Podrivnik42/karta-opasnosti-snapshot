@@ -138,6 +138,10 @@ fun EventFeedPanel(
     earlyEnabled: Boolean = false,
     confirmedEarlyCount: Int = 0,
     onConfirmedEarlyClick: () -> Unit = {},
+    selectedRouteRef: String? = null,
+    selectedRouteAlert: Boolean = false,
+    onClearSelectedRoute: () -> Unit = {},
+    onSelectedRouteAlertClick: () -> Unit = {},
 ) {
     val listState = rememberLazyListState()
     val rowHeights = remember { mutableStateMapOf<Long, Int>() }
@@ -286,23 +290,33 @@ fun EventFeedPanel(
                         onClick = onConfirmedEarlyClick,
                         compact = compact,
                     )
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(50))
-                            .background(DangerColors.Accent.copy(alpha = 0.11f))
-                            .border(1.dp, DangerColors.Accent.copy(alpha = 0.18f), RoundedCornerShape(50))
-                            .padding(horizontal = if (compact) 7.dp else 9.dp, vertical = if (compact) 3.dp else 4.dp),
-                    ) {
-                        Text(
-                            text = eventHistoryCounterText(events.size),
-                            color = DangerColors.Accent,
-                            fontSize = if (compact) 7.sp else 8.5.sp,
-                            lineHeight = if (compact) 9.sp else 11.sp,
-                            fontWeight = FontWeight.Bold,
-                            letterSpacing = 0.6.sp,
+                    if (!selectedRouteRef.isNullOrBlank()) {
+                        SelectedRouteChip(
+                            selectedRouteRef = selectedRouteRef,
+                            alert = selectedRouteAlert,
+                            onClick = if (selectedRouteAlert) onSelectedRouteAlertClick else onClearSelectedRoute,
+                            compact = compact,
                         )
                     }
                 }
+            }
+            // Правка 10: «ЗАПИСЕЙ: N» — отдельное компактное окно максимально справа, у корзины.
+            Spacer(Modifier.width(6.dp))
+            Box(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(50))
+                    .background(DangerColors.Accent.copy(alpha = 0.11f))
+                    .border(1.dp, DangerColors.Accent.copy(alpha = 0.18f), RoundedCornerShape(50))
+                    .padding(horizontal = if (compact) 7.dp else 9.dp, vertical = if (compact) 3.dp else 4.dp),
+            ) {
+                Text(
+                    text = eventHistoryCounterText(events.size),
+                    color = DangerColors.Accent,
+                    fontSize = if (compact) 7.sp else 8.5.sp,
+                    lineHeight = if (compact) 9.sp else 11.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 0.6.sp,
+                )
             }
             IconButton(
                 onClick = { showClearConfirm = true },

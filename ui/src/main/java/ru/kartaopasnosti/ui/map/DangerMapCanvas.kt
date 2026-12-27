@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.sp
 import java.util.Locale
 import ru.kartaopasnosti.ui.components.earlyWarningVisualStyle
 import ru.kartaopasnosti.ui.theme.DangerColors
+import ru.kartaopasnosti.ui.regions.selectedRegionHighlightCodes
 
 /**
  * Регионы, которым положена тревожная заливка/пульс. monitored относится только
@@ -65,7 +66,7 @@ fun DangerMapCanvas(
     world: WorldMap,
     camera: MapCameraState,
     activeRegionCodes: List<String>,
-    selectedRegionCode: String?,
+    selectedRegionCodes: List<String> = emptyList(),
     cityMarkers: List<CityHotPoint>,
     onUserGesture: () -> Unit,
     modifier: Modifier = Modifier,
@@ -102,8 +103,9 @@ fun DangerMapCanvas(
     val partLabels = remember(activeShapes) {
         activeShapes.flatMap { region -> polygonPartLabels(region) }
     }
-    val selectedPath = remember(selectedRegionCode, regionPaths) {
-        selectedRegionCode?.let { regionPaths[it] }
+    val selectedPaths = remember(selectedRegionCodes, regionPaths) {
+        selectedRegionHighlightCodes(selectedRegionCodes, regionPaths.keys)
+            .mapNotNull { code -> regionPaths[code] }
     }
     val borderPath = remember(world.rfBorder) { world.rfBorder?.let(::buildBorderPath) }
     val projectedRoads = remember(roads) { roads?.let(RoadGeometry::project) }
@@ -413,6 +415,17 @@ fun DangerMapCanvas(
         // Общий список занятых прямоугольников: областные плашки, подписи городов
         // и подписи островных частей сдвигаются при наложении друг на друга.
         val placedLabels = ArrayList<LabelRect>()
+        // Правка 12: маркеры — занятые области; подписи городов/регионов и бейджи их не перекрывают.
+        cityMarkers.forEach { city ->
+            val screen = currentModel.worldToScreen(AlbersRussia.project(city.lon, city.lat), currentPose)
+            val markerRadius = 6.dp.toPx()
+            placedLabels += LabelRect(
+                screen.x - markerRadius,
+                screen.y - markerRadius,
+                screen.x + markerRadius,
+                screen.y + markerRadius,
+            )
+        }
 
         // Маячки и областные подписи рисуются в экранных координатах.
         if (activeShapes.isNotEmpty()) {
@@ -429,31 +442,18 @@ fun DangerMapCanvas(
             }
         }
 
-        // Единый стиль подписей карты: белый текст с тонкой тёмной обводкой,
-        // постоянный экранный размер. Порядок слоёв: маркеры → города → части → контур.
-        if (cityMarkers.isNotEmpty() || partLabels.isNotEmpty()) {
-            val fillPaint = mapLabelFillPaint()
-            val strokePaint = mapLabelStrokePaint(fillPaint)
-            val metrics = fillPaint.fontMetrics
+        val fillPaint = mapLabelFillPaint()
+        val strokePaint = mapLabelStrokePaint(fillPaint)
+        val metrics = fillPaint.fontMetrics
 
-            // 1. Подписи городов — канонические name из справочника.
-            cityMarkers.forEach { city ->
-                val screen = currentModel.worldToScreen(
-                    AlbersRussia.project(city.lon, city.lat),
-                    currentPose,
-                )
-                drawOutlinedMapLabel(screen, city.name, fillPaint, strokePaint, metrics, placedLabels)
-            }
-
-            // 2. Подписи островных частей — «Название части (Область)».
-            partLabels.forEach { part ->
-                val screen = currentModel.worldToScreen(part.anchor, currentPose)
-                drawOutlinedMapLabel(screen, part.text, fillPaint, strokePaint, metrics, placedLabels)
-            }
+        // 1. Подписи островных частей — «Название части (Область)».
+        partLabels.forEach { part ->
+            val screen = currentModel.worldToScreen(part.anchor, currentPose)
+            drawOutlinedMapLabel(screen, part.text, fillPaint, strokePaint, metrics, placedLabels)
         }
 
         // Д-1: номера трасс — компактные бейджи в узлах полилиний, не чаще N пикселей
-        // и только в свободных местах (подписи НП уже заняли placedLabels → без наложений).
+        // и только в свободных местах (регионы/маркеры уже заняли placedLabels → без наложений).
         if (projectedRoads != null && roadLayerVisibleAtZoom(currentPose.logZoom)) {
             drawRoadBadges(
                 projectedRoads = projectedRoads,
@@ -466,9 +466,25 @@ fun DangerMapCanvas(
             )
         }
 
-        // 3. Контур «Мой регион» — самый верхний слой, поверх всех подписей.
+        // Правка 12: подписи НП — двухступенчатый зум-слой и collision-skip.
+        // До первого порога не рисуются вовсе (никакого alpha); на 1.0 — центры/крупные,
+        // на 2.0 — все; место занимают только в свободных от регионов/маркеров/бейджей местах.
+        if (cityMarkers.isNotEmpty()) {
+            visibleCityLabels(cityMarkers, currentPose.logZoom).forEach { city ->
+                val screen = currentModel.worldToScreen(
+                    AlbersRussia.project(city.lon, city.lat),
+                    currentPose,
+                )
+                drawOutlinedMapLabel(
+                    screen, city.name, fillPaint, strokePaint, metrics, placedLabels,
+                    skipOnCollision = true,
+                )
+            }
+        }
+
+        // 3. Контуры всех «Моих регионов» — одинаково зелёные, поверх всех подписей.
         // Ширина делится на scale, поэтому контур одинаково заметен в любом зуме.
-        if (selectedPath != null) {
+        if (selectedPaths.isNotEmpty()) {
             withTransform({
                 translate(
                     left = size.width / 2f - currentPose.centerX.toFloat() * scale,
@@ -476,15 +492,17 @@ fun DangerMapCanvas(
                 )
                 scale(scaleX = scale, scaleY = -scale, pivot = Offset.Zero)
             }) {
-                drawPath(
-                    path = selectedPath,
-                    color = DangerColors.SelectedRegionOutline,
-                    style = Stroke(
-                        width = 2.6.dp.toPx() / scale,
-                        join = StrokeJoin.Round,
-                        cap = StrokeCap.Round,
-                    ),
-                )
+                selectedPaths.forEach { selectedPath ->
+                    drawPath(
+                        path = selectedPath,
+                        color = DangerColors.SelectedRegionOutline,
+                        style = Stroke(
+                            width = 2.6.dp.toPx() / scale,
+                            join = StrokeJoin.Round,
+                            cap = StrokeCap.Round,
+                        ),
+                    )
+                }
             }
         }
     }
@@ -514,6 +532,7 @@ private fun DrawScope.drawOutlinedMapLabel(
     strokePaint: Paint,
     metrics: Paint.FontMetrics,
     placedLabels: MutableList<LabelRect>,
+    skipOnCollision: Boolean = false,
 ) {
     if (anchor.x < -40f || anchor.x > size.width + 40f ||
         anchor.y < -40f || anchor.y > size.height + 40f
@@ -535,6 +554,7 @@ private fun DrawScope.drawOutlinedMapLabel(
         gap = 3.dp.toPx(),
         occupied = placedLabels,
     ) ?: run {
+        if (skipOnCollision) return
         val maxLeft = (size.width - edge - textWidth).coerceAtLeast(edge)
         val maxTop = (size.height - edge - textHeight).coerceAtLeast(edge)
         val left = (anchor.x + 12.dp.toPx()).coerceIn(edge, maxLeft)

@@ -34,3 +34,9 @@ fun selectedRegionsCounter(codes: List<String>): String = "Выбрано: ${cod
 /** Пустой список выбранных регионов = фильтр не активен (все регионы показываются как раньше). */
 fun regionMatchesSelection(selectedCodes: List<String>, regionCode: String): Boolean =
     selectedCodes.isEmpty() || regionCode in selectedCodes
+
+/** Правка 11: все выбранные регионы (только существующие на карте), одинаково и без дублей. */
+fun selectedRegionHighlightCodes(
+    selectedCodes: List<String>,
+    availableCodes: Collection<String>,
+): List<String> = selectedCodes.filter { it in availableCodes }.distinct()
