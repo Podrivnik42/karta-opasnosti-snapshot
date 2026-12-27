@@ -85,6 +85,7 @@ import ru.kartaopasnosti.data.model.EarlySignal
 import ru.kartaopasnosti.data.model.EarlySignalStatus
 import ru.kartaopasnosti.data.model.EventKind
 import ru.kartaopasnosti.ui.theme.DangerColors
+import ru.kartaopasnosti.ui.roads.RouteThreatMatch
 import ru.kartaopasnosti.ui.R
 import ru.kartaopasnosti.ui.monitoring.formatLocalTime
 import kotlin.math.roundToInt
@@ -121,6 +122,8 @@ fun EventFeedPanel(
     earlyLinkMinutesForEvent: (DangerEvent) -> Int? = { null },
     earlyNotifications: List<EarlySignal> = emptyList(),
     onEarlyNotificationClick: (EarlySignal) -> Unit = {},
+    routeHitForEvent: (DangerEvent) -> RouteThreatMatch? = { null },
+    routeHitForEarly: (EarlySignal) -> RouteThreatMatch? = { null },
 ) {
     val listState = rememberLazyListState()
     val rowHeights = remember { mutableStateMapOf<Long, Int>() }
@@ -300,9 +303,10 @@ fun EventFeedPanel(
                             items = earlyNotifications,
                             key = { _, signal -> "early:${signal.id}" },
                         ) { index, signal ->
-                            EarlyNotificationRow(
+                            EarlyNotificationRowWithRoute(
                                 signal = signal,
                                 onClick = { onEarlyNotificationClick(signal) },
+                                routeHit = routeHitForEarly(signal),
                             )
                             if (index < earlyNotifications.lastIndex || events.isNotEmpty()) {
                                 HorizontalDivider(
@@ -320,6 +324,7 @@ fun EventFeedPanel(
                             onClick = { onEventClick(event) },
                             onHeightMeasured = { height -> rowHeights[event.id] = height },
                             earlyLinkMinutes = earlyLinkMinutesForEvent(event),
+                            routeHit = routeHitForEvent(event),
                         )
                         if (index < events.lastIndex) {
                             HorizontalDivider(
@@ -465,6 +470,15 @@ private fun EarlyNotificationsHeader(count: Int) {
  */
 @Composable
 private fun EarlyNotificationRow(signal: EarlySignal, onClick: () -> Unit) {
+    EarlyNotificationRowWithRoute(signal = signal, onClick = onClick, routeHit = null)
+}
+
+@Composable
+private fun EarlyNotificationRowWithRoute(
+    signal: EarlySignal,
+    onClick: () -> Unit,
+    routeHit: RouteThreatMatch? = null,
+) {
     val confirmed = signal.status == EarlySignalStatus.CONFIRMED_OFFICIAL
     val accent = earlySignalAccent(signal)
     val dangerType = earlySignalBattleDangerType(signal)
@@ -554,6 +568,17 @@ private fun EarlyNotificationRow(signal: EarlySignal, onClick: () -> Unit) {
                     fontWeight = FontWeight.Bold,
                 )
             }
+            if (routeHit != null) {
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    text = routeHit.markerText,
+                    color = DangerColors.Accent,
+                    fontSize = 9.5.sp,
+                    lineHeight = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                )
+            }
         }
         Spacer(Modifier.width(4.dp))
         EventMotionBand(
@@ -585,6 +610,7 @@ private fun EventRow(
     onClick: () -> Unit,
     onHeightMeasured: (Int) -> Unit,
     earlyLinkMinutes: Int? = null,
+    routeHit: RouteThreatMatch? = null,
 ) {
     val isAlert = event.kind == EventKind.ALERT
     val visual = dangerVisualStyle(event.dangerType, event.level)
@@ -696,6 +722,29 @@ private fun EventRow(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
+            event.corroboration?.badgeText()?.let { badge ->
+                Spacer(Modifier.height(3.dp))
+                Text(
+                    text = badge,
+                    color = DangerColors.Accent,
+                    fontSize = 8.5.sp,
+                    lineHeight = 11.sp,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            if (routeHit != null) {
+                Spacer(Modifier.height(3.dp))
+                Text(
+                    text = routeHit.markerText,
+                    color = DangerColors.Accent,
+                    fontSize = 9.5.sp,
+                    lineHeight = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                )
+            }
             if (isAlert && earlyLinkMinutes != null) {
                 Spacer(Modifier.height(3.dp))
                 Text(

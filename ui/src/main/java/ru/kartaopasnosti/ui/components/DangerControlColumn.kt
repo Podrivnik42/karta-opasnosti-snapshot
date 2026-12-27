@@ -7,6 +7,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -17,11 +18,15 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import ru.kartaopasnosti.data.model.ConnectionStatus
 import ru.kartaopasnosti.data.model.DangerEvent
 import ru.kartaopasnosti.data.model.DataSourceMode
@@ -30,6 +35,7 @@ import ru.kartaopasnosti.data.model.earlyCounterShouldShow
 import ru.kartaopasnosti.ui.BANNER_ZONE_HEIGHT_DP
 import ru.kartaopasnosti.ui.CHIP_BACKGROUND_ALPHA
 import ru.kartaopasnosti.ui.theme.DangerColors
+import ru.kartaopasnosti.ui.roads.selectedRouteChipText
 
 /**
  * v0.10.20: блок без общей непрозрачной колонки. Между отдельными полупрозрачными
@@ -56,6 +62,8 @@ fun DangerControlColumn(
     earlyBannerSignal: EarlySignal? = null,
     earlyCount: Int = 0,
     earlyEnabled: Boolean = false,
+    selectedRouteRef: String? = null,
+    onClearSelectedRoute: () -> Unit = {},
 ) {
     Column(
         modifier = modifier.statusBarsPadding().padding(top = 6.dp, bottom = 6.dp),
@@ -97,6 +105,27 @@ fun DangerControlColumn(
                 count = earlyCount,
                 compact = compact,
             )
+        }
+        if (!selectedRouteRef.isNullOrBlank()) {
+            Spacer(Modifier.height(4.dp))
+            Box(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(DangerColors.Accent.copy(alpha = 0.12f))
+                    .border(1.dp, DangerColors.Accent.copy(alpha = 0.52f), RoundedCornerShape(10.dp))
+                    .clickable(role = Role.Button, onClick = onClearSelectedRoute)
+                    .padding(horizontal = 10.dp, vertical = 5.dp),
+            ) {
+                Text(
+                    text = selectedRouteChipText(selectedRouteRef),
+                    color = DangerColors.Accent,
+                    fontSize = if (compact) 8.5.sp else 10.sp,
+                    lineHeight = if (compact) 11.sp else 13.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 0.5.sp,
+                    maxLines = 1,
+                )
+            }
         }
         Spacer(Modifier.height(4.dp))
         // Чип 3: панель сразу под счётчиком (полупрозрачный контейнер уже внутри MapControls).

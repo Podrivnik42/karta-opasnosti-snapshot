@@ -21,6 +21,7 @@ private val SOUND_ENABLED_KEY = booleanPreferencesKey("sound_enabled")
 private val SELECTED_REGION_KEY = stringPreferencesKey("selected_region_code")
 private val BACKGROUND_MONITORING_KEY = booleanPreferencesKey("background_monitoring_enabled")
 private val TTS_ENABLED_KEY = booleanPreferencesKey("tts_enabled")
+private val SELECTED_ROUTE_KEY = stringPreferencesKey("selected_route_ref")
 
 /** Пользовательские настройки v0.9, хранящиеся в DataStore Preferences. */
 data class UserPreferences(
@@ -32,6 +33,8 @@ data class UserPreferences(
     val backgroundMonitoringEnabled: Boolean = false,
     /** Озвучка новых событий системным TextToSpeech; по умолчанию включена. */
     val ttsEnabled: Boolean = true,
+    /** Выбранная федеральная трасса (номер/ref) или null. */
+    val selectedRouteRef: String? = null,
 )
 
 /** Единое хранилище пользовательских переключателей и выбранного региона в DataStore. */
@@ -45,6 +48,8 @@ interface UserPreferencesRepository {
     suspend fun setBackgroundMonitoringEnabled(enabled: Boolean)
 
     suspend fun setTtsEnabled(enabled: Boolean)
+
+    suspend fun setSelectedRouteRef(ref: String?)
 }
 
 /** Реализация на androidx.datastore.preferences: значения переживают перезапуск процесса. */
@@ -65,6 +70,7 @@ class DataStoreUserPreferencesRepository(context: Context) : UserPreferencesRepo
                 selectedRegionCode = prefs[SELECTED_REGION_KEY]?.takeIf { it.isNotBlank() },
                 backgroundMonitoringEnabled = prefs[BACKGROUND_MONITORING_KEY] ?: false,
                 ttsEnabled = prefs[TTS_ENABLED_KEY] ?: true,
+                selectedRouteRef = prefs[SELECTED_ROUTE_KEY]?.takeIf { it.isNotBlank() },
             )
         }
 
@@ -88,5 +94,11 @@ class DataStoreUserPreferencesRepository(context: Context) : UserPreferencesRepo
 
     override suspend fun setTtsEnabled(enabled: Boolean) {
         dataStore.edit { prefs -> prefs[TTS_ENABLED_KEY] = enabled }
+    }
+
+    override suspend fun setSelectedRouteRef(ref: String?) {
+        dataStore.edit { prefs ->
+            if (ref.isNullOrBlank()) prefs.remove(SELECTED_ROUTE_KEY) else prefs[SELECTED_ROUTE_KEY] = ref.trim()
+        }
     }
 }

@@ -44,6 +44,7 @@ data class DangerScreenState(
     /** Только самое новое событие ALERT; null, когда 10-секундный показ завершён. */
     val bannerEvent: DangerEvent? = null,
     val selectedRegionCode: String? = null,
+    val selectedRouteRef: String? = null,
     val backgroundMonitoringEnabled: Boolean = false,
     /** Системная TTS-озвучка новых событий; по умолчанию включена. */
     val ttsEnabled: Boolean = true,
@@ -168,6 +169,7 @@ class DangerViewModel(private val engine: MonitoringEngine) : ViewModel() {
                 soundEnabled = preferences.soundEnabled,
                 bannerEvent = alerts.bannerEvent,
                 selectedRegionCode = preferences.selectedRegionCode,
+                selectedRouteRef = preferences.selectedRouteRef,
                 backgroundMonitoringEnabled = preferences.backgroundMonitoringEnabled,
                 ttsEnabled = preferences.ttsEnabled,
                 monitoring = extras.diagnostics,
@@ -191,6 +193,7 @@ class DangerViewModel(private val engine: MonitoringEngine) : ViewModel() {
                 active = engine.monitorState.value.active,
                 soundEnabled = initialPreferences.soundEnabled,
                 selectedRegionCode = initialPreferences.selectedRegionCode,
+                selectedRouteRef = initialPreferences.selectedRouteRef,
                 backgroundMonitoringEnabled = initialPreferences.backgroundMonitoringEnabled,
                 ttsEnabled = initialPreferences.ttsEnabled,
                 monitoring = engine.diagnostics.value,
@@ -220,6 +223,8 @@ class DangerViewModel(private val engine: MonitoringEngine) : ViewModel() {
     fun toggleSound() = engine.toggleSound()
 
     fun setSelectedRegionCode(code: String?) = engine.setSelectedRegionCode(code)
+
+    fun setSelectedRouteRef(ref: String?) = engine.setSelectedRouteRef(ref)
 
     fun setBackgroundMonitoringEnabled(enabled: Boolean) =
         engine.setBackgroundMonitoringEnabled(enabled)

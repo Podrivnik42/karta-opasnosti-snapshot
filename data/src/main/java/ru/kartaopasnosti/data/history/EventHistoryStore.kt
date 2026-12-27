@@ -8,6 +8,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
 import ru.kartaopasnosti.data.model.DangerEvent
+import ru.kartaopasnosti.data.model.Corroboration
 import ru.kartaopasnosti.data.model.DangerLevel
 import ru.kartaopasnosti.data.model.DangerType
 import ru.kartaopasnosti.data.model.EventKind
@@ -35,6 +36,7 @@ private data class StoredEvent(
     val kind: String,
     val place: String? = null,
     val dedupKey: String? = null,
+    val corroboration: Corroboration? = null,
 )
 
 /** Чистое JSON-кодирование журнала; вынесено отдельно, чтобы проверять его JVM-тестами. */
@@ -55,6 +57,7 @@ object EventHistoryCodec {
                 kind = event.kind.name,
                 place = event.place,
                 dedupKey = event.dedupKey,
+                corroboration = event.corroboration,
             )
         }
         return json.encodeToString(storedListSerializer, stored)
@@ -86,6 +89,7 @@ object EventHistoryCodec {
                         event.occurredAt,
                         event.place,
                     ),
+                corroboration = event.corroboration,
             )
         }
         return normalize(mapped)

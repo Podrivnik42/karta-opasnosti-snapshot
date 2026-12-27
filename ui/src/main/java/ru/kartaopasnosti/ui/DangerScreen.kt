@@ -70,8 +70,11 @@ import ru.kartaopasnosti.ui.components.DangerControlColumn
 import ru.kartaopasnosti.ui.components.AlertBannerHost
 import ru.kartaopasnosti.ui.components.MapTopRightControls
 import ru.kartaopasnosti.ui.components.EventFeedPanel
+import ru.kartaopasnosti.ui.components.RoutePickerDialog
 import ru.kartaopasnosti.ui.components.RefreshStatusPlaque
 import ru.kartaopasnosti.ui.map.DangerMapCanvas
+import ru.kartaopasnosti.ui.map.FederalRoads
+import ru.kartaopasnosti.ui.map.FederalRoadsAssetLoader
 import ru.kartaopasnosti.ui.map.CityHotPoint
 import ru.kartaopasnosti.ui.map.CityHotPoints
 import ru.kartaopasnosti.ui.map.CityHotPointsLoader
@@ -88,12 +91,14 @@ import ru.kartaopasnosti.ui.map.WorldMap
 import ru.kartaopasnosti.ui.settings.SettingsSheet
 import ru.kartaopasnosti.ui.theme.DangerColors
 import ru.kartaopasnosti.ui.theme.DangerTheme
+import ru.kartaopasnosti.ui.roads.RouteThreatPolicy
+import ru.kartaopasnosti.ui.roads.RouteThreatMatch
 import ru.kartaopasnosti.ui.monitoring.MonitoringService
 import ru.kartaopasnosti.ui.alerts.PipelineConstants
 
 private sealed interface MapLoadState {
     data object Loading : MapLoadState
-    data class Ready(val world: WorldMap, val cities: CityHotPoints) : MapLoadState
+    data class Ready(val world: WorldMap, val cities: CityHotPoints, val roads: FederalRoads? = null) : MapLoadState
     data class Error(val message: String) : MapLoadState
 }
 
@@ -162,6 +167,7 @@ fun DangerRoute(viewModel: DangerViewModel) {
         onUserCameraAction = viewModel::cancelAutoZoom,
         onSoundToggle = viewModel::toggleSound,
         onSelectedRegionChange = viewModel::setSelectedRegionCode,
+        onSelectedRouteChange = viewModel::setSelectedRouteRef,
         onBackgroundMonitoringChange = { enabled ->
             viewModel.setBackgroundMonitoringEnabled(enabled)
         },
@@ -188,6 +194,7 @@ fun DangerScreen(
     onUserCameraAction: () -> Unit,
     onSoundToggle: () -> Unit,
     onSelectedRegionChange: (String?) -> Unit,
+    onSelectedRouteChange: (String?) -> Unit = {},
     onBackgroundMonitoringChange: (Boolean) -> Unit,
     onTtsEnabledChange: (Boolean) -> Unit,
     onEarlySignalsEnabledChange: (Boolean) -> Unit = {},
@@ -204,6 +211,7 @@ fun DangerScreen(
                 MapLoadState.Ready(
                     world = RegionAssetLoader.load(assets),
                     cities = CityHotPointsLoader.load(assets),
+                    roads = runCatching { FederalRoadsAssetLoader.load(assets) }.getOrNull(),
                 )
             }
                 .getOrElse { error ->
@@ -215,6 +223,7 @@ fun DangerScreen(
     DangerTheme {
     var showSettings by rememberSaveable { mutableStateOf(false) }
     var showStatistics by rememberSaveable { mutableStateOf(false) }
+    var routePickerRef by rememberSaveable { mutableStateOf<String?>(null) }
         val openUpdatesRequest = LocalOpenUpdatesRequest.current
         LaunchedEffect(openUpdatesRequest) { if (openUpdatesRequest > 0) showSettings = true }
         var viewportSize by remember { mutableStateOf(IntSize.Zero) }
@@ -295,12 +304,28 @@ fun DangerScreen(
 
         val world = (mapState as? MapLoadState.Ready)?.world
         val cityDirectory = (mapState as? MapLoadState.Ready)?.cities
+        val roads = (mapState as? MapLoadState.Ready)?.roads
+        val selectedRoute = roads?.find(state.selectedRouteRef)
         val earlyNotifications = remember(state.earlySignals, state.settings.earlySignalsEnabled) {
             earlyVisibleNotifications(
                 signals = state.earlySignals,
                 enabled = state.settings.earlySignalsEnabled,
                 now = System.currentTimeMillis(),
             )
+        }
+        val routeHitByEvent: Map<Long, RouteThreatMatch?> = remember(
+            state.events, state.selectedRouteRef, cityDirectory, roads,
+        ) {
+            state.events.associate { event ->
+                event.id to RouteThreatPolicy.match(event.place, event.regionCode, cityDirectory, selectedRoute)
+            }
+        }
+        val routeHitByEarly: Map<String, RouteThreatMatch?> = remember(
+            earlyNotifications, state.selectedRouteRef, cityDirectory, roads,
+        ) {
+            earlyNotifications.associate { signal ->
+                signal.id to RouteThreatPolicy.match(signal, cityDirectory, selectedRoute)
+            }
         }
         val earlyLinkMinutes = remember(state.events, state.earlySignals) {
             val now = System.currentTimeMillis()
@@ -458,6 +483,8 @@ fun DangerScreen(
                 earlyBannerSignal = if (state.settings.earlySignalsEnabled) state.earlyBannerSignal else null,
                 earlyCount = earlyNotifications.size,
                 earlyEnabled = state.settings.earlySignalsEnabled,
+                selectedRouteRef = state.selectedRouteRef,
+                onClearSelectedRoute = { onSelectedRouteChange(null) },
             )
         }
         Box(
@@ -487,6 +514,9 @@ fun DangerScreen(
                     earlyRegionCodes = earlyYellowRegionCodes,
                     onMapTouchStart = onMapTouchStart,
                     onMapTouchEnd = onMapTouchEnd,
+                    roads = roads,
+                    selectedRouteRef = state.selectedRouteRef,
+                    onRoadTap = { ref -> routePickerRef = ref },
                 )
             } else {
                 Box(Modifier.fillMaxSize())
@@ -559,6 +589,8 @@ fun DangerScreen(
                     onFeedTopChanged = { top -> if (top != feedTopPx) feedTopPx = top },
                     earlyLinkMinutesForEvent = { event -> earlyLinkMinutes[event.id] },
                     earlyNotifications = earlyNotifications,
+                    routeHitForEvent = { event -> routeHitByEvent[event.id] },
+                    routeHitForEarly = { signal -> routeHitByEarly[signal.id] },
                 )
             }
         }
@@ -576,6 +608,8 @@ fun DangerScreen(
                 onTtsEnabledChange = onTtsEnabledChange,
                 onEarlySignalsEnabledChange = onEarlySignalsEnabledChange,
                 onEarlySoundEnabledChange = onEarlySoundEnabledChange,
+                roads = roads,
+                onSelectedRouteChange = onSelectedRouteChange,
                 onOpenStatistics = {
                     showSettings = false
                     showStatistics = true
@@ -596,6 +630,18 @@ fun DangerScreen(
                     }
                     showStatistics = false
                 },
+            )
+        }
+        if (routePickerRef != null && roads != null) {
+            RoutePickerDialog(
+                roads = roads,
+                initialRef = routePickerRef,
+                selectedRef = state.selectedRouteRef,
+                onSelect = { ref ->
+                    onSelectedRouteChange(ref)
+                    routePickerRef = null
+                },
+                onDismiss = { routePickerRef = null },
             )
         }
     }

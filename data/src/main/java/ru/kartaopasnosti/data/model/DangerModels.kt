@@ -129,6 +129,8 @@ data class DangerRecord(
     val updatedAt: String,
     /** Город для городского события; null — областное событие. */
     val place: String? = null,
+    /** corroboration из snapshot_v2; null — старый кэш/legacy без бейджа. */
+    val corroboration: Corroboration? = null,
 ) {
     /** Удобный признак действующей тревоги для монитора и тестов. */
     val active: Boolean get() = status == DangerStatus.ACTIVE
@@ -161,6 +163,7 @@ data class ActiveDanger(
     val since: Long,
     val sourceUpdatedAt: String,
     val place: String? = null,
+    val corroboration: Corroboration? = null,
 ) {
     val key: DangerKey get() = DangerKey(regionCode, dangerType, normalizedPlaceKey(place))
 
@@ -208,6 +211,7 @@ data class DangerEvent(
     val kind: EventKind,
     val place: String? = null,
     val dedupKey: String = historyDedupKey(regionCode, dangerType, activatedAt, occurredAt, place),
+    val corroboration: Corroboration? = null,
 ) {
     val key: DangerKey get() = DangerKey(regionCode, dangerType, normalizedPlaceKey(place))
 

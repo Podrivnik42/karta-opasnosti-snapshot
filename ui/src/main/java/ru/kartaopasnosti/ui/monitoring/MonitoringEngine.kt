@@ -67,10 +67,16 @@ import ru.kartaopasnosti.ui.alerts.EarlyNotificationLog
 import ru.kartaopasnosti.ui.alerts.EventSpeechAnnouncer
 import ru.kartaopasnosti.ui.alerts.ThreatBannerController
 import ru.kartaopasnosti.ui.alerts.ToneAlertNotifier
+import ru.kartaopasnosti.ui.map.CityHotPointsLoader
+import ru.kartaopasnosti.ui.map.FederalRoads
+import ru.kartaopasnosti.ui.map.FederalRoadsAssetLoader
+import ru.kartaopasnosti.ui.map.RoadRoute
+import ru.kartaopasnosti.ui.roads.RouteThreatPolicy
+import ru.kartaopasnosti.ui.roads.orderEarlySignalsForRoute
+import ru.kartaopasnosti.ui.roads.normalizeSelectedRouteRef
 import ru.kartaopasnosti.ui.logging.EventLog
 import ru.kartaopasnosti.ui.logging.EventLogStatus
 import ru.kartaopasnosti.ui.logging.FileEventLog
-import ru.kartaopasnosti.ui.map.CityHotPointsLoader
 import ru.kartaopasnosti.ui.statistics.StatisticsJournal
 import ru.kartaopasnosti.ui.statistics.toStatisticsRecord
 
@@ -130,6 +136,7 @@ class MonitoringEngine private constructor(context: Context) {
     private val statisticsJournal = StatisticsJournal(appContext)
     private val speechAnnouncer: EventSpeechAnnouncer = AndroidTextToSpeechAnnouncer(appContext, eventLog)
     private val cityDirectory = runCatching { CityHotPointsLoader.load(appContext.assets) }.getOrNull()
+    private val roads: FederalRoads? = runCatching { FederalRoadsAssetLoader.load(appContext.assets) }.getOrNull()
     private val supportConfigLoader = SupportConfigLoader()
 
     /** Основные настройки источника/карты (SharedPreferences). */
@@ -160,6 +167,14 @@ class MonitoringEngine private constructor(context: Context) {
     private var supportConfigJob: Job? = null
 
     val monitorState: StateFlow<DangerMonitorState>
+
+    private fun selectedRoute(): RoadRoute? = roads?.find(_userPreferences.value.selectedRouteRef)
+
+    private fun routeRefForEvent(event: DangerEvent): String? =
+        RouteThreatPolicy.match(event.place, event.regionCode, cityDirectory, selectedRoute())?.routeRef
+
+    private fun routeRefForSignal(signal: EarlySignal): String? =
+        RouteThreatPolicy.match(signal.place, signal.regionCode, cityDirectory, selectedRoute())?.routeRef
 
     init {
         // Полный перезапуск процесса начинает чередование DEMO заново; смена источника счётчик сохраняет.
@@ -256,6 +271,7 @@ class MonitoringEngine private constructor(context: Context) {
             onEventRecorded = { event, now, stale ->
                 statisticsJournal.append(event.toStatisticsRecord(now, stale), now)
             },
+            routeRefForEvent = ::routeRefForEvent,
         )
         scope.launch {
             monitorState.collect { state ->
@@ -348,8 +364,13 @@ class MonitoringEngine private constructor(context: Context) {
                 }
                 earlyNotificationLog.sync(earlyMonitor.state.value.signals, update.receivedAt)
                 if (result.newlyActive.isNotEmpty()) {
+                    val ordered = orderEarlySignalsForRoute(result.newlyActive) { routeRefForSignal(it) != null }
                     earlyBannerController.onNewSignals(result.newlyActive)
-                    earlyEffects.onNewActiveSignals(result.newlyActive, settingsRepository.settings.value.earlySoundEnabled)
+                    earlyEffects.onNewActiveSignals(
+                        ordered,
+                        settingsRepository.settings.value.earlySoundEnabled,
+                        routeRefForSignal = ::routeRefForSignal,
+                    )
                 }
             }
             is EarlyUpdate.Failure -> {
@@ -391,6 +412,17 @@ class MonitoringEngine private constructor(context: Context) {
         scope.launch {
             runCatching { userPreferencesRepository.setSelectedRegionCode(normalized) }
         }
+    }
+
+    /** Ручной выбор одной федеральной трассы; null сбрасывает выбор. */
+    fun setSelectedRouteRef(ref: String?) {
+        val normalized = normalizeSelectedRouteRef(ref, roads)
+        _userPreferences.value = _userPreferences.value.copy(selectedRouteRef = normalized)
+        scope.launch {
+            runCatching { userPreferencesRepository.setSelectedRouteRef(normalized) }
+                .onFailure { eventLog.log("Route", "persist_error ${it.message}") }
+        }
+        eventLog.log("Route", "selected=${normalized ?: "none"}")
     }
 
     /** Осознанное включение/выключение фонового Foreground Service; сохраняется в DataStore. */

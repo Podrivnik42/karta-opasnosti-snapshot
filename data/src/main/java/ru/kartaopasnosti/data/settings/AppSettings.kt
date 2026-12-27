@@ -42,8 +42,17 @@ data class AppSettings(
         const val MIN_POLL_SECONDS = 5
         const val MAX_POLL_SECONDS = 300
         /** Рабочий снимок, публикуемый GitHub Pages из Podrivnik42/karta-opasnosti-snapshot. */
-        const val DEFAULT_REMOTE_URL = "https://podrivnik42.github.io/karta-opasnosti-snapshot/snapshot.json"
+        const val DEFAULT_REMOTE_URL = "https://podrivnik42.github.io/karta-opasnosti-snapshot/snapshot_v2.json"
+        /** Прежний дефолт: мигрирует на snapshot_v2 при чтении настроек. */
+        const val LEGACY_DEFAULT_REMOTE_URL = "https://podrivnik42.github.io/karta-opasnosti-snapshot/snapshot.json"
     }
+}
+
+/** Старый дефолтный URL мигрирует на snapshot_v2; пользовательский URL сохраняется. */
+fun resolveSavedRemoteUrl(saved: String?): String = when (saved) {
+    null -> AppSettings.DEFAULT_REMOTE_URL
+    AppSettings.LEGACY_DEFAULT_REMOTE_URL -> AppSettings.DEFAULT_REMOTE_URL
+    else -> saved
 }
 
 /** Отсутствие сохранённого значения даёт новый дефолт; явно сохранённый DEMO сохраняется. */

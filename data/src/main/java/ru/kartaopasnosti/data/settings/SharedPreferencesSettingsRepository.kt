@@ -53,8 +53,7 @@ class SharedPreferencesSettingsRepository(context: Context) : SettingsRepository
 
     private fun read(): AppSettings {
         val mode = resolveSourceMode(prefs.getString(KEY_MODE, null))
-        val url = prefs.getString(KEY_URL, AppSettings.DEFAULT_REMOTE_URL)
-            ?: AppSettings.DEFAULT_REMOTE_URL
+        val url = resolveSavedRemoteUrl(prefs.getString(KEY_URL, null))
         val poll = prefs.getInt(KEY_POLL, AppSettings.DEFAULT_POLL_SECONDS)
             .coerceIn(AppSettings.MIN_POLL_SECONDS, AppSettings.MAX_POLL_SECONDS)
         val autoZoom = prefs.getBoolean(KEY_AUTOZOOM, true)

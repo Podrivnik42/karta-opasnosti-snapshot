@@ -1,0 +1,89 @@
+package ru.kartaopasnosti.ui.roads
+
+import ru.kartaopasnosti.data.model.EarlySignal
+import ru.kartaopasnosti.ui.map.CityHotPoints
+import ru.kartaopasnosti.ui.map.FederalRoads
+import ru.kartaopasnosti.ui.map.ROAD_BUFFER_RADIUS_KM
+import ru.kartaopasnosti.ui.map.RoadGeometry
+import ru.kartaopasnosti.ui.map.RoadRoute
+
+enum class RouteThreatKind { ON_ROUTE, ON_ROUTE_REGION }
+
+/** Событие «на трассе»: exact — в 50 км от полилинии, region — без геопривязки, но регион пересекается. */
+data class RouteThreatMatch(
+    val routeRef: String,
+    val kind: RouteThreatKind,
+    val distanceKm: Double? = null,
+) {
+    val weakRegion: Boolean get() = kind == RouteThreatKind.ON_ROUTE_REGION
+    val markerText: String
+        get() = if (weakRegion) "🛣 на трассе (регион)" else "🛣 на трассе"
+}
+
+object RouteThreatPolicy {
+    fun match(
+        place: String?,
+        regionCode: String,
+        cities: CityHotPoints?,
+        route: RoadRoute?,
+    ): RouteThreatMatch? {
+        if (route == null) return null
+        val city = cities?.find(place)
+        if (city != null) {
+            val distance = RoadGeometry.distanceKmToRoute(city.lat, city.lon, route)
+            return if (distance <= ROAD_BUFFER_RADIUS_KM + 1e-9) {
+                RouteThreatMatch(route.ref, RouteThreatKind.ON_ROUTE, distance)
+            } else {
+                null
+            }
+        }
+        return if (regionCode in route.regions) {
+            RouteThreatMatch(route.ref, RouteThreatKind.ON_ROUTE_REGION)
+        } else {
+            null
+        }
+    }
+
+    fun match(signal: EarlySignal, cities: CityHotPoints?, route: RoadRoute?): RouteThreatMatch? =
+        match(signal.place, signal.regionCode, cities, route)
+}
+
+fun routeThreatSpeechText(routeRef: String, regionName: String): String =
+    "Угроза на выбранной трассе $routeRef, $regionName"
+
+fun selectedRouteChipText(routeRef: String): String = "ТРАССА: $routeRef"
+
+fun normalizeSelectedRouteRef(ref: String?, roads: FederalRoads?): String? =
+    ref?.trim()?.takeIf { it.isNotEmpty() && roads?.find(it) != null }
+
+/** Порядок уведомлений: боевые > трасса > обычные. */
+enum class RouteNotificationPriority(val rank: Int) { BATTLE(0), ROUTE(1), ORDINARY(2) }
+
+fun routeNotificationPriority(isBattle: Boolean, onRoute: Boolean): RouteNotificationPriority = when {
+    isBattle -> RouteNotificationPriority.BATTLE
+    onRoute -> RouteNotificationPriority.ROUTE
+    else -> RouteNotificationPriority.ORDINARY
+}
+
+data class RouteTtsDecision(val allowed: Boolean, val text: String?)
+
+/** TTS только для боевых и confident-ранних; weak-ранние без TTS даже на трассе. */
+fun routeTtsDecision(
+    isBattle: Boolean,
+    earlyConfident: Boolean,
+    onRoute: Boolean,
+    routeRef: String?,
+    regionName: String,
+): RouteTtsDecision {
+    if (!onRoute || routeRef.isNullOrBlank()) return RouteTtsDecision(false, null)
+    if (isBattle || earlyConfident) {
+        return RouteTtsDecision(true, routeThreatSpeechText(routeRef, regionName))
+    }
+    return RouteTtsDecision(false, null)
+}
+
+/** Стабильная очередь ранних: confident-на-трассе раньше слабых/обычных. */
+fun orderEarlySignalsForRoute(signals: List<EarlySignal>, isOnRoute: (EarlySignal) -> Boolean): List<EarlySignal> =
+    signals.withIndex().sortedWith(
+        compareBy<IndexedValue<EarlySignal>>({ if (isOnRoute(it.value)) 0 else 1 }, { it.index }),
+    ).map { it.value }

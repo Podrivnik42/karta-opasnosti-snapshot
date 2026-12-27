@@ -12,6 +12,8 @@ import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import ru.kartaopasnosti.data.model.DangerRecord
+import ru.kartaopasnosti.data.model.Corroboration
+import ru.kartaopasnosti.data.model.CorroborationStrength
 import ru.kartaopasnosti.data.model.DangerLevel
 import ru.kartaopasnosti.data.model.DangerStatus
 import ru.kartaopasnosti.data.model.DangerType
@@ -55,8 +57,12 @@ object DangerFeedParser {
         } catch (error: IllegalArgumentException) {
             throw DangerFeedFormatException("JSON не удалось разобрать: ${error.message ?: "синтаксическая ошибка"}")
         }
-        val array = root as? JsonArray
-            ?: throw DangerFeedFormatException("Ожидался JSON-массив записей, а не ${root::class.simpleName}")
+        val array: JsonArray = when (root) {
+            is JsonArray -> root
+            is JsonObject -> root["events"] as? JsonArray
+                ?: throw DangerFeedFormatException("Ожидался JSON-массив или snapshot_v2 с полем events, а не объект без events")
+            else -> throw DangerFeedFormatException("Ожидался JSON-массив записей, а не ${root::class.simpleName}")
+        }
         if (array.size > MAX_RECORDS) {
             throw DangerFeedFormatException("Слишком много записей: ${array.size}, допустимо не более $MAX_RECORDS")
         }
@@ -87,6 +93,7 @@ object DangerFeedParser {
             val updatedAt = obj.requiredUpdatedAt(index)
             val activatedAt = obj.optionalActivatedAt(index)
             val place = obj.optionalPlace(index)
+            val corroboration = obj.optionalCorroboration()
             val key = listOf(
                 region.code,
                 type.wireValue,
@@ -114,6 +121,7 @@ object DangerFeedParser {
                 activatedAt = activatedAt,
                 updatedAt = updatedAt,
                 place = place,
+                corroboration = corroboration,
             )
         }
         return result
@@ -155,6 +163,24 @@ object DangerFeedParser {
             fail(index, "поле place должно быть названием города или null")
         }
         return primitive.content.trim().takeIf { it.isNotEmpty() }
+    }
+
+    /** Необязательное corroboration: отсутствие/битое значение не ломает старый кэш. */
+    private fun JsonObject.optionalCorroboration(): Corroboration? {
+        val element = this["corroboration"] ?: return null
+        if (element is JsonNull) return null
+        val obj = element as? JsonObject ?: return null
+        val rawTypes = obj["types"] as? JsonArray ?: return null
+        val types = rawTypes.mapNotNull { item ->
+            val primitive = item as? JsonPrimitive
+            if (primitive == null || primitive is JsonNull || !primitive.isString) null
+            else primitive.content.trim().takeIf { it.isNotEmpty() }
+        }
+        if (types.isEmpty() || types.size != rawTypes.size) return null
+        val strengthPrimitive = obj["strength"] as? JsonPrimitive ?: return null
+        if (strengthPrimitive is JsonNull || !strengthPrimitive.isString) return null
+        val strength = CorroborationStrength.fromWire(strengthPrimitive.content) ?: return null
+        return Corroboration(types.distinct(), strength)
     }
 
     private fun JsonObject.requiredUpdatedAt(index: Int): String {

@@ -105,6 +105,8 @@ class AlertEffects(
     private val cityNameForEvent: (DangerEvent) -> String? = { null },
     private val eventLog: EventLog = NoOpEventLog,
     private val onEventRecorded: (DangerEvent, Long, Boolean) -> Unit = { _, _, _ -> },
+    /** Номер выбранной трассы, если событие попадает на неё; иначе null. */
+    private val routeRefForEvent: (DangerEvent) -> String? = { null },
 ) {
     private var lastProcessedEventId: Long = initialLastEventId
 
@@ -174,7 +176,10 @@ class AlertEffects(
         if (event.kind == EventKind.ALERT) {
             if (isSoundEnabled()) {
                 val isUsersRegion = isSelectedRegion(event.regionCode)
-                if (isUsersRegion) {
+                val routeRef = routeRefForEvent(event)
+                if (routeRef != null) {
+                    notifier.notifyRouteAlert()
+                } else if (isUsersRegion) {
                     notifier.notifySelectedRegionAlert()
                 } else {
                     notifier.notifyNewAlert()
@@ -182,7 +187,11 @@ class AlertEffects(
                 // Озвучка подчиняется mute (внешний if) и отдельному тогглу TTS.
                 // При недоступном движке announcer молчит, а обычный сигнал уже проигран.
                 if (isTtsEnabled()) {
-                    speechAnnouncer.announce(event, isUsersRegion, cityNameForEvent(event))
+                    if (routeRef != null) {
+                        speechAnnouncer.announceRouteThreat(event, routeRef, event.regionName)
+                    } else {
+                        speechAnnouncer.announce(event, isUsersRegion, cityNameForEvent(event))
+                    }
                 }
             }
         }
@@ -194,13 +203,23 @@ class AlertEffects(
     ): Boolean {
         if (!isSoundEnabled()) return false
         val isUsersRegion = isSelectedRegion(event.regionCode)
-        if (isUsersRegion) notifier.notifySelectedRegionAlert() else notifier.notifyNewAlert()
+        val routeRef = routeRefForEvent(event)
+        if (routeRef != null) notifier.notifyRouteAlert()
+        else if (isUsersRegion) notifier.notifySelectedRegionAlert() else notifier.notifyNewAlert()
         if (!isTtsEnabled()) return false
-        completion.announceWithCompletion(
-            event = event,
-            isUsersRegion = isUsersRegion,
-            cityName = cityNameForEvent(event),
-        ) { threatBannerController.onSpeechFinished(event.id) }
+        if (routeRef != null) {
+            completion.announceRouteThreatWithCompletion(
+                event = event,
+                routeRef = routeRef,
+                regionName = event.regionName,
+            ) { threatBannerController.onSpeechFinished(event.id) }
+        } else {
+            completion.announceWithCompletion(
+                event = event,
+                isUsersRegion = isUsersRegion,
+                cityName = cityNameForEvent(event),
+            ) { threatBannerController.onSpeechFinished(event.id) }
+        }
         return true
     }
 

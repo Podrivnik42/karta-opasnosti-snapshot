@@ -13,7 +13,7 @@ class AppSettingsTest {
         assertEquals(30, defaults.pollIntervalSeconds)
         assertEquals(true, defaults.autoZoomEnabled)
         assertEquals(
-            "https://podrivnik42.github.io/karta-opasnosti-snapshot/snapshot.json",
+            "https://podrivnik42.github.io/karta-opasnosti-snapshot/snapshot_v2.json",
             defaults.remoteUrl,
         )
         assertEquals(AppSettings.DEFAULT_REMOTE_URL, defaults.remoteUrl)
@@ -49,6 +49,16 @@ class AppSettingsTest {
         assertEquals(custom, configured.remoteUrl)
         assertNotEquals(AppSettings.DEFAULT_REMOTE_URL, configured.remoteUrl)
         assertEquals(custom, configured.connectionKey.url)
+    }
+
+    @Test
+    fun legacyDefaultUrlMigratesToSnapshotV2ButCustomUrlIsPreserved() {
+        assertEquals(AppSettings.DEFAULT_REMOTE_URL, resolveSavedRemoteUrl(null))
+        assertEquals(AppSettings.DEFAULT_REMOTE_URL, resolveSavedRemoteUrl(AppSettings.LEGACY_DEFAULT_REMOTE_URL))
+        assertEquals(
+            "https://example.org/legacy.json",
+            resolveSavedRemoteUrl("https://example.org/legacy.json"),
+        )
     }
 
     @Test

@@ -18,6 +18,11 @@ interface AlertNotifier {
     /** Новое событие выбранного «Моего региона»: звонкий непрерывный сигнал 5 с и длинная вибрация. */
     fun notifySelectedRegionAlert()
 
+    /** Новое событие на выбранной трассе: системный сигнал трассового приоритета. */
+    fun notifyRouteAlert() {
+        notifyNewAlert()
+    }
+
     /** Освобождает ToneGenerator и снимает отложенные callbacks. */
     fun release()
 }
@@ -82,6 +87,10 @@ class ToneAlertNotifier(context: Context) : AlertNotifier {
             specialActive = false
             if (pendingSequences > 0) startNextSequence()
         }, SPECIAL_DURATION_MS)
+    }
+
+    override fun notifyRouteAlert() {
+        notifyNewAlert()
     }
 
     private fun startNextSequence() {

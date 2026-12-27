@@ -12,6 +12,7 @@ import ru.kartaopasnosti.data.model.DangerLevel
 import ru.kartaopasnosti.data.model.DangerType
 import ru.kartaopasnosti.ui.logging.EventLog
 import ru.kartaopasnosti.ui.logging.NoOpEventLog
+import ru.kartaopasnosti.ui.roads.routeThreatSpeechText
 
 /** Подготовленная для TTS фраза и её pitch (rate общий — [DangerSpeech.SPEECH_RATE]). */
 data class SpeechUtterance(
@@ -81,6 +82,11 @@ object DangerSpeech {
 /** Произносит каноническую фразу для нового события; не бросает исключений наружу. */
 fun interface EventSpeechAnnouncer {
     fun announce(event: DangerEvent, isUsersRegion: Boolean, cityName: String?)
+
+    /** Трассовый TTS; по умолчанию — обычная фраза (для тестовых/legacy announcer). */
+    fun announceRouteThreat(event: DangerEvent, routeRef: String, regionName: String) {
+        announce(event, false, null)
+    }
 }
 
 interface CompletionAwareSpeechAnnouncer : EventSpeechAnnouncer {
@@ -92,6 +98,15 @@ interface CompletionAwareSpeechAnnouncer : EventSpeechAnnouncer {
     )
 
     fun stopSpeech()
+
+    fun announceRouteThreatWithCompletion(
+        event: DangerEvent,
+        routeRef: String,
+        regionName: String,
+        onFinished: (SpeechCompletion) -> Unit,
+    ) {
+        announceWithCompletion(event, false, null, onFinished)
+    }
 }
 
 /**
@@ -212,6 +227,32 @@ class AndroidTextToSpeechAnnouncer(
             return
         }
         val utterance = DangerSpeech.utterance(event, isUsersRegion, cityName)
+        speakOrQueue(utterance, onFinished)
+    }
+
+    override fun announceRouteThreat(event: DangerEvent, routeRef: String, regionName: String) {
+        announceRouteThreatWithCompletion(event, routeRef, regionName) { }
+    }
+
+    override fun announceRouteThreatWithCompletion(
+        event: DangerEvent,
+        routeRef: String,
+        regionName: String,
+        onFinished: (SpeechCompletion) -> Unit,
+    ) {
+        if (Looper.myLooper() != Looper.getMainLooper()) {
+            mainHandler.post { announceRouteThreatWithCompletion(event, routeRef, regionName, onFinished) }
+            return
+        }
+        val utterance = SpeechUtterance(
+            text = routeThreatSpeechText(routeRef, regionName),
+            pitch = DangerSpeech.DEFAULT_PITCH,
+            eventId = event.id,
+        )
+        speakOrQueue(utterance, onFinished)
+    }
+
+    private fun speakOrQueue(utterance: SpeechUtterance, onFinished: (SpeechCompletion) -> Unit) {
         when (state) {
             State.READY -> {
                 val engine = textToSpeech

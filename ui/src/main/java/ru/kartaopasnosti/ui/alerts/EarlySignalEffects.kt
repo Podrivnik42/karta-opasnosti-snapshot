@@ -14,6 +14,7 @@ import java.util.Locale
 import ru.kartaopasnosti.data.model.EarlySignal
 import ru.kartaopasnosti.ui.logging.EventLog
 import ru.kartaopasnosti.ui.logging.NoOpEventLog
+import ru.kartaopasnosti.ui.roads.routeThreatSpeechText
 
 enum class EarlySoundDecision { MUTED_VIBRATE, WEAK_BEEP, CONFIDENT_TTS }
 
@@ -80,7 +81,11 @@ class EarlySignalEffects(
         }
     }
 
-    fun onNewActiveSignals(signals: List<EarlySignal>, earlySoundEnabled: Boolean) {
+    fun onNewActiveSignals(
+        signals: List<EarlySignal>,
+        earlySoundEnabled: Boolean,
+        routeRefForSignal: (EarlySignal) -> String? = { null },
+    ) {
         signals.forEach { signal ->
             when (earlySoundDecision(signal, earlySoundEnabled)) {
                 EarlySoundDecision.MUTED_VIBRATE -> {
@@ -97,7 +102,8 @@ class EarlySignalEffects(
                 }
                 EarlySoundDecision.CONFIDENT_TTS -> {
                     vibrate(300)
-                    val text = earlySpeechText(signal)
+                    val routeRef = routeRefForSignal(signal)
+                    val text = if (routeRef != null) routeThreatSpeechText(routeRef, signal.regionName) else earlySpeechText(signal)
                     eventLog.log("R-SIGNAL", "sound_confident id=${signal.id} text=$text")
                     if (Looper.myLooper() != Looper.getMainLooper()) handler.post { speak(text) } else speak(text)
                 }

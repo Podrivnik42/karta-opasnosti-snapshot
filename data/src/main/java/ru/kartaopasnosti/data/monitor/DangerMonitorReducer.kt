@@ -112,6 +112,7 @@ object DangerMonitorReducer {
                 activatedAt = old.activatedAt,
                 kind = EventKind.ALL_CLEAR,
                 place = old.place,
+                corroboration = null,
             )
         }
         // v0.9: не добавляем в историю повтор уже записанного объявления.
@@ -132,6 +133,7 @@ object DangerMonitorReducer {
                 activatedAt = record.activatedAt,
                 kind = EventKind.ALERT,
                 place = record.place,
+                corroboration = record.corroboration,
             )
             if (knownAlertKeys.add(candidate.dedupKey)) {
                 freshEvents += candidate
@@ -152,6 +154,7 @@ object DangerMonitorReducer {
                     activatedAt = fresh.activatedAt,
                     sourceUpdatedAt = fresh.updatedAt,
                     place = fresh.place,
+                    corroboration = fresh.corroboration,
                 )
             }
         }
@@ -166,6 +169,7 @@ object DangerMonitorReducer {
                     since = now,
                     sourceUpdatedAt = record.updatedAt,
                     place = record.place,
+                    corroboration = record.corroboration,
                 )
             }
         }
