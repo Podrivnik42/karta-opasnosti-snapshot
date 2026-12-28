@@ -1,6 +1,56 @@
 {
-  "generated_at": "2026-12-28T22:28:07.185845+00:00",
+  "generated_at": "2026-12-28T23:18:46.788660+00:00",
   "r_signals": [
+    {
+      "id": "RU-DNR:drone:1798498771",
+      "region": "RU-DNR",
+      "type": "drone",
+      "place": null,
+      "source_ids": [
+        "lpr1_LDPR_alarm"
+      ],
+      "confirmations": 1,
+      "confidence": "weak",
+      "first_at": "2026-12-28T22:59:31+00:00",
+      "last_at": "2026-12-28T22:59:31+00:00",
+      "display_until": "2026-12-28T23:14:31+00:00",
+      "link_until": "2026-12-29T01:59:31+00:00",
+      "status": "expired_display",
+      "confirmed_by": null,
+      "confirmed_at": null,
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
+    },
+    {
+      "id": "RU-LNR:drone:1798498171",
+      "region": "RU-LNR",
+      "type": "drone",
+      "place": "Первомайск",
+      "source_ids": [
+        "lpr1_LDPR_alarm"
+      ],
+      "confirmations": 1,
+      "confidence": "weak",
+      "first_at": "2026-12-28T22:49:31+00:00",
+      "last_at": "2026-12-28T22:49:31+00:00",
+      "display_until": "2026-12-28T23:04:31+00:00",
+      "link_until": "2026-12-29T01:49:31+00:00",
+      "status": "confirmed_official",
+      "confirmed_by": "ЛНР/ДНР оповещения (@Lpr1LDPR_alarm)",
+      "confirmed_at": "2026-12-29T01:57:06+03:00",
+      "delay_minutes": 7.6,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
+    },
     {
       "id": "RU-CR:drone:1798495038",
       "region": "RU-CR",
@@ -15,15 +65,16 @@
       "last_at": "2026-12-28T21:57:18+00:00",
       "display_until": "2026-12-28T22:12:18+00:00",
       "link_until": "2026-12-29T00:57:18+00:00",
-      "status": "expired_display",
-      "confirmed_by": null,
-      "confirmed_at": null,
-      "delay_minutes": null,
+      "status": "confirmed_official",
+      "confirmed_by": "Радар⚡️Россия (@radar_russia_monitor)",
+      "confirmed_at": "2026-12-29T02:10:18+03:00",
+      "delay_minutes": 73.0,
       "corroboration": {
         "types": [
-          "primary"
+          "primary",
+          "aggregator"
         ],
-        "strength": "none"
+        "strength": "weak"
       }
     },
     {
@@ -65,15 +116,16 @@
       "last_at": "2026-12-28T21:48:10+00:00",
       "display_until": "2026-12-28T22:03:10+00:00",
       "link_until": "2026-12-29T00:46:50+00:00",
-      "status": "expired_display",
-      "confirmed_by": null,
-      "confirmed_at": null,
-      "delay_minutes": null,
+      "status": "confirmed_official",
+      "confirmed_by": "Радар⚡️Россия (@radar_russia_monitor)",
+      "confirmed_at": "2026-12-29T02:10:18+03:00",
+      "delay_minutes": 83.5,
       "corroboration": {
         "types": [
-          "primary"
+          "primary",
+          "aggregator"
         ],
-        "strength": "none"
+        "strength": "weak"
       }
     },
     {
@@ -215,15 +267,16 @@
       "last_at": "2026-12-28T21:30:22+00:00",
       "display_until": "2026-12-28T21:45:22+00:00",
       "link_until": "2026-12-29T00:30:22+00:00",
-      "status": "expired_display",
-      "confirmed_by": null,
-      "confirmed_at": null,
-      "delay_minutes": null,
+      "status": "confirmed_official",
+      "confirmed_by": "Радар⚡️Россия (@radar_russia_monitor)",
+      "confirmed_at": "2026-12-29T02:10:18+03:00",
+      "delay_minutes": 99.9,
       "corroboration": {
         "types": [
-          "primary"
+          "primary",
+          "aggregator"
         ],
-        "strength": "none"
+        "strength": "weak"
       }
     },
     {
@@ -240,15 +293,16 @@
       "last_at": "2026-12-28T21:49:33+00:00",
       "display_until": "2026-12-28T22:04:33+00:00",
       "link_until": "2026-12-29T00:29:47+00:00",
-      "status": "expired_display",
-      "confirmed_by": null,
-      "confirmed_at": null,
-      "delay_minutes": null,
+      "status": "confirmed_official",
+      "confirmed_by": "Радар⚡️Россия (@radar_russia_monitor)",
+      "confirmed_at": "2026-12-29T02:10:18+03:00",
+      "delay_minutes": 100.5,
       "corroboration": {
         "types": [
-          "primary"
+          "primary",
+          "aggregator"
         ],
-        "strength": "none"
+        "strength": "weak"
       }
     },
     {
@@ -290,15 +344,16 @@
       "last_at": "2026-12-28T21:14:01+00:00",
       "display_until": "2026-12-28T21:29:01+00:00",
       "link_until": "2026-12-29T00:14:01+00:00",
-      "status": "expired_display",
-      "confirmed_by": null,
-      "confirmed_at": null,
-      "delay_minutes": null,
+      "status": "confirmed_official",
+      "confirmed_by": "Радар⚡️Россия (@radar_russia_monitor)",
+      "confirmed_at": "2026-12-29T02:10:18+03:00",
+      "delay_minutes": 116.3,
       "corroboration": {
         "types": [
-          "primary"
+          "primary",
+          "aggregator"
         ],
-        "strength": "none"
+        "strength": "weak"
       }
     },
     {
@@ -315,10 +370,10 @@
       "last_at": "2026-12-28T21:04:26+00:00",
       "display_until": "2026-12-28T21:19:26+00:00",
       "link_until": "2026-12-29T00:04:26+00:00",
-      "status": "confirmed_official",
-      "confirmed_by": "ЛНР/ДНР оповещения (@Lpr1LDPR_alarm)",
-      "confirmed_at": "2026-12-29T00:04:46+03:00",
-      "delay_minutes": 0.3,
+      "status": "expired_display",
+      "confirmed_by": null,
+      "confirmed_at": null,
+      "delay_minutes": null,
       "corroboration": {
         "types": [
           "primary"
@@ -492,8 +547,8 @@
       "link_until": "2026-12-28T23:46:10+00:00",
       "status": "confirmed_official",
       "confirmed_by": "Херсон/Запорожье оповещения (@lpr1Kherson_alarm)",
-      "confirmed_at": "2026-12-28T23:49:21+03:00",
-      "delay_minutes": 3.2,
+      "confirmed_at": "2026-12-29T00:31:56+03:00",
+      "delay_minutes": 45.8,
       "corroboration": {
         "types": [
           "primary"
@@ -515,10 +570,10 @@
       "last_at": "2026-12-28T20:14:14+00:00",
       "display_until": "2026-12-28T20:29:14+00:00",
       "link_until": "2026-12-28T23:14:14+00:00",
-      "status": "confirmed_official",
-      "confirmed_by": "Херсон/Запорожье оповещения (@lpr1Kherson_alarm)",
-      "confirmed_at": "2026-12-28T23:50:37+03:00",
-      "delay_minutes": 36.4,
+      "status": "expired_unconfirmed",
+      "confirmed_by": null,
+      "confirmed_at": null,
+      "delay_minutes": null,
       "corroboration": {
         "types": [
           "primary"
@@ -540,10 +595,10 @@
       "last_at": "2026-12-28T20:14:05+00:00",
       "display_until": "2026-12-28T20:29:05+00:00",
       "link_until": "2026-12-28T23:14:05+00:00",
-      "status": "confirmed_official",
-      "confirmed_by": "Херсон/Запорожье оповещения (@lpr1Kherson_alarm)",
-      "confirmed_at": "2026-12-28T23:50:37+03:00",
-      "delay_minutes": 36.5,
+      "status": "expired_unconfirmed",
+      "confirmed_by": null,
+      "confirmed_at": null,
+      "delay_minutes": null,
       "corroboration": {
         "types": [
           "primary"
@@ -592,8 +647,8 @@
       "link_until": "2026-12-28T22:16:41+00:00",
       "status": "confirmed_official",
       "confirmed_by": "Херсон/Запорожье оповещения (@lpr1Kherson_alarm)",
-      "confirmed_at": "2026-12-28T23:49:21+03:00",
-      "delay_minutes": 92.7,
+      "confirmed_at": "2026-12-29T00:31:56+03:00",
+      "delay_minutes": 135.2,
       "corroboration": {
         "types": [
           "primary"
@@ -617,8 +672,8 @@
       "link_until": "2026-12-28T22:13:05+00:00",
       "status": "confirmed_official",
       "confirmed_by": "Херсон/Запорожье оповещения (@lpr1Kherson_alarm)",
-      "confirmed_at": "2026-12-28T23:49:21+03:00",
-      "delay_minutes": 96.3,
+      "confirmed_at": "2026-12-29T00:31:56+03:00",
+      "delay_minutes": 138.8,
       "corroboration": {
         "types": [
           "primary"
@@ -692,8 +747,8 @@
       "link_until": "2026-12-28T21:47:48+00:00",
       "status": "confirmed_official",
       "confirmed_by": "Херсон/Запорожье оповещения (@lpr1Kherson_alarm)",
-      "confirmed_at": "2026-12-28T23:49:21+03:00",
-      "delay_minutes": 121.5,
+      "confirmed_at": "2026-12-29T00:31:56+03:00",
+      "delay_minutes": 164.1,
       "corroboration": {
         "types": [
           "primary"
@@ -1028,31 +1083,6 @@
       }
     },
     {
-      "id": "RU-DNR:fpv:1798474170",
-      "region": "RU-DNR",
-      "type": "fpv",
-      "place": null,
-      "source_ids": [
-        "lpr1_LDPR_alarm"
-      ],
-      "confirmations": 1,
-      "confidence": "weak",
-      "first_at": "2026-12-28T16:09:30+00:00",
-      "last_at": "2026-12-28T16:09:30+00:00",
-      "display_until": "2026-12-28T16:24:30+00:00",
-      "link_until": "2026-12-28T19:09:30+00:00",
-      "status": "expired_unconfirmed",
-      "confirmed_by": null,
-      "confirmed_at": null,
-      "delay_minutes": null,
-      "corroboration": {
-        "types": [
-          "primary"
-        ],
-        "strength": "none"
-      }
-    },
-    {
       "id": "RU-CR:recon:1798473854",
       "region": "RU-CR",
       "type": "recon",
@@ -1102,31 +1132,6 @@
         "strength": "none"
       },
       "cleared_at": "2026-12-28T15:52:19+00:00"
-    },
-    {
-      "id": "RU-LNR:drone:1798472719",
-      "region": "RU-LNR",
-      "type": "drone",
-      "place": "Новопсков",
-      "source_ids": [
-        "lpr1_LDPR_alarm"
-      ],
-      "confirmations": 1,
-      "confidence": "weak",
-      "first_at": "2026-12-28T15:45:19+00:00",
-      "last_at": "2026-12-28T15:45:19+00:00",
-      "display_until": "2026-12-28T16:00:19+00:00",
-      "link_until": "2026-12-28T18:45:19+00:00",
-      "status": "expired_unconfirmed",
-      "confirmed_by": null,
-      "confirmed_at": null,
-      "delay_minutes": null,
-      "corroboration": {
-        "types": [
-          "primary"
-        ],
-        "strength": "none"
-      }
     },
     {
       "id": "RU-BEL:fpv:1798472232",
@@ -1584,65 +1589,15 @@
         ],
         "strength": "none"
       }
-    },
-    {
-      "id": "RU-KUR:drone:1798412367",
-      "region": "RU-KUR",
-      "type": "drone",
-      "place": "Железногорск",
-      "source_ids": [
-        "lpr1_Kursk_alarm"
-      ],
-      "confirmations": 1,
-      "confidence": "weak",
-      "first_at": "2026-12-27T22:59:27+00:00",
-      "last_at": "2026-12-27T22:59:27+00:00",
-      "display_until": "2026-12-27T23:14:27+00:00",
-      "link_until": "2026-12-28T01:59:27+00:00",
-      "status": "expired_unconfirmed",
-      "confirmed_by": null,
-      "confirmed_at": null,
-      "delay_minutes": null,
-      "corroboration": {
-        "types": [
-          "primary"
-        ],
-        "strength": "none"
-      }
-    },
-    {
-      "id": "RU-BEL:drone:1798411894",
-      "region": "RU-BEL",
-      "type": "drone",
-      "place": "Шебекино",
-      "source_ids": [
-        "operativno31"
-      ],
-      "confirmations": 1,
-      "confidence": "weak",
-      "first_at": "2026-12-27T22:51:34+00:00",
-      "last_at": "2026-12-27T22:51:34+00:00",
-      "display_until": "2026-12-27T23:06:34+00:00",
-      "link_until": "2026-12-28T01:51:34+00:00",
-      "status": "expired_unconfirmed",
-      "confirmed_by": null,
-      "confirmed_at": null,
-      "delay_minutes": null,
-      "corroboration": {
-        "types": [
-          "primary"
-        ],
-        "strength": "none"
-      }
     }
   ],
   "stats": {
-    "total": 65,
+    "total": 63,
     "confident": 4,
-    "weak": 61,
-    "confirmed_official": 8,
+    "weak": 59,
+    "confirmed_official": 11,
     "cleared_by_source": 4,
-    "expired_unconfirmed": 36,
+    "expired_unconfirmed": 34,
     "active": 0
   }
 }
