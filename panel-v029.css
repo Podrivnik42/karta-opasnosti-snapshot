@@ -1,0 +1,113 @@
+/* v02.5 «Страж»: трассы на canvas, подтверждения, города, вкладки статистики и зоны удалённости. */
+.brand h1{font-size:19px;letter-spacing:.35px}
+.brand small{color:var(--gold)}
+.v025-confirmed{border-color:#36e67d66;color:#b8f5d6;background:#0e2a24d9}
+.v025-confirmed b{color:#8df1bb}
+.v025-roads-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+.map-overlay{z-index:3}
+.v025-map-badge{position:absolute;transform:translate(-50%,-100%);padding:2px 6px;border-radius:999px;border:1px solid #43dda088;background:#09251fe8;color:#9af0cb;font-size:9px;font-weight:800;white-space:nowrap;pointer-events:none;box-shadow:0 2px 8px #0008;z-index:6}
+.v025-map-badge.weak{border-color:#ffd23f88;background:#2b2513e8;color:#ffe58a}
+.v025-corr{display:inline-block;margin-top:4px;padding:2px 6px;border-radius:6px;border:1px solid #43dda066;background:#0d2b24;color:#9af0cb;font-size:8px;font-weight:800;letter-spacing:.25px}
+.v025-corr.weak{border-color:#ffd23f66;background:#302711;color:#ffe58a}
+.v025-city-search{position:relative;pointer-events:auto;width:min(270px,calc(100vw - 34px))}
+.v025-search-row{display:flex;gap:4px;align-items:center}
+.v025-search-row input{width:100%;min-width:0;height:32px;border:1px solid #365872;border-radius:9px;background:#0a1827e8;color:#fff;padding:5px 9px;font-size:12px;outline:none}
+.v025-search-row input:focus{border-color:var(--gold)}
+.v025-search-row button{width:32px;height:32px;border:1px solid #365872;border-radius:9px;background:#102438;color:#dcecff;cursor:pointer}
+.v025-results{position:absolute;left:0;top:36px;width:100%;max-height:260px;overflow:auto;border:1px solid #365872;border-radius:10px;background:#0a1827f7;box-shadow:0 10px 26px #000b;z-index:30}
+.v025-result{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid #1e374c;background:transparent;color:#dcecff;padding:7px 9px;font-size:11px;cursor:pointer}
+.v025-result:hover,.v025-result.active{background:#15334b}
+.v025-result small{display:block;color:var(--muted);font-size:9px;margin-top:2px}
+.v025-road-info,.v025-city-card{position:absolute;z-index:12;left:10px;bottom:10px;width:min(360px,calc(100% - 20px));max-height:52%;overflow:auto;border:1px solid #4cddf799;border-radius:13px;background:#071827f2;color:#e6f4ff;padding:10px 12px;font-size:11px;line-height:1.48;box-shadow:0 8px 28px #000b}
+.v025-city-card{border-color:#365872;left:auto;right:10px;bottom:10px;width:min(390px,calc(100% - 20px))}
+.v025-road-info h3,.v025-city-card h3{margin:0 0 4px;font-size:15px;color:#fff}
+.v025-road-info .v025-close,.v025-city-card .v025-close{position:absolute;right:7px;top:6px;width:26px;height:26px;border-radius:50%;border:1px solid #365872;background:#102438;color:#fff;cursor:pointer}
+.v025-kv{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin-top:5px}
+.v025-kv span:nth-child(odd){color:var(--muted)}
+.v025-road-info .v025-cities{margin-top:6px;color:#b8d5e8;font-size:10px;line-height:1.55}
+.v025-road-info .v025-cities b{color:#9fe9ff}
+.v025-stats-tabs{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0 6px}
+.v025-stats-tabs .btn.active{border-color:var(--accent);background:#164b63;color:#fff}
+.v025-zones{display:flex;gap:5px;flex-wrap:wrap;margin:6px 0}
+.v025-zone{border:1px solid #365872;border-radius:999px;background:#102438;color:#dcecff;padding:5px 9px;font-size:10px;cursor:pointer}
+.v025-zone.active{border-color:var(--gold);background:#3d321c;color:#ffe0a1}
+.v025-zone b{color:#fff}
+.v025-stat-list{margin-top:6px;border-top:1px solid #1e374c;padding-top:5px}
+.v025-stat-row{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid #1e374c;font-size:10px}
+.v025-stat-row span:last-child{font-weight:800;white-space:nowrap}
+.v025-stats-note{font-size:9px;color:var(--dim);margin-top:6px;line-height:1.4}
+@media(max-width:600px){
+  .brand h1{font-size:15px}
+  .v025-city-search{width:min(220px,calc(100vw - 34px))}
+  .v025-road-info,.v025-city-card{font-size:10px;max-height:58%;bottom:6px}
+  .v025-city-card{right:6px;left:6px;width:auto}
+}
+.v027-help{margin:12px 0 4px;padding:9px 11px;border:1px solid #29465e;border-radius:11px;background:#0a1827d9;color:#a7bcd1;font-size:10px;line-height:1.45}
+.v027-help summary{cursor:pointer;color:#ffe2a6;font-weight:700;font-size:11px}
+.v027-help p{margin:6px 0 0}
+
+/* v02.6: бар как в APK, города по эшелонам, тумблер трасс. */
+#confirmedChip,#mapConfirmedChip,#counterChip,.map-buttons,#earlyCount,.top-right .chip:has(#activeCount){display:none!important}
+#earlyFeed{margin-top:0}
+.v026-cities-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+#roadsCanvas{z-index:2}
+.v026-bar{position:absolute;left:0;right:0;bottom:0;z-index:11;display:flex;align-items:center;gap:6px;padding:7px 9px;background:linear-gradient(180deg,#0d2134f2,#081521fa);border-top:1px solid #29465e;box-shadow:0 -5px 18px #0008;overflow-x:auto;scrollbar-width:none;white-space:nowrap}
+.v026-bar::-webkit-scrollbar{display:none}
+.v026-zoom{display:flex;gap:3px;flex:none}
+.v026-zoom button{width:34px;height:32px;border-radius:9px;border:1px solid #365872;background:#102438;color:#e6f4ff;font-size:18px;font-weight:800;cursor:pointer;display:grid;place-items:center}
+.v026-zoom button:hover{background:#1a3b55;border-color:#6ed8ff}
+.v026-zoom button:last-child{font-size:15px}
+.v026-chip{flex:none;display:inline-flex;align-items:center;gap:5px;height:32px;padding:0 10px;border-radius:999px;border:1px solid #365872;background:#0d1d2e;color:#dcecff;font-size:10px;font-weight:800;letter-spacing:.25px;cursor:default;white-space:nowrap}
+.v026-chip b{font-weight:850;color:#fff}
+.v026-chip-active{border-color:#ff475699;color:#ffadb0;background:#2a141be8}
+.v026-chip-active b{color:#ff8d93}
+.v026-chip-early{border-color:#ffd23f99;color:#ffe58a;background:#2b2513e8}
+.v026-chip-early b{color:#ffd23f}
+.v026-chip-confirmed{border-color:#43dda088;color:#9af0cb;background:#0d2b24e8}
+.v026-chip-confirmed b{color:#8df1bb}
+.v025-map-badge{z-index:7}
+.v026-setting-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0 4px;padding:11px 12px;border:1px solid #29465e;border-radius:13px;background:#0d1d2ecc}
+.v026-setting-row b{display:block;font-size:13px;color:#f4f8fd}
+.v026-setting-row small{display:block;margin-top:3px;color:#a7bcd1;font-size:10px;line-height:1.35}
+.v026-switch{position:relative;width:44px;height:25px;flex:none;display:inline-block}
+.v026-switch input{position:absolute;opacity:0;width:0;height:0}
+.v026-switch span{position:absolute;inset:0;border-radius:999px;background:#263d52;border:1px solid #3f617c;cursor:pointer;transition:.15s}
+.v026-switch span::after{content:"";position:absolute;left:2px;top:2px;width:19px;height:19px;border-radius:50%;background:#9fb4c8;transition:.15s}
+.v026-switch input:checked+span{background:#c93443;border-color:#ff7680}
+.v026-switch input:checked+span::after{left:21px;background:#fff}
+@media(max-width:600px){
+  .v026-bar{gap:3px;padding:6px 4px}
+  .v026-chip{padding:0 5px;font-size:7.5px;height:30px;letter-spacing:0;gap:3px}
+  .v026-chip b{font-size:8px}
+  .v026-zoom{gap:2px}
+  .v026-zoom button{width:25px;height:30px;font-size:16px}
+  .v025-map-badge{font-size:8px;padding:1px 5px}
+}
+
+/* v02.8 П-12…П-16: реки, региональные подписи/карточка, национальный слой. */
+.v028-rivers-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.v028-region-outline{display:none;fill:none;stroke:#FFD54A;stroke-width:3.2;stroke-linejoin:round;vector-effect:non-scaling-stroke;pointer-events:none;filter:drop-shadow(0 0 2px #07111d) drop-shadow(0 0 4px #ffd54a66)}
+.v028-region-label{position:absolute;transform:translate(-50%,-50%);z-index:6;min-height:44px;padding:12px 8px;border:0;border-radius:10px;background:transparent;color:#c7ddf0;font:600 11px/18px 'Segoe UI',Roboto,Arial,sans-serif;letter-spacing:.15px;text-align:center;white-space:nowrap;text-shadow:0 1px 2px #06111d,0 0 4px #06111d,0 0 6px #06111de6;cursor:default;pointer-events:none}
+.v028-region-label:hover,.v028-region-label:focus-visible{color:#ffe08a;outline:1px solid #ffd54a99;background:#07182799}
+.v025-city-card .v028-region-sub{color:#FFD54A;font-weight:700;font-size:11px;margin:-2px 0 6px}
+.v028-region-card{max-height:min(64vh,620px);overflow:auto}
+.v028-section{color:#a7bcd1;font-size:10px;font-weight:800;letter-spacing:.75px;margin:8px 0 3px}
+.v028-hours{color:#FFD54A;font-size:13px;font-weight:800;margin:5px 0 2px}
+.v028-ag-row{display:flex;flex-direction:column;padding:3px 0}
+.v028-ag-row b{font-size:11.5px;color:#e6f4ff}
+.v028-ag-row span{font-size:10.5px;color:#a7bcd1;line-height:1.4}
+.v028-settlement{display:flex;flex-direction:column;gap:1px;margin:4px 0;padding:6px 8px;border-radius:8px;background:#12283b8c}
+.v028-settlement-name{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.v028-settlement-name b{font-size:12px;color:#f2f8ff}
+.v028-settlement span{font-size:10px;color:#a7bcd1;line-height:1.4}
+.v028-row-zone{color:#FFD54A!important;font-weight:700;white-space:nowrap}
+.v028-empty{color:#8298ad;font-size:10.5px;margin:6px 0}
+.v028-note{color:#a7bcd1;font-size:10px;margin-top:6px}
+.v028-events-link{display:inline-block;margin-top:7px;padding:7px 9px;border:1px solid #4cddf788;border-radius:8px;background:#103249;color:#9fe9ff;font-size:11px;font-weight:700;cursor:pointer}
+@media(max-width:600px){
+  .v028-region-label{font-size:10px;padding:12px 6px}
+  .v028-region-card{left:6px;right:6px;width:auto;max-height:62%}
+}
+/* v02.9: живая лексика уведомлений — разнообразие в теле, заголовок структурный. */
+.early-body,.v029-lex-body{display:block;margin-top:2px;color:#f4e8b8;font-weight:600;line-height:1.3}
+.v029-lex-body{color:#d7ecff;font-size:10.5px}

@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ИНФОРМ БЮРО — Карта опасности">
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><link rel="stylesheet" href="panel-v028.css">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><link rel="stylesheet" href="panel-v029.css">
 <title>ИНФОРМ БЮРО — Карта опасности</title>
 <style>
 :root{color-scheme:dark;--bg:#040a12;--panel:#0b1725;--elev:#112235;--border:#21374b;--bright:#335773;--text:#f4f8fd;--muted:#a7bcd1;--dim:#70879e;--accent:#6ed8ff;--danger:#ff4756;--danger2:#ff7680;--safe:#43dda0;--gold:#ffe2a6;--green:#36e67d;--sans:"Segoe UI","Roboto","Noto Sans",Arial,sans-serif;--mono:Consolas,"DejaVu Sans Mono",monospace}
@@ -89,7 +89,7 @@
       </div>
     </aside>
   </div>
-  <footer class="slogan"><div class="slogan-main">ПОБЕДА БУДЕТ ЗА НАМИ</div><div class="copyright">© 2026 ИНФОРМ БЮРО. Все права защищены.</div><div class="version">ИНФОРМ БЮРО — Карта опасности · панель v02.8</div></footer>
+  <footer class="slogan"><div class="slogan-main">ПОБЕДА БУДЕТ ЗА НАМИ</div><div class="copyright">© 2026 ИНФОРМ БЮРО. Все права защищены.</div><div class="version">ИНФОРМ БЮРО — Карта опасности · панель v02.9</div></footer>
 </div>
 <div class="overlay hidden" id="settingsOverlay">
   <div class="settings-sheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
@@ -147,7 +147,7 @@ const MAX_RECORDS=5000,MAX_EVENTS=200,MAX_BANNERS=5,MAX_TTS_PENDING=12;
 const STORAGE_SETTINGS="karta_panel_v02_settings",STORAGE_HISTORY="karta_panel_v02_history",STORAGE_STATISTICS="karta_panel_v02_statistics";
 const REFRESH_DEFAULT=30,POLL_MIN=5,POLL_MAX=300,STALE_MS=3600000,BANNER_MS=10000,TTS_WATCHDOG_MS=20000,BELL_MS=120000,OVERVIEW_FILL=.96,MIN_LOG=-.75,MAX_LOG=6;
 // ---------- L1: журнал веб-версии, только память вкладки (localStorage не используется) ----------
-const PANEL_BUILD="02.8",PANEL_FOOTER_VERSION="панель v"+PANEL_BUILD,JOURNAL_LIMIT=500;
+const PANEL_BUILD="02.9",PANEL_FOOTER_VERSION="панель v"+PANEL_BUILD,JOURNAL_LIMIT=500;
 const journal={lines:[],dropped:0,startedAt:Date.now()};
 function journalTime(ms){const d=new Date(ms);return `${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}.${String(d.getMilliseconds()).padStart(3,"0")}`}
 function journalData(data){if(data===undefined)return "";if(typeof data==="string")return " "+data;try{return " "+JSON.stringify(data)}catch(e){return " [данные не сериализуются]"}}
@@ -526,7 +526,7 @@ function earlySound(s){
  try{
   if(!cfg.sound){if(navigator.vibrate)try{navigator.vibrate(150)}catch(e){}const rec={id:s.id,kind:"muted",at,vibrate:150};recordSound(rec);logR("INFO","sound_muted",{id:s.id,vibrate:150});return}
   if(navigator.vibrate)try{navigator.vibrate(300)}catch(e){}
-  if(s.confidence==="confident"||Number(s.confirmations)>=2){const text="Неофициальный источник: "+regionName(s.region)+", "+typeLabel(s.type);const rec={id:s.id,kind:"confident",at,text,pitch:.8,rate:.95,lang:"ru-RU",vibrate:300};recordSound(rec);queueEarlyTts({id:s.id,text});return}
+  if(s.confidence==="confident"||Number(s.confirmations)>=2){const text=window.__v029Lexicon?window.__v029Lexicon.earlySpeechText(s):"Неофициальный источник: "+regionName(s.region)+", "+typeLabel(s.type);const rec={id:s.id,kind:"confident",at,text,pitch:.8,rate:.95,lang:"ru-RU",vibrate:300};recordSound(rec);queueEarlyTts({id:s.id,text});return}
   const d=D(),snd=d&&d.sound;let ctx=snd?snd.ctx:null;if(!ctx&&snd){try{const AC=window.AudioContext||window.webkitAudioContext;if(AC){ctx=new AC();snd.ctx=ctx}}catch(e){}}
   const played=!!(ctx&&ctx.state==="running"&&typeof tone==="function"&&tone(880,ctx.currentTime,.12,.06));
   const rec={id:s.id,kind:"weak",at,beepMs:120,gain:.06,frequency:880,vibrate:300,played,reason:played?null:(ctx?ctx.state:"no-audio-context")};recordSound(rec);
@@ -582,7 +582,7 @@ function startPolling(){stopPolling();const gen=generation;if(!cfg.enabled||type
 /* ---------- отрисовка ---------- */
 window.__earlyPlaces=window.__earlyPlaces||Object.fromEntries(CITIES.map(c=>[c.n,c]));
 if(typeof renderOverlay==="function"){const origEarlyRenderOverlay=renderOverlay;renderOverlay=function(){origEarlyRenderOverlay();drawMap()}}
-function earlyRowHtml(s){const last=ts(s.last_at)||Date.now();const src=(s.source_ids||[]).map(sourceName).join(", ")||"—";const place=s.place?esc(s.place):"без геопривязки";const conf=s.confidence==="confident"?"уверенный":"слабый";return `<div class="early-row ${s.confidence==="confident"?"confident":"weak"}" data-id="${esc(s.id)}"><span class="early-line">⚡ РАННИЙ · ${esc(regionName(s.region))} · ${esc(typeLabel(s.type))} · ${timeStr(last)} · НЕПОДТВЕРЖДЕНО</span><span class="early-sub">${place} · ${conf} · источников: ${Number(s.confirmations)||0} · ${esc(src)}</span></div>`}
+function earlyRowHtml(s){const last=ts(s.last_at)||Date.now();const src=(s.source_ids||[]).map(sourceName).join(", ")||"—";const place=s.place?esc(s.place):"без геопривязки";const conf=s.confidence==="confident"?"уверенный":"слабый";const live=window.__v029Lexicon?window.__v029Lexicon.feedEarly(s):"";return `<div class="early-row ${s.confidence==="confident"?"confident":"weak"}" data-id="${esc(s.id)}"><span class="early-line">⚡ РАННИЙ · ${esc(regionName(s.region))} · ${esc(typeLabel(s.type))} · ${timeStr(last)} · НЕПОДТВЕРЖДЕНО</span>${live?`<span class="early-body">${esc(live)}</span>`:""}<span class="early-sub">${place} · ${conf} · источников: ${Number(s.confirmations)||0} · ${esc(src)}</span></div>`}
 function updateEarlyStatusText(now){const el=$("earlyStatus");if(!el)return;now=Number.isFinite(now)?now:Date.now();if(!cfg.enabled){el.textContent="Ранние сигналы выключены. Показывается только официальный слой.";return}if(typeof settings!=="undefined"&&settings.source_mode!=="REMOTE"){el.textContent="Ранние сигналы доступны только в режиме REMOTE.";return}if(lastError){el.textContent="r_signals.json недоступен: "+lastError+". Повтор каждые 15 с.";return}if(lastSuccessAt===null){el.textContent="Ранние сигналы включены. Ожидание данных r_signals…";return}const v=visibleEarly(now).length;el.textContent="Получено сигналов: "+rs.length+"; отображается: "+v+"; обновлено: "+timeStr(lastSuccessAt)+"; опрос каждые 15 с."}
 function renderConfigUi(){$("earlyEnabled").checked=cfg.enabled;$("earlySound").checked=cfg.sound;$("earlySoundRow").style.display=cfg.enabled?"":"none";renderSources();updateEarlyStatusText();document.documentElement.dataset.earlySignals=cfg.enabled?"on":"off"}
 function drawMap(now){
@@ -629,7 +629,8 @@ if(cfg.enabled)loadSourceConfig(false);
 })();
 
 </script>
-<script src="panel-v028-data.js"></script>
-<script src="panel-v028-enhance.js"></script>
+<script src="panel-v029-data.js"></script>
+<script src="panel-v029-lexicon.js"></script>
+<script src="panel-v029-enhance.js"></script>
 </body>
 </html>
