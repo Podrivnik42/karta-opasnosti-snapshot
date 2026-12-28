@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ИНФОРМ БЮРО — Карта опасности">
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><link rel="stylesheet" href="panel-v027d.css">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><link rel="stylesheet" href="panel-v028.css">
 <title>ИНФОРМ БЮРО — Карта опасности</title>
 <style>
 :root{color-scheme:dark;--bg:#040a12;--panel:#0b1725;--elev:#112235;--border:#21374b;--bright:#335773;--text:#f4f8fd;--muted:#a7bcd1;--dim:#70879e;--accent:#6ed8ff;--danger:#ff4756;--danger2:#ff7680;--safe:#43dda0;--gold:#ffe2a6;--green:#36e67d;--sans:"Segoe UI","Roboto","Noto Sans",Arial,sans-serif;--mono:Consolas,"DejaVu Sans Mono",monospace}
@@ -89,7 +89,7 @@
       </div>
     </aside>
   </div>
-  <footer class="slogan"><div class="slogan-main">ПОБЕДА БУДЕТ ЗА НАМИ</div><div class="copyright">© 2026 ИНФОРМ БЮРО. Все права защищены.</div><div class="version">ИНФОРМ БЮРО — Карта опасности · панель v02.7д</div></footer>
+  <footer class="slogan"><div class="slogan-main">ПОБЕДА БУДЕТ ЗА НАМИ</div><div class="copyright">© 2026 ИНФОРМ БЮРО. Все права защищены.</div><div class="version">ИНФОРМ БЮРО — Карта опасности · панель v02.8</div></footer>
 </div>
 <div class="overlay hidden" id="settingsOverlay">
   <div class="settings-sheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
@@ -147,7 +147,7 @@ const MAX_RECORDS=5000,MAX_EVENTS=200,MAX_BANNERS=5,MAX_TTS_PENDING=12;
 const STORAGE_SETTINGS="karta_panel_v02_settings",STORAGE_HISTORY="karta_panel_v02_history",STORAGE_STATISTICS="karta_panel_v02_statistics";
 const REFRESH_DEFAULT=30,POLL_MIN=5,POLL_MAX=300,STALE_MS=3600000,BANNER_MS=10000,TTS_WATCHDOG_MS=20000,BELL_MS=120000,OVERVIEW_FILL=.96,MIN_LOG=-.75,MAX_LOG=6;
 // ---------- L1: журнал веб-версии, только память вкладки (localStorage не используется) ----------
-const PANEL_BUILD="02.7",PANEL_FOOTER_VERSION="панель v"+PANEL_BUILD,JOURNAL_LIMIT=500;
+const PANEL_BUILD="02.8",PANEL_FOOTER_VERSION="панель v"+PANEL_BUILD,JOURNAL_LIMIT=500;
 const journal={lines:[],dropped:0,startedAt:Date.now()};
 function journalTime(ms){const d=new Date(ms);return `${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}.${String(d.getMilliseconds()).padStart(3,"0")}`}
 function journalData(data){if(data===undefined)return "";if(typeof data==="string")return " "+data;try{return " "+JSON.stringify(data)}catch(e){return " [данные не сериализуются]"}}
@@ -629,7 +629,7 @@ if(cfg.enabled)loadSourceConfig(false);
 })();
 
 </script>
-<script src="panel-v027d-data.js"></script>
-<script src="panel-v027d-enhance.js"></script>
+<script src="panel-v028-data.js"></script>
+<script src="panel-v028-enhance.js"></script>
 </body>
 </html>
