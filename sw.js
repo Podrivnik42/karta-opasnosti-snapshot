@@ -1,6 +1,6 @@
 /* ИНФОРМ БЮРО — Карта опасности · service worker v02.7. API-снапшоты не кешируются. */
-const CACHE="inform-byuro-v027-1";
-const ASSETS=["./","./index.html","./panel-v027.css","./panel-v027-enhance.js","./panel-v027-data.js","./manifest.webmanifest","./icon-192.png","./icon-512.png","./icon-maskable-512.png"];
+const CACHE="inform-byuro-v027d-1";
+const ASSETS=["./","./index.html","./panel-v027d.css","./panel-v027d-enhance.js","./panel-v027d-data.js","./manifest.webmanifest","./icon-192.png","./icon-512.png","./icon-maskable-512.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting()));});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
 self.addEventListener("fetch",e=>{
