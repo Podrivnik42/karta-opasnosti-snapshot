@@ -66,7 +66,7 @@
     return c || null;
   }
   function chipText(city, wx, cache) {
-    if (!city || !wx || !wx.current) return 'МЕТЕО · ' + (W.offline ? 'Данные погоды недоступны' : 'загрузка…');
+    if (!city || !wx || !wx.current) return 'МЕТЕОДАННЫЕ · ' + (W.offline ? 'Данные погоды недоступны' : 'загрузка…');
     var c = wx.current, d = wx.daily || {};
     var s = city.n + ' · 🌡 ' + fmtTemp(c.temperature_2m) + ' (ощущ. ' + fmtTemp(c.apparent_temperature) + ') · ветер ' + fmtWind(c.wind_speed_10m) + ' ' + windDir(c.wind_direction_10m) + ' · влажн. ' + Math.round(Number(c.relative_humidity_2m)) + '%';
     if (Number(c.precipitation) > 0) s += ' · ' + wcode(c.weather_code) + ' · Осадки: ' + fmtPrecip(c.precipitation);
@@ -105,14 +105,14 @@
     if (!byId('weatherChip')) {
       var b = document.createElement('button');
       b.type = 'button'; b.className = 'tz5-chip'; b.id = 'weatherChip'; b.setAttribute('aria-label', 'Метео');
-      b.textContent = 'МЕТЕО';
+      b.textContent = 'МЕТЕОДАННЫЕ';
       b.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); toggle(); });
       box.appendChild(b);
     }
     if (!byId('weatherScreen')) {
       var sec = document.createElement('section');
       sec.id = 'weatherScreen'; sec.className = 'tz5-screen weather-screen hidden'; sec.setAttribute('aria-label', 'Метео');
-      sec.innerHTML = '<div class="tz5-inner"><header class="tz5-head"><button type="button" class="tz5-back" id="weatherBack">← Назад</button><h2>МЕТЕО</h2></header><div id="weatherBody"></div></div>';
+      sec.innerHTML = '<div class="tz5-inner"><header class="tz5-head"><button type="button" class="tz5-back" id="weatherBack">← Назад</button><h2>МЕТЕОДАННЫЕ</h2></header><div id="weatherBody"></div></div>';
       document.body.appendChild(sec);
       byId('weatherBack').addEventListener('click', close);
       byId('weatherBody').addEventListener('click', function (ev) {
@@ -159,14 +159,14 @@
     var code = region(); W.region = code;
     var cities = citiesFor(code), cache = loadCache(code), id = selectedId(code, cities), city = cities.find(function (c) { return c.id === id; }) || cities[0];
     var chip = byId('weatherChip');
-    if (chip) chip.textContent = chipText(city, cityWeather(cache, city), cache);
+    if (chip) chip.textContent = 'МЕТЕОДАННЫЕ';
     if (W._open) renderPanel(code, cities, cache);
     if (fetchIfNeeded !== false) {
       var stale = !cache || Date.now() - Date.parse(cache.fetched_at) >= REFRESH_MS;
       if (stale && !inFlight) {
         fetchBatch(code, cities, false).then(function (fresh) {
           if (W.region === code) {
-            if (byId('weatherChip')) byId('weatherChip').textContent = chipText(city, cityWeather(fresh, city), fresh);
+            if (byId('weatherChip')) byId('weatherChip').textContent = 'МЕТЕОДАННЫЕ';
             if (W._open) renderPanel(code, cities, fresh);
           }
         });
@@ -193,7 +193,7 @@
     window.__weather = W;
     document.addEventListener('click', function (ev) {
       var t = ev.target;
-      if (t && t.closest && t.closest('#tz5ThreatsChip,#tz5StrikesChip')) close();
+      if (t && t.closest && t.closest('#tz5ThreatsChip,#tz5StrikesChip,#rhbChip')) close();
       setTimeout(function () { if (byId('weatherChip')) sync(true); }, 80);
     });
     document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && W._open) close(); });

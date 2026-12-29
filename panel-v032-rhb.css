@@ -1,0 +1,11 @@
+/* v02.12: РХБ ОБСТАНОВКА использует общий каркас целевых чипов. */
+#rhbChip{text-transform:none}
+.rhb-screen{z-index:315}
+.rhb-screen .tz5-head h2,.rhb-screen .tz5-section{color:#ffd23f}
+.rhb-screen .tz5-card{border-color:#7d6a25}
+.rhb-current .tz5-main{color:#ffd23f;font-weight:900;font-size:21px}
+.rhb-quote{margin:12px 0 0;padding:10px 12px;border-left:3px solid #ffd23f;color:#f4f8fd;line-height:1.5}
+.rhb-hist{padding:5px 0;color:#dbe7f3;font-size:13px}
+@media(max-width:600px){
+  .tz5-chip#rhbChip{flex:1 1 100%;font-size:8px;min-height:36px}
+}
