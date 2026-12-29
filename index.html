@@ -38,6 +38,7 @@
 #earlyFeed{flex:none;max-height:32vh;overflow:auto;padding:6px 7px 0;scrollbar-width:thin;scrollbar-color:#31536e transparent}.early-heading{font-size:9px;font-weight:800;letter-spacing:.8px;color:#ffd23f;padding:2px 3px 5px}.early-row{position:relative;display:block;width:100%;border:1px solid #7b6520;border-left:3px solid #ffd23f;border-radius:10px;background:linear-gradient(135deg,#2b2614,#1a1a12);margin-bottom:5px;padding:7px 9px;color:#fff4c2;font-size:11px;line-height:1.35}.early-row.confident{border-color:#ffd23f;background:linear-gradient(135deg,#3a2f0c,#1f1a10)}.early-row .early-line{font-weight:700}.early-row .early-sub{display:block;margin-top:3px;color:#c9b97c;font-size:9px}.early-row.weak .early-line{opacity:.78}.early-empty{padding:7px 9px;color:var(--muted);font-size:11px}.early-dot{position:absolute;border-radius:50%;background:#ffd23f;border:1px solid #fff3a6;box-shadow:0 0 8px #ffd23f88;transform:translate(-50%,-50%);cursor:pointer;z-index:5;pointer-events:auto}.early-dot.weak{width:10px;height:10px;opacity:.5}.early-dot.confident{width:14px;height:14px;opacity:.95;box-shadow:0 0 12px #ffd23fcc}.early-card{position:absolute;z-index:7;border:1px solid #ffd23f;border-radius:10px;background:#111827f2;color:#fff4c2;padding:7px 10px;font-size:10.5px;line-height:1.55;box-shadow:0 8px 24px #000b;pointer-events:none;max-width:calc(100% - 8px)}.early-card .early-card-title{font-weight:700;color:#ffe58a;font-size:11px}.early-card .early-card-sub{color:#fff4c2}.event-early-link{display:inline-block;margin-top:4px;padding:2px 6px;border:1px solid #ffd23f88;border-radius:6px;background:#3a2f0c;color:#ffe58a;font-size:9px;font-weight:800;letter-spacing:.2px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
+<link rel="stylesheet" href="panel-v031-weather.css">
 </head>
 <body>
 <div class="app">
@@ -93,7 +94,7 @@
       </div>
     </aside>
   </div>
-  <footer class="slogan"><div class="slogan-main">ПОБЕДА БУДЕТ ЗА НАМИ</div><div class="copyright">© 2026 ИНФОРМ БЮРО. Все права защищены.</div><div class="version">ИНФОРМ БЮРО — Карта опасности · панель v02.10</div></footer>
+  <footer class="slogan"><div class="slogan-main">ПОБЕДА БУДЕТ ЗА НАМИ</div><div class="copyright">© 2026 ИНФОРМ БЮРО. Все права защищены.</div><div class="version">ИНФОРМ БЮРО — Карта опасности · панель v02.11</div></footer>
 </div>
 <div class="overlay hidden" id="settingsOverlay">
   <div class="settings-sheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
@@ -151,7 +152,7 @@ const MAX_RECORDS=5000,MAX_EVENTS=200,MAX_BANNERS=5,MAX_TTS_PENDING=12;
 const STORAGE_SETTINGS="karta_panel_v02_settings",STORAGE_HISTORY="karta_panel_v02_history",STORAGE_STATISTICS="karta_panel_v02_statistics";
 const REFRESH_DEFAULT=30,POLL_MIN=5,POLL_MAX=300,STALE_MS=3600000,BANNER_MS=10000,TTS_WATCHDOG_MS=20000,BELL_MS=120000,OVERVIEW_FILL=.96,MIN_LOG=-.75,MAX_LOG=6;
 // ---------- L1: журнал веб-версии, только память вкладки (localStorage не используется) ----------
-const PANEL_BUILD="02.10",PANEL_FOOTER_VERSION="панель v"+PANEL_BUILD,JOURNAL_LIMIT=500;
+const PANEL_BUILD="02.11",PANEL_FOOTER_VERSION="панель v"+PANEL_BUILD,JOURNAL_LIMIT=500;
 const journal={lines:[],dropped:0,startedAt:Date.now()};
 function journalTime(ms){const d=new Date(ms);return `${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}.${String(d.getMilliseconds()).padStart(3,"0")}`}
 function journalData(data){if(data===undefined)return "";if(typeof data==="string")return " "+data;try{return " "+JSON.stringify(data)}catch(e){return " [данные не сериализуются]"}}
@@ -639,5 +640,6 @@ if(cfg.enabled)loadSourceConfig(false);
 <script src="panel-v030-lexicon.js"></script>
 <script src="panel-v030-enhance.js"></script>
 <script src="panel-v030-tz5.js"></script>
+<script src="panel-v031-weather.js"></script>
 </body>
 </html>

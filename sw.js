@@ -1,6 +1,6 @@
 /* ИНФОРМ БЮРО — Карта опасности · service worker v02.10. API-снапшоты не кешируются. */
-const CACHE="inform-byuro-v030-1";
-const ASSETS=["./","./index.html","./panel-v030.css","./panel-v030-enhance.js","./panel-v030-lexicon.js","./panel-v030-tz5.js","./panel-v030-data.js","./tz5_reports.json","./tz5_lexicon.json","./manifest.webmanifest","./icon-192.png","./icon-512.png","./icon-maskable-512.png"];
+const CACHE="inform-byuro-v031-1";
+const ASSETS=["./","./index.html","./panel-v030.css","./panel-v030-enhance.js","./panel-v030-lexicon.js","./panel-v030-tz5.js","./panel-v030-data.js","./tz5_reports.json","./tz5_lexicon.json","./panel-v031-weather.css","./panel-v031-weather.js","./manifest.webmanifest","./icon-192.png","./icon-512.png","./icon-maskable-512.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting()));});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
 self.addEventListener("fetch",e=>{

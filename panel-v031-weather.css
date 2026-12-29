@@ -1,0 +1,25 @@
+/* v02.11: метео использует тот же .tz5-chip и тот же каркас раскрытия .tz5-screen/.tz5-card. */
+.tz5-chip{width:auto!important;min-width:120px;max-width:420px;height:auto;min-height:48px}
+#weatherChip{text-transform:none}
+.weather-screen{z-index:310}
+.weather-screen .tz5-head h2,.weather-screen .tz5-section{color:#ffd23f}
+.weather-screen .tz5-card{border-color:#7d6a25}
+.weather-current-title{color:#ffd23f;font-size:21px;line-height:1.2;font-weight:900;margin-bottom:3px}
+.weather-precip{color:#ffd23f;font-weight:700}
+.weather-list-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.weather-refresh{appearance:none;border:1px solid #ffd23f88;border-radius:10px;background:#2a2512;color:#ffd23f;font-size:19px;line-height:1;font-weight:800;padding:5px 11px;cursor:pointer}
+.weather-refresh:hover{background:#403616}
+.weather-city-list{display:flex;flex-direction:column;gap:5px;max-height:47vh;overflow-y:auto;padding-right:3px}
+.weather-city{appearance:none;display:block;width:100%;text-align:left;border:1px solid #29465e;border-radius:11px;background:rgba(11,23,37,.9);color:#f4f8fd;padding:8px 11px;cursor:pointer}
+.weather-city:hover{border-color:#ffd23f88}
+.weather-city.selected{border-color:#ffd23f;background:#2a2512;box-shadow:inset 3px 0 0 #ffd23f}
+.weather-city b{display:block;color:#f4f8fd;font-size:13px;margin-bottom:2px}
+.weather-city span{display:block;color:#a7bcd1;font-size:11px;line-height:1.4}
+.weather-city.selected b{color:#ffd23f}
+@media(max-width:600px){
+  .tz5-chips{flex-wrap:wrap;max-width:100%}
+  .tz5-chip{min-width:84px;max-width:100%;font-size:8px}
+  .tz5-chip#weatherChip{flex:1 1 100%;font-size:8px;min-height:36px}
+  .weather-city-list{max-height:42vh}
+  .weather-current-title{font-size:18px}
+}
