@@ -1,13 +1,157 @@
 {
   "schema_version": 2,
-  "generated_at": "2026-12-30T10:30:26.110804+00:00",
+  "generated_at": "2026-12-30T11:19:08.692460+00:00",
   "events": [
+    {
+      "region_code": "RU-AD",
+      "danger_type": "missile",
+      "level": "attack",
+      "status": "active",
+      "updated_at": "2026-12-30T14:18:07+03:00",
+      "activated_at": "2026-12-30T13:52:17+03:00",
+      "place": null,
+      "source": "БПЛА Россия (@bplarussiaru)",
+      "note": "Краснодарском крае и Адыгее Объявлена ракетная опасность на территории Краснодарского края и Республики Адыгея",
+      "source_type": "aggregator",
+      "corroboration": {
+        "types": [
+          "aggregator"
+        ],
+        "strength": "none"
+      }
+    },
+    {
+      "region_code": "RU-AD",
+      "danger_type": "missile",
+      "level": "attack",
+      "status": "active",
+      "updated_at": "2026-12-30T14:18:09+03:00",
+      "activated_at": "2026-12-30T13:52:57+03:00",
+      "place": null,
+      "source": "Радар Россия (@radarrussiia)",
+      "note": null,
+      "source_type": "aggregator",
+      "corroboration": {
+        "types": [
+          "aggregator"
+        ],
+        "strength": "none"
+      }
+    },
+    {
+      "region_code": "RU-AD",
+      "danger_type": "missile",
+      "level": "attack",
+      "status": "active",
+      "updated_at": "2026-12-30T14:18:14+03:00",
+      "activated_at": "2026-12-30T13:54:22+03:00",
+      "place": null,
+      "source": "Радар Россия (@radar_ru_russiaa)",
+      "note": null,
+      "source_type": "aggregator",
+      "corroboration": {
+        "types": [
+          "aggregator"
+        ],
+        "strength": "none"
+      }
+    },
+    {
+      "region_code": "RU-BEL",
+      "danger_type": "drone",
+      "level": "attack",
+      "status": "active",
+      "updated_at": "2026-12-30T14:18:31+03:00",
+      "activated_at": "2026-12-30T13:58:46+03:00",
+      "place": null,
+      "source": "Оперштаб Белгородской области (@operativno31)",
+      "note": "Белгородском МО",
+      "source_type": "aggregator",
+      "corroboration": {
+        "types": [
+          "official"
+        ],
+        "strength": "none"
+      }
+    },
+    {
+      "region_code": "RU-BEL",
+      "danger_type": "drone",
+      "level": "attack",
+      "status": "active",
+      "updated_at": "2026-12-30T14:18:04+03:00",
+      "activated_at": "2026-12-30T14:01:22+03:00",
+      "place": null,
+      "source": "Радар⚡️Россия (@radar_russia_monitor)",
+      "note": null,
+      "source_type": "aggregator",
+      "corroboration": {
+        "types": [
+          "aggregator"
+        ],
+        "strength": "none"
+      }
+    },
+    {
+      "region_code": "RU-BEL",
+      "danger_type": "missile",
+      "level": "attack",
+      "status": "active",
+      "updated_at": "2026-12-30T14:18:04+03:00",
+      "activated_at": "2026-12-30T13:57:44+03:00",
+      "place": null,
+      "source": "Радар⚡️Россия (@radar_russia_monitor)",
+      "note": null,
+      "source_type": "aggregator",
+      "corroboration": {
+        "types": [
+          "aggregator"
+        ],
+        "strength": "none"
+      }
+    },
+    {
+      "region_code": "RU-BEL",
+      "danger_type": "missile",
+      "level": "attack",
+      "status": "active",
+      "updated_at": "2026-12-30T14:18:28+03:00",
+      "activated_at": "2026-12-30T14:00:49+03:00",
+      "place": null,
+      "source": "Радар Брянск (@radarb31)",
+      "note": "Белгородской области",
+      "source_type": "aggregator",
+      "corroboration": {
+        "types": [
+          "aggregator"
+        ],
+        "strength": "none"
+      }
+    },
+    {
+      "region_code": "RU-BEL",
+      "danger_type": "missile",
+      "level": "attack",
+      "status": "active",
+      "updated_at": "2026-12-30T14:18:12+03:00",
+      "activated_at": "2026-12-30T14:02:22+03:00",
+      "place": null,
+      "source": "Радар+ БПЛА (@radar_plus_bpla)",
+      "note": null,
+      "source_type": "aggregator",
+      "corroboration": {
+        "types": [
+          "aggregator"
+        ],
+        "strength": "none"
+      }
+    },
     {
       "region_code": "RU-BRY",
       "danger_type": "drone",
       "level": "attack",
       "status": "active",
-      "updated_at": "2026-12-30T13:30:02+03:00",
+      "updated_at": "2026-12-30T14:18:41+03:00",
       "activated_at": "2026-12-30T13:29:35+03:00",
       "place": null,
       "source": "Брянск тревога (@lpr1Bryansk_alarm)",
@@ -25,10 +169,100 @@
       "danger_type": "missile",
       "level": "attack",
       "status": "active",
-      "updated_at": "2026-12-30T13:29:37+03:00",
-      "activated_at": "2026-12-30T11:40:17+03:00",
+      "updated_at": "2026-12-30T14:18:41+03:00",
+      "activated_at": "2026-12-30T13:53:11+03:00",
+      "place": null,
+      "source": "Брянск тревога (@lpr1Bryansk_alarm)",
+      "note": null,
+      "source_type": "aggregator",
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
+    },
+    {
+      "region_code": "RU-BRY",
+      "danger_type": "missile",
+      "level": "attack",
+      "status": "active",
+      "updated_at": "2026-12-30T14:18:04+03:00",
+      "activated_at": "2026-12-30T13:57:44+03:00",
+      "place": null,
+      "source": "Радар⚡️Россия (@radar_russia_monitor)",
+      "note": null,
+      "source_type": "aggregator",
+      "corroboration": {
+        "types": [
+          "aggregator"
+        ],
+        "strength": "none"
+      }
+    },
+    {
+      "region_code": "RU-BRY",
+      "danger_type": "missile",
+      "level": "attack",
+      "status": "active",
+      "updated_at": "2026-12-30T14:18:12+03:00",
+      "activated_at": "2026-12-30T14:02:22+03:00",
       "place": null,
       "source": "Радар+ БПЛА (@radar_plus_bpla)",
+      "note": null,
+      "source_type": "aggregator",
+      "corroboration": {
+        "types": [
+          "aggregator"
+        ],
+        "strength": "none"
+      }
+    },
+    {
+      "region_code": "RU-BRY",
+      "danger_type": "missile",
+      "level": "attack",
+      "status": "active",
+      "updated_at": "2026-12-30T14:18:09+03:00",
+      "activated_at": "2026-12-30T14:04:31+03:00",
+      "place": null,
+      "source": "Радар Россия (@radarrussiia)",
+      "note": null,
+      "source_type": "aggregator",
+      "corroboration": {
+        "types": [
+          "aggregator"
+        ],
+        "strength": "none"
+      }
+    },
+    {
+      "region_code": "RU-BRY",
+      "danger_type": "missile",
+      "level": "attack",
+      "status": "active",
+      "updated_at": "2026-12-30T14:18:24+03:00",
+      "activated_at": "2026-12-30T14:05:16+03:00",
+      "place": null,
+      "source": "Радар Брянск (@radar_bryanskk)",
+      "note": null,
+      "source_type": "aggregator",
+      "corroboration": {
+        "types": [
+          "aggregator"
+        ],
+        "strength": "none"
+      }
+    },
+    {
+      "region_code": "RU-BRY",
+      "danger_type": "missile",
+      "level": "attack",
+      "status": "active",
+      "updated_at": "2026-12-30T14:18:14+03:00",
+      "activated_at": "2026-12-30T14:06:19+03:00",
+      "place": null,
+      "source": "Радар Россия (@radar_ru_russiaa)",
       "note": null,
       "source_type": "aggregator",
       "corroboration": {
@@ -43,8 +277,8 @@
       "danger_type": "drone",
       "level": "attack",
       "status": "active",
-      "updated_at": "2026-12-30T13:29:31+03:00",
-      "activated_at": "2026-12-30T12:49:31+03:00",
+      "updated_at": "2026-12-30T14:18:04+03:00",
+      "activated_at": "2026-12-30T14:16:02+03:00",
       "place": null,
       "source": "Радар⚡️Россия (@radar_russia_monitor)",
       "note": null,
@@ -61,7 +295,43 @@
       "danger_type": "drone",
       "level": "attack",
       "status": "active",
-      "updated_at": "2026-12-30T13:30:04+03:00",
+      "updated_at": "2026-12-30T14:18:43+03:00",
+      "activated_at": "2026-12-30T14:07:59+03:00",
+      "place": null,
+      "source": "ЛНР/ДНР оповещения (@Lpr1LDPR_alarm)",
+      "note": null,
+      "source_type": "aggregator",
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
+    },
+    {
+      "region_code": "RU-DNR",
+      "danger_type": "drone",
+      "level": "attack",
+      "status": "active",
+      "updated_at": "2026-12-30T14:18:04+03:00",
+      "activated_at": "2026-12-30T14:10:35+03:00",
+      "place": null,
+      "source": "Радар⚡️Россия (@radar_russia_monitor)",
+      "note": null,
+      "source_type": "aggregator",
+      "corroboration": {
+        "types": [
+          "aggregator"
+        ],
+        "strength": "none"
+      }
+    },
+    {
+      "region_code": "RU-DNR",
+      "danger_type": "drone",
+      "level": "attack",
+      "status": "active",
+      "updated_at": "2026-12-30T14:18:43+03:00",
       "activated_at": "2026-12-30T12:38:23+03:00",
       "place": "Горловка",
       "source": "ЛНР/ДНР оповещения (@Lpr1LDPR_alarm)",
@@ -75,12 +345,156 @@
       }
     },
     {
-      "region_code": "RU-IVA",
+      "region_code": "RU-DNR",
+      "danger_type": "drone",
+      "level": "attack",
+      "status": "active",
+      "updated_at": "2026-12-30T14:18:43+03:00",
+      "activated_at": "2026-12-30T13:50:28+03:00",
+      "place": "Донецк",
+      "source": "ЛНР/ДНР оповещения (@Lpr1LDPR_alarm)",
+      "note": null,
+      "source_type": "aggregator",
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
+    },
+    {
+      "region_code": "RU-DNR",
+      "danger_type": "drone",
+      "level": "attack",
+      "status": "active",
+      "updated_at": "2026-12-30T14:18:43+03:00",
+      "activated_at": "2026-12-30T13:50:28+03:00",
+      "place": "Макеевка",
+      "source": "ЛНР/ДНР оповещения (@Lpr1LDPR_alarm)",
+      "note": null,
+      "source_type": "aggregator",
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
+    },
+    {
+      "region_code": "RU-DNR",
       "danger_type": "missile",
       "level": "attack",
       "status": "active",
-      "updated_at": "2026-12-30T13:29:37+03:00",
-      "activated_at": "2026-12-30T12:14:20+03:00",
+      "updated_at": "2026-12-30T14:18:43+03:00",
+      "activated_at": "2026-12-30T13:59:22+03:00",
+      "place": "Донецк",
+      "source": "ЛНР/ДНР оповещения (@Lpr1LDPR_alarm)",
+      "note": null,
+      "source_type": "aggregator",
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
+    },
+    {
+      "region_code": "RU-DNR",
+      "danger_type": "missile",
+      "level": "attack",
+      "status": "active",
+      "updated_at": "2026-12-30T14:18:04+03:00",
+      "activated_at": "2026-12-30T14:01:23+03:00",
+      "place": "Донецк",
+      "source": "Радар⚡️Россия (@radar_russia_monitor)",
+      "note": null,
+      "source_type": "aggregator",
+      "corroboration": {
+        "types": [
+          "aggregator"
+        ],
+        "strength": "none"
+      }
+    },
+    {
+      "region_code": "RU-KDA",
+      "danger_type": "missile",
+      "level": "attack",
+      "status": "active",
+      "updated_at": "2026-12-30T14:18:07+03:00",
+      "activated_at": "2026-12-30T13:52:17+03:00",
+      "place": null,
+      "source": "БПЛА Россия (@bplarussiaru)",
+      "note": "Краснодарском крае и Адыгее Объявлена ракетная опасность на территории Краснодарского края и Республики Адыгея",
+      "source_type": "aggregator",
+      "corroboration": {
+        "types": [
+          "aggregator"
+        ],
+        "strength": "none"
+      }
+    },
+    {
+      "region_code": "RU-KDA",
+      "danger_type": "missile",
+      "level": "attack",
+      "status": "active",
+      "updated_at": "2026-12-30T14:18:09+03:00",
+      "activated_at": "2026-12-30T13:52:57+03:00",
+      "place": null,
+      "source": "Радар Россия (@radarrussiia)",
+      "note": null,
+      "source_type": "aggregator",
+      "corroboration": {
+        "types": [
+          "aggregator"
+        ],
+        "strength": "none"
+      }
+    },
+    {
+      "region_code": "RU-KDA",
+      "danger_type": "missile",
+      "level": "attack",
+      "status": "active",
+      "updated_at": "2026-12-30T14:18:14+03:00",
+      "activated_at": "2026-12-30T13:54:22+03:00",
+      "place": null,
+      "source": "Радар Россия (@radar_ru_russiaa)",
+      "note": null,
+      "source_type": "aggregator",
+      "corroboration": {
+        "types": [
+          "aggregator"
+        ],
+        "strength": "none"
+      }
+    },
+    {
+      "region_code": "RU-KDA",
+      "danger_type": "missile",
+      "level": "attack",
+      "status": "active",
+      "updated_at": "2026-12-30T14:18:04+03:00",
+      "activated_at": "2026-12-30T13:57:44+03:00",
+      "place": null,
+      "source": "Радар⚡️Россия (@radar_russia_monitor)",
+      "note": null,
+      "source_type": "aggregator",
+      "corroboration": {
+        "types": [
+          "aggregator"
+        ],
+        "strength": "none"
+      }
+    },
+    {
+      "region_code": "RU-KDA",
+      "danger_type": "missile",
+      "level": "attack",
+      "status": "active",
+      "updated_at": "2026-12-30T14:18:12+03:00",
+      "activated_at": "2026-12-30T14:02:22+03:00",
       "place": null,
       "source": "Радар+ БПЛА (@radar_plus_bpla)",
       "note": null,
@@ -97,7 +511,43 @@
       "danger_type": "drone",
       "level": "attack",
       "status": "active",
-      "updated_at": "2026-12-30T13:30:06+03:00",
+      "updated_at": "2026-12-30T14:18:04+03:00",
+      "activated_at": "2026-12-30T14:12:49+03:00",
+      "place": null,
+      "source": "Радар⚡️Россия (@radar_russia_monitor)",
+      "note": null,
+      "source_type": "aggregator",
+      "corroboration": {
+        "types": [
+          "aggregator"
+        ],
+        "strength": "none"
+      }
+    },
+    {
+      "region_code": "RU-KHER",
+      "danger_type": "drone",
+      "level": "attack",
+      "status": "active",
+      "updated_at": "2026-12-30T14:18:45+03:00",
+      "activated_at": "2026-12-30T14:17:10+03:00",
+      "place": null,
+      "source": "Херсон/Запорожье оповещения (@lpr1Kherson_alarm)",
+      "note": null,
+      "source_type": "aggregator",
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
+    },
+    {
+      "region_code": "RU-KHER",
+      "danger_type": "drone",
+      "level": "attack",
+      "status": "active",
+      "updated_at": "2026-12-30T14:18:45+03:00",
       "activated_at": "2026-12-30T12:43:29+03:00",
       "place": "Григоровка",
       "source": "Херсон/Запорожье оповещения (@lpr1Kherson_alarm)",
@@ -115,26 +565,8 @@
       "danger_type": "drone",
       "level": "attack",
       "status": "active",
-      "updated_at": "2026-12-30T13:29:31+03:00",
-      "activated_at": "2026-12-30T12:49:31+03:00",
-      "place": "Григоровка",
-      "source": "Радар⚡️Россия (@radar_russia_monitor)",
-      "note": null,
-      "source_type": "aggregator",
-      "corroboration": {
-        "types": [
-          "aggregator"
-        ],
-        "strength": "none"
-      }
-    },
-    {
-      "region_code": "RU-KHER",
-      "danger_type": "drone",
-      "level": "attack",
-      "status": "active",
-      "updated_at": "2026-12-30T13:30:06+03:00",
-      "activated_at": "2026-12-30T12:28:53+03:00",
+      "updated_at": "2026-12-30T14:18:45+03:00",
+      "activated_at": "2026-12-30T13:46:27+03:00",
       "place": "Каланчак",
       "source": "Херсон/Запорожье оповещения (@lpr1Kherson_alarm)",
       "note": null,
@@ -151,7 +583,25 @@
       "danger_type": "drone",
       "level": "attack",
       "status": "active",
-      "updated_at": "2026-12-30T13:30:06+03:00",
+      "updated_at": "2026-12-30T14:18:04+03:00",
+      "activated_at": "2026-12-30T13:49:18+03:00",
+      "place": "Каланчак",
+      "source": "Радар⚡️Россия (@radar_russia_monitor)",
+      "note": null,
+      "source_type": "aggregator",
+      "corroboration": {
+        "types": [
+          "aggregator"
+        ],
+        "strength": "none"
+      }
+    },
+    {
+      "region_code": "RU-KHER",
+      "danger_type": "drone",
+      "level": "attack",
+      "status": "active",
+      "updated_at": "2026-12-30T14:18:45+03:00",
       "activated_at": "2026-12-30T13:21:00+03:00",
       "place": "Преображенка",
       "source": "Херсон/Запорожье оповещения (@lpr1Kherson_alarm)",
@@ -169,43 +619,7 @@
       "danger_type": "drone",
       "level": "attack",
       "status": "active",
-      "updated_at": "2026-12-30T13:29:31+03:00",
-      "activated_at": "2026-12-30T13:22:08+03:00",
-      "place": "Преображенка",
-      "source": "Радар⚡️Россия (@radar_russia_monitor)",
-      "note": null,
-      "source_type": "aggregator",
-      "corroboration": {
-        "types": [
-          "aggregator"
-        ],
-        "strength": "none"
-      }
-    },
-    {
-      "region_code": "RU-KHER",
-      "danger_type": "drone",
-      "level": "attack",
-      "status": "active",
-      "updated_at": "2026-12-30T13:30:06+03:00",
-      "activated_at": "2026-12-30T12:25:17+03:00",
-      "place": "Скадовск",
-      "source": "Херсон/Запорожье оповещения (@lpr1Kherson_alarm)",
-      "note": null,
-      "source_type": "aggregator",
-      "corroboration": {
-        "types": [
-          "primary"
-        ],
-        "strength": "none"
-      }
-    },
-    {
-      "region_code": "RU-KHER",
-      "danger_type": "drone",
-      "level": "attack",
-      "status": "active",
-      "updated_at": "2026-12-30T13:30:06+03:00",
+      "updated_at": "2026-12-30T14:18:45+03:00",
       "activated_at": "2026-12-30T13:21:00+03:00",
       "place": "Чаплынка",
       "source": "Херсон/Запорожье оповещения (@lpr1Kherson_alarm)",
@@ -219,68 +633,32 @@
       }
     },
     {
-      "region_code": "RU-KHER",
-      "danger_type": "drone",
-      "level": "attack",
-      "status": "active",
-      "updated_at": "2026-12-30T13:29:31+03:00",
-      "activated_at": "2026-12-30T13:22:08+03:00",
-      "place": "Чаплынка",
-      "source": "Радар⚡️Россия (@radar_russia_monitor)",
-      "note": null,
-      "source_type": "aggregator",
-      "corroboration": {
-        "types": [
-          "aggregator"
-        ],
-        "strength": "none"
-      }
-    },
-    {
       "region_code": "RU-KLU",
-      "danger_type": "drone",
+      "danger_type": "missile",
       "level": "attack",
       "status": "active",
-      "updated_at": "2026-12-30T13:29:35+03:00",
-      "activated_at": "2026-12-30T11:50:28+03:00",
-      "place": null,
-      "source": "Радар Россия (@radarrussiia)",
-      "note": null,
-      "source_type": "aggregator",
-      "corroboration": {
-        "types": [
-          "aggregator"
-        ],
-        "strength": "none"
-      }
-    },
-    {
-      "region_code": "RU-KLU",
-      "danger_type": "drone",
-      "level": "attack",
-      "status": "active",
-      "updated_at": "2026-12-30T13:29:39+03:00",
-      "activated_at": "2026-12-30T11:52:13+03:00",
-      "place": null,
-      "source": "Радар Россия (@radar_ru_russiaa)",
-      "note": null,
-      "source_type": "aggregator",
-      "corroboration": {
-        "types": [
-          "aggregator"
-        ],
-        "strength": "none"
-      }
-    },
-    {
-      "region_code": "RU-KLU",
-      "danger_type": "drone",
-      "level": "attack",
-      "status": "active",
-      "updated_at": "2026-12-30T13:29:33+03:00",
-      "activated_at": "2026-12-30T11:59:57+03:00",
+      "updated_at": "2026-12-30T14:18:07+03:00",
+      "activated_at": "2026-12-30T13:58:22+03:00",
       "place": null,
       "source": "БПЛА Россия (@bplarussiaru)",
+      "note": "Калужской и Смоленской областях Объявлена ракетная опасность на территории Калужской и Смоленской областей",
+      "source_type": "aggregator",
+      "corroboration": {
+        "types": [
+          "aggregator"
+        ],
+        "strength": "none"
+      }
+    },
+    {
+      "region_code": "RU-KLU",
+      "danger_type": "missile",
+      "level": "attack",
+      "status": "active",
+      "updated_at": "2026-12-30T14:18:12+03:00",
+      "activated_at": "2026-12-30T14:02:22+03:00",
+      "place": null,
+      "source": "Радар+ БПЛА (@radar_plus_bpla)",
       "note": null,
       "source_type": "aggregator",
       "corroboration": {
@@ -295,10 +673,28 @@
       "danger_type": "missile",
       "level": "attack",
       "status": "active",
-      "updated_at": "2026-12-30T13:29:37+03:00",
-      "activated_at": "2026-12-30T11:40:17+03:00",
+      "updated_at": "2026-12-30T14:18:09+03:00",
+      "activated_at": "2026-12-30T14:04:31+03:00",
       "place": null,
-      "source": "Радар+ БПЛА (@radar_plus_bpla)",
+      "source": "Радар Россия (@radarrussiia)",
+      "note": null,
+      "source_type": "aggregator",
+      "corroboration": {
+        "types": [
+          "aggregator"
+        ],
+        "strength": "none"
+      }
+    },
+    {
+      "region_code": "RU-KLU",
+      "danger_type": "missile",
+      "level": "attack",
+      "status": "active",
+      "updated_at": "2026-12-30T14:18:14+03:00",
+      "activated_at": "2026-12-30T14:06:19+03:00",
+      "place": null,
+      "source": "Радар Россия (@radar_ru_russiaa)",
       "note": null,
       "source_type": "aggregator",
       "corroboration": {
@@ -313,7 +709,7 @@
       "danger_type": "drone",
       "level": "attack",
       "status": "active",
-      "updated_at": "2026-12-30T13:29:58+03:00",
+      "updated_at": "2026-12-30T14:18:36+03:00",
       "activated_at": "2026-12-30T13:05:24+03:00",
       "place": null,
       "source": "Губернатор Курской области (@gubernator_46)",
@@ -328,11 +724,29 @@
     },
     {
       "region_code": "RU-KRS",
-      "danger_type": "drone",
+      "danger_type": "missile",
       "level": "attack",
       "status": "active",
-      "updated_at": "2026-12-30T13:29:31+03:00",
-      "activated_at": "2026-12-30T13:06:17+03:00",
+      "updated_at": "2026-12-30T14:18:36+03:00",
+      "activated_at": "2026-12-30T13:54:00+03:00",
+      "place": null,
+      "source": "Губернатор Курской области (@gubernator_46)",
+      "note": null,
+      "source_type": "official",
+      "corroboration": {
+        "types": [
+          "official"
+        ],
+        "strength": "none"
+      }
+    },
+    {
+      "region_code": "RU-KRS",
+      "danger_type": "missile",
+      "level": "attack",
+      "status": "active",
+      "updated_at": "2026-12-30T14:18:04+03:00",
+      "activated_at": "2026-12-30T13:57:44+03:00",
       "place": null,
       "source": "Радар⚡️Россия (@radar_russia_monitor)",
       "note": null,
@@ -349,8 +763,80 @@
       "danger_type": "missile",
       "level": "attack",
       "status": "active",
-      "updated_at": "2026-12-30T13:29:37+03:00",
-      "activated_at": "2026-12-30T11:40:17+03:00",
+      "updated_at": "2026-12-30T14:18:12+03:00",
+      "activated_at": "2026-12-30T14:02:22+03:00",
+      "place": null,
+      "source": "Радар+ БПЛА (@radar_plus_bpla)",
+      "note": null,
+      "source_type": "aggregator",
+      "corroboration": {
+        "types": [
+          "aggregator"
+        ],
+        "strength": "none"
+      }
+    },
+    {
+      "region_code": "RU-LIP",
+      "danger_type": "missile",
+      "level": "attack",
+      "status": "active",
+      "updated_at": "2026-12-30T14:18:07+03:00",
+      "activated_at": "2026-12-30T13:53:58+03:00",
+      "place": null,
+      "source": "БПЛА Россия (@bplarussiaru)",
+      "note": "Липецкой области В Липецкой области объявлена ракетная опасность",
+      "source_type": "aggregator",
+      "corroboration": {
+        "types": [
+          "aggregator"
+        ],
+        "strength": "none"
+      }
+    },
+    {
+      "region_code": "RU-LIP",
+      "danger_type": "missile",
+      "level": "attack",
+      "status": "active",
+      "updated_at": "2026-12-30T14:18:09+03:00",
+      "activated_at": "2026-12-30T13:57:04+03:00",
+      "place": null,
+      "source": "Радар Россия (@radarrussiia)",
+      "note": null,
+      "source_type": "aggregator",
+      "corroboration": {
+        "types": [
+          "aggregator"
+        ],
+        "strength": "none"
+      }
+    },
+    {
+      "region_code": "RU-LIP",
+      "danger_type": "missile",
+      "level": "attack",
+      "status": "active",
+      "updated_at": "2026-12-30T14:18:14+03:00",
+      "activated_at": "2026-12-30T13:58:23+03:00",
+      "place": null,
+      "source": "Радар Россия (@radar_ru_russiaa)",
+      "note": null,
+      "source_type": "aggregator",
+      "corroboration": {
+        "types": [
+          "aggregator"
+        ],
+        "strength": "none"
+      }
+    },
+    {
+      "region_code": "RU-LIP",
+      "danger_type": "missile",
+      "level": "attack",
+      "status": "active",
+      "updated_at": "2026-12-30T14:18:12+03:00",
+      "activated_at": "2026-12-30T14:02:22+03:00",
       "place": null,
       "source": "Радар+ БПЛА (@radar_plus_bpla)",
       "note": null,
@@ -367,8 +853,8 @@
       "danger_type": "drone",
       "level": "attack",
       "status": "active",
-      "updated_at": "2026-12-30T13:30:04+03:00",
-      "activated_at": "2026-12-30T12:55:56+03:00",
+      "updated_at": "2026-12-30T14:18:43+03:00",
+      "activated_at": "2026-12-30T13:48:14+03:00",
       "place": "Антрацит",
       "source": "ЛНР/ДНР оповещения (@Lpr1LDPR_alarm)",
       "note": null,
@@ -385,7 +871,25 @@
       "danger_type": "drone",
       "level": "attack",
       "status": "active",
-      "updated_at": "2026-12-30T13:30:04+03:00",
+      "updated_at": "2026-12-30T14:18:04+03:00",
+      "activated_at": "2026-12-30T13:49:18+03:00",
+      "place": "Антрацит",
+      "source": "Радар⚡️Россия (@radar_russia_monitor)",
+      "note": null,
+      "source_type": "aggregator",
+      "corroboration": {
+        "types": [
+          "aggregator"
+        ],
+        "strength": "none"
+      }
+    },
+    {
+      "region_code": "RU-LNR",
+      "danger_type": "drone",
+      "level": "attack",
+      "status": "active",
+      "updated_at": "2026-12-30T14:18:43+03:00",
       "activated_at": "2026-12-30T13:22:02+03:00",
       "place": "Белокуракино",
       "source": "ЛНР/ДНР оповещения (@Lpr1LDPR_alarm)",
@@ -403,25 +907,7 @@
       "danger_type": "drone",
       "level": "attack",
       "status": "active",
-      "updated_at": "2026-12-30T13:29:31+03:00",
-      "activated_at": "2026-12-30T13:22:08+03:00",
-      "place": "Белокуракино",
-      "source": "Радар⚡️Россия (@radar_russia_monitor)",
-      "note": null,
-      "source_type": "aggregator",
-      "corroboration": {
-        "types": [
-          "aggregator"
-        ],
-        "strength": "none"
-      }
-    },
-    {
-      "region_code": "RU-LNR",
-      "danger_type": "drone",
-      "level": "attack",
-      "status": "active",
-      "updated_at": "2026-12-30T13:30:04+03:00",
+      "updated_at": "2026-12-30T14:18:43+03:00",
       "activated_at": "2026-12-30T12:58:55+03:00",
       "place": "Новотошковское",
       "source": "ЛНР/ДНР оповещения (@Lpr1LDPR_alarm)",
@@ -439,8 +925,8 @@
       "danger_type": "drone",
       "level": "attack",
       "status": "active",
-      "updated_at": "2026-12-30T13:30:04+03:00",
-      "activated_at": "2026-12-30T13:28:22+03:00",
+      "updated_at": "2026-12-30T14:18:43+03:00",
+      "activated_at": "2026-12-30T14:13:16+03:00",
       "place": "Ровеньки",
       "source": "ЛНР/ДНР оповещения (@Lpr1LDPR_alarm)",
       "note": null,
@@ -457,7 +943,25 @@
       "danger_type": "drone",
       "level": "attack",
       "status": "active",
-      "updated_at": "2026-12-30T13:29:33+03:00",
+      "updated_at": "2026-12-30T14:18:04+03:00",
+      "activated_at": "2026-12-30T14:16:02+03:00",
+      "place": "Ровеньки",
+      "source": "Радар⚡️Россия (@radar_russia_monitor)",
+      "note": null,
+      "source_type": "aggregator",
+      "corroboration": {
+        "types": [
+          "aggregator"
+        ],
+        "strength": "none"
+      }
+    },
+    {
+      "region_code": "RU-LNR",
+      "danger_type": "drone",
+      "level": "attack",
+      "status": "active",
+      "updated_at": "2026-12-30T14:18:07+03:00",
       "activated_at": "2026-12-30T12:49:47+03:00",
       "place": "Свердловск",
       "source": "БПЛА Россия (@bplarussiaru)",
@@ -475,8 +979,8 @@
       "danger_type": "drone",
       "level": "attack",
       "status": "active",
-      "updated_at": "2026-12-30T13:30:04+03:00",
-      "activated_at": "2026-12-30T13:22:02+03:00",
+      "updated_at": "2026-12-30T14:18:43+03:00",
+      "activated_at": "2026-12-30T13:48:44+03:00",
       "place": "Старобельск",
       "source": "ЛНР/ДНР оповещения (@Lpr1LDPR_alarm)",
       "note": null,
@@ -493,8 +997,8 @@
       "danger_type": "drone",
       "level": "attack",
       "status": "active",
-      "updated_at": "2026-12-30T13:29:31+03:00",
-      "activated_at": "2026-12-30T13:22:08+03:00",
+      "updated_at": "2026-12-30T14:18:04+03:00",
+      "activated_at": "2026-12-30T13:49:19+03:00",
       "place": "Старобельск",
       "source": "Радар⚡️Россия (@radar_russia_monitor)",
       "note": null,
@@ -511,10 +1015,82 @@
       "danger_type": "missile",
       "level": "attack",
       "status": "active",
-      "updated_at": "2026-12-30T13:29:37+03:00",
-      "activated_at": "2026-12-30T12:06:21+03:00",
+      "updated_at": "2026-12-30T14:18:16+03:00",
+      "activated_at": "2026-12-30T14:01:36+03:00",
+      "place": null,
+      "source": "Радар Москва (@radar_moscoww)",
+      "note": null,
+      "source_type": "aggregator",
+      "corroboration": {
+        "types": [
+          "aggregator"
+        ],
+        "strength": "none"
+      }
+    },
+    {
+      "region_code": "RU-MOS",
+      "danger_type": "missile",
+      "level": "attack",
+      "status": "active",
+      "updated_at": "2026-12-30T14:18:12+03:00",
+      "activated_at": "2026-12-30T14:02:22+03:00",
       "place": null,
       "source": "Радар+ БПЛА (@radar_plus_bpla)",
+      "note": null,
+      "source_type": "aggregator",
+      "corroboration": {
+        "types": [
+          "aggregator"
+        ],
+        "strength": "none"
+      }
+    },
+    {
+      "region_code": "RU-MOS",
+      "danger_type": "missile",
+      "level": "attack",
+      "status": "active",
+      "updated_at": "2026-12-30T14:18:09+03:00",
+      "activated_at": "2026-12-30T14:04:31+03:00",
+      "place": null,
+      "source": "Радар Россия (@radarrussiia)",
+      "note": null,
+      "source_type": "aggregator",
+      "corroboration": {
+        "types": [
+          "aggregator"
+        ],
+        "strength": "none"
+      }
+    },
+    {
+      "region_code": "RU-MOS",
+      "danger_type": "missile",
+      "level": "attack",
+      "status": "active",
+      "updated_at": "2026-12-30T14:18:14+03:00",
+      "activated_at": "2026-12-30T14:06:19+03:00",
+      "place": null,
+      "source": "Радар Россия (@radar_ru_russiaa)",
+      "note": null,
+      "source_type": "aggregator",
+      "corroboration": {
+        "types": [
+          "aggregator"
+        ],
+        "strength": "none"
+      }
+    },
+    {
+      "region_code": "RU-MOW",
+      "danger_type": "missile",
+      "level": "attack",
+      "status": "active",
+      "updated_at": "2026-12-30T14:18:16+03:00",
+      "activated_at": "2026-12-30T14:01:36+03:00",
+      "place": null,
+      "source": "Радар Москва (@radar_moscoww)",
       "note": null,
       "source_type": "aggregator",
       "corroboration": {
@@ -529,11 +1105,11 @@
       "danger_type": "missile",
       "level": "attack",
       "status": "active",
-      "updated_at": "2026-12-30T13:29:37+03:00",
-      "activated_at": "2026-12-30T11:40:17+03:00",
+      "updated_at": "2026-12-30T14:18:07+03:00",
+      "activated_at": "2026-12-30T13:52:22+03:00",
       "place": null,
-      "source": "Радар+ БПЛА (@radar_plus_bpla)",
-      "note": null,
+      "source": "БПЛА Россия (@bplarussiaru)",
+      "note": "Орловской области В Орловской области объявлена ракетная опасность",
       "source_type": "aggregator",
       "corroboration": {
         "types": [
@@ -543,12 +1119,12 @@
       }
     },
     {
-      "region_code": "RU-RYA",
+      "region_code": "RU-ORL",
       "danger_type": "missile",
       "level": "attack",
       "status": "active",
-      "updated_at": "2026-12-30T13:29:35+03:00",
-      "activated_at": "2026-12-30T11:41:31+03:00",
+      "updated_at": "2026-12-30T14:18:09+03:00",
+      "activated_at": "2026-12-30T13:52:57+03:00",
       "place": null,
       "source": "Радар Россия (@radarrussiia)",
       "note": null,
@@ -561,14 +1137,50 @@
       }
     },
     {
-      "region_code": "RU-RYA",
+      "region_code": "RU-ORL",
       "danger_type": "missile",
       "level": "attack",
       "status": "active",
-      "updated_at": "2026-12-30T13:29:39+03:00",
-      "activated_at": "2026-12-30T11:42:21+03:00",
+      "updated_at": "2026-12-30T14:18:14+03:00",
+      "activated_at": "2026-12-30T13:54:22+03:00",
       "place": null,
       "source": "Радар Россия (@radar_ru_russiaa)",
+      "note": null,
+      "source_type": "aggregator",
+      "corroboration": {
+        "types": [
+          "aggregator"
+        ],
+        "strength": "none"
+      }
+    },
+    {
+      "region_code": "RU-ORL",
+      "danger_type": "missile",
+      "level": "attack",
+      "status": "active",
+      "updated_at": "2026-12-30T14:18:04+03:00",
+      "activated_at": "2026-12-30T13:57:44+03:00",
+      "place": null,
+      "source": "Радар⚡️Россия (@radar_russia_monitor)",
+      "note": null,
+      "source_type": "aggregator",
+      "corroboration": {
+        "types": [
+          "aggregator"
+        ],
+        "strength": "none"
+      }
+    },
+    {
+      "region_code": "RU-ORL",
+      "danger_type": "missile",
+      "level": "attack",
+      "status": "active",
+      "updated_at": "2026-12-30T14:18:12+03:00",
+      "activated_at": "2026-12-30T14:02:22+03:00",
+      "place": null,
+      "source": "Радар+ БПЛА (@radar_plus_bpla)",
       "note": null,
       "source_type": "aggregator",
       "corroboration": {
@@ -583,8 +1195,134 @@
       "danger_type": "missile",
       "level": "attack",
       "status": "active",
-      "updated_at": "2026-12-30T13:29:37+03:00",
-      "activated_at": "2026-12-30T12:14:20+03:00",
+      "updated_at": "2026-12-30T14:18:07+03:00",
+      "activated_at": "2026-12-30T13:58:22+03:00",
+      "place": null,
+      "source": "БПЛА Россия (@bplarussiaru)",
+      "note": "Калужской и Смоленской областях Объявлена ракетная опасность на территории Калужской и Смоленской областей",
+      "source_type": "aggregator",
+      "corroboration": {
+        "types": [
+          "aggregator"
+        ],
+        "strength": "none"
+      }
+    },
+    {
+      "region_code": "RU-SMO",
+      "danger_type": "missile",
+      "level": "attack",
+      "status": "active",
+      "updated_at": "2026-12-30T14:18:26+03:00",
+      "activated_at": "2026-12-30T14:04:21+03:00",
+      "place": null,
+      "source": "Радар Смоленск (@radar_ru_smolensk)",
+      "note": null,
+      "source_type": "aggregator",
+      "corroboration": {
+        "types": [
+          "aggregator"
+        ],
+        "strength": "none"
+      }
+    },
+    {
+      "region_code": "RU-SMO",
+      "danger_type": "missile",
+      "level": "attack",
+      "status": "active",
+      "updated_at": "2026-12-30T14:18:09+03:00",
+      "activated_at": "2026-12-30T14:04:31+03:00",
+      "place": null,
+      "source": "Радар Россия (@radarrussiia)",
+      "note": null,
+      "source_type": "aggregator",
+      "corroboration": {
+        "types": [
+          "aggregator"
+        ],
+        "strength": "none"
+      }
+    },
+    {
+      "region_code": "RU-SMO",
+      "danger_type": "missile",
+      "level": "attack",
+      "status": "active",
+      "updated_at": "2026-12-30T14:18:14+03:00",
+      "activated_at": "2026-12-30T14:06:19+03:00",
+      "place": null,
+      "source": "Радар Россия (@radar_ru_russiaa)",
+      "note": null,
+      "source_type": "aggregator",
+      "corroboration": {
+        "types": [
+          "aggregator"
+        ],
+        "strength": "none"
+      }
+    },
+    {
+      "region_code": "RU-TAM",
+      "danger_type": "missile",
+      "level": "attack",
+      "status": "active",
+      "updated_at": "2026-12-30T14:18:12+03:00",
+      "activated_at": "2026-12-30T14:02:22+03:00",
+      "place": null,
+      "source": "Радар+ БПЛА (@radar_plus_bpla)",
+      "note": null,
+      "source_type": "aggregator",
+      "corroboration": {
+        "types": [
+          "aggregator"
+        ],
+        "strength": "none"
+      }
+    },
+    {
+      "region_code": "RU-TAM",
+      "danger_type": "missile",
+      "level": "attack",
+      "status": "active",
+      "updated_at": "2026-12-30T14:18:09+03:00",
+      "activated_at": "2026-12-30T14:04:31+03:00",
+      "place": null,
+      "source": "Радар Россия (@radarrussiia)",
+      "note": null,
+      "source_type": "aggregator",
+      "corroboration": {
+        "types": [
+          "aggregator"
+        ],
+        "strength": "none"
+      }
+    },
+    {
+      "region_code": "RU-TAM",
+      "danger_type": "missile",
+      "level": "attack",
+      "status": "active",
+      "updated_at": "2026-12-30T14:18:14+03:00",
+      "activated_at": "2026-12-30T14:06:19+03:00",
+      "place": null,
+      "source": "Радар Россия (@radar_ru_russiaa)",
+      "note": null,
+      "source_type": "aggregator",
+      "corroboration": {
+        "types": [
+          "aggregator"
+        ],
+        "strength": "none"
+      }
+    },
+    {
+      "region_code": "RU-TUL",
+      "danger_type": "missile",
+      "level": "attack",
+      "status": "active",
+      "updated_at": "2026-12-30T14:18:12+03:00",
+      "activated_at": "2026-12-30T14:02:22+03:00",
       "place": null,
       "source": "Радар+ БПЛА (@radar_plus_bpla)",
       "note": null,
@@ -601,10 +1339,10 @@
       "danger_type": "missile",
       "level": "attack",
       "status": "active",
-      "updated_at": "2026-12-30T13:29:37+03:00",
-      "activated_at": "2026-12-30T11:40:17+03:00",
+      "updated_at": "2026-12-30T14:18:09+03:00",
+      "activated_at": "2026-12-30T14:04:31+03:00",
       "place": null,
-      "source": "Радар+ БПЛА (@radar_plus_bpla)",
+      "source": "Радар Россия (@radarrussiia)",
       "note": null,
       "source_type": "aggregator",
       "corroboration": {
@@ -615,14 +1353,14 @@
       }
     },
     {
-      "region_code": "RU-TVE",
+      "region_code": "RU-TUL",
       "danger_type": "missile",
       "level": "attack",
       "status": "active",
-      "updated_at": "2026-12-30T13:29:37+03:00",
-      "activated_at": "2026-12-30T12:14:20+03:00",
+      "updated_at": "2026-12-30T14:18:14+03:00",
+      "activated_at": "2026-12-30T14:06:19+03:00",
       "place": null,
-      "source": "Радар+ БПЛА (@radar_plus_bpla)",
+      "source": "Радар Россия (@radar_ru_russiaa)",
       "note": null,
       "source_type": "aggregator",
       "corroboration": {
@@ -633,14 +1371,32 @@
       }
     },
     {
-      "region_code": "RU-VLA",
+      "region_code": "RU-VOR",
       "danger_type": "missile",
       "level": "attack",
       "status": "active",
-      "updated_at": "2026-12-30T13:29:37+03:00",
-      "activated_at": "2026-12-30T12:14:20+03:00",
+      "updated_at": "2026-12-30T14:18:07+03:00",
+      "activated_at": "2026-12-30T13:56:15+03:00",
       "place": null,
-      "source": "Радар+ БПЛА (@radar_plus_bpla)",
+      "source": "БПЛА Россия (@bplarussiaru)",
+      "note": "Воронежской области В Воронежской области объявлена ракетная опасность",
+      "source_type": "aggregator",
+      "corroboration": {
+        "types": [
+          "aggregator"
+        ],
+        "strength": "none"
+      }
+    },
+    {
+      "region_code": "RU-VOR",
+      "danger_type": "missile",
+      "level": "attack",
+      "status": "active",
+      "updated_at": "2026-12-30T14:18:09+03:00",
+      "activated_at": "2026-12-30T13:57:04+03:00",
+      "place": null,
+      "source": "Радар Россия (@radarrussiia)",
       "note": null,
       "source_type": "aggregator",
       "corroboration": {
@@ -651,14 +1407,14 @@
       }
     },
     {
-      "region_code": "RU-VLG",
+      "region_code": "RU-VOR",
       "danger_type": "missile",
       "level": "attack",
       "status": "active",
-      "updated_at": "2026-12-30T13:29:37+03:00",
-      "activated_at": "2026-12-30T12:14:20+03:00",
+      "updated_at": "2026-12-30T14:18:04+03:00",
+      "activated_at": "2026-12-30T13:57:44+03:00",
       "place": null,
-      "source": "Радар+ БПЛА (@radar_plus_bpla)",
+      "source": "Радар⚡️Россия (@radar_russia_monitor)",
       "note": null,
       "source_type": "aggregator",
       "corroboration": {
@@ -669,12 +1425,30 @@
       }
     },
     {
-      "region_code": "RU-YAR",
+      "region_code": "RU-VOR",
       "danger_type": "missile",
       "level": "attack",
       "status": "active",
-      "updated_at": "2026-12-30T13:29:37+03:00",
-      "activated_at": "2026-12-30T12:14:20+03:00",
+      "updated_at": "2026-12-30T14:18:14+03:00",
+      "activated_at": "2026-12-30T13:58:23+03:00",
+      "place": null,
+      "source": "Радар Россия (@radar_ru_russiaa)",
+      "note": null,
+      "source_type": "aggregator",
+      "corroboration": {
+        "types": [
+          "aggregator"
+        ],
+        "strength": "none"
+      }
+    },
+    {
+      "region_code": "RU-VOR",
+      "danger_type": "missile",
+      "level": "attack",
+      "status": "active",
+      "updated_at": "2026-12-30T14:18:12+03:00",
+      "activated_at": "2026-12-30T14:02:22+03:00",
       "place": null,
       "source": "Радар+ БПЛА (@radar_plus_bpla)",
       "note": null,
@@ -691,8 +1465,8 @@
       "danger_type": "drone",
       "level": "attack",
       "status": "active",
-      "updated_at": "2026-12-30T13:30:06+03:00",
-      "activated_at": "2026-12-30T12:35:26+03:00",
+      "updated_at": "2026-12-30T14:18:45+03:00",
+      "activated_at": "2026-12-30T13:38:05+03:00",
       "place": null,
       "source": "Херсон/Запорожье оповещения (@lpr1Kherson_alarm)",
       "note": null,
@@ -709,9 +1483,27 @@
       "danger_type": "drone",
       "level": "attack",
       "status": "active",
-      "updated_at": "2026-12-30T13:29:31+03:00",
-      "activated_at": "2026-12-30T12:38:03+03:00",
-      "place": null,
+      "updated_at": "2026-12-30T14:18:45+03:00",
+      "activated_at": "2026-12-30T14:00:54+03:00",
+      "place": "Инзовка",
+      "source": "Херсон/Запорожье оповещения (@lpr1Kherson_alarm)",
+      "note": null,
+      "source_type": "aggregator",
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
+    },
+    {
+      "region_code": "RU-ZAP",
+      "danger_type": "drone",
+      "level": "attack",
+      "status": "active",
+      "updated_at": "2026-12-30T14:18:04+03:00",
+      "activated_at": "2026-12-30T14:01:23+03:00",
+      "place": "Инзовка",
       "source": "Радар⚡️Россия (@radar_russia_monitor)",
       "note": null,
       "source_type": "aggregator",
@@ -727,9 +1519,9 @@
       "danger_type": "drone",
       "level": "attack",
       "status": "active",
-      "updated_at": "2026-12-30T13:30:06+03:00",
-      "activated_at": "2026-12-30T11:33:19+03:00",
-      "place": "Мелитополь",
+      "updated_at": "2026-12-30T14:18:45+03:00",
+      "activated_at": "2026-12-30T14:00:54+03:00",
+      "place": "Осипенко",
       "source": "Херсон/Запорожье оповещения (@lpr1Kherson_alarm)",
       "note": null,
       "source_type": "aggregator",
@@ -745,8 +1537,26 @@
       "danger_type": "drone",
       "level": "attack",
       "status": "active",
-      "updated_at": "2026-12-30T13:30:06+03:00",
-      "activated_at": "2026-12-30T12:37:37+03:00",
+      "updated_at": "2026-12-30T14:18:04+03:00",
+      "activated_at": "2026-12-30T14:01:23+03:00",
+      "place": "Осипенко",
+      "source": "Радар⚡️Россия (@radar_russia_monitor)",
+      "note": null,
+      "source_type": "aggregator",
+      "corroboration": {
+        "types": [
+          "aggregator"
+        ],
+        "strength": "none"
+      }
+    },
+    {
+      "region_code": "RU-ZAP",
+      "danger_type": "drone",
+      "level": "attack",
+      "status": "active",
+      "updated_at": "2026-12-30T14:18:45+03:00",
+      "activated_at": "2026-12-30T14:00:54+03:00",
       "place": "Приморск",
       "source": "Херсон/Запорожье оповещения (@lpr1Kherson_alarm)",
       "note": null,
@@ -763,8 +1573,8 @@
       "danger_type": "drone",
       "level": "attack",
       "status": "active",
-      "updated_at": "2026-12-30T13:29:31+03:00",
-      "activated_at": "2026-12-30T12:40:39+03:00",
+      "updated_at": "2026-12-30T14:18:04+03:00",
+      "activated_at": "2026-12-30T14:01:23+03:00",
       "place": "Приморск",
       "source": "Радар⚡️Россия (@radar_russia_monitor)",
       "note": null,
@@ -781,7 +1591,7 @@
       "danger_type": "drone",
       "level": "attack",
       "status": "active",
-      "updated_at": "2026-12-30T13:30:06+03:00",
+      "updated_at": "2026-12-30T14:18:45+03:00",
       "activated_at": "2026-12-30T12:37:37+03:00",
       "place": "Червоное Поле",
       "source": "Херсон/Запорожье оповещения (@lpr1Kherson_alarm)",
@@ -790,24 +1600,6 @@
       "corroboration": {
         "types": [
           "primary"
-        ],
-        "strength": "none"
-      }
-    },
-    {
-      "region_code": "RU-ZAP",
-      "danger_type": "drone",
-      "level": "attack",
-      "status": "active",
-      "updated_at": "2026-12-30T13:29:31+03:00",
-      "activated_at": "2026-12-30T12:40:39+03:00",
-      "place": "Червоное Поле",
-      "source": "Радар⚡️Россия (@radar_russia_monitor)",
-      "note": null,
-      "source_type": "aggregator",
-      "corroboration": {
-        "types": [
-          "aggregator"
         ],
         "strength": "none"
       }
@@ -815,21 +1607,608 @@
   ],
   "r_signals": [
     {
-      "id": "RU-BEL:drone:1798626507",
+      "id": "RU-CR:drone:1798629388",
+      "region": "RU-CR",
+      "type": "drone",
+      "place": "Джанкой",
+      "source_ids": [
+        "lpr1_Crimea_Alarm"
+      ],
+      "confirmations": 1,
+      "confidence": "weak",
+      "first_at": "2026-12-30T11:16:28+00:00",
+      "last_at": "2026-12-30T11:16:28+00:00",
+      "display_until": "2026-12-30T11:31:28+00:00",
+      "link_until": "2026-12-30T14:16:28+00:00",
+      "status": "active",
+      "confirmed_by": null,
+      "confirmed_at": null,
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
+    },
+    {
+      "id": "RU-BEL:fpv:1798629287",
+      "region": "RU-BEL",
+      "type": "fpv",
+      "place": null,
+      "source_ids": [
+        "BelgorodDRONE"
+      ],
+      "confirmations": 1,
+      "confidence": "weak",
+      "first_at": "2026-12-30T11:14:47+00:00",
+      "last_at": "2026-12-30T11:15:48+00:00",
+      "display_until": "2026-12-30T11:30:48+00:00",
+      "link_until": "2026-12-30T14:14:47+00:00",
+      "status": "active",
+      "confirmed_by": null,
+      "confirmed_at": null,
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
+    },
+    {
+      "id": "RU-KHER:drone:1798629245",
+      "region": "RU-KHER",
+      "type": "drone",
+      "place": "Каланчак",
+      "source_ids": [
+        "lpr1_Kherson_alarm"
+      ],
+      "confirmations": 1,
+      "confidence": "weak",
+      "first_at": "2026-12-30T11:14:05+00:00",
+      "last_at": "2026-12-30T11:14:05+00:00",
+      "display_until": "2026-12-30T11:29:05+00:00",
+      "link_until": "2026-12-30T14:14:05+00:00",
+      "status": "confirmed_official",
+      "confirmed_by": "Херсон/Запорожье оповещения (@lpr1Kherson_alarm)",
+      "confirmed_at": "2026-12-30T14:17:10+03:00",
+      "delay_minutes": 3.1,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
+    },
+    {
+      "id": "RU-LNR:drone:1798629143",
+      "region": "RU-LNR",
+      "type": "drone",
+      "place": "Новопсков",
+      "source_ids": [
+        "lpr1_LDPR_alarm"
+      ],
+      "confirmations": 1,
+      "confidence": "weak",
+      "first_at": "2026-12-30T11:12:23+00:00",
+      "last_at": "2026-12-30T11:12:23+00:00",
+      "display_until": "2026-12-30T11:27:23+00:00",
+      "link_until": "2026-12-30T14:12:23+00:00",
+      "status": "confirmed_official",
+      "confirmed_by": "ЛНР/ДНР оповещения (@Lpr1LDPR_alarm)",
+      "confirmed_at": "2026-12-30T14:13:16+03:00",
+      "delay_minutes": 0.9,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
+    },
+    {
+      "id": "RU-ZAP:recon:1798629003",
+      "region": "RU-ZAP",
+      "type": "recon",
+      "place": "Приморск",
+      "source_ids": [
+        "lpr1_Kherson_alarm"
+      ],
+      "confirmations": 1,
+      "confidence": "weak",
+      "first_at": "2026-12-30T11:10:03+00:00",
+      "last_at": "2026-12-30T11:10:03+00:00",
+      "display_until": "2026-12-30T11:25:03+00:00",
+      "link_until": "2026-12-30T14:10:03+00:00",
+      "status": "active",
+      "confirmed_by": null,
+      "confirmed_at": null,
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
+    },
+    {
+      "id": "RU-LNR:drone:1798628848",
+      "region": "RU-LNR",
+      "type": "drone",
+      "place": "Ровеньки",
+      "source_ids": [
+        "lpr1_LDPR_alarm"
+      ],
+      "confirmations": 1,
+      "confidence": "weak",
+      "first_at": "2026-12-30T11:07:28+00:00",
+      "last_at": "2026-12-30T11:07:28+00:00",
+      "display_until": "2026-12-30T11:22:28+00:00",
+      "link_until": "2026-12-30T14:07:28+00:00",
+      "status": "confirmed_official",
+      "confirmed_by": "ЛНР/ДНР оповещения (@Lpr1LDPR_alarm)",
+      "confirmed_at": "2026-12-30T14:13:16+03:00",
+      "delay_minutes": 5.8,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
+    },
+    {
+      "id": "RU-LNR:drone:1798628780",
+      "region": "RU-LNR",
+      "type": "drone",
+      "place": "Первомайск",
+      "source_ids": [
+        "lpr1_LDPR_alarm"
+      ],
+      "confirmations": 1,
+      "confidence": "weak",
+      "first_at": "2026-12-30T11:06:20+00:00",
+      "last_at": "2026-12-30T11:18:29+00:00",
+      "display_until": "2026-12-30T11:33:29+00:00",
+      "link_until": "2026-12-30T14:06:20+00:00",
+      "status": "confirmed_official",
+      "confirmed_by": "ЛНР/ДНР оповещения (@Lpr1LDPR_alarm)",
+      "confirmed_at": "2026-12-30T14:13:16+03:00",
+      "delay_minutes": 6.9,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
+    },
+    {
+      "id": "RU-CR:drone:1798628693",
+      "region": "RU-CR",
+      "type": "drone",
+      "place": null,
+      "source_ids": [
+        "lpr1_Crimea_Alarm"
+      ],
+      "confirmations": 1,
+      "confidence": "weak",
+      "first_at": "2026-12-30T11:04:53+00:00",
+      "last_at": "2026-12-30T11:04:53+00:00",
+      "display_until": "2026-12-30T11:19:53+00:00",
+      "link_until": "2026-12-30T14:04:53+00:00",
+      "status": "confirmed_official",
+      "confirmed_by": "Радар⚡️Россия (@radar_russia_monitor)",
+      "confirmed_at": "2026-12-30T14:16:02+03:00",
+      "delay_minutes": 11.2,
+      "corroboration": {
+        "types": [
+          "primary",
+          "aggregator"
+        ],
+        "strength": "weak"
+      }
+    },
+    {
+      "id": "RU-ZAP:drone:1798628448",
+      "region": "RU-ZAP",
+      "type": "drone",
+      "place": "Приморск",
+      "source_ids": [
+        "lpr1_Kherson_alarm"
+      ],
+      "confirmations": 1,
+      "confidence": "weak",
+      "first_at": "2026-12-30T11:00:48+00:00",
+      "last_at": "2026-12-30T11:00:48+00:00",
+      "display_until": "2026-12-30T11:15:48+00:00",
+      "link_until": "2026-12-30T14:00:48+00:00",
+      "status": "confirmed_official",
+      "confirmed_by": "Херсон/Запорожье оповещения (@lpr1Kherson_alarm)",
+      "confirmed_at": "2026-12-30T14:00:54+03:00",
+      "delay_minutes": 0.1,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
+    },
+    {
+      "id": "RU-DNR:missile:1798628383",
+      "region": "RU-DNR",
+      "type": "missile",
+      "place": "Донецк",
+      "source_ids": [
+        "lpr1_LDPR_alarm"
+      ],
+      "confirmations": 1,
+      "confidence": "weak",
+      "first_at": "2026-12-30T10:59:43+00:00",
+      "last_at": "2026-12-30T10:59:47+00:00",
+      "display_until": "2026-12-30T11:14:47+00:00",
+      "link_until": "2026-12-30T13:59:43+00:00",
+      "status": "confirmed_official",
+      "confirmed_by": "Радар⚡️Россия (@radar_russia_monitor)",
+      "confirmed_at": "2026-12-30T14:01:23+03:00",
+      "delay_minutes": 1.7,
+      "corroboration": {
+        "types": [
+          "primary",
+          "aggregator"
+        ],
+        "strength": "weak"
+      }
+    },
+    {
+      "id": "RU-BEL:drone:1798628326",
+      "region": "RU-BEL",
+      "type": "drone",
+      "place": "Белгород",
+      "source_ids": [
+        "operativno31",
+        "lpr1_Belgorod_alarm"
+      ],
+      "confirmations": 2,
+      "confidence": "confident",
+      "first_at": "2026-12-30T10:58:46+00:00",
+      "last_at": "2026-12-30T11:07:55+00:00",
+      "display_until": "2026-12-30T11:22:55+00:00",
+      "link_until": "2026-12-30T13:58:46+00:00",
+      "status": "confirmed_official",
+      "confirmed_by": "Оперштаб Белгородской области (@operativno31)",
+      "confirmed_at": "2026-12-30T13:58:46+03:00",
+      "delay_minutes": 0.0,
+      "corroboration": {
+        "types": [
+          "official",
+          "primary"
+        ],
+        "strength": "strong"
+      }
+    },
+    {
+      "id": "RU-BEL:drone:1798628322",
       "region": "RU-BEL",
       "type": "drone",
       "place": null,
       "source_ids": [
-        "Info_bpla_Shebekino",
+        "BelgorodDRONE"
+      ],
+      "confirmations": 1,
+      "confidence": "weak",
+      "first_at": "2026-12-30T10:58:42+00:00",
+      "last_at": "2026-12-30T11:06:45+00:00",
+      "display_until": "2026-12-30T11:21:45+00:00",
+      "link_until": "2026-12-30T13:58:42+00:00",
+      "status": "confirmed_official",
+      "confirmed_by": "Оперштаб Белгородской области (@operativno31)",
+      "confirmed_at": "2026-12-30T13:58:46+03:00",
+      "delay_minutes": 0.1,
+      "corroboration": {
+        "types": [
+          "official",
+          "primary"
+        ],
+        "strength": "strong"
+      },
+      "cleared_at": "2026-12-30T11:07:45+00:00"
+    },
+    {
+      "id": "RU-BEL:fpv:1798628239",
+      "region": "RU-BEL",
+      "type": "fpv",
+      "place": null,
+      "source_ids": [
+        "CHUrazovo"
+      ],
+      "confirmations": 1,
+      "confidence": "weak",
+      "first_at": "2026-12-30T10:57:19+00:00",
+      "last_at": "2026-12-30T10:57:19+00:00",
+      "display_until": "2026-12-30T11:12:19+00:00",
+      "link_until": "2026-12-30T13:57:19+00:00",
+      "status": "expired_display",
+      "confirmed_by": null,
+      "confirmed_at": null,
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
+    },
+    {
+      "id": "RU-DNR:recon:1798628112",
+      "region": "RU-DNR",
+      "type": "recon",
+      "place": null,
+      "source_ids": [
+        "lpr1_LDPR_alarm"
+      ],
+      "confirmations": 1,
+      "confidence": "weak",
+      "first_at": "2026-12-30T10:55:12+00:00",
+      "last_at": "2026-12-30T11:01:55+00:00",
+      "display_until": "2026-12-30T11:16:55+00:00",
+      "link_until": "2026-12-30T13:55:12+00:00",
+      "status": "expired_display",
+      "confirmed_by": null,
+      "confirmed_at": null,
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
+    },
+    {
+      "id": "RU-BEL:missile:1798628081",
+      "region": "RU-BEL",
+      "type": "missile",
+      "place": "Белгород",
+      "source_ids": [
+        "operativno31",
+        "p_volokonovka",
+        "CHUrazovo",
+        "lpr1_Belgorod_alarm",
+        "info_bpla_borisovka",
         "info_bpla_grayvoron"
       ],
-      "confirmations": 2,
+      "confirmations": 6,
       "confidence": "confident",
-      "first_at": "2026-12-30T10:28:27+00:00",
-      "last_at": "2026-12-30T10:29:44+00:00",
-      "display_until": "2026-12-30T10:44:44+00:00",
-      "link_until": "2026-12-30T13:28:27+00:00",
-      "status": "active",
+      "first_at": "2026-12-30T10:54:41+00:00",
+      "last_at": "2026-12-30T10:55:18+00:00",
+      "display_until": "2026-12-30T11:10:18+00:00",
+      "link_until": "2026-12-30T13:54:41+00:00",
+      "status": "confirmed_official",
+      "confirmed_by": "Радар⚡️Россия (@radar_russia_monitor)",
+      "confirmed_at": "2026-12-30T13:57:44+03:00",
+      "delay_minutes": 3.0,
+      "corroboration": {
+        "types": [
+          "primary",
+          "aggregator"
+        ],
+        "strength": "weak"
+      }
+    },
+    {
+      "id": "RU-BEL:missile:1798628080",
+      "region": "RU-BEL",
+      "type": "missile",
+      "place": null,
+      "source_ids": [
+        "BelgorodDRONE"
+      ],
+      "confirmations": 1,
+      "confidence": "weak",
+      "first_at": "2026-12-30T10:54:40+00:00",
+      "last_at": "2026-12-30T10:54:40+00:00",
+      "display_until": "2026-12-30T11:09:40+00:00",
+      "link_until": "2026-12-30T13:54:40+00:00",
+      "status": "confirmed_official",
+      "confirmed_by": "Радар⚡️Россия (@radar_russia_monitor)",
+      "confirmed_at": "2026-12-30T13:57:44+03:00",
+      "delay_minutes": 3.1,
+      "corroboration": {
+        "types": [
+          "primary",
+          "aggregator"
+        ],
+        "strength": "weak"
+      }
+    },
+    {
+      "id": "RU-KUR:missile:1798628043",
+      "region": "RU-KUR",
+      "type": "missile",
+      "place": null,
+      "source_ids": [
+        "lpr1_Kursk_alarm"
+      ],
+      "confirmations": 1,
+      "confidence": "weak",
+      "first_at": "2026-12-30T10:54:03+00:00",
+      "last_at": "2026-12-30T10:54:03+00:00",
+      "display_until": "2026-12-30T11:09:03+00:00",
+      "link_until": "2026-12-30T13:54:03+00:00",
+      "status": "expired_display",
+      "confirmed_by": null,
+      "confirmed_at": null,
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
+    },
+    {
+      "id": "RU-LNR:drone:1798628010",
+      "region": "RU-LNR",
+      "type": "drone",
+      "place": "Белокуракино",
+      "source_ids": [
+        "lpr1_LDPR_alarm"
+      ],
+      "confirmations": 1,
+      "confidence": "weak",
+      "first_at": "2026-12-30T10:53:30+00:00",
+      "last_at": "2026-12-30T10:53:30+00:00",
+      "display_until": "2026-12-30T11:08:30+00:00",
+      "link_until": "2026-12-30T13:53:30+00:00",
+      "status": "confirmed_official",
+      "confirmed_by": "ЛНР/ДНР оповещения (@Lpr1LDPR_alarm)",
+      "confirmed_at": "2026-12-30T14:13:16+03:00",
+      "delay_minutes": 19.8,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
+    },
+    {
+      "id": "RU-DNR:drone:1798627782",
+      "region": "RU-DNR",
+      "type": "drone",
+      "place": "Ясиноватая",
+      "source_ids": [
+        "lpr1_LDPR_alarm"
+      ],
+      "confirmations": 1,
+      "confidence": "weak",
+      "first_at": "2026-12-30T10:49:42+00:00",
+      "last_at": "2026-12-30T10:49:45+00:00",
+      "display_until": "2026-12-30T11:04:45+00:00",
+      "link_until": "2026-12-30T13:49:42+00:00",
+      "status": "confirmed_official",
+      "confirmed_by": "ЛНР/ДНР оповещения (@Lpr1LDPR_alarm)",
+      "confirmed_at": "2026-12-30T13:50:28+03:00",
+      "delay_minutes": 0.8,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
+    },
+    {
+      "id": "RU-LNR:drone:1798627713",
+      "region": "RU-LNR",
+      "type": "drone",
+      "place": null,
+      "source_ids": [
+        "lpr1_LDPR_alarm"
+      ],
+      "confirmations": 1,
+      "confidence": "weak",
+      "first_at": "2026-12-30T10:48:33+00:00",
+      "last_at": "2026-12-30T10:52:15+00:00",
+      "display_until": "2026-12-30T11:07:15+00:00",
+      "link_until": "2026-12-30T13:48:33+00:00",
+      "status": "confirmed_official",
+      "confirmed_by": "ЛНР/ДНР оповещения (@Lpr1LDPR_alarm)",
+      "confirmed_at": "2026-12-30T13:48:44+03:00",
+      "delay_minutes": 0.2,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
+    },
+    {
+      "id": "RU-KHER:drone:1798627544",
+      "region": "RU-KHER",
+      "type": "drone",
+      "place": "Каланчак",
+      "source_ids": [
+        "lpr1_Kherson_alarm"
+      ],
+      "confirmations": 1,
+      "confidence": "weak",
+      "first_at": "2026-12-30T10:45:44+00:00",
+      "last_at": "2026-12-30T10:45:44+00:00",
+      "display_until": "2026-12-30T11:00:44+00:00",
+      "link_until": "2026-12-30T13:45:44+00:00",
+      "status": "confirmed_official",
+      "confirmed_by": "Херсон/Запорожье оповещения (@lpr1Kherson_alarm)",
+      "confirmed_at": "2026-12-30T13:46:27+03:00",
+      "delay_minutes": 0.7,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
+    },
+    {
+      "id": "RU-LNR:recon:1798627463",
+      "region": "RU-LNR",
+      "type": "recon",
+      "place": "Зоринск",
+      "source_ids": [
+        "lpr1_LDPR_alarm"
+      ],
+      "confirmations": 1,
+      "confidence": "weak",
+      "first_at": "2026-12-30T10:44:23+00:00",
+      "last_at": "2026-12-30T10:44:23+00:00",
+      "display_until": "2026-12-30T10:59:23+00:00",
+      "link_until": "2026-12-30T13:44:23+00:00",
+      "status": "expired_display",
+      "confirmed_by": null,
+      "confirmed_at": null,
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
+    },
+    {
+      "id": "RU-ZAP:drone:1798627291",
+      "region": "RU-ZAP",
+      "type": "drone",
+      "place": null,
+      "source_ids": [
+        "lpr1_Kherson_alarm"
+      ],
+      "confirmations": 1,
+      "confidence": "weak",
+      "first_at": "2026-12-30T10:41:31+00:00",
+      "last_at": "2026-12-30T10:41:31+00:00",
+      "display_until": "2026-12-30T10:56:31+00:00",
+      "link_until": "2026-12-30T13:41:31+00:00",
+      "status": "confirmed_official",
+      "confirmed_by": "Херсон/Запорожье оповещения (@lpr1Kherson_alarm)",
+      "confirmed_at": "2026-12-30T14:00:54+03:00",
+      "delay_minutes": 19.4,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
+    },
+    {
+      "id": "RU-ZAP:fpv:1798626694",
+      "region": "RU-ZAP",
+      "type": "fpv",
+      "place": null,
+      "source_ids": [
+        "lpr1_Kherson_alarm"
+      ],
+      "confirmations": 1,
+      "confidence": "weak",
+      "first_at": "2026-12-30T10:31:34+00:00",
+      "last_at": "2026-12-30T10:31:34+00:00",
+      "display_until": "2026-12-30T10:46:34+00:00",
+      "link_until": "2026-12-30T13:31:34+00:00",
+      "status": "expired_display",
       "confirmed_by": null,
       "confirmed_at": null,
       "delay_minutes": null,
@@ -856,8 +2235,8 @@
       "link_until": "2026-12-30T13:24:04+00:00",
       "status": "confirmed_official",
       "confirmed_by": "ЛНР/ДНР оповещения (@Lpr1LDPR_alarm)",
-      "confirmed_at": "2026-12-30T13:28:22+03:00",
-      "delay_minutes": 4.3,
+      "confirmed_at": "2026-12-30T13:48:14+03:00",
+      "delay_minutes": 24.2,
       "corroboration": {
         "types": [
           "primary"
@@ -879,10 +2258,10 @@
       "last_at": "2026-12-30T10:23:05+00:00",
       "display_until": "2026-12-30T10:38:05+00:00",
       "link_until": "2026-12-30T13:23:05+00:00",
-      "status": "active",
-      "confirmed_by": null,
-      "confirmed_at": null,
-      "delay_minutes": null,
+      "status": "confirmed_official",
+      "confirmed_by": "Херсон/Запорожье оповещения (@lpr1Kherson_alarm)",
+      "confirmed_at": "2026-12-30T13:46:27+03:00",
+      "delay_minutes": 23.4,
       "corroboration": {
         "types": [
           "primary"
@@ -904,7 +2283,7 @@
       "last_at": "2026-12-30T10:21:28+00:00",
       "display_until": "2026-12-30T10:36:28+00:00",
       "link_until": "2026-12-30T13:21:28+00:00",
-      "status": "active",
+      "status": "expired_display",
       "confirmed_by": null,
       "confirmed_at": null,
       "delay_minutes": null,
@@ -929,10 +2308,10 @@
       "last_at": "2026-12-30T10:15:02+00:00",
       "display_until": "2026-12-30T10:30:02+00:00",
       "link_until": "2026-12-30T13:15:02+00:00",
-      "status": "expired_display",
-      "confirmed_by": null,
-      "confirmed_at": null,
-      "delay_minutes": null,
+      "status": "confirmed_official",
+      "confirmed_by": "ЛНР/ДНР оповещения (@Lpr1LDPR_alarm)",
+      "confirmed_at": "2026-12-30T13:50:28+03:00",
+      "delay_minutes": 35.4,
       "corroboration": {
         "types": [
           "primary"
@@ -1054,6 +2433,31 @@
       "last_at": "2026-12-30T10:01:49+00:00",
       "display_until": "2026-12-30T10:16:49+00:00",
       "link_until": "2026-12-30T13:01:49+00:00",
+      "status": "confirmed_official",
+      "confirmed_by": "ЛНР/ДНР оповещения (@Lpr1LDPR_alarm)",
+      "confirmed_at": "2026-12-30T13:50:28+03:00",
+      "delay_minutes": 48.6,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
+    },
+    {
+      "id": "RU-LNR:recon:1798624735",
+      "region": "RU-LNR",
+      "type": "recon",
+      "place": null,
+      "source_ids": [
+        "lpr1_LDPR_alarm"
+      ],
+      "confirmations": 1,
+      "confidence": "weak",
+      "first_at": "2026-12-30T09:58:55+00:00",
+      "last_at": "2026-12-30T09:58:55+00:00",
+      "display_until": "2026-12-30T10:13:55+00:00",
+      "link_until": "2026-12-30T12:58:55+00:00",
       "status": "expired_display",
       "confirmed_by": null,
       "confirmed_at": null,
@@ -1091,81 +2495,6 @@
       }
     },
     {
-      "id": "RU-LNR:drone:1798624536",
-      "region": "RU-LNR",
-      "type": "drone",
-      "place": "Ровеньки",
-      "source_ids": [
-        "lpr1_LDPR_alarm"
-      ],
-      "confirmations": 1,
-      "confidence": "weak",
-      "first_at": "2026-12-30T09:55:36+00:00",
-      "last_at": "2026-12-30T09:55:36+00:00",
-      "display_until": "2026-12-30T10:10:36+00:00",
-      "link_until": "2026-12-30T12:55:36+00:00",
-      "status": "confirmed_official",
-      "confirmed_by": "ЛНР/ДНР оповещения (@Lpr1LDPR_alarm)",
-      "confirmed_at": "2026-12-30T12:55:56+03:00",
-      "delay_minutes": 0.3,
-      "corroboration": {
-        "types": [
-          "primary"
-        ],
-        "strength": "none"
-      }
-    },
-    {
-      "id": "RU-LNR:recon:1798624394",
-      "region": "RU-LNR",
-      "type": "recon",
-      "place": null,
-      "source_ids": [
-        "lpr1_LDPR_alarm"
-      ],
-      "confirmations": 1,
-      "confidence": "weak",
-      "first_at": "2026-12-30T09:53:14+00:00",
-      "last_at": "2026-12-30T09:58:55+00:00",
-      "display_until": "2026-12-30T10:13:55+00:00",
-      "link_until": "2026-12-30T12:53:14+00:00",
-      "status": "expired_display",
-      "confirmed_by": null,
-      "confirmed_at": null,
-      "delay_minutes": null,
-      "corroboration": {
-        "types": [
-          "primary"
-        ],
-        "strength": "none"
-      }
-    },
-    {
-      "id": "RU-LNR:drone:1798624289",
-      "region": "RU-LNR",
-      "type": "drone",
-      "place": "Сватово",
-      "source_ids": [
-        "lpr1_LDPR_alarm"
-      ],
-      "confirmations": 1,
-      "confidence": "weak",
-      "first_at": "2026-12-30T09:51:29+00:00",
-      "last_at": "2026-12-30T09:51:29+00:00",
-      "display_until": "2026-12-30T10:06:29+00:00",
-      "link_until": "2026-12-30T12:51:29+00:00",
-      "status": "confirmed_official",
-      "confirmed_by": "ЛНР/ДНР оповещения (@Lpr1LDPR_alarm)",
-      "confirmed_at": "2026-12-30T12:55:56+03:00",
-      "delay_minutes": 4.5,
-      "corroboration": {
-        "types": [
-          "primary"
-        ],
-        "strength": "none"
-      }
-    },
-    {
       "id": "RU-KUR:drone:1798624276",
       "region": "RU-KUR",
       "type": "drone",
@@ -1189,32 +2518,6 @@
           "primary"
         ],
         "strength": "strong"
-      }
-    },
-    {
-      "id": "RU-LNR:drone:1798624170",
-      "region": "RU-LNR",
-      "type": "drone",
-      "place": null,
-      "source_ids": [
-        "lpr1_LDPR_alarm"
-      ],
-      "confirmations": 1,
-      "confidence": "weak",
-      "first_at": "2026-12-30T09:49:30+00:00",
-      "last_at": "2026-12-30T09:49:30+00:00",
-      "display_until": "2026-12-30T10:04:30+00:00",
-      "link_until": "2026-12-30T12:49:30+00:00",
-      "status": "confirmed_official",
-      "confirmed_by": "БПЛА Россия (@bplarussiaru)",
-      "confirmed_at": "2026-12-30T12:49:47+03:00",
-      "delay_minutes": 0.3,
-      "corroboration": {
-        "types": [
-          "primary",
-          "aggregator"
-        ],
-        "strength": "weak"
       }
     },
     {
@@ -1258,8 +2561,8 @@
       "link_until": "2026-12-30T12:44:15+00:00",
       "status": "confirmed_official",
       "confirmed_by": "Радар⚡️Россия (@radar_russia_monitor)",
-      "confirmed_at": "2026-12-30T12:49:31+03:00",
-      "delay_minutes": 5.3,
+      "confirmed_at": "2026-12-30T14:16:02+03:00",
+      "delay_minutes": 91.8,
       "corroboration": {
         "types": [
           "primary",
@@ -1307,56 +2610,6 @@
       "last_at": "2026-12-30T09:41:35+00:00",
       "display_until": "2026-12-30T09:56:35+00:00",
       "link_until": "2026-12-30T12:41:35+00:00",
-      "status": "expired_display",
-      "confirmed_by": null,
-      "confirmed_at": null,
-      "delay_minutes": null,
-      "corroboration": {
-        "types": [
-          "primary"
-        ],
-        "strength": "none"
-      }
-    },
-    {
-      "id": "RU-BEL:fpv:1798623505",
-      "region": "RU-BEL",
-      "type": "fpv",
-      "place": "Грайворон",
-      "source_ids": [
-        "info_bpla_grayvoron"
-      ],
-      "confirmations": 1,
-      "confidence": "weak",
-      "first_at": "2026-12-30T09:38:25+00:00",
-      "last_at": "2026-12-30T09:38:55+00:00",
-      "display_until": "2026-12-30T09:53:55+00:00",
-      "link_until": "2026-12-30T12:38:25+00:00",
-      "status": "expired_display",
-      "confirmed_by": null,
-      "confirmed_at": null,
-      "delay_minutes": null,
-      "corroboration": {
-        "types": [
-          "primary"
-        ],
-        "strength": "none"
-      }
-    },
-    {
-      "id": "RU-DNR:fpv:1798623427",
-      "region": "RU-DNR",
-      "type": "fpv",
-      "place": "Горловка",
-      "source_ids": [
-        "lpr1_LDPR_alarm"
-      ],
-      "confirmations": 1,
-      "confidence": "weak",
-      "first_at": "2026-12-30T09:37:07+00:00",
-      "last_at": "2026-12-30T09:37:07+00:00",
-      "display_until": "2026-12-30T09:52:07+00:00",
-      "link_until": "2026-12-30T12:37:07+00:00",
       "status": "expired_display",
       "confirmed_by": null,
       "confirmed_at": null,
@@ -1419,32 +2672,6 @@
       }
     },
     {
-      "id": "RU-BEL:fpv:1798623355",
-      "region": "RU-BEL",
-      "type": "fpv",
-      "place": null,
-      "source_ids": [
-        "CHUrazovo"
-      ],
-      "confirmations": 1,
-      "confidence": "weak",
-      "first_at": "2026-12-30T09:35:55+00:00",
-      "last_at": "2026-12-30T09:35:55+00:00",
-      "display_until": "2026-12-30T09:50:55+00:00",
-      "link_until": "2026-12-30T12:35:55+00:00",
-      "status": "cleared_by_source",
-      "confirmed_by": null,
-      "confirmed_at": null,
-      "delay_minutes": null,
-      "corroboration": {
-        "types": [
-          "primary"
-        ],
-        "strength": "none"
-      },
-      "cleared_at": "2026-12-30T09:41:01+00:00"
-    },
-    {
       "id": "RU-ZAP:drone:1798623285",
       "region": "RU-ZAP",
       "type": "drone",
@@ -1460,58 +2687,8 @@
       "link_until": "2026-12-30T12:34:45+00:00",
       "status": "confirmed_official",
       "confirmed_by": "Херсон/Запорожье оповещения (@lpr1Kherson_alarm)",
-      "confirmed_at": "2026-12-30T12:35:26+03:00",
-      "delay_minutes": 0.7,
-      "corroboration": {
-        "types": [
-          "primary"
-        ],
-        "strength": "none"
-      }
-    },
-    {
-      "id": "RU-BEL:fpv:1798623247",
-      "region": "RU-BEL",
-      "type": "fpv",
-      "place": "Бирюч",
-      "source_ids": [
-        "CHUrazovo"
-      ],
-      "confirmations": 1,
-      "confidence": "weak",
-      "first_at": "2026-12-30T09:34:07+00:00",
-      "last_at": "2026-12-30T09:34:07+00:00",
-      "display_until": "2026-12-30T09:49:07+00:00",
-      "link_until": "2026-12-30T12:34:07+00:00",
-      "status": "expired_display",
-      "confirmed_by": null,
-      "confirmed_at": null,
-      "delay_minutes": null,
-      "corroboration": {
-        "types": [
-          "primary"
-        ],
-        "strength": "none"
-      }
-    },
-    {
-      "id": "RU-LNR:fpv:1798623099",
-      "region": "RU-LNR",
-      "type": "fpv",
-      "place": null,
-      "source_ids": [
-        "lpr1_LDPR_alarm"
-      ],
-      "confirmations": 1,
-      "confidence": "weak",
-      "first_at": "2026-12-30T09:31:39+00:00",
-      "last_at": "2026-12-30T09:31:39+00:00",
-      "display_until": "2026-12-30T09:46:39+00:00",
-      "link_until": "2026-12-30T12:31:39+00:00",
-      "status": "expired_display",
-      "confirmed_by": null,
-      "confirmed_at": null,
-      "delay_minutes": null,
+      "confirmed_at": "2026-12-30T12:37:37+03:00",
+      "delay_minutes": 2.9,
       "corroboration": {
         "types": [
           "primary"
@@ -1535,8 +2712,8 @@
       "link_until": "2026-12-30T12:27:26+00:00",
       "status": "confirmed_official",
       "confirmed_by": "Херсон/Запорожье оповещения (@lpr1Kherson_alarm)",
-      "confirmed_at": "2026-12-30T12:28:53+03:00",
-      "delay_minutes": 1.4,
+      "confirmed_at": "2026-12-30T12:43:29+03:00",
+      "delay_minutes": 16.1,
       "corroboration": {
         "types": [
           "primary"
@@ -1560,8 +2737,8 @@
       "link_until": "2026-12-30T12:25:52+00:00",
       "status": "confirmed_official",
       "confirmed_by": "Херсон/Запорожье оповещения (@lpr1Kherson_alarm)",
-      "confirmed_at": "2026-12-30T12:28:53+03:00",
-      "delay_minutes": 3.0,
+      "confirmed_at": "2026-12-30T12:43:29+03:00",
+      "delay_minutes": 17.6,
       "corroboration": {
         "types": [
           "primary"
@@ -1596,31 +2773,6 @@
       }
     },
     {
-      "id": "RU-DNR:drone:1798622461",
-      "region": "RU-DNR",
-      "type": "drone",
-      "place": "Енакиево",
-      "source_ids": [
-        "lpr1_LDPR_alarm"
-      ],
-      "confirmations": 1,
-      "confidence": "weak",
-      "first_at": "2026-12-30T09:21:01+00:00",
-      "last_at": "2026-12-30T09:21:01+00:00",
-      "display_until": "2026-12-30T09:36:01+00:00",
-      "link_until": "2026-12-30T12:21:01+00:00",
-      "status": "confirmed_official",
-      "confirmed_by": "ЛНР/ДНР оповещения (@Lpr1LDPR_alarm)",
-      "confirmed_at": "2026-12-30T12:38:23+03:00",
-      "delay_minutes": 17.4,
-      "corroboration": {
-        "types": [
-          "primary"
-        ],
-        "strength": "none"
-      }
-    },
-    {
       "id": "RU-KHER:drone:1798622440",
       "region": "RU-KHER",
       "type": "drone",
@@ -1636,33 +2788,8 @@
       "link_until": "2026-12-30T12:20:40+00:00",
       "status": "confirmed_official",
       "confirmed_by": "Херсон/Запорожье оповещения (@lpr1Kherson_alarm)",
-      "confirmed_at": "2026-12-30T12:25:17+03:00",
-      "delay_minutes": 4.6,
-      "corroboration": {
-        "types": [
-          "primary"
-        ],
-        "strength": "none"
-      }
-    },
-    {
-      "id": "RU-DNR:drone:1798622333",
-      "region": "RU-DNR",
-      "type": "drone",
-      "place": "Ясиноватая",
-      "source_ids": [
-        "lpr1_LDPR_alarm"
-      ],
-      "confirmations": 1,
-      "confidence": "weak",
-      "first_at": "2026-12-30T09:18:53+00:00",
-      "last_at": "2026-12-30T09:18:53+00:00",
-      "display_until": "2026-12-30T09:33:53+00:00",
-      "link_until": "2026-12-30T12:18:53+00:00",
-      "status": "confirmed_official",
-      "confirmed_by": "ЛНР/ДНР оповещения (@Lpr1LDPR_alarm)",
-      "confirmed_at": "2026-12-30T12:38:23+03:00",
-      "delay_minutes": 19.5,
+      "confirmed_at": "2026-12-30T12:43:29+03:00",
+      "delay_minutes": 22.8,
       "corroboration": {
         "types": [
           "primary"
@@ -1696,57 +2823,6 @@
       }
     },
     {
-      "id": "RU-DNR:drone:1798621871",
-      "region": "RU-DNR",
-      "type": "drone",
-      "place": "Светлодарск",
-      "source_ids": [
-        "lpr1_LDPR_alarm"
-      ],
-      "confirmations": 1,
-      "confidence": "weak",
-      "first_at": "2026-12-30T09:11:11+00:00",
-      "last_at": "2026-12-30T09:11:11+00:00",
-      "display_until": "2026-12-30T09:26:11+00:00",
-      "link_until": "2026-12-30T12:11:11+00:00",
-      "status": "confirmed_official",
-      "confirmed_by": "ЛНР/ДНР оповещения (@Lpr1LDPR_alarm)",
-      "confirmed_at": "2026-12-30T12:38:23+03:00",
-      "delay_minutes": 27.2,
-      "corroboration": {
-        "types": [
-          "primary"
-        ],
-        "strength": "none"
-      }
-    },
-    {
-      "id": "RU-LNR:drone:1798621759",
-      "region": "RU-LNR",
-      "type": "drone",
-      "place": null,
-      "source_ids": [
-        "lpr1_LDPR_alarm"
-      ],
-      "confirmations": 1,
-      "confidence": "weak",
-      "first_at": "2026-12-30T09:09:19+00:00",
-      "last_at": "2026-12-30T09:29:27+00:00",
-      "display_until": "2026-12-30T09:44:27+00:00",
-      "link_until": "2026-12-30T12:09:19+00:00",
-      "status": "confirmed_official",
-      "confirmed_by": "БПЛА Россия (@bplarussiaru)",
-      "confirmed_at": "2026-12-30T12:49:47+03:00",
-      "delay_minutes": 40.5,
-      "corroboration": {
-        "types": [
-          "primary",
-          "aggregator"
-        ],
-        "strength": "weak"
-      }
-    },
-    {
       "id": "RU-CR:drone:1798621754",
       "region": "RU-CR",
       "type": "drone",
@@ -1762,8 +2838,8 @@
       "link_until": "2026-12-30T12:09:14+00:00",
       "status": "confirmed_official",
       "confirmed_by": "Радар⚡️Россия (@radar_russia_monitor)",
-      "confirmed_at": "2026-12-30T12:49:31+03:00",
-      "delay_minutes": 40.3,
+      "confirmed_at": "2026-12-30T14:16:02+03:00",
+      "delay_minutes": 126.8,
       "corroboration": {
         "types": [
           "primary",
@@ -1796,31 +2872,6 @@
           "primary"
         ],
         "strength": "strong"
-      }
-    },
-    {
-      "id": "RU-KHER:drone:1798620909",
-      "region": "RU-KHER",
-      "type": "drone",
-      "place": "Каланчак",
-      "source_ids": [
-        "lpr1_Kherson_alarm"
-      ],
-      "confirmations": 1,
-      "confidence": "weak",
-      "first_at": "2026-12-30T08:55:09+00:00",
-      "last_at": "2026-12-30T08:55:09+00:00",
-      "display_until": "2026-12-30T09:10:09+00:00",
-      "link_until": "2026-12-30T11:55:09+00:00",
-      "status": "confirmed_official",
-      "confirmed_by": "Херсон/Запорожье оповещения (@lpr1Kherson_alarm)",
-      "confirmed_at": "2026-12-30T12:25:17+03:00",
-      "delay_minutes": 30.1,
-      "corroboration": {
-        "types": [
-          "primary"
-        ],
-        "strength": "none"
       }
     },
     {
@@ -1863,15 +2914,16 @@
       "last_at": "2026-12-30T08:47:56+00:00",
       "display_until": "2026-12-30T09:02:56+00:00",
       "link_until": "2026-12-30T11:47:56+00:00",
-      "status": "expired_display",
-      "confirmed_by": null,
-      "confirmed_at": null,
-      "delay_minutes": null,
+      "status": "confirmed_official",
+      "confirmed_by": "Оперштаб Белгородской области (@operativno31)",
+      "confirmed_at": "2026-12-30T13:58:46+03:00",
+      "delay_minutes": 130.8,
       "corroboration": {
         "types": [
+          "official",
           "primary"
         ],
-        "strength": "none"
+        "strength": "strong"
       }
     },
     {
@@ -1888,42 +2940,18 @@
       "last_at": "2026-12-30T08:47:15+00:00",
       "display_until": "2026-12-30T09:02:15+00:00",
       "link_until": "2026-12-30T11:47:15+00:00",
-      "status": "cleared_by_source",
-      "confirmed_by": null,
-      "confirmed_at": null,
-      "delay_minutes": null,
+      "status": "confirmed_official",
+      "confirmed_by": "Оперштаб Белгородской области (@operativno31)",
+      "confirmed_at": "2026-12-30T13:58:46+03:00",
+      "delay_minutes": 131.5,
       "corroboration": {
         "types": [
+          "official",
           "primary"
         ],
-        "strength": "none"
+        "strength": "strong"
       },
       "cleared_at": "2026-12-30T08:59:17+00:00"
-    },
-    {
-      "id": "RU-KHER:drone:1798620335",
-      "region": "RU-KHER",
-      "type": "drone",
-      "place": null,
-      "source_ids": [
-        "lpr1_Kherson_alarm"
-      ],
-      "confirmations": 1,
-      "confidence": "weak",
-      "first_at": "2026-12-30T08:45:35+00:00",
-      "last_at": "2026-12-30T08:45:35+00:00",
-      "display_until": "2026-12-30T09:00:35+00:00",
-      "link_until": "2026-12-30T11:45:35+00:00",
-      "status": "confirmed_official",
-      "confirmed_by": "Херсон/Запорожье оповещения (@lpr1Kherson_alarm)",
-      "confirmed_at": "2026-12-30T12:25:17+03:00",
-      "delay_minutes": 39.7,
-      "corroboration": {
-        "types": [
-          "primary"
-        ],
-        "strength": "none"
-      }
     },
     {
       "id": "RU-CR:drone:1798620335",
@@ -1941,8 +2969,8 @@
       "link_until": "2026-12-30T11:45:35+00:00",
       "status": "confirmed_official",
       "confirmed_by": "Радар⚡️Россия (@radar_russia_monitor)",
-      "confirmed_at": "2026-12-30T12:49:31+03:00",
-      "delay_minutes": 63.9,
+      "confirmed_at": "2026-12-30T14:16:02+03:00",
+      "delay_minutes": 150.4,
       "corroboration": {
         "types": [
           "primary",
@@ -1967,8 +2995,8 @@
       "link_until": "2026-12-30T11:39:30+00:00",
       "status": "confirmed_official",
       "confirmed_by": "Радар⚡️Россия (@radar_russia_monitor)",
-      "confirmed_at": "2026-12-30T12:49:31+03:00",
-      "delay_minutes": 70.0,
+      "confirmed_at": "2026-12-30T14:16:02+03:00",
+      "delay_minutes": 156.5,
       "corroboration": {
         "types": [
           "primary",
@@ -1991,40 +3019,16 @@
       "last_at": "2026-12-30T08:35:05+00:00",
       "display_until": "2026-12-30T08:50:05+00:00",
       "link_until": "2026-12-30T11:35:05+00:00",
-      "status": "expired_display",
-      "confirmed_by": null,
-      "confirmed_at": null,
-      "delay_minutes": null,
+      "status": "confirmed_official",
+      "confirmed_by": "gubernator_46",
+      "confirmed_at": "2026-12-30T10:54:00+00:00",
+      "delay_minutes": 138.9,
       "corroboration": {
         "types": [
+          "official",
           "primary"
         ],
-        "strength": "none"
-      }
-    },
-    {
-      "id": "RU-ZAP:fpv:1798619191",
-      "region": "RU-ZAP",
-      "type": "fpv",
-      "place": null,
-      "source_ids": [
-        "lpr1_Kherson_alarm"
-      ],
-      "confirmations": 1,
-      "confidence": "weak",
-      "first_at": "2026-12-30T08:26:31+00:00",
-      "last_at": "2026-12-30T08:26:31+00:00",
-      "display_until": "2026-12-30T08:41:31+00:00",
-      "link_until": "2026-12-30T11:26:31+00:00",
-      "status": "expired_display",
-      "confirmed_by": null,
-      "confirmed_at": null,
-      "delay_minutes": null,
-      "corroboration": {
-        "types": [
-          "primary"
-        ],
-        "strength": "none"
+        "strength": "strong"
       }
     },
     {
@@ -2041,15 +3045,16 @@
       "last_at": "2026-12-30T08:25:09+00:00",
       "display_until": "2026-12-30T08:40:09+00:00",
       "link_until": "2026-12-30T11:25:09+00:00",
-      "status": "cleared_by_source",
-      "confirmed_by": null,
-      "confirmed_at": null,
-      "delay_minutes": null,
+      "status": "confirmed_official",
+      "confirmed_by": "Оперштаб Белгородской области (@operativno31)",
+      "confirmed_at": "2026-12-30T13:58:46+03:00",
+      "delay_minutes": 153.6,
       "corroboration": {
         "types": [
+          "official",
           "primary"
         ],
-        "strength": "none"
+        "strength": "strong"
       },
       "cleared_at": "2026-12-30T08:36:12+00:00"
     },
@@ -2067,7 +3072,7 @@
       "last_at": "2026-12-30T08:06:02+00:00",
       "display_until": "2026-12-30T08:21:02+00:00",
       "link_until": "2026-12-30T11:06:02+00:00",
-      "status": "expired_display",
+      "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
       "delay_minutes": null,
@@ -2092,34 +3097,7 @@
       "last_at": "2026-12-30T08:02:16+00:00",
       "display_until": "2026-12-30T08:17:16+00:00",
       "link_until": "2026-12-30T11:02:16+00:00",
-      "status": "confirmed_official",
-      "confirmed_by": "Радар⚡️Россия (@radar_russia_monitor)",
-      "confirmed_at": "2026-12-30T12:49:31+03:00",
-      "delay_minutes": 107.2,
-      "corroboration": {
-        "types": [
-          "primary",
-          "aggregator"
-        ],
-        "strength": "weak"
-      }
-    },
-    {
-      "id": "RU-BEL:missile:1798617214",
-      "region": "RU-BEL",
-      "type": "missile",
-      "place": null,
-      "source_ids": [
-        "lpr1_Belgorod_alarm",
-        "BelgorodDRONE"
-      ],
-      "confirmations": 2,
-      "confidence": "confident",
-      "first_at": "2026-12-30T07:53:34+00:00",
-      "last_at": "2026-12-30T07:54:03+00:00",
-      "display_until": "2026-12-30T08:09:03+00:00",
-      "link_until": "2026-12-30T10:53:34+00:00",
-      "status": "cleared_by_source",
+      "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
       "delay_minutes": null,
@@ -2128,8 +3106,32 @@
           "primary"
         ],
         "strength": "none"
-      },
-      "cleared_at": "2026-12-30T07:59:04+00:00"
+      }
+    },
+    {
+      "id": "RU-BEL:missile:1798617214",
+      "region": "RU-BEL",
+      "type": "missile",
+      "place": null,
+      "source_ids": [
+        "lpr1_Belgorod_alarm"
+      ],
+      "confirmations": 1,
+      "confidence": "weak",
+      "first_at": "2026-12-30T07:53:34+00:00",
+      "last_at": "2026-12-30T07:53:34+00:00",
+      "display_until": "2026-12-30T08:08:34+00:00",
+      "link_until": "2026-12-30T10:53:34+00:00",
+      "status": "expired_unconfirmed",
+      "confirmed_by": null,
+      "confirmed_at": null,
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      }
     },
     {
       "id": "RU-BEL:missile:1798617136",
@@ -2174,7 +3176,7 @@
       "last_at": "2026-12-30T07:39:37+00:00",
       "display_until": "2026-12-30T07:54:37+00:00",
       "link_until": "2026-12-30T10:39:37+00:00",
-      "status": "expired_display",
+      "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
       "delay_minutes": null,
@@ -2199,16 +3201,15 @@
       "last_at": "2026-12-30T07:38:48+00:00",
       "display_until": "2026-12-30T07:53:48+00:00",
       "link_until": "2026-12-30T10:38:48+00:00",
-      "status": "confirmed_official",
-      "confirmed_by": "Радар⚡️Россия (@radar_russia_monitor)",
-      "confirmed_at": "2026-12-30T12:49:31+03:00",
-      "delay_minutes": 130.7,
+      "status": "expired_unconfirmed",
+      "confirmed_by": null,
+      "confirmed_at": null,
+      "delay_minutes": null,
       "corroboration": {
         "types": [
-          "primary",
-          "aggregator"
+          "primary"
         ],
-        "strength": "weak"
+        "strength": "none"
       }
     },
     {
@@ -2225,7 +3226,7 @@
       "last_at": "2026-12-30T07:34:00+00:00",
       "display_until": "2026-12-30T07:49:00+00:00",
       "link_until": "2026-12-30T10:34:00+00:00",
-      "status": "expired_display",
+      "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
       "delay_minutes": null,
@@ -2328,16 +3329,15 @@
       "last_at": "2026-12-30T07:23:35+00:00",
       "display_until": "2026-12-30T07:38:35+00:00",
       "link_until": "2026-12-30T10:23:35+00:00",
-      "status": "confirmed_official",
-      "confirmed_by": "Радар⚡️Россия (@radar_russia_monitor)",
-      "confirmed_at": "2026-12-30T12:49:31+03:00",
-      "delay_minutes": 145.9,
+      "status": "expired_unconfirmed",
+      "confirmed_by": null,
+      "confirmed_at": null,
+      "delay_minutes": null,
       "corroboration": {
         "types": [
-          "primary",
-          "aggregator"
+          "primary"
         ],
-        "strength": "weak"
+        "strength": "none"
       }
     },
     {
@@ -2419,57 +3419,6 @@
       }
     },
     {
-      "id": "RU-CR:drone:1798613239",
-      "region": "RU-CR",
-      "type": "drone",
-      "place": "Севастополь",
-      "source_ids": [
-        "lpr1_Crimea_Alarm"
-      ],
-      "confirmations": 1,
-      "confidence": "weak",
-      "first_at": "2026-12-30T06:47:19+00:00",
-      "last_at": "2026-12-30T06:47:19+00:00",
-      "display_until": "2026-12-30T07:02:19+00:00",
-      "link_until": "2026-12-30T09:47:19+00:00",
-      "status": "expired_unconfirmed",
-      "confirmed_by": null,
-      "confirmed_at": null,
-      "delay_minutes": null,
-      "corroboration": {
-        "types": [
-          "primary"
-        ],
-        "strength": "none"
-      }
-    },
-    {
-      "id": "RU-KUR:drone:1798612789",
-      "region": "RU-KUR",
-      "type": "drone",
-      "place": null,
-      "source_ids": [
-        "lpr1_Kursk_alarm"
-      ],
-      "confirmations": 1,
-      "confidence": "weak",
-      "first_at": "2026-12-30T06:39:49+00:00",
-      "last_at": "2026-12-30T06:39:49+00:00",
-      "display_until": "2026-12-30T06:54:49+00:00",
-      "link_until": "2026-12-30T09:39:49+00:00",
-      "status": "confirmed_official",
-      "confirmed_by": "gubernator_46",
-      "confirmed_at": "2026-12-30T07:35:27+00:00",
-      "delay_minutes": 55.6,
-      "corroboration": {
-        "types": [
-          "official",
-          "primary"
-        ],
-        "strength": "strong"
-      }
-    },
-    {
       "id": "RU-BEL:missile:1798605466",
       "region": "RU-BEL",
       "type": "missile",
@@ -2508,31 +3457,6 @@
       "last_at": "2026-12-29T20:58:59+00:00",
       "display_until": "2026-12-29T21:13:59+00:00",
       "link_until": "2026-12-29T23:58:59+00:00",
-      "status": "expired_unconfirmed",
-      "confirmed_by": null,
-      "confirmed_at": null,
-      "delay_minutes": null,
-      "corroboration": {
-        "types": [
-          "primary"
-        ],
-        "strength": "none"
-      }
-    },
-    {
-      "id": "RU-BEL:fpv:1798569335",
-      "region": "RU-BEL",
-      "type": "fpv",
-      "place": null,
-      "source_ids": [
-        "BelgorodDRONE"
-      ],
-      "confirmations": 1,
-      "confidence": "weak",
-      "first_at": "2026-12-29T18:35:35+00:00",
-      "last_at": "2026-12-29T18:35:35+00:00",
-      "display_until": "2026-12-29T18:50:35+00:00",
-      "link_until": "2026-12-29T21:35:35+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
@@ -2597,20 +3521,19 @@
       }
     },
     {
-      "id": "RU-BEL:drone:1798565446",
+      "id": "RU-BEL:drone:1798565485",
       "region": "RU-BEL",
       "type": "drone",
       "place": "Валуйки",
       "source_ids": [
-        "lpr1_Belgorod_alarm",
         "operativno31"
       ],
-      "confirmations": 2,
-      "confidence": "confident",
-      "first_at": "2026-12-29T17:30:46+00:00",
+      "confirmations": 1,
+      "confidence": "weak",
+      "first_at": "2026-12-29T17:31:25+00:00",
       "last_at": "2026-12-29T17:48:24+00:00",
       "display_until": "2026-12-29T18:03:24+00:00",
-      "link_until": "2026-12-29T20:30:46+00:00",
+      "link_until": "2026-12-29T20:31:25+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
@@ -2746,65 +3669,15 @@
         ],
         "strength": "none"
       }
-    },
-    {
-      "id": "RU-BEL:drone:1798549629",
-      "region": "RU-BEL",
-      "type": "drone",
-      "place": "Белгород",
-      "source_ids": [
-        "operativno31"
-      ],
-      "confirmations": 1,
-      "confidence": "weak",
-      "first_at": "2026-12-29T13:07:09+00:00",
-      "last_at": "2026-12-29T13:07:09+00:00",
-      "display_until": "2026-12-29T13:22:09+00:00",
-      "link_until": "2026-12-29T16:07:09+00:00",
-      "status": "expired_unconfirmed",
-      "confirmed_by": null,
-      "confirmed_at": null,
-      "delay_minutes": null,
-      "corroboration": {
-        "types": [
-          "primary"
-        ],
-        "strength": "none"
-      }
-    },
-    {
-      "id": "RU-BEL:drone:1798547327",
-      "region": "RU-BEL",
-      "type": "drone",
-      "place": "Белгород",
-      "source_ids": [
-        "operativno31"
-      ],
-      "confirmations": 1,
-      "confidence": "weak",
-      "first_at": "2026-12-29T12:28:47+00:00",
-      "last_at": "2026-12-29T12:28:47+00:00",
-      "display_until": "2026-12-29T12:43:47+00:00",
-      "link_until": "2026-12-29T15:28:47+00:00",
-      "status": "expired_unconfirmed",
-      "confirmed_by": null,
-      "confirmed_at": null,
-      "delay_minutes": null,
-      "corroboration": {
-        "types": [
-          "primary"
-        ],
-        "strength": "none"
-      }
     }
   ],
   "stats": {
-    "total": 78,
-    "confident": 5,
-    "weak": 73,
-    "confirmed_official": 34,
-    "cleared_by_source": 6,
-    "expired_unconfirmed": 14,
+    "total": 81,
+    "confident": 4,
+    "weak": 77,
+    "confirmed_official": 44,
+    "cleared_by_source": 2,
+    "expired_unconfirmed": 17,
     "active": 3
   }
 }
