@@ -25,6 +25,10 @@
       time: pad2(d.getUTCHours()) + ':' + pad2(d.getUTCMinutes()) + ':' + pad2(d.getUTCSeconds())
     };
   }
+  function lineAt(epochMs, offsetMinutes, label) {
+    var p = partsAt(epochMs, offsetMinutes);
+    return p.date + ' ' + p.time + ' ' + label;
+  }
   function formatOffset(offsetMinutes) {
     var n = Number(offsetMinutes) || 0;
     var sign = n < 0 ? '-' : '+';
@@ -34,7 +38,7 @@
   }
   var moscow = { id: 'Europe/Moscow', name: 'Москва', label: 'МСК', offsetMinutes: 180 };
   var defaultZone = ZONES.filter(function (z) { return z.id === 'Asia/Novosibirsk'; })[0] || ZONES[0];
-  var api = { zones: ZONES, moscow: moscow, defaultZone: defaultZone, partsAt: partsAt, formatOffset: formatOffset };
+  var api = { zones: ZONES, moscow: moscow, defaultZone: defaultZone, partsAt: partsAt, lineAt: lineAt, formatOffset: formatOffset };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.__timeCore = api;
 })(typeof window !== 'undefined' ? window : globalThis);

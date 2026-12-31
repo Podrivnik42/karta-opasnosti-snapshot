@@ -2,7 +2,7 @@
   'use strict';
   var core = window.__timeCore;
   var STORAGE_KEY = 'karta_panel_v02_time_zone';
-  var T = { version: '01.00', _open: false, current: null, timer: null };
+  var T = { version: '01.00', _open: false, current: null, timer: null, chipTimer: null };
   window.__time = T;
   function byId(id) { return document.getElementById(id); }
   function settings() { try { return window.__panelDebug && window.__panelDebug.settings || null; } catch (_) { return null; } }
@@ -27,14 +27,26 @@
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(zone)); } catch (_) {}
   }
   function setText(id, text) { var e = byId(id); if (e) e.textContent = text; }
-  function update() {
-    var z = T.current || loadZone();
-    var now = Date.now();
+  function renderChip(z, now) {
+    setText('timeChipMsk', core.lineAt(now, core.moscow.offsetMinutes, core.moscow.label));
+    setText('timeChipLocal', core.lineAt(now, z.offsetMinutes, z.label));
+  }
+  function renderScreen(z, now) {
     var msk = core.partsAt(now, core.moscow.offsetMinutes);
     var local = core.partsAt(now, z.offsetMinutes);
     setText('timeMskDateAbove', msk.date); setText('timeMskDate', msk.date); setText('timeMskClock', msk.time);
     setText('timeLocalDateAbove', local.date); setText('timeLocalDate', local.date); setText('timeLocalClock', local.time);
     setText('timeLocalLabel', z.label);
+  }
+  function update() {
+    var z = T.current || loadZone(); var now = Date.now();
+    renderChip(z, now); renderScreen(z, now);
+  }
+  function updateChip() {
+    renderChip(T.current || loadZone(), Date.now());
+  }
+  function updateScreen() {
+    renderScreen(T.current || loadZone(), Date.now());
   }
   function syncSelects() {
     var z = T.current || loadZone();
@@ -46,6 +58,19 @@
     T.current = { id: zone.id, label: zone.id === 'manual' ? core.formatOffset(zone.offsetMinutes) : zone.label, offsetMinutes: zone.offsetMinutes };
     saveZone(T.current); syncSelects(); update();
   }
+  function mainVisible() {
+    if (document.hidden) return false;
+    var chip = byId('timeChip');
+    if (!chip) return false;
+    var rect = chip.getBoundingClientRect();
+    if (!rect || rect.width <= 0 || rect.height <= 0) return false;
+    var screens = document.querySelectorAll('.tz5-screen');
+    for (var i = 0; i < screens.length; i++) {
+      if (!screens[i].classList.contains('hidden')) return false;
+    }
+    return true;
+  }
+  function tickChip() { if (mainVisible()) updateChip(); }
   function fillSelects() {
     var zs = byId('timeZoneSelect'), os = byId('timeOffsetSelect');
     if (zs) {
@@ -63,7 +88,8 @@
     var box = byId('tz5Chips'); if (!box) return false;
     if (!byId('timeChip')) {
       var b = document.createElement('button'); b.type = 'button'; b.className = 'tz5-chip'; b.id = 'timeChip';
-      b.textContent = 'ВРЕМЯ'; b.setAttribute('aria-label', 'ВРЕМЯ');
+      b.classList.add('time-chip'); b.setAttribute('aria-label', 'ВРЕМЯ');
+      b.innerHTML = '<span class="time-chip-line" id="timeChipMsk"></span><span class="time-chip-line" id="timeChipLocal"></span>';
       b.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); toggle(); });
       box.appendChild(b);
     }
@@ -72,6 +98,7 @@
       sec.className = 'tz5-screen time-screen hidden'; sec.setAttribute('aria-label', 'ВРЕМЯ');
       sec.innerHTML = '<div class="tz5-inner"><header class="tz5-head"><button type="button" class="tz5-back" id="timeBack">← Назад</button><h2>ВРЕМЯ</h2></header><div id="timeBody"><div class="time-card">' +
         '<div class="time-line"><span class="time-date-above" id="timeMskDateAbove"></span><span class="time-date-inline" id="timeMskDate"></span><span class="time-clock" id="timeMskClock"></span><span class="time-label">МСК</span></div>' +
+        '<div class="time-astro-label">АСТРОНОМИЧЕСКОЕ</div>' +
         '<button type="button" class="time-line time-line-button" id="timeLocalLine" aria-label="Настроить пояс"><span class="time-date-above" id="timeLocalDateAbove"></span><span class="time-date-inline" id="timeLocalDate"></span><span class="time-clock" id="timeLocalClock"></span><span class="time-label" id="timeLocalLabel"></span></button>' +
         '<div class="time-zone-picker" id="timeZonePicker" hidden><div class="tz5-section">ПОЯС</div>' +
         '<label class="time-select-label">Город / пояс <select id="timeZoneSelect"></select></label>' +
@@ -114,12 +141,13 @@
     var s = byId('timeScreen'); if (s) s.classList.remove('hidden');
     syncSelects(); update();
     if (T.timer) clearInterval(T.timer);
-    T.timer = setInterval(update, 1000);
+    T.timer = setInterval(updateScreen, 1000);
   }
   function close() {
     T._open = false;
     if (T.timer) { clearInterval(T.timer); T.timer = null; }
     var s = byId('timeScreen'); if (s) s.classList.add('hidden');
+    updateChip();
   }
   function toggle() { if (T._open) close(); else open(); }
   T.open = open; T.close = close; T.toggle = toggle; T.update = update; T.setZone = setZone;
@@ -128,6 +156,8 @@
   function init() {
     ensureUi();
     T.current = loadZone();
+    update();
+    if (!T.chipTimer) T.chipTimer = setInterval(tickChip, 1000);
     document.addEventListener('click', function (ev) {
       var t = ev.target;
       if (t && t.closest && t.closest('#tz5ThreatsChip,#tz5StrikesChip,#weatherChip,#rhbChip')) close();
