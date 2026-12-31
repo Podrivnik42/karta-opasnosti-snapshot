@@ -1,13 +1,13 @@
 {
   "schema_version": 2,
-  "generated_at": "2026-12-31T20:07:02.684645+00:00",
+  "generated_at": "2026-12-31T20:49:13.013122+00:00",
   "events": [
     {
       "region_code": "RU-BEL",
       "danger_type": "drone",
       "level": "attack",
       "status": "active",
-      "updated_at": "2026-12-31T23:06:26+03:00",
+      "updated_at": "2026-12-31T23:48:37+03:00",
       "activated_at": "2026-12-31T22:07:42+03:00",
       "place": null,
       "source": "МЧС Белгородской области",
@@ -26,7 +26,7 @@
       "danger_type": "drone",
       "level": "attack",
       "status": "active",
-      "updated_at": "2026-12-31T23:05:59+03:00",
+      "updated_at": "2026-12-31T23:48:10+03:00",
       "activated_at": "2026-12-31T22:07:44+03:00",
       "place": null,
       "source": "Оперштаб Белгородской области (@operativno31)",
@@ -45,7 +45,7 @@
       "danger_type": "drone",
       "level": "attack",
       "status": "active",
-      "updated_at": "2026-12-31T23:06:24+03:00",
+      "updated_at": "2026-12-31T23:48:35+03:00",
       "activated_at": "2026-12-31T22:07:49+03:00",
       "place": null,
       "source": "Оперштаб Белгородской области",
@@ -64,7 +64,7 @@
       "danger_type": "drone",
       "level": "attack",
       "status": "active",
-      "updated_at": "2026-12-31T23:05:35+03:00",
+      "updated_at": "2026-12-31T23:47:47+03:00",
       "activated_at": "2026-12-31T22:15:55+03:00",
       "place": null,
       "source": "Радар⚡️Россия (@radar_russia_monitor)",
@@ -83,7 +83,7 @@
       "danger_type": "drone",
       "level": "warning",
       "status": "active",
-      "updated_at": "2026-12-31T23:05:35+03:00",
+      "updated_at": "2026-12-31T23:47:47+03:00",
       "activated_at": "2026-12-31T22:06:30+03:00",
       "place": null,
       "source": "Радар⚡️Россия (@radar_russia_monitor)",
@@ -102,7 +102,7 @@
       "danger_type": "drone",
       "level": "attack",
       "status": "active",
-      "updated_at": "2026-12-31T23:06:10+03:00",
+      "updated_at": "2026-12-31T23:48:21+03:00",
       "activated_at": "2026-12-31T22:49:49+03:00",
       "place": "Старобельск",
       "source": "ЛНР/ДНР оповещения (@Lpr1LDPR_alarm)",
@@ -123,7 +123,7 @@
       "danger_type": "drone",
       "level": "attack",
       "status": "active",
-      "updated_at": "2026-12-31T23:05:35+03:00",
+      "updated_at": "2026-12-31T23:47:47+03:00",
       "activated_at": "2026-12-31T22:54:23+03:00",
       "place": "Старобельск",
       "source": "Радар⚡️Россия (@radar_russia_monitor)",
@@ -142,6 +142,111 @@
   ],
   "r_signals": [
     {
+      "id": "RU-BEL:fpv:1798750140",
+      "region": "RU-BEL",
+      "type": "fpv",
+      "place": "Бирюч",
+      "source_ids": [
+        "CHUrazovo"
+      ],
+      "confirmations": 1,
+      "confidence": "weak",
+      "first_at": "2026-12-31T20:49:00+00:00",
+      "last_at": "2026-12-31T20:49:00+00:00",
+      "display_until": "2026-12-31T22:49:00+00:00",
+      "link_until": "2026-12-31T23:49:00+00:00",
+      "status": "active",
+      "confirmed_by": null,
+      "confirmed_at": null,
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      },
+      "source_text": "Бирюч, Казначеевка Опасность FPV"
+    },
+    {
+      "id": "RU-DNR:drone:1798749300",
+      "region": "RU-DNR",
+      "type": "drone",
+      "place": null,
+      "source_ids": [
+        "lpr1_LDPR_alarm"
+      ],
+      "confirmations": 1,
+      "confidence": "weak",
+      "first_at": "2026-12-31T20:35:00+00:00",
+      "last_at": "2026-12-31T20:35:00+00:00",
+      "display_until": "2026-12-31T22:35:00+00:00",
+      "link_until": "2026-12-31T23:35:00+00:00",
+      "status": "active",
+      "confirmed_by": null,
+      "confirmed_at": null,
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      },
+      "source_text": "Белицкое ДНР \nТревога по БПЛА Баба Яга"
+    },
+    {
+      "id": "RU-BEL:drone:1798748918",
+      "region": "RU-BEL",
+      "type": "drone",
+      "place": null,
+      "source_ids": [
+        "Info_bpla_Shebekino"
+      ],
+      "confirmations": 1,
+      "confidence": "weak",
+      "first_at": "2026-12-31T20:28:38+00:00",
+      "last_at": "2026-12-31T20:28:38+00:00",
+      "display_until": "2026-12-31T22:28:38+00:00",
+      "link_until": "2026-12-31T23:28:38+00:00",
+      "status": "cleared_by_source",
+      "confirmed_by": null,
+      "confirmed_at": null,
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      },
+      "source_text": "Город так же займите укрытие летит оптоволокно ‼️",
+      "cleared_at": "2026-12-31T20:41:32+00:00"
+    },
+    {
+      "id": "RU-DNR:fpv:1798748000",
+      "region": "RU-DNR",
+      "type": "fpv",
+      "place": "Горловка",
+      "source_ids": [
+        "lpr1_LDPR_alarm"
+      ],
+      "confirmations": 1,
+      "confidence": "weak",
+      "first_at": "2026-12-31T20:13:20+00:00",
+      "last_at": "2026-12-31T20:13:20+00:00",
+      "display_until": "2026-12-31T22:13:20+00:00",
+      "link_until": "2026-12-31T23:13:20+00:00",
+      "status": "active",
+      "confirmed_by": null,
+      "confirmed_at": null,
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      },
+      "source_text": "Горловка опасность ФПВ \n\nС-з, север и с-в особенно аккуратно"
+    },
+    {
       "id": "RU-BEL:drone:1798747581",
       "region": "RU-BEL",
       "type": "drone",
@@ -155,7 +260,7 @@
       "last_at": "2026-12-31T20:06:21+00:00",
       "display_until": "2026-12-31T22:06:21+00:00",
       "link_until": "2026-12-31T23:06:21+00:00",
-      "status": "active",
+      "status": "cleared_by_source",
       "confirmed_by": null,
       "confirmed_at": null,
       "delay_minutes": null,
@@ -165,7 +270,8 @@
         ],
         "strength": "none"
       },
-      "source_text": "Снова стрельба. По угрозам нет информации. Бдительность не теряем ❗️"
+      "source_text": "Снова стрельба. По угрозам нет информации. Бдительность не теряем ❗️",
+      "cleared_at": "2026-12-31T20:22:26+00:00"
     },
     {
       "id": "RU-LNR:drone:1798747338",
@@ -368,7 +474,7 @@
       "last_at": "2026-12-31T18:26:35+00:00",
       "display_until": "2026-12-31T20:26:35+00:00",
       "link_until": "2026-12-31T21:26:35+00:00",
-      "status": "active",
+      "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
       "delay_minutes": null,
@@ -797,32 +903,6 @@
         "strength": "none"
       },
       "source_text": "Беловодск и далее в направлении Городище, Чугинка фиксация БПЛА Рубака\n\nЛНР"
-    },
-    {
-      "id": "RU-LNR:fpv:1798730338",
-      "region": "RU-LNR",
-      "type": "fpv",
-      "place": "Сватово",
-      "source_ids": [
-        "lpr1_LDPR_alarm"
-      ],
-      "confirmations": 1,
-      "confidence": "weak",
-      "first_at": "2026-12-31T15:18:58+00:00",
-      "last_at": "2026-12-31T15:18:58+00:00",
-      "display_until": "2026-12-31T17:18:58+00:00",
-      "link_until": "2026-12-31T18:18:58+00:00",
-      "status": "expired_unconfirmed",
-      "confirmed_by": null,
-      "confirmed_at": null,
-      "delay_minutes": null,
-      "corroboration": {
-        "types": [
-          "primary"
-        ],
-        "strength": "none"
-      },
-      "source_text": "Сватово и близлежащие\nТревога по ФПВ\nЛНР"
     },
     {
       "id": "RU-BEL:fpv:1798728663",
@@ -1381,13 +1461,13 @@
     }
   ],
   "stats": {
-    "total": 47,
+    "total": 50,
     "confident": 7,
-    "weak": 40,
+    "weak": 43,
     "confirmed_official": 5,
-    "cleared_by_source": 4,
+    "cleared_by_source": 6,
     "expired_unconfirmed": 32,
-    "active": 6
+    "active": 7
   },
   "rhb_report": null,
   "rhb_background": {
@@ -1398,7 +1478,7 @@
     "valid_hours": 24,
     "measured_at": "31.12.2026 18:00",
     "measured_at_iso": "2026-12-31T18:00:00+03:00",
-    "fetched_at": "2026-12-31T20:07:20+00:00",
+    "fetched_at": "2026-12-31T20:49:28+00:00",
     "normal_limit_mkr": 35.0,
     "normal_limit_usv_h": 0.3,
     "posts": [
@@ -5913,7 +5993,7 @@
   "rhb_events": [],
   "chip_slices": {
     "schedule": "06:00/18:00",
-    "generated_at": "2026-12-31T20:07:20+00:00",
+    "generated_at": "2026-12-31T20:49:28+00:00",
     "by_region": {
       "RU-AD": {
         "region_code": "RU-AD",
