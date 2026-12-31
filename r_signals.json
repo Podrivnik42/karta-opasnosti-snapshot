@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-12-31T22:10:46.991764+00:00",
+  "generated_at": "2026-12-31T22:52:03.110821+00:00",
   "r_signals": [
     {
-      "id": "RU-BEL:fpv:1798754640",
+      "id": "RU-BEL:fpv:1798756785",
       "region": "RU-BEL",
       "type": "fpv",
       "place": null,
@@ -11,10 +11,37 @@
       ],
       "confirmations": 1,
       "confidence": "weak",
-      "first_at": "2026-12-31T22:04:00+00:00",
-      "last_at": "2026-12-31T22:06:25+00:00",
-      "display_until": "2027-01-01T00:06:25+00:00",
-      "link_until": "2027-01-01T01:04:00+00:00",
+      "first_at": "2026-12-31T22:39:45+00:00",
+      "last_at": "2026-12-31T22:45:08+00:00",
+      "display_until": "2027-01-01T00:45:08+00:00",
+      "link_until": "2027-01-01T01:39:45+00:00",
+      "status": "cleared_by_source",
+      "confirmed_by": null,
+      "confirmed_at": null,
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      },
+      "source_text": "🚨 [Транскрипция] Внимание, Козинка, МАП, опасность атаки FPV.",
+      "cleared_at": "2026-12-31T22:48:14+00:00"
+    },
+    {
+      "id": "RU-KUR:drone:1798756504",
+      "region": "RU-KUR",
+      "type": "drone",
+      "place": "Железногорск",
+      "source_ids": [
+        "lpr1_Kursk_alarm"
+      ],
+      "confirmations": 1,
+      "confidence": "weak",
+      "first_at": "2026-12-31T22:35:04+00:00",
+      "last_at": "2026-12-31T22:35:04+00:00",
+      "display_until": "2027-01-01T00:35:04+00:00",
+      "link_until": "2027-01-01T01:35:04+00:00",
       "status": "active",
       "confirmed_by": null,
       "confirmed_at": null,
@@ -25,7 +52,59 @@
         ],
         "strength": "none"
       },
-      "source_text": "🚨 [Транскрипция] Внимание! Комендатура, кирпичный завод, опасность атаки FPV."
+      "source_text": "Железногорск внимание по возможным БПЛА"
+    },
+    {
+      "id": "RU-DNR:drone:1798755752",
+      "region": "RU-DNR",
+      "type": "drone",
+      "place": "Донецк",
+      "source_ids": [
+        "lpr1_LDPR_alarm"
+      ],
+      "confirmations": 1,
+      "confidence": "weak",
+      "first_at": "2026-12-31T22:22:32+00:00",
+      "last_at": "2026-12-31T22:22:32+00:00",
+      "display_until": "2027-01-01T00:22:32+00:00",
+      "link_until": "2027-01-01T01:22:32+00:00",
+      "status": "active",
+      "confirmed_by": null,
+      "confirmed_at": null,
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      },
+      "source_text": "Опытное, Донецк аэропорт и близлежащие \nОпасность по БПЛА на электротяге \nДНР"
+    },
+    {
+      "id": "RU-DNR:missile:1798755066",
+      "region": "RU-DNR",
+      "type": "missile",
+      "place": "Селидово",
+      "source_ids": [
+        "lpr1_LDPR_alarm"
+      ],
+      "confirmations": 1,
+      "confidence": "weak",
+      "first_at": "2026-12-31T22:11:06+00:00",
+      "last_at": "2026-12-31T22:11:06+00:00",
+      "display_until": "2027-01-01T00:11:06+00:00",
+      "link_until": "2027-01-01T01:11:06+00:00",
+      "status": "active",
+      "confirmed_by": null,
+      "confirmed_at": null,
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      },
+      "source_text": "Селидово \nУкраинск\nРакетная опасность \nДНР"
     },
     {
       "id": "RU-BEL:fpv:1798752413",
@@ -53,7 +132,7 @@
         "strength": "none"
       },
       "source_text": "Внимание. Ясные зори, Черемошное. Займите укрытие. В вашем направлении летит Fpv-дрон",
-      "cleared_at": "2026-12-31T21:55:52+00:00"
+      "cleared_at": "2026-12-31T22:48:14+00:00"
     },
     {
       "id": "RU-ZAP:drone:1798751555",
@@ -133,7 +212,7 @@
         "strength": "none"
       },
       "source_text": "Леоновка, Дубровка, Опасность FPV",
-      "cleared_at": "2026-12-31T21:55:52+00:00"
+      "cleared_at": "2026-12-31T22:48:14+00:00"
     },
     {
       "id": "RU-BEL:fpv:1798750140",
@@ -149,7 +228,7 @@
       "last_at": "2026-12-31T20:49:00+00:00",
       "display_until": "2026-12-31T22:49:00+00:00",
       "link_until": "2026-12-31T23:49:00+00:00",
-      "status": "active",
+      "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
       "delay_minutes": null,
@@ -175,7 +254,7 @@
       "last_at": "2026-12-31T20:35:00+00:00",
       "display_until": "2026-12-31T22:35:00+00:00",
       "link_until": "2026-12-31T23:35:00+00:00",
-      "status": "active",
+      "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
       "delay_minutes": null,
@@ -201,7 +280,7 @@
       "last_at": "2026-12-31T20:13:20+00:00",
       "display_until": "2026-12-31T22:13:20+00:00",
       "link_until": "2026-12-31T23:13:20+00:00",
-      "status": "active",
+      "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
       "delay_minutes": null,
@@ -684,32 +763,6 @@
         "strength": "none"
       },
       "source_text": "Шебекино\nТревога по Бпла\nБелгородская область"
-    },
-    {
-      "id": "RU-LNR:drone:1798731818",
-      "region": "RU-LNR",
-      "type": "drone",
-      "place": null,
-      "source_ids": [
-        "lpr1_LDPR_alarm"
-      ],
-      "confirmations": 1,
-      "confidence": "weak",
-      "first_at": "2026-12-31T15:43:38+00:00",
-      "last_at": "2026-12-31T15:55:50+00:00",
-      "display_until": "2026-12-31T17:55:50+00:00",
-      "link_until": "2026-12-31T18:43:38+00:00",
-      "status": "expired_unconfirmed",
-      "confirmed_by": null,
-      "confirmed_at": null,
-      "delay_minutes": null,
-      "corroboration": {
-        "types": [
-          "primary"
-        ],
-        "strength": "none"
-      },
-      "source_text": "Старобельск и близлежащие\nТревога по БПЛА сохраняется\nЛНР"
     },
     {
       "id": "RU-BEL:fpv:1798731298",
@@ -1266,12 +1319,12 @@
     }
   ],
   "stats": {
-    "total": 48,
+    "total": 50,
     "confident": 5,
-    "weak": 43,
+    "weak": 45,
     "confirmed_official": 2,
-    "cleared_by_source": 8,
-    "expired_unconfirmed": 33,
-    "active": 5
+    "cleared_by_source": 9,
+    "expired_unconfirmed": 35,
+    "active": 4
   }
 }
