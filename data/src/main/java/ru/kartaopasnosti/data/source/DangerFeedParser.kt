@@ -97,6 +97,7 @@ object DangerFeedParser {
             val corroboration = obj.optionalCorroboration()
             val borderDistanceKm = obj.optionalBorderDistanceKm()
             val borderZone = obj.optionalBorderZone()
+            val sourceText = obj.optionalSourceText()
             val key = listOf(
                 region.code,
                 type.wireValue,
@@ -127,6 +128,7 @@ object DangerFeedParser {
                 corroboration = corroboration,
                 borderDistanceKm = borderDistanceKm,
                 borderZone = borderZone,
+                sourceText = sourceText,
             )
         }
         return result
@@ -168,6 +170,15 @@ object DangerFeedParser {
             fail(index, "поле place должно быть названием города или null")
         }
         return primitive.content.trim().takeIf { it.isNotEmpty() }
+    }
+
+    /** Необязательный текст источника для лексикона; старые/битые значения просто игнорируются. */
+    private fun JsonObject.optionalSourceText(): String? {
+        val element = this["source_text"] ?: return null
+        if (element is JsonNull) return null
+        val primitive = element as? JsonPrimitive ?: return null
+        if (!primitive.isString) return null
+        return primitive.content.trim().takeIf { it.isNotEmpty() }?.take(4_000)
     }
 
     /** Необязательное corroboration: отсутствие/битое значение не ломает старый кэш. */

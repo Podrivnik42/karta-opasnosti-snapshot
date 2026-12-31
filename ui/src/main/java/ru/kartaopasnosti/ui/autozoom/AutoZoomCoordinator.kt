@@ -5,6 +5,8 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import ru.kartaopasnosti.data.model.DangerEvent
+import ru.kartaopasnosti.ui.map.CameraPose
+import ru.kartaopasnosti.ui.map.MapCameraModel
 
 /**
  * Команда камере от планировщика автозума.
@@ -19,6 +21,15 @@ data class AutoZoomSnapshot(
     /** id события плашки, сменившей активный элемент конвейера v0.9.9. */
     val targetEventId: Long? = null,
 )
+
+/** 2Б-30 A3: автозум тревоги не выше 68% максимального диапазона (logZoom ≤ 4.08). */
+const val ALARM_AUTO_ZOOM_MAX_FRACTION: Float = 0.68f
+val ALARM_AUTO_ZOOM_MAX_LOG_ZOOM: Float =
+    MapCameraModel.MAX_LOG_ZOOM * ALARM_AUTO_ZOOM_MAX_FRACTION
+
+/** Крупные регионы остаются ниже cap, мелкие ограничиваются 68% максимума. */
+fun alarmAutoZoomPose(fit: CameraPose): CameraPose =
+    fit.copy(logZoom = minOf(fit.logZoom, ALARM_AUTO_ZOOM_MAX_LOG_ZOOM))
 
 /**
  * v0.10.21: переходы камеры по плашке. Показ тревоги — зум к региону;

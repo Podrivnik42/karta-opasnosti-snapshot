@@ -75,14 +75,16 @@ class BannerChainTest {
         effects.onEvents(state.events, now = 0L)
         runCurrent()
 
-        assertEquals("Обе новые тревоги озвучены", 2, notifier.count)
+        assertEquals("Обе новые тревоги получили звук (бипы), дублей нет", 2, notifier.count)
         assertTrue("Колокольчик мигает", bell.blinking.value)
         assertEquals("FIFO: первым выставлен первый ALERT пачки", alertEvents.minBy { it.id }, banner.event.value)
         advanceTimeBy(ThreatBannerController.DEFAULT_DURATION_MILLIS)
         runCurrent()
         assertEquals("FIFO: после первой плашки выставлен городской ALERT", alertEvents.maxBy { it.id }, banner.event.value)
         assertEquals("Лазурное — Херсонская область: Угроза атаки БПЛА", alertBannerTitle(banner.event.value!!, "Лазурное"))
-        assertEquals(listOf(null, "Лазурное"), speech.spoken.map { it.first })
-        assertTrue(speech.spoken[1].second.endsWith(". Лазурное."))
+        // Часть E: пачка событий одного типа (DRONE) за короткое окно — ОДНО произношение.
+        assertEquals("TTS-дедуп пачки одного типа", 1, speech.spoken.size)
+        assertEquals(null, speech.spoken[0].first)
+        assertEquals("Москва. Объявлена беспилотная опасность", speech.spoken[0].second)
     }
 }

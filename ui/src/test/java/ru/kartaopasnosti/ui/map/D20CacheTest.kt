@@ -9,22 +9,30 @@ class D20CacheTest {
         listOf(File(path), File("ui/$path")).first { it.exists() }.readText(Charsets.UTF_8)
 
     @Test
-    fun mapCityAndRiverPathsAreBuiltOncePerAssetAndInvalidatedByRememberKeys() {
+    fun staticFallbackIsRemovedAndRiversAreMergedInsideSoftwareRenderer() {
         val canvas = src("src/main/java/ru/kartaopasnosti/ui/map/DangerMapCanvas.kt")
-        assertTrue(canvas.contains("val cityBoundaryPaths = remember(cityBoundaries)"))
-        assertTrue(canvas.contains("val riverPaths = remember(rivers)"))
-        assertTrue(canvas.contains("buildCityBoundaryPath(boundary)"))
-        assertTrue(canvas.contains("buildRiverPath(river)"))
-        assertTrue(canvas.contains("val path = riverPaths[river] ?: return@forEach"))
-        assertTrue(canvas.contains("val path = cityBoundaryPaths[boundary] ?: return@forEach"))
-        val riverBlock = canvas.substring(canvas.indexOf("Д-18: реки"), canvas.indexOf("Д-16: административные границы городов"))
-        assertTrue(!riverBlock.contains("Path()"))
-        val cityBlock = canvas.substring(canvas.indexOf("Д-16: административные границы городов"), canvas.indexOf("Правка 4: выбранная и временная"))
-        assertTrue(!cityBlock.contains("Path()"))
+        // Этап 2в: статика больше не строит Compose Path для стартового fallback.
+        assertTrue(!canvas.contains("val cityBoundaryPaths = remember(cityBoundaries)"))
+        assertTrue(!canvas.contains("buildCityBoundaryPath(boundary)"))
+        assertTrue(!canvas.contains("private fun buildCityBoundaryPath("))
+        assertTrue(!canvas.contains("readyLayer == null"))
+        val overlay = src("src/main/java/ru/kartaopasnosti/ui/map/SoftwareRiverOverlayRenderer.kt")
+        // Этап 2а: отдельных Compose Path на реку в композиции больше нет.
+        assertTrue(overlay.contains("class MergedRiverPaths"))
+        assertTrue(overlay.contains("target.moveTo(flat[0], flat[1])"))
+        assertTrue(!canvas.contains("val riverPaths = remember(rivers)"))
+        assertTrue(!canvas.contains("private fun buildRiverPath("))
+        // В горячем Canvas реки больше не строят Path на кадр.
+        val overlayBlock = canvas.substring(canvas.indexOf("fun drawRasterOverlay"), canvas.indexOf("val outgoing = outgoingRaster"))
+        assertTrue(!overlayBlock.contains("Path()"))
         // remember(cityBoundaries)/remember(rivers): новая ссылка ассета при смене снапшота
         // пересоздаёт кэш; старый объект ассета не мутируется.
-        assertTrue(canvas.contains("private fun buildCityBoundaryPath(boundary: CityBoundary): Path"))
-        assertTrue(canvas.contains("private fun buildRiverPath(river: RiverFeature): Path"))
+        // Госграница перенесена в единый software-слой, а не отдельный graphicsLayer.
+        val raster = src("src/main/java/ru/kartaopasnosti/ui/map/StaticMapRasterRenderer.kt")
+        assertTrue(raster.contains("val borderPath = world.rfBorder?.let { border -> screenPath(border.rings) }"))
+        assertTrue(raster.contains("canvas.drawPath(borderPath, paint(stateBorderShadow"))
+        assertTrue(raster.contains("canvas.drawPath(borderPath, paint(stateBorder"))
+        assertTrue(!canvas.contains("CompositingStrategy.Offscreen"))
     }
 
     @Test

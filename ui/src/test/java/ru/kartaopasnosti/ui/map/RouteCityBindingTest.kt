@@ -70,6 +70,6 @@ class RouteCityBindingTest {
         assertTrue(early.contains("routeCityForSignal"))
         assertTrue(engine.contains("routeCityForEvent = { event ->"))
         assertTrue(engine.contains("routeCityForSignal = { signal ->"))
-        assertTrue(card.contains("routesForCity(name, roads)"))
+        assertTrue(card.contains("routesForCity(name, roads, lat, lon)"))
     }
 }

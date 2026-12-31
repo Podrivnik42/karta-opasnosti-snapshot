@@ -126,7 +126,8 @@ import ru.kartaopasnosti.ui.monitoring.monitoringCardState
 import ru.kartaopasnosti.ui.monitoring.monitoringCardStatusText
 import ru.kartaopasnosti.ui.components.sourceModeDisplayName
 import ru.kartaopasnosti.ui.roads.RouteEditorUiState
-import ru.kartaopasnosti.ui.roads.selectedRouteCardSubtitle
+import ru.kartaopasnosti.ui.roads.selectedRoutesCardSubtitle
+import ru.kartaopasnosti.ui.roads.toggleSelectedRouteRef
 import ru.kartaopasnosti.ui.regions.filterRegions
 import ru.kartaopasnosti.ui.regions.selectedRegionsCounter
 import ru.kartaopasnosti.ui.regions.selectedRegionsSubtitle
@@ -144,7 +145,7 @@ import ru.kartaopasnosti.ui.theme.DangerColors
 @Composable
 fun SettingsSheet(
     state: DangerScreenState,
-    selectedRouteRef: String? = state.selectedRouteRef,
+    selectedRouteRefs: List<String> = state.selectedRouteRefs,
     onDismiss: () -> Unit,
     onSourceModeChange: (DataSourceMode) -> Unit,
     onRemoteUrlChange: (String) -> Unit,
@@ -157,8 +158,10 @@ fun SettingsSheet(
     onOpenStatistics: () -> Unit,
     onEarlySignalsEnabledChange: (Boolean) -> Unit = {},
     onEarlySoundEnabledChange: (Boolean) -> Unit = {},
+    onRoadsLayerChange: (Boolean) -> Unit = {},
+    onRiversLayerChange: (Boolean) -> Unit = {},
     roads: FederalRoads? = null,
-    onSelectedRouteChange: (String?) -> Unit = {},
+    onSelectedRoutesChange: (List<String>) -> Unit = {},
     autoFocusRouteSearch: Boolean = false,
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -179,7 +182,7 @@ fun SettingsSheet(
     ) {
         SettingsContent(
             state = state,
-            selectedRouteRef = selectedRouteRef,
+            selectedRouteRefs = selectedRouteRefs,
             onDismiss = onDismiss,
             onSourceModeChange = onSourceModeChange,
             onAutoZoomChange = onAutoZoomChange,
@@ -192,9 +195,11 @@ fun SettingsSheet(
             onOpenStatistics = onOpenStatistics,
             onEarlySignalsEnabledChange = onEarlySignalsEnabledChange,
             onEarlySoundEnabledChange = onEarlySoundEnabledChange,
+            onRoadsLayerChange = onRoadsLayerChange,
+            onRiversLayerChange = onRiversLayerChange,
             onOpenEarlySources = { showEarlySources = true },
             roads = roads,
-            onSelectedRouteChange = onSelectedRouteChange,
+            onSelectedRoutesChange = onSelectedRoutesChange,
             autoFocusRouteSearch = autoFocusRouteSearch,
         )
     }
@@ -235,7 +240,7 @@ private fun SheetDragHandle() {
 @Composable
 private fun SettingsContent(
     state: DangerScreenState,
-    selectedRouteRef: String? = state.selectedRouteRef,
+    selectedRouteRefs: List<String> = state.selectedRouteRefs,
     onDismiss: () -> Unit,
     onSourceModeChange: (DataSourceMode) -> Unit,
     onAutoZoomChange: (Boolean) -> Unit,
@@ -248,9 +253,11 @@ private fun SettingsContent(
     onOpenStatistics: () -> Unit,
     onEarlySignalsEnabledChange: (Boolean) -> Unit,
     onEarlySoundEnabledChange: (Boolean) -> Unit,
+    onRoadsLayerChange: (Boolean) -> Unit = {},
+    onRiversLayerChange: (Boolean) -> Unit = {},
     onOpenEarlySources: () -> Unit,
     roads: FederalRoads? = null,
-    onSelectedRouteChange: (String?) -> Unit = {},
+    onSelectedRoutesChange: (List<String>) -> Unit = {},
     autoFocusRouteSearch: Boolean = false,
 ) {
     val settings = state.settings
@@ -377,13 +384,32 @@ private fun SettingsContent(
         Spacer(Modifier.height(22.dp))
         HorizontalDivider(thickness = 0.7.dp, color = DangerColors.Border.copy(alpha = 0.8f))
         Spacer(Modifier.height(18.dp))
-        SectionLabel("ВЫБРАННАЯ ТРАССА")
+        SectionLabel("ВЫБРАННЫЕ ТРАССЫ")
         Spacer(Modifier.height(11.dp))
         RouteSelector(
             roads = roads,
-            selectedRef = selectedRouteRef,
-            onSelectedRouteChange = onSelectedRouteChange,
+            selectedRefs = selectedRouteRefs,
+            onSelectedRoutesChange = onSelectedRoutesChange,
             autoFocusSearch = autoFocusRouteSearch,
+        )
+
+        Spacer(Modifier.height(22.dp))
+        HorizontalDivider(thickness = 0.7.dp, color = DangerColors.Border.copy(alpha = 0.8f))
+        Spacer(Modifier.height(18.dp))
+        SectionLabel("СЛОИ")
+        Spacer(Modifier.height(11.dp))
+        MapLayerSwitch(
+            title = "Слой рек",
+            subtitle = "Реки на карте: единый программный Path-композит в отдельном буфере. ВЫКЛ — не рисуются, буфер и маска освобождаются; ВКЛ — ленивое восстановление.",
+            checked = settings.riversLayerEnabled,
+            onCheckedChange = onRiversLayerChange,
+        )
+        Spacer(Modifier.height(12.dp))
+        MapLayerSwitch(
+            title = "Слой дорог",
+            subtitle = "Федеральные трассы — единый Path-композит в базовом software-слое. Выключенный слой не рисуется и не участвует в растровом кэше.",
+            checked = settings.roadsLayerEnabled,
+            onCheckedChange = onRoadsLayerChange,
         )
 
         Spacer(Modifier.height(18.dp))
@@ -542,8 +568,8 @@ private fun SettingsContent(
 @Composable
 private fun RouteSelector(
     roads: FederalRoads?,
-    selectedRef: String?,
-    onSelectedRouteChange: (String?) -> Unit,
+    selectedRefs: List<String>,
+    onSelectedRoutesChange: (List<String>) -> Unit,
     autoFocusSearch: Boolean = false,
 ) {
     // Правка 8: раскрытие/сворачивание — только UI-состояние, не DataStore.
@@ -551,8 +577,8 @@ private fun RouteSelector(
     var query by rememberSaveable { mutableStateOf("") }
     val focusRequester = remember { FocusRequester() }
     val bringIntoViewRequester = remember { BringIntoViewRequester() }
-    val selectedRoute = roads?.find(selectedRef)
-    val subtitle = selectedRouteCardSubtitle(selectedRoute)
+    val selectedRoutes = selectedRefs.mapNotNull { roads?.find(it) }
+    val subtitle = selectedRoutesCardSubtitle(selectedRoutes)
     val filtered = remember(roads, query) {
         roads?.let { filterRoadRoutes(it, query) } ?: emptyList()
     }
@@ -600,7 +626,7 @@ private fun RouteSelector(
             Spacer(Modifier.width(11.dp))
             Column(Modifier.weight(1f)) {
                 Text(
-                    text = "Выбранная трасса",
+                    text = "Выбранные трассы",
                     color = DangerColors.TextPrimary,
                     fontSize = 14.sp,
                     lineHeight = 19.sp,
@@ -609,7 +635,7 @@ private fun RouteSelector(
                 Spacer(Modifier.height(2.dp))
                 Text(
                     text = subtitle,
-                    color = if (selectedRoute != null) DangerColors.Accent else DangerColors.TextMuted,
+                    color = if (selectedRoutes.isNotEmpty()) DangerColors.Accent else DangerColors.TextMuted,
                     fontSize = 11.5.sp,
                     lineHeight = 16.sp,
                     maxLines = 2,
@@ -664,7 +690,7 @@ private fun RouteSelector(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clickable(role = Role.Button) {
-                                    onSelectedRouteChange(null)
+                                    onSelectedRoutesChange(emptyList())
                                     closeEditor()
                                 }
                                 .padding(vertical = 8.dp, horizontal = 2.dp),
@@ -672,10 +698,10 @@ private fun RouteSelector(
                         ) {
                             Text(
                                 text = "Трасса не выбрана",
-                                color = if (selectedRef == null) DangerColors.Accent else DangerColors.TextPrimary,
+                                color = if (selectedRefs.isEmpty()) DangerColors.Accent else DangerColors.TextPrimary,
                                 fontSize = 13.sp,
                                 lineHeight = 17.sp,
-                                fontWeight = if (selectedRef == null) FontWeight.SemiBold else FontWeight.Normal,
+                                fontWeight = if (selectedRefs.isEmpty()) FontWeight.SemiBold else FontWeight.Normal,
                             )
                         }
                     }
@@ -690,13 +716,14 @@ private fun RouteSelector(
                         }
                     } else {
                         items(routes, key = { it.ref }) { route ->
-                            val selected = route.ref == selectedRoute?.ref
+                            val selected = route.ref in selectedRefs
                             Column(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .clickable(role = Role.Button) {
-                                        onSelectedRouteChange(route.ref)
-                                        closeEditor()
+                                        onSelectedRoutesChange(
+                                            toggleSelectedRouteRef(selectedRefs, route.ref, roads),
+                                        )
                                     }
                                     .padding(vertical = 8.dp, horizontal = 2.dp),
                             ) {
@@ -1348,7 +1375,7 @@ private fun AdvancedSettingsDialog(
                         )
                         Spacer(Modifier.height(3.dp))
                         Text(
-                            text = "Системный TextToSpeech произносит полную фразу на каждое новое событие. Pitch 0.8, rate 0.95; для «Моего региона» — «Внимание!» и pitch ниже. По умолчанию включено.",
+                            text = "Голосовые оповещения: системный TextToSpeech произносит боевую фразу по словарю веба (pitch 0.8/0.66, rate 0.95); для «Моего региона» — «Внимание!». Пачка событий одного типа за короткое окно — одно произношение. По умолчанию включено (паритет с веб).",
                             color = DangerColors.TextSecondary,
                             fontSize = 11.5.sp,
                             lineHeight = 16.sp,
@@ -1804,6 +1831,43 @@ private fun InfoCallout(text: String) {
             fontSize = 11.5.sp,
             lineHeight = 16.sp,
             modifier = Modifier.weight(1f),
+        )
+    }
+}
+
+/** Общий вид тумблеров блока «Слои»: реки и федеральные трассы. */
+@Composable
+private fun MapLayerSwitch(
+    title: String,
+    subtitle: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(
+                text = title,
+                color = DangerColors.TextPrimary,
+                fontSize = 14.sp,
+                lineHeight = 19.sp,
+                fontWeight = FontWeight.SemiBold,
+            )
+            Spacer(Modifier.height(3.dp))
+            Text(
+                text = subtitle,
+                color = DangerColors.TextSecondary,
+                fontSize = 11.5.sp,
+                lineHeight = 16.sp,
+            )
+        }
+        Spacer(Modifier.width(6.dp))
+        Switch(
+            checked = checked,
+            onCheckedChange = onCheckedChange,
+            colors = dangerSwitchColors(),
         )
     }
 }

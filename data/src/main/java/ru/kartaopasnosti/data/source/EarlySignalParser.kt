@@ -123,6 +123,7 @@ object EarlySignalParser {
             delayMinutes = (o["delay_minutes"] as? JsonPrimitive)?.content?.toDoubleOrNull(),
             clearedAt = instantOrNull(o.str("cleared_at")),
             corroboration = o.optionalCorroboration(),
+            sourceText = o.str("source_text")?.takeIf { it.isNotBlank() }?.take(4_000),
         )
     }
 

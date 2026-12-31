@@ -1,0 +1,26 @@
+{
+  "schema": "tz6.demo.v1",
+  "generated_at": "2026-12-31T06:00:00+07:00",
+  "rhb_report": {
+    "source_time": "31.12.2026 06:00",
+    "source_name": "ДЕМО-сводка",
+    "status": "нормальная",
+    "quote": "Демонстрационная запись для приёмки чипа.",
+    "slice_at": "2026-12-31T06:00:00+07:00",
+    "history": [
+      {"slice": "утро 30.12", "source_time": "30.12.2026 06:00", "status": "нормальная", "source_name": "ДЕМО-сводка"},
+      {"slice": "вечер 30.12", "source_time": "30.12.2026 18:00", "status": "нормальная", "source_name": "ДЕМО-сводка"},
+      {"slice": "утро 31.12", "source_time": "31.12.2026 06:00", "status": "нормальная", "source_name": "ДЕМО-сводка"}
+    ]
+  },
+  "chip_slices": {
+    "schedule": "06:00/18:00",
+    "by_region": {
+      "RU-NVS": {"tz": "Asia/Novosibirsk", "slice_at": "2026-12-31T06:00:00+07:00", "label": "06:00"},
+      "RU-MOW": {"tz": "Europe/Moscow", "slice_at": "2026-12-31T06:00:00+03:00", "label": "06:00"},
+      "RU-KGD": {"tz": "Europe/Kaliningrad", "slice_at": "2026-12-30T18:00:00+02:00", "label": "18:00"},
+      "RU-KAM": {"tz": "Asia/Kamchatka", "slice_at": "2026-12-31T18:00:00+12:00", "label": "18:00"},
+      "RU-CHU": {"tz": "Asia/Anadyr", "slice_at": "2026-12-30T18:00:00+12:00", "label": "18:00"}
+    }
+  }
+}

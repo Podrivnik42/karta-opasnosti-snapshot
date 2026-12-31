@@ -38,7 +38,10 @@ class FeedMotionTest {
     fun lashHeightEqualsExactlyThreeMeasuredRowsAndRespectsCap() {
         assertEquals(204, feedLashHeightPx(listOf(68, 68, 68, 92, 92), 10_000))
         assertEquals(230, feedLashHeightPx(listOf(90, 70, 80, 120), 230))
-        assertEquals(500, feedLashHeightPx(listOf(100, 100), 500))
+        // 0.10.44: одна/две реально имеющиеся строки не растягиваются на весь экран.
+        assertEquals(216, feedLashHeightPx(listOf(100, 100), 500))
+        assertEquals(200, feedLashHeightPx(listOf(100, 100), 500, expectedRows = 2))
+        assertEquals(216, feedLashHeightPx(emptyList(), 500, fallbackHeightPx = 216, expectedRows = 0))
         assertEquals(240, feedLashHeightPx(listOf(80, 80, 80), 240))
     }
 

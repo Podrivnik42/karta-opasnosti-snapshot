@@ -48,6 +48,8 @@ internal fun regionContainsPoint(region: RegionShape, x: Double, y: Double): Boo
 
 /** Регион по координатам города через point-in-polygon по полигонам карты (с обходом dateline). */
 fun regionCodeForCity(city: DirectoryCity, world: WorldMap): String? {
+    // 0.10.44: для точек на упрощённой береговой/пограничной линии регион хранится в строке справочника.
+    city.regionCode?.let { return it }
     for (lon in listOf(city.lon, city.lon + 360.0, city.lon - 360.0)) {
         val point = AlbersRussia.project(lon, city.lat)
         val matches = world.regions.filter { regionContainsPoint(it, point.x, point.y) }

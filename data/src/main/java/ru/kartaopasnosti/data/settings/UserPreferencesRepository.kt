@@ -23,6 +23,7 @@ private val SELECTED_REGION_KEY = stringPreferencesKey("selected_region_code")
 private val SELECTED_REGION_CODES_KEY = stringPreferencesKey("selected_region_codes")
 private val BACKGROUND_MONITORING_KEY = booleanPreferencesKey("background_monitoring_enabled")
 private val TTS_ENABLED_KEY = booleanPreferencesKey("tts_enabled")
+private val SELECTED_ROUTE_REFS_KEY = stringPreferencesKey("selected_route_refs")
 private val SELECTED_ROUTE_KEY = stringPreferencesKey("selected_route_ref")
 
 /** Пользовательские настройки v0.9, хранящиеся в DataStore Preferences. */
@@ -37,8 +38,8 @@ data class UserPreferences(
     val backgroundMonitoringEnabled: Boolean = false,
     /** Озвучка новых событий системным TextToSpeech; по умолчанию включена. */
     val ttsEnabled: Boolean = true,
-    /** Выбранная федеральная трасса (номер/ref) или null. */
-    val selectedRouteRef: String? = null,
+    /** Выбранные федеральные трассы (номера/ref) в порядке выбора; пустой список — не выбраны. */
+    val selectedRouteRefs: List<String> = emptyList(),
 )
 
 /** Единое хранилище пользовательских переключателей и выбранного региона в DataStore. */
@@ -56,7 +57,7 @@ interface UserPreferencesRepository {
 
     suspend fun setTtsEnabled(enabled: Boolean)
 
-    suspend fun setSelectedRouteRef(ref: String?)
+    suspend fun setSelectedRouteRefs(refs: List<String>)
 }
 
 /** Реализация на androidx.datastore.preferences: значения переживают перезапуск процесса. */
@@ -89,7 +90,11 @@ class DataStoreUserPreferencesRepository(context: Context) : UserPreferencesRepo
                     hasKey = prefs.contains(BACKGROUND_MONITORING_KEY),
                 ),
                 ttsEnabled = prefs[TTS_ENABLED_KEY] ?: true,
-                selectedRouteRef = prefs[SELECTED_ROUTE_KEY]?.takeIf { it.isNotBlank() },
+                selectedRouteRefs = resolveSelectedRouteRefs(
+                    rawMulti = prefs[SELECTED_ROUTE_REFS_KEY],
+                    legacySingle = prefs[SELECTED_ROUTE_KEY],
+                    hasMultiKey = prefs.contains(SELECTED_ROUTE_REFS_KEY),
+                ),
             )
         }
 
@@ -122,9 +127,16 @@ class DataStoreUserPreferencesRepository(context: Context) : UserPreferencesRepo
         dataStore.edit { prefs -> prefs[TTS_ENABLED_KEY] = enabled }
     }
 
-    override suspend fun setSelectedRouteRef(ref: String?) {
+    override suspend fun setSelectedRouteRefs(refs: List<String>) {
+        val normalized = refs.map { it.trim() }.filter { it.isNotEmpty() }.distinct()
         dataStore.edit { prefs ->
-            if (ref.isNullOrBlank()) prefs.remove(SELECTED_ROUTE_KEY) else prefs[SELECTED_ROUTE_KEY] = ref.trim()
+            prefs[SELECTED_ROUTE_REFS_KEY] = normalized.joinToString(",")
+            if (normalized.isEmpty()) {
+                prefs.remove(SELECTED_ROUTE_KEY)
+            } else {
+                // Старый одиночный ключ хранит первую трассу для совместимости.
+                prefs[SELECTED_ROUTE_KEY] = normalized.first()
+            }
         }
     }
 }
@@ -145,3 +157,15 @@ fun resolveSelectedRegionCodes(rawMulti: String?, legacySingle: String?, hasMult
 /** Д-5: дефолт false только при отсутствии ключа; сохранённое при обновлении APK не затирается. */
 fun resolveBackgroundMonitoring(stored: Boolean?, hasKey: Boolean): Boolean =
     if (hasKey) stored ?: false else false
+
+fun encodeSelectedRouteRefs(refs: List<String>): String =
+    refs.map { it.trim() }.filter { it.isNotEmpty() }.distinct().joinToString(",")
+
+fun parseSelectedRouteRefs(raw: String?): List<String> =
+    raw.orEmpty().split(',').map { it.trim() }.filter { it.isNotEmpty() }.distinct()
+
+/** Мультивыбор трасс: новый список; при его отсутствии — миграция старого одиночного выбора. */
+fun resolveSelectedRouteRefs(rawMulti: String?, legacySingle: String?, hasMultiKey: Boolean): List<String> {
+    if (hasMultiKey) return parseSelectedRouteRefs(rawMulti)
+    return legacySingle?.trim()?.takeIf { it.isNotEmpty() }?.let { listOf(it) } ?: emptyList()
+}

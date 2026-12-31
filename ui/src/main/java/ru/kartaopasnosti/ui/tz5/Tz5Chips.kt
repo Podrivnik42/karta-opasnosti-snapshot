@@ -9,9 +9,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -23,12 +26,19 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
@@ -77,30 +87,110 @@ fun Tz5HomeChips(
     }
 }
 
+/**
+ * W6/W7: телефонная горизонталь. Все чипы одной ширины, равной ширине
+ * верхней строки «ОНЛАЙН» + шестерёнка (её измеряет DangerScreen). Заголовки
+ * строго в одну строку: если не влезает — подбирается шрифт, без переносов,
+ * обрезки и разрыва слов. Колонка прокручивается внутри себя и не заходит
+ * на нижнюю ленту (maxHeight передаётся из фактического feedTopPx).
+ */
 @Composable
-private fun Tz5HomeChip(title: String, compact: Boolean, onClick: () -> Unit) {
+fun Tz5HomeChipsColumn(
+    threatsTitle: String,
+    strikesTitle: String,
+    compact: Boolean,
+    onThreatsClick: () -> Unit,
+    onStrikesClick: () -> Unit,
+    columnWidth: Dp,
+    maxHeight: Dp,
+    modifier: Modifier = Modifier,
+    weatherTitle: String = "МЕТЕОДАННЫЕ",
+    rhbTitle: String = "РХБ ОБСТАНОВКА",
+    onWeatherClick: () -> Unit = {},
+    onRhbClick: () -> Unit = {},
+    timeTitle: String = "ВРЕМЯ",
+    onTimeClick: () -> Unit = {},
+    showWeather: Boolean = true,
+    showRhb: Boolean = true,
+    showTime: Boolean = true,
+    timeActive: Boolean = true,
+) {
+    Column(
+        modifier = modifier
+            .width(columnWidth)
+            .heightIn(max = maxHeight)
+            .verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Tz5HomeChip(threatsTitle, compact, onThreatsClick, columnWidth = columnWidth, singleLine = true)
+        Tz5HomeChip(strikesTitle, compact, onStrikesClick, columnWidth = columnWidth, singleLine = true)
+        if (showWeather) Tz5HomeChip(weatherTitle, compact, onWeatherClick, columnWidth = columnWidth, singleLine = true)
+        if (showRhb) Tz5HomeChip(rhbTitle, compact, onRhbClick, columnWidth = columnWidth, singleLine = true)
+        if (showTime) Tz5TimeHomeChip(timeTitle, compact, timeActive, onTimeClick, columnWidth = columnWidth, phoneCascade = true)
+    }
+}
+
+/** W7-1/W7-4: подобрать размер шрифта под одну строку без обрезки и разрыва. */
+@Composable
+private fun fittedTextSize(text: String, maxWidth: Dp, baseSp: Float, minSp: Float): TextUnit {
+    val density = LocalDensity.current
+    val measurer = rememberTextMeasurer()
+    return remember(text, maxWidth, baseSp, minSp, density) {
+        val maxPx = with(density) { maxWidth.toPx() }.coerceAtLeast(1f).toInt()
+        var size = baseSp
+        while (size > minSp) {
+            val result = measurer.measure(
+                text = AnnotatedString(text),
+                style = TextStyle(fontSize = size.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 0.25.sp),
+                maxLines = 1,
+                softWrap = false,
+                constraints = Constraints(maxWidth = maxPx),
+            )
+            if (!result.hasVisualOverflow && result.size.width <= maxPx) break
+            size -= 0.25f
+        }
+        size.coerceAtLeast(minSp).sp
+    }
+}
+
+@Composable
+private fun Tz5HomeChip(
+    title: String,
+    compact: Boolean,
+    onClick: () -> Unit,
+    columnWidth: Dp? = null,
+    singleLine: Boolean = false,
+) {
     val shape = RoundedCornerShape(14.dp)
+    val boxWidth = columnWidth ?: if (compact) 84.dp else 116.dp
+    val boxHeight = if (singleLine) 34.dp else 52.dp
+    val padH = if (singleLine) 4.dp else if (compact) 5.dp else 8.dp
+    val fontSize = if (singleLine) {
+        fittedTextSize(title, boxWidth - padH - padH, baseSp = 10f, minSp = 5.8f)
+    } else if (compact) 8.sp else 9.5.sp
     Box(
         modifier = Modifier
-            .width(if (compact) 84.dp else 116.dp)
-            .height(52.dp)
+            .width(boxWidth)
+            .height(boxHeight)
             .clip(shape)
             .background(DangerColors.Panel.copy(alpha = 0.88f))
             .border(1.dp, DangerColors.Accent.copy(alpha = 0.58f), shape)
             .clickable(role = Role.Button, onClick = onClick)
             .semantics { contentDescription = title }
-            .padding(horizontal = if (compact) 5.dp else 8.dp),
+            .padding(horizontal = padH),
         contentAlignment = Alignment.Center,
     ) {
         Text(
             text = title,
             color = DangerColors.TextPrimary,
-            fontSize = if (compact) 8.sp else 9.5.sp,
-            lineHeight = if (compact) 9.5.sp else 11.5.sp,
+            fontSize = fontSize,
+            lineHeight = if (singleLine) (fontSize.value * 1.08f).sp else if (compact) 9.5.sp else 11.5.sp,
             fontWeight = FontWeight.ExtraBold,
             letterSpacing = 0.25.sp,
             textAlign = TextAlign.Center,
-            maxLines = 2,
+            maxLines = if (singleLine) 1 else 2,
+            softWrap = !singleLine,
         )
     }
 }
@@ -116,6 +206,8 @@ private fun Tz5TimeHomeChip(
     compact: Boolean,
     active: Boolean,
     onClick: () -> Unit,
+    columnWidth: Dp? = null,
+    phoneCascade: Boolean = false,
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -135,24 +227,42 @@ private fun Tz5TimeHomeChip(
     }
 
     val shape = RoundedCornerShape(14.dp)
+    val boxWidth = columnWidth ?: if (compact) 148.dp else 184.dp
+    val boxHeight = if (phoneCascade) 34.dp else 52.dp
+    val padH = if (phoneCascade) 2.dp else if (compact) 5.dp else 8.dp
+    // Внутри тик и partsAt всегда идут с секундами; сокращается только показ.
+    val mskText = if (phoneCascade) {
+        TimeChipCore.phoneLineAt(now, TimeChipCore.moscow.offsetMinutes)
+    } else {
+        TimeChipCore.lineAt(now, TimeChipCore.moscow.offsetMinutes, TimeChipCore.moscow.label)
+    }
+    val localText = if (phoneCascade) {
+        TimeChipCore.phoneLineAt(now, zone.offsetMinutes)
+    } else {
+        TimeChipCore.lineAt(now, zone.offsetMinutes, zone.label)
+    }
+    val fittedFont = if (phoneCascade) {
+        val longest = if (mskText.length >= localText.length) mskText else localText
+        fittedTextSize(longest, boxWidth - padH - padH, baseSp = 10f, minSp = 6f)
+    } else if (compact) 9.6.sp else 12.sp
     Box(
         modifier = Modifier
-            .width(if (compact) 148.dp else 184.dp)
-            .height(52.dp)
+            .width(boxWidth)
+            .height(boxHeight)
             .clip(shape)
             .background(DangerColors.Panel.copy(alpha = 0.88f))
             .border(1.dp, DangerColors.Accent.copy(alpha = 0.58f), shape)
             .clickable(role = Role.Button, onClick = onClick)
             .semantics { contentDescription = title }
-            .padding(horizontal = if (compact) 5.dp else 8.dp),
+            .padding(horizontal = padH),
         contentAlignment = Alignment.Center,
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
-                text = TimeChipCore.lineAt(now, TimeChipCore.moscow.offsetMinutes, TimeChipCore.moscow.label),
+                text = mskText,
                 color = DangerColors.TextPrimary,
-                fontSize = if (compact) 9.6.sp else 12.sp,
-                lineHeight = if (compact) 11.5.sp else 14.5.sp,
+                fontSize = fittedFont,
+                lineHeight = if (phoneCascade) (fittedFont.value * 1.12f).sp else if (compact) 11.5.sp else 14.5.sp,
                 fontWeight = FontWeight.Bold,
                 fontFamily = FontFamily.Monospace,
                 textAlign = TextAlign.Center,
@@ -160,10 +270,10 @@ private fun Tz5TimeHomeChip(
                 softWrap = false,
             )
             Text(
-                text = TimeChipCore.lineAt(now, zone.offsetMinutes, zone.label),
+                text = localText,
                 color = DangerColors.TextPrimary,
-                fontSize = if (compact) 9.6.sp else 12.sp,
-                lineHeight = if (compact) 11.5.sp else 14.5.sp,
+                fontSize = fittedFont,
+                lineHeight = if (phoneCascade) (fittedFont.value * 1.12f).sp else if (compact) 11.5.sp else 14.5.sp,
                 fontWeight = FontWeight.Bold,
                 fontFamily = FontFamily.Monospace,
                 textAlign = TextAlign.Center,

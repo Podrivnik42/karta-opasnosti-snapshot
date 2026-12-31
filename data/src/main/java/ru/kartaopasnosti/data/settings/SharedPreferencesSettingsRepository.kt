@@ -34,6 +34,10 @@ class SharedPreferencesSettingsRepository(context: Context) : SettingsRepository
 
     override fun setEarlySoundEnabled(enabled: Boolean) = update { it.copy(earlySoundEnabled = enabled) }
 
+    override fun setRoadsLayerEnabled(enabled: Boolean) = update { it.copy(roadsLayerEnabled = enabled) }
+
+    override fun setRiversLayerEnabled(enabled: Boolean) = update { it.copy(riversLayerEnabled = enabled) }
+
     private fun update(transform: (AppSettings) -> AppSettings) {
         synchronized(lock) {
             val next = transform(_settings.value)
@@ -47,6 +51,8 @@ class SharedPreferencesSettingsRepository(context: Context) : SettingsRepository
                 .putString(KEY_MY_REGION, next.myRegionCode)
                 .putBoolean(KEY_EARLY_ENABLED, next.earlySignalsEnabled)
                 .putBoolean(KEY_EARLY_SOUND, next.earlySoundEnabled)
+                .putBoolean(KEY_ROADS_ENABLED, next.roadsLayerEnabled)
+                .putBoolean(KEY_RIVERS_ENABLED, next.riversLayerEnabled)
                 .apply()
         }
     }
@@ -68,6 +74,8 @@ class SharedPreferencesSettingsRepository(context: Context) : SettingsRepository
             myRegionCode = myRegion,
             earlySignalsEnabled = earlyEnabled,
             earlySoundEnabled = earlySound,
+            roadsLayerEnabled = prefs.getBoolean(KEY_ROADS_ENABLED, true),
+            riversLayerEnabled = prefs.getBoolean(KEY_RIVERS_ENABLED, true),
         )
     }
 
@@ -80,5 +88,7 @@ class SharedPreferencesSettingsRepository(context: Context) : SettingsRepository
         const val KEY_MY_REGION = "my_region_code"
         const val KEY_EARLY_ENABLED = "early_signals_enabled"
         const val KEY_EARLY_SOUND = "early_sound_enabled"
+        const val KEY_ROADS_ENABLED = "roads_layer_enabled"
+        const val KEY_RIVERS_ENABLED = "rivers_layer_enabled"
     }
 }

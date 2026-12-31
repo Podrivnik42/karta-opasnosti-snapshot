@@ -55,6 +55,17 @@ class EarlySignalMonitorTest {
     }
 
     @Test
+    fun duplicateIdsInPublishedSnapshotCollapseToSingleSignal() {
+        val monitor = EarlySignalMonitor { now }
+        val duplicate = signal(status = EarlySignalStatus.CONFIRMED_OFFICIAL)
+        val result = monitor.apply(listOf(duplicate, duplicate, signal("RU-KUR:drone:${now + 1}", firstAt = now + 1)), now)
+        val stored = monitor.state.value.signals
+        assertEquals("один id = одна строка ленты и один LazyColumn key", listOf(duplicate.id, "RU-KUR:drone:${now + 1}"), stored.map { it.id }.sorted())
+        assertEquals(2, stored.size)
+        assertTrue(result.added.map { it.id }.containsAll(listOf(duplicate.id, "RU-KUR:drone:${now + 1}")))
+    }
+
+    @Test
     fun mapTtl120MinutesAndLinkWindow3HoursAreIndependent() {
         val monitor = EarlySignalMonitor { now }
         monitor.apply(listOf(signal()), now)

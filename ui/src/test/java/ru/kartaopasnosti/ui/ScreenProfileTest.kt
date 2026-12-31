@@ -24,6 +24,21 @@ class ScreenProfileTest {
         assertEquals(ScreenClass.TABLET, screenClassFor(777f, 1164f))
     }
 
+    @Test fun w6ChipLayoutUsesSame600dpBoundaryAndOrientation() {
+        val phoneLand = screenProfileFor(800f, 360f)
+        val phonePortrait = screenProfileFor(360f, 800f)
+        val tabletLand = screenProfileFor(1164f, 777f)
+        val tabletPortrait = screenProfileFor(777f, 1164f)
+        assertEquals(ChipLayoutMode.RIGHT_COLUMN, chipLayoutModeFor(phoneLand, isLandscape = true))
+        assertEquals(ChipLayoutMode.HIDDEN, chipLayoutModeFor(phonePortrait, isLandscape = false))
+        assertEquals(ChipLayoutMode.TOP_ROW, chipLayoutModeFor(tabletLand, isLandscape = true))
+        assertEquals(ChipLayoutMode.TOP_ROW, chipLayoutModeFor(tabletPortrait, isLandscape = false))
+        assertEquals(ScreenClass.PHONE, screenClassFor(844f, 390f))
+        assertEquals(ChipLayoutMode.RIGHT_COLUMN, chipLayoutModeFor(screenProfileFor(844f, 390f), true))
+        assertEquals(ScreenClass.TABLET, screenClassFor(900f, 600f))
+        assertEquals(ChipLayoutMode.TOP_ROW, chipLayoutModeFor(screenProfileFor(900f, 600f), false))
+    }
+
     @Test fun phoneCompactDimensionsApplyWhileTabletRemainsUnchanged() {
         val phone = screenProfileFor(360f, 800f)
         val phoneLand = screenProfileFor(800f, 360f)

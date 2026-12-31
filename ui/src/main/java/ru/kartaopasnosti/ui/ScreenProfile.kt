@@ -29,3 +29,19 @@ fun screenProfileFor(widthDp: Float, heightDp: Float): ScreenProfile {
         ScreenProfile(cls, compact = true, chipMaxWidthDp = (widthDp - 12f).coerceAtLeast(160f), chipWidthDp = PHONE_CHIP_WIDTH_DP, feedHeaderScale = PHONE_FEED_HEADER_SCALE)
     }
 }
+
+/** W6: где живут чипы ТЗ-5/ТЗ-6 в текущем профиле. */
+enum class ChipLayoutMode { TOP_ROW, RIGHT_COLUMN, HIDDEN }
+
+/**
+ * W6-1…W6-4: планшет/широкий — прежний верхний ряд; телефон landscape —
+ * колонка справа под строкой «ОНЛАЙН» + шестерёнка; телефон portrait — чипы
+ * не попадают в дерево композиции. Порог — существующий 600 dp по короткой
+ * стороне, тот же, что у ScreenClass.
+ */
+fun chipLayoutModeFor(profile: ScreenProfile, isLandscape: Boolean): ChipLayoutMode =
+    when {
+        profile.screenClass == ScreenClass.TABLET -> ChipLayoutMode.TOP_ROW
+        isLandscape -> ChipLayoutMode.RIGHT_COLUMN
+        else -> ChipLayoutMode.HIDDEN
+    }

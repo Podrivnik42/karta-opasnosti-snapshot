@@ -26,13 +26,22 @@ class CityDirectoryTest {
     @Test
     fun assetContainsFullOsmDirectoryAndFiveTierPopulationDistribution() {
         val file = assetFile()
-        assertTrue("cities_russia.json с высотами должен быть компактным (≤250 КБ)", file.length() <= 250_000)
+        assertTrue("cities_russia.json с id, аудитом Белгородчины и расширенным national-слоем (включая minor<5000) должен оставаться компактным (≤3 МБ)", file.length() <= 3_000_000)
         val dir = directory()
-        assertEquals(2673, dir.size)
-        assertEquals(103, dir.majorCount)
+        // 29.12.2026, рабочее дерево: 8109 строк 0.10.45 неприкосновенны + 13497 новых строк
+        // из 61 закэшированного региона (61/89; 47 недостающих + 3 skipped не выдуманы).
+        // Критерий новых строк: population≥5000 видимо; <5000/неизвестно — minor=1.
+        assertEquals(21606, dir.size)
+        assertEquals("major-флаг по имени сохраняется; новые видимые города с именами из CITY_LABEL_MAJOR_NAMES добавляют major, скрытые minor-тёзки — нет", 122, dir.majorCount)
         assertTrue(dir.cities.all { it.name.isNotBlank() && it.lat.isFinite() && it.lon.isFinite() })
         assertTrue(dir.cities.all { it.tier in 1..5 })
-        assertEquals(mapOf(1 to 18, 2 to 72, 3 to 95, 4 to 953, 5 to 1535), dir.cities.groupingBy { it.tier }.eachCount())
+        assertEquals(mapOf(1 to 18, 2 to 72, 3 to 95, 4 to 953, 5 to 20468), dir.cities.groupingBy { it.tier }.eachCount())
+        val tavolzhanka = dir.findByName("Новая Таволжанка")!!
+        assertEquals(50.354, tavolzhanka.lat, 0.0001)
+        assertEquals(36.8279, tavolzhanka.lon, 0.0001)
+        assertEquals(5268, tavolzhanka.population)
+        assertEquals(5, tavolzhanka.tier)
+        assertEquals(3, tavolzhanka.typeCode)
 
         // population-пороги (OSM population): Москва/СПб/Новосибирск — 1; областные/500k+ — 2;
         // 100–500k — 3; малые города — 4; ПГТ/прочие НП — 5.
@@ -88,9 +97,9 @@ class CityDirectoryTest {
     fun eventCitiesAreNotDuplicatedByTheDirectory() {
         val dir = CityDirectory(
             listOf(
-                DirectoryCity("Белгород", 50.5956, 36.5873, tier = 2),
-                DirectoryCity("Курск", 51.7309, 36.1923, tier = 2),
-                DirectoryCity("Шебекино", 50.4049, 36.8797, tier = 4),
+                DirectoryCity("Белгород", 50.5956, 36.5873, tier = 2, id = "n-belgorod"),
+                DirectoryCity("Курск", 51.7309, 36.1923, tier = 2, id = "n-kursk"),
+                DirectoryCity("Шебекино", 50.4049, 36.8797, tier = 4, id = "n-shebekino"),
             ),
         )
         val events = listOf(

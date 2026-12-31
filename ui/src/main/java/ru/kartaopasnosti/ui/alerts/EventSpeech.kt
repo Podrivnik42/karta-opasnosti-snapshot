@@ -8,7 +8,6 @@ import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import java.util.Locale
 import ru.kartaopasnosti.data.model.DangerEvent
-import ru.kartaopasnosti.data.model.DangerLevel
 import ru.kartaopasnosti.data.model.DangerType
 import ru.kartaopasnosti.ui.logging.EventLog
 import ru.kartaopasnosti.ui.logging.NoOpEventLog
@@ -24,8 +23,8 @@ data class SpeechUtterance(
 data class SpeechCompletion(val success: Boolean, val reason: String? = null)
 
 /**
- * Канонические фразы озвучки v0.9.1. Полные слова, без сокращений и аббревиатур.
- * Озвучиваются только новые ALERT; отбой и дубликаты остаются без голоса.
+ * Боевая озвучка v0.10.45: структурный регион + разновидность из живого словаря.
+ * Внутренний тип и статистика не меняются; отбой и дубликаты остаются без голоса.
  */
 object DangerSpeech {
     const val DEFAULT_PITCH = 0.8f
@@ -37,40 +36,9 @@ object DangerSpeech {
         isUsersRegion: Boolean,
         cityName: String? = null,
     ): SpeechUtterance {
-        val dangerPhrase = when (event.dangerType) {
-            DangerType.DRONE -> if (event.level == DangerLevel.ATTACK) {
-                "Опасность атаки беспилотных летательных аппаратов"
-            } else {
-                "Объявлена беспилотная опасность"
-            }
-
-            DangerType.MISSILE -> if (event.level == DangerLevel.ATTACK) {
-                "Ракетная опасность"
-            } else {
-                "Объявлена ракетная опасность"
-            }
-
-            DangerType.AIR -> if (event.level == DangerLevel.ATTACK) {
-                "Воздушная тревога"
-            } else {
-                "Объявлена воздушная опасность"
-            }
-
-            DangerType.AVIATION -> if (event.level == DangerLevel.ATTACK) {
-                "Авиационная опасность"
-            } else {
-                "Объявлена авиационная опасность"
-            }
-        }
-        val attention = if (isUsersRegion) "Внимание! " else ""
-        val base = "${event.regionName}. $attention$dangerPhrase"
-        val text = if (!cityName.isNullOrBlank()) {
-            // Название города — отдельным предложением ПОСЛЕ канонической фразы;
-            // сама фраза, «Внимание!» и pitch не изменяются.
-            "$base. ${cityName.trim()}."
-        } else {
-            base
-        }
+        // Часть E: боевая фраза — побайтово из словаря опубликованного веба
+        // (index.html SPEECH_PHRASES + формула speechUtterance()), без «живых» вариантов.
+        val text = WebSpeechDictionary.battleText(event, isUsersRegion, cityName)
         return SpeechUtterance(
             text = text,
             pitch = if (isUsersRegion) IMPORTANT_REGION_PITCH else DEFAULT_PITCH,

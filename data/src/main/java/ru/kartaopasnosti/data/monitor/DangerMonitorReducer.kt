@@ -140,6 +140,7 @@ object DangerMonitorReducer {
                 corroboration = record.corroboration,
                 borderDistanceKm = record.borderDistanceKm,
                 borderZone = record.borderZone,
+                sourceText = record.sourceText,
             )
             if (knownAlertKeys.add(candidate.dedupKey)) {
                 freshEvents += candidate

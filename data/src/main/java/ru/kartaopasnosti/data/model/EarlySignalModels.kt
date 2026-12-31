@@ -70,6 +70,8 @@ data class EarlySignal(
     val delayMinutes: Double? = null,
     val clearedAt: Long? = null,
     val corroboration: Corroboration? = null,
+    /** v0.10.45: необязательный исходный текст поста (r_signals.source_text) для живой формулировки. */
+    val sourceText: String? = null,
 ) {
     val regionName: String
         get() = RegionCatalog.findForFeed(regionCode)?.name ?: regionCode

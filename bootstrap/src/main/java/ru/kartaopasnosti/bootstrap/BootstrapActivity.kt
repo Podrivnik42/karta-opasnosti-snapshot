@@ -21,6 +21,8 @@ class BootstrapActivity : Activity() {
     private lateinit var updater: BootstrapUpdater
     private lateinit var action: TextView
     private lateinit var status: TextView
+    private lateinit var releaseInfo: TextView
+    private lateinit var scrollView: ScrollView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -54,17 +56,17 @@ class BootstrapActivity : Activity() {
         root.addView(strazh, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
         root.addView(View(this).apply { setBackgroundColor(color("#D906101B")) }, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
 
-        val scroll = ScrollView(this).apply {
+        scrollView = ScrollView(this).apply {
             isFillViewport = true
             isVerticalScrollBarEnabled = false
         }
-        root.addView(scroll, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
+        root.addView(scrollView, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
         val content = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
             setPadding(dp(24f), dp(22f), dp(24f), dp(36f))
         }
-        scroll.addView(content, FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+        scrollView.addView(content, FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
 
         val logo = ImageView(this).apply {
             setImageResource(R.drawable.brand_logo)
@@ -82,6 +84,12 @@ class BootstrapActivity : Activity() {
         content.addView(text(BootstrapText.CALL, 16.5f, "#FFFFFF", Typeface.BOLD, Gravity.START, lineExtra = 4f))
         content.addView(spacer(22f))
 
+        // v2: сначала выбранный релиз и SHA-256/прогресс, затем действие — важные строки не уходят под системный установщик.
+        releaseInfo = text("", 12.5f, "#D7E7F7", Typeface.BOLD, Gravity.CENTER, lineExtra = 2f)
+        content.addView(releaseInfo, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+        status = text("", 14f, "#FFD39A", Typeface.BOLD, Gravity.CENTER, lineExtra = 3f)
+        content.addView(status, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+        content.addView(spacer(10f))
         action = TextView(this).apply {
             text = BootstrapText.BUTTON
             gravity = Gravity.CENTER
@@ -103,11 +111,6 @@ class BootstrapActivity : Activity() {
         content.addView(action, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(4f) })
         content.addView(spacer(10f))
         content.addView(text(BootstrapText.CAPTION, 12.5f, "#A7BCD1", Typeface.NORMAL, Gravity.CENTER))
-        content.addView(spacer(10f))
-        status = text("", 14f, "#FFD39A", Typeface.BOLD, Gravity.CENTER, lineExtra = 3f).apply {
-            minHeight = dp(22f)
-        }
-        content.addView(status, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
         content.addView(spacer(24f))
         val finalText = text(BootstrapText.FINAL, 25f, "#FF6B78", Typeface.BOLD, Gravity.CENTER, letterSpacing = 0.07f).apply {
             setShadowLayer(8f, 0f, 0f, Color.BLACK)
@@ -147,16 +150,25 @@ class BootstrapActivity : Activity() {
 
     private fun render(state: BootstrapState) {
         action.text = bootstrapButtonLabel(state)
-        val busy = state is BootstrapState.Downloading || state == BootstrapState.Verifying
+        val busy = state == BootstrapState.Resolving || state is BootstrapState.Downloading || state is BootstrapState.Verifying
         action.isEnabled = !busy
         action.alpha = if (busy) 0.78f else 1f
+        val info = bootstrapReleaseInfo(state)
+        releaseInfo.text = info ?: if (state == BootstrapState.Resolving) "Поиск актуального релиза…" else ""
+        releaseInfo.visibility = if (info == null && state != BootstrapState.Resolving) View.GONE else View.VISIBLE
         status.text = bootstrapStatusText(state)
+        status.visibility = if (status.text.isEmpty()) View.GONE else View.VISIBLE
         status.setTextColor(
             when (state) {
                 is BootstrapState.Error -> color("#FF8D98")
-                BootstrapState.Ready -> color("#8FE3B0")
+                is BootstrapState.Ready -> color("#8FE3B0")
                 else -> color("#FFD39A")
             },
         )
+        if (state == BootstrapState.Resolving || state is BootstrapState.Downloading ||
+            state is BootstrapState.Verifying || state is BootstrapState.Ready || state is BootstrapState.Error
+        ) {
+            scrollView.post { scrollView.fullScroll(View.FOCUS_DOWN) }
+        }
     }
 }

@@ -71,13 +71,26 @@ class RouteThreatsTest {
 
     @Test
     fun selectionPersistsInPreferencesAndResetClearsIt() {
-        assertEquals("Р-158", UserPreferences(selectedRouteRef = "Р-158").selectedRouteRef)
+        val m4 = RoadRoute(
+            ref = "М-4",
+            name = "«Дон»",
+            lines = listOf(listOf(LonLat(38.0, 55.0), LonLat(38.0, 56.0))),
+        )
+        val roads = FederalRoads(listOf(route, m4))
+        assertEquals(listOf("Р-158"), UserPreferences(selectedRouteRefs = listOf("Р-158")).selectedRouteRefs)
         assertEquals("Р-158", normalizeSelectedRouteRef(" Р-158 ", FederalRoads(listOf(route))))
         assertNull(normalizeSelectedRouteRef(null, FederalRoads(listOf(route))))
         assertNull(normalizeSelectedRouteRef("М-999", FederalRoads(listOf(route))))
-        val reset = UserPreferences(selectedRouteRef = "Р-158").copy(selectedRouteRef = null)
-        assertNull(reset.selectedRouteRef)
+        assertEquals(listOf("Р-158", "М-4"), normalizeSelectedRouteRefs(listOf(" Р-158 ", "М-4", "М-999", "Р-158"), roads))
+        assertEquals(listOf("Р-158", "М-4"), toggleSelectedRouteRef(emptyList(), "Р-158", roads).let {
+            toggleSelectedRouteRef(it, "М-4", roads)
+        })
+        assertEquals(listOf("М-4"), toggleSelectedRouteRef(listOf("Р-158", "М-4"), "Р-158", roads))
+        assertTrue(toggleSelectedRouteRef(listOf("Р-158"), "М-999", roads) == listOf("Р-158"))
+        val reset = UserPreferences(selectedRouteRefs = listOf("Р-158")).copy(selectedRouteRefs = emptyList())
+        assertTrue(reset.selectedRouteRefs.isEmpty())
         assertEquals("ТРАССА: Р-158", selectedRouteChipText("Р-158"))
+        assertEquals("Выбрано трасс: 2 — Р-158, М-4", selectedRoutesCardSubtitle(listOf(route, m4)))
     }
 
     @Test
@@ -159,35 +172,21 @@ class RouteThreatsTest {
     }
 
     @Test
-    fun chipAndSettingsAlwaysReadSamePersistentRefAndTransientNeverLeaks() {
-        val chosen = RouteSelectionProjection().afterSettingsChoice("А-106")
-        assertEquals("А-106", chosen.chipRef)
-        assertEquals("А-106", chosen.settingsRef)
-
-        val transient = chosen.afterTransientTap("Р-158")
-        assertEquals("временная подсветка не меняет чип", "А-106", transient.chipRef)
-        assertEquals("временная подсветка не меняет настройки", "А-106", transient.settingsRef)
-        assertEquals("Р-158", transient.transientRef)
-
-        val noSelection = RouteSelectionProjection().afterTransientTap("А-106")
-        assertNull("без выбора чип отсутствует даже при временной подсветке", noSelection.chipRef)
-        assertNull("настройки показывают «не выбрана»", noSelection.settingsRef)
-
-        val reset = transient.afterReset()
-        assertNull(reset.chipRef)
-        assertNull(reset.settingsRef)
-        assertNull(reset.transientRef)
-
+    fun multiRouteSelectionKeepsOrderAndDoesNotLeakUnknownRefs() {
         val roads = FederalRoads(
             listOf(
                 RoadRoute("А-106", "Рублёво-Успенское шоссе", listOf(listOf(LonLat(37.0, 55.7), LonLat(37.1, 55.8)))),
                 route,
+                RoadRoute("М-4", "«Дон»", listOf(listOf(LonLat(38.0, 55.0), LonLat(38.0, 56.0)))),
             ),
         )
         val filteredChoice = filterRoadRoutes(roads, "106").single().ref
-        val persisted = RouteSelectionProjection().afterSettingsChoice(filteredChoice)
-        assertEquals("А-106", persisted.chipRef)
-        assertEquals("А-106", persisted.settingsRef)
-        assertEquals("А-106", normalizeSelectedRouteRef(persisted.settingsRef, roads))
+        val first = toggleSelectedRouteRef(emptyList(), filteredChoice, roads)
+        val second = toggleSelectedRouteRef(first, "Р-158", roads)
+        val third = toggleSelectedRouteRef(second, "М-4", roads)
+        assertEquals(listOf("А-106", "Р-158", "М-4"), third)
+        assertEquals(listOf("А-106", "М-4"), toggleSelectedRouteRef(third, "Р-158", roads))
+        assertEquals(listOf("А-106", "Р-158", "М-4"), normalizeSelectedRouteRefs(listOf("А-106", "Р-158", "М-4", "нет"), roads))
+        assertEquals(listOf("А-106", "Р-158", "М-4"), UserPreferences(selectedRouteRefs = third).selectedRouteRefs)
     }
 }

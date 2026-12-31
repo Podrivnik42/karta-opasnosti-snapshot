@@ -56,7 +56,7 @@ fun StatisticsScreen(
     onShowRegionOnMap: (String) -> Unit,
     earlySignals: List<EarlySignal> = emptyList(),
     selectedRegionCodes: List<String> = emptyList(),
-    selectedRouteRef: String? = null,
+    selectedRouteRefs: List<String> = emptyList(),
     roads: FederalRoads? = null,
     cities: CityHotPoints? = null,
     world: WorldMap? = null,
@@ -80,7 +80,10 @@ fun StatisticsScreen(
     var selectedRegion by remember { mutableStateOf<String?>(null) }
     var expandedZone by remember { mutableStateOf<String?>(null) }
     var showRouteRegions by remember { mutableStateOf(false) }
-    val selectedRoute = remember(roads, selectedRouteRef) { roads?.find(selectedRouteRef) }
+    val selectedRoutes = remember(roads, selectedRouteRefs) {
+        selectedRouteRefs.mapNotNull { roads?.find(it) }
+    }
+    val selectedRoute = selectedRoutes.firstOrNull()
     val visibleTabs = buildList {
         add(StatisticsTab.ALL)
         add(StatisticsTab.SELECTED)
@@ -96,7 +99,7 @@ fun StatisticsScreen(
     DisposableEffect(context) {
         onDispose { cleanupStatisticsExportDirectory(exportDirectory) }
     }
-    LaunchedEffect(selectedRouteRef) {
+    LaunchedEffect(selectedRouteRefs) {
         if (selectedRoute == null && tab == StatisticsTab.ROUTE) tab = StatisticsTab.ALL
     }
     val overview = remember(records, period) { StatisticsAggregator.overview(records, now, period) }
@@ -265,6 +268,9 @@ fun StatisticsScreen(
                 if (route == null) {
                     Info("Трасса не выбрана")
                 } else {
+                    if (selectedRoutes.size > 1) {
+                        Info("Выбрано трасс: ${selectedRoutes.size} — статистика по первой (${selectedRoutes.first().ref})")
+                    }
                     PeriodSelector(period) { period = it }
                     val count24 = remember(records, route, cities, now) {
                         StatisticsAggregator.routeAlerts(records, now, 24, route, cities).size

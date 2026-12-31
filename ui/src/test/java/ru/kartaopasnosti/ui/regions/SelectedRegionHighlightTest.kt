@@ -48,10 +48,13 @@ class SelectedRegionHighlightTest {
         val canvas = src("src/main/java/ru/kartaopasnosti/ui/map/DangerMapCanvas.kt")
         val screen = src("src/main/java/ru/kartaopasnosti/ui/DangerScreen.kt")
         val vm = src("src/main/java/ru/kartaopasnosti/ui/DangerViewModel.kt")
+        val renderer = src("src/main/java/ru/kartaopasnosti/ui/map/StaticMapRasterRenderer.kt")
         assertTrue(canvas.contains("selectedRegionCodes: List<String> = emptyList()"))
         assertTrue(canvas.contains("selectedRegionHighlightCodes(selectedRegionCodes, regionPaths.keys)"))
-        assertTrue(canvas.contains("selectedPaths.forEach { selectedPath ->"))
-        assertTrue(canvas.contains("color = DangerColors.SelectedRegionOutline"))
+        // 2Б-27: «мои регионы» — в offscreen selection-overlay (renderer), не drawPath в кадре.
+        assertTrue(canvas.contains("selectedOutlineColor = DangerColors.SelectedRegionOutline.toArgb()"))
+        assertTrue(renderer.contains("renderSelectionOverlay("))
+        assertTrue(renderer.contains("stroke(selectedOutlineColor, 2.6f * density)"))
         assertTrue(screen.contains("selectedRegionCodes = state.selectedRegionCodes"))
         assertTrue(vm.contains("selectedRegionCodes = preferences.selectedRegionCodes"))
     }

@@ -44,6 +44,19 @@ class TimeChipCoreTest {
     }
 
     @Test
+    fun phoneCascadeRemovesSecondsAndLabelsAndUsesDotDateButKeepsInternalSeconds() {
+        val instant = Instant.parse("2026-12-31T06:51:07Z").toEpochMilli()
+        assertEquals("2026.12.31 09:51", TimeChipCore.phoneLineAt(instant, 180))
+        assertEquals("2026.12.31 13:51", TimeChipCore.phoneLineAt(instant, 420))
+        assertEquals(TimeChipCore.Parts("2026-12-31", "09:51:07"), TimeChipCore.partsAt(instant, 180))
+        assertEquals("2026-12-31 09:51:07 МСК", TimeChipCore.lineAt(instant, 180, "МСК"))
+        // Переход через полночь: дата меняется вместе с временем пояса.
+        val midnight = Instant.parse("2026-12-31T20:30:45Z").toEpochMilli()
+        assertEquals("2027.01.01 10:30", TimeChipCore.phoneLineAt(midnight, 840))
+        assertEquals("2026.12.31 23:30", TimeChipCore.phoneLineAt(midnight, 180))
+    }
+
+    @Test
     fun storedZoneRestoresDefaultsAndClampsManualOffset() {
         assertEquals(TimeChipCore.defaultZone, TimeChipCore.zoneFromStored(null, null, null))
         assertEquals(

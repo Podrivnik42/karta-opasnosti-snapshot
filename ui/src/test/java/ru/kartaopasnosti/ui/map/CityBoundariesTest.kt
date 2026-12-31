@@ -100,13 +100,18 @@ class CityBoundariesTest {
     fun layerIsBelowRoadsMarkersLabelsAndKeepsExistingCollisionSkip() {
         val canvas = src("src/main/java/ru/kartaopasnosti/ui/map/DangerMapCanvas.kt")
         val screen = src("src/main/java/ru/kartaopasnosti/ui/DangerScreen.kt")
-        assertTrue(canvas.contains("visibleCityBoundaries("))
-        assertTrue(canvas.indexOf("visibleCityBoundaries(") < canvas.indexOf("roadHighlights(selectedRouteRef"))
-        assertTrue(canvas.indexOf("visibleCityBoundaries(") < canvas.indexOf("drawRoadBadges("))
+        // 13б/2в: админграницы городов — в едином software base-растре; динамические
+        // подсветка трасс/бейджи/подписи остаются выше на основном Canvas.
+        val renderer = src("src/main/java/ru/kartaopasnosti/ui/map/StaticMapRasterRenderer.kt")
+        assertTrue(renderer.contains("visibleCityBoundaries("))
+        assertTrue(renderer.contains("paint(android.graphics.Color.argb(20, 0x8F, 0xA8, 0xBC), Paint.Style.FILL)"))
+        assertTrue(renderer.contains("paint(android.graphics.Color.argb(148, 0x8F, 0xA8, 0xBC), Paint.Style.STROKE, 1.4f)"))
+        assertTrue(!canvas.contains("visibleCityBoundaries("))
+        // 2Б-27: подсветка трасс перенесена в offscreen selection-overlay.
+        assertTrue(renderer.contains("roadHighlights(selectedRouteRefs)"))
+        assertTrue(canvas.contains("drawRoadBadges("))
         assertTrue(canvas.contains("skipOnCollision = true"))
-        assertTrue(canvas.contains("Stroke(width = 1.4.dp.toPx() / scale"))
-        assertTrue(canvas.contains("Color(0xFF8FA8BC).copy(alpha = 0.08f)"))
-        assertTrue(canvas.contains("style = Fill"))
+        assertTrue(renderer.contains("Paint.Style.FILL"))
         val card = src("src/main/java/ru/kartaopasnosti/ui/map/CityCard.kt")
         assertTrue(card.contains("Граница условная (в OSM не нанесена)"))
         assertTrue(screen.contains("cityBoundaries = boundaries"))

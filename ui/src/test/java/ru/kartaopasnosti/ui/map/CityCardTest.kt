@@ -82,7 +82,7 @@ class CityCardTest {
         val canvas = src("src/main/java/ru/kartaopasnosti/ui/map/DangerMapCanvas.kt")
         val screen = src("src/main/java/ru/kartaopasnosti/ui/DangerScreen.kt")
         assertTrue(canvas.contains("onCityTap: (CityTapTarget) -> Unit"))
-        assertTrue(canvas.contains("CityLabelHit(city.name, city.lat, city.lon, placed)"))
+        assertTrue(canvas.contains("CityLabelHit(city.id, city.name, city.lat, city.lon, placed"))
         assertTrue(canvas.contains("cityLabelHits.hit(down.position.x, down.position.y)"))
         assertTrue(canvas.contains("skipOnCollision = true"))
         assertTrue(canvas.contains("val placed = drawOutlinedMapLabel("))

@@ -13,7 +13,7 @@ android {
         minSdk = 26
         targetSdk = 34
         versionCode = 1
-        versionName = "1.0-installer"
+        versionName = "1.2-installer"
     }
     buildTypes {
         release {
@@ -33,5 +33,6 @@ android {
 
 dependencies {
     implementation(libs.androidx.core.ktx)
+    implementation(libs.kotlinx.serialization.json)
     testImplementation(libs.junit)
 }

@@ -47,6 +47,17 @@ object RouteThreatPolicy {
 
     fun match(signal: EarlySignal, cities: CityHotPoints?, route: RoadRoute?): RouteThreatMatch? =
         match(signal.place, signal.regionCode, cities, route)
+
+    /** Мультивыбор: событие считается «на трассах», если совпала хотя бы одна выбранная. */
+    fun matchAny(
+        place: String?,
+        regionCode: String,
+        cities: CityHotPoints?,
+        routes: List<RoadRoute>,
+    ): RouteThreatMatch? = routes.firstNotNullOfOrNull { match(place, regionCode, cities, it) }
+
+    fun matchAny(signal: EarlySignal, cities: CityHotPoints?, routes: List<RoadRoute>): RouteThreatMatch? =
+        matchAny(signal.place, signal.regionCode, cities, routes)
 }
 
 /** Д-15: при наличии привязанного НП — «..., город Домодедово»; иначе прежний регион. */
@@ -98,12 +109,52 @@ fun routeAlertTargets(
     return result
 }
 
+fun routeAlertTargets(
+    activeBattle: List<ActiveDanger>,
+    activeEarly: List<EarlySignal>,
+    cities: CityHotPoints?,
+    routes: List<RoadRoute>,
+): List<RouteAlertTarget> {
+    if (routes.isEmpty()) return emptyList()
+    val result = ArrayList<RouteAlertTarget>()
+    activeBattle.forEach { danger ->
+        if (RouteThreatPolicy.matchAny(danger.place, danger.regionCode, cities, routes) != null) {
+            result += RouteAlertTarget(
+                id = "battle:${danger.regionCode}:${danger.dangerType.wireValue}:${danger.place ?: ""}:${danger.since}",
+                isEarly = false,
+                timestamp = danger.since,
+                place = danger.place,
+                regionCode = danger.regionCode,
+            )
+        }
+    }
+    activeEarly.forEach { signal ->
+        if (RouteThreatPolicy.matchAny(signal, cities, routes) != null) {
+            result += RouteAlertTarget(
+                id = "early:${signal.id}",
+                isEarly = true,
+                timestamp = signal.lastAt,
+                place = signal.place,
+                regionCode = signal.regionCode,
+            )
+        }
+    }
+    return result
+}
+
 fun newestRouteAlertTarget(
     activeBattle: List<ActiveDanger>,
     activeEarly: List<EarlySignal>,
     cities: CityHotPoints?,
     route: RoadRoute?,
 ): RouteAlertTarget? = routeAlertTargets(activeBattle, activeEarly, cities, route).maxByOrNull { it.timestamp }
+
+fun newestRouteAlertTarget(
+    activeBattle: List<ActiveDanger>,
+    activeEarly: List<EarlySignal>,
+    cities: CityHotPoints?,
+    routes: List<RoadRoute>,
+): RouteAlertTarget? = routeAlertTargets(activeBattle, activeEarly, cities, routes).maxByOrNull { it.timestamp }
 
 enum class SelectedRouteChipAction { FOCUS_ALERT_EVENT, CLEAR_SELECTION }
 
@@ -114,26 +165,18 @@ fun selectedRouteChipAction(alert: Boolean): SelectedRouteChipAction =
 fun normalizeSelectedRouteRef(ref: String?, roads: FederalRoads?): String? =
     ref?.trim()?.takeIf { it.isNotEmpty() && roads?.find(it) != null }
 
-/**
- * Правка 7: одна проекция состояния для чипа и настроек.
- * Чип и раздел «ВЫБРАННАЯ ТРАССА» всегда читают persistentRef (DataStore/UI-state);
- * transientRef — только временная подсветка линии, она не попадает ни в чип, ни в настройки.
- */
-data class RouteSelectionProjection(
-    val persistentRef: String? = null,
-    val transientRef: String? = null,
-) {
-    val chipRef: String? get() = persistentRef
-    val settingsRef: String? get() = persistentRef
+fun normalizeSelectedRouteRefs(refs: Collection<String>, roads: FederalRoads?): List<String> =
+    refs.mapNotNull { normalizeSelectedRouteRef(it, roads) }.distinct()
 
-    fun afterSettingsChoice(ref: String?): RouteSelectionProjection =
-        copy(persistentRef = ref, transientRef = null)
-
-    fun afterReset(): RouteSelectionProjection = RouteSelectionProjection(null, null)
-
-    fun afterTransientTap(ref: String): RouteSelectionProjection = copy(transientRef = ref)
-
-    fun afterEmptyTap(): RouteSelectionProjection = copy(transientRef = null)
+/** Мультивыбор: тап по выбранной трассе снимает её, по видимой невыбранной — добавляет. */
+fun toggleSelectedRouteRef(
+    selectedRefs: Collection<String>,
+    ref: String,
+    roads: FederalRoads?,
+): List<String> {
+    val normalized = normalizeSelectedRouteRefs(selectedRefs, roads)
+    val target = normalizeSelectedRouteRef(ref, roads) ?: return normalized
+    return if (target in normalized) normalized.filterNot { it == target } else normalized + target
 }
 
 const val ROUTE_NOT_SELECTED_TEXT = "Трасса не выбрана"
@@ -143,6 +186,14 @@ fun selectedRouteCardSubtitle(route: RoadRoute?): String = when {
     route == null -> ROUTE_NOT_SELECTED_TEXT
     route.name.isBlank() || route.name == route.ref -> route.ref
     else -> "${route.ref} — ${route.name}"
+}
+
+fun selectedRoutesCardSubtitle(routes: List<RoadRoute>): String = when (routes.size) {
+    0 -> ROUTE_NOT_SELECTED_TEXT
+    1 -> selectedRouteCardSubtitle(routes.first())
+    else -> "Выбрано трасс: ${routes.size} — " +
+        routes.take(3).joinToString(", ") { it.ref } +
+        if (routes.size > 3) "…" else ""
 }
 
 /**

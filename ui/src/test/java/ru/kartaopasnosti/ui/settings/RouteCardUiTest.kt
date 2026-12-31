@@ -9,6 +9,7 @@ import ru.kartaopasnosti.ui.map.LonLat
 import ru.kartaopasnosti.ui.map.RoadRoute
 import ru.kartaopasnosti.ui.roads.RouteEditorUiState
 import ru.kartaopasnosti.ui.roads.selectedRouteCardSubtitle
+import ru.kartaopasnosti.ui.roads.selectedRoutesCardSubtitle
 
 class RouteCardUiTest {
     private fun src(path: String): String =
@@ -27,10 +28,10 @@ class RouteCardUiTest {
 
         assertTrue(settings.contains("var editor by remember { mutableStateOf(RouteEditorUiState()) }"))
         assertTrue(settings.contains("if (editor.expanded) {"))
-        assertTrue(settings.contains("selectedRouteCardSubtitle(selectedRoute)"))
-        assertTrue(settings.contains("\"Выбранная трасса\""))
+        assertTrue(settings.contains("selectedRoutesCardSubtitle(selectedRoutes)"))
+        assertTrue(settings.contains("\"Выбранные трассы\""))
         assertTrue(settings.contains("\"ВЫБРАТЬ\""))
-        assertTrue(settings.contains("\"Трасса не выбрана\""))
+        assertTrue(settings.contains("onSelectedRoutesChange(emptyList())"))
     }
 
     @Test
@@ -46,17 +47,29 @@ class RouteCardUiTest {
     }
 
     @Test
-    fun choiceAndResetCollapseEditorAndRefreshSubtitle() {
+    fun resetCollapsesEditorAndListChoiceKeepsItOpenForMultiSelect() {
         val opened = RouteEditorUiState().open()
         val closed = opened.collapse()
         assertFalse(closed.expanded)
         assertFalse(closed.focusPending)
-        assertTrue("после выбора редактор сворачивается", Regex("onSelectedRouteChange\\(route\\.ref\\)\\s*closeEditor\\(\\)").containsMatchIn(settings))
-        assertTrue("после сброса редактор сворачивается", Regex("onSelectedRouteChange\\(null\\)\\s*closeEditor\\(\\)").containsMatchIn(settings))
+        assertTrue("выбор из списка остаётся открытым для мультивыбора",
+            Regex("onSelectedRoutesChange\\(\\s*toggleSelectedRouteRef\\(selectedRefs, route\\.ref, roads\\),\\s*\\)").containsMatchIn(settings))
+        assertFalse("маршрутный выбор больше не закрывает редактор",
+            Regex("toggleSelectedRouteRef\\(selectedRefs, route\\.ref, roads\\),\\s*\\)\\s*closeEditor\\(\\)").containsMatchIn(settings))
+        assertTrue("сброс списка сворачивает редактор",
+            Regex("onSelectedRoutesChange\\(emptyList\\(\\)\\)\\s*closeEditor\\(\\)").containsMatchIn(settings))
         assertTrue(settings.contains("editor = editor.collapse()"))
         assertTrue(settings.contains("query = \"\""))
         assertEquals("М-4 — «Дон»", selectedRouteCardSubtitle(RoadRoute("М-4", "«Дон»", emptyList())))
-        assertEquals("Трасса не выбрана", selectedRouteCardSubtitle(null))
+        assertEquals(
+            "Выбрано трасс: 2 — М-4, Р-158",
+            selectedRoutesCardSubtitle(
+                listOf(
+                    RoadRoute("М-4", "«Дон»", emptyList()),
+                    RoadRoute("Р-158", "Р-158", emptyList()),
+                ),
+            ),
+        )
     }
 
     @Test
@@ -67,8 +80,8 @@ class RouteCardUiTest {
         assertFalse(prefs.contains("editor.expanded"))
         assertFalse(settings.contains("rememberSaveable { mutableStateOf(RouteEditorUiState()) }"))
         val screen = src("src/main/java/ru/kartaopasnosti/ui/DangerScreen.kt")
-        assertTrue(screen.contains("RouteSelectionProjection(state.selectedRouteRef, transientRouteRef)"))
-        assertTrue(screen.contains("selectedRouteRef = routeSelection.chipRef"))
-        assertTrue(screen.contains("selectedRouteRef = routeSelection.settingsRef"))
+        assertTrue(screen.contains("val selectedRoutes = state.selectedRouteRefs.mapNotNull"))
+        assertTrue(screen.contains("selectedRouteRefs = state.selectedRouteRefs"))
+        assertTrue(screen.contains("toggleSelectedRouteRef(state.selectedRouteRefs, ref, roads)"))
     }
 }

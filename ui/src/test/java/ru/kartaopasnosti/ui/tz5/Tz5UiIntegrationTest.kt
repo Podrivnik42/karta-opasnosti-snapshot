@@ -24,7 +24,10 @@ class Tz5UiIntegrationTest {
         assertTrue(chips.contains("clickable(role = Role.Button, onClick = onClick)"))
         assertTrue(chips.contains("contentDescription = title"))
         assertTrue(chips.contains("fontWeight = FontWeight.ExtraBold"))
-        assertTrue(chips.contains(".width(if (compact) 84.dp else 116.dp)"))
+        // W6/W7: в верхнем ряду ширина прежняя (84/116 dp), в телефонной
+        // колонке она переопределяется эталонной шириной верхней строки.
+        assertTrue(chips.contains("val boxWidth = columnWidth ?: if (compact) 84.dp else 116.dp"))
+        assertTrue(chips.contains("fun Tz5HomeChipsColumn("))
     }
 
     @Test
@@ -100,9 +103,12 @@ class Tz5UiIntegrationTest {
 
     @Test
     fun idleChipDoesNotPollAndSnapshotIsReadOnlyOnDemandFromBundledResource() {
-        // ТЗ-6: LaunchedEffect/delay относятся только к метео-чипу (видимый чип), не к ТЗ-5.
+        // ТЗ-6 + R4: LaunchedEffect/delay относятся к метео (видимый чип) и к
+        // РХБ-слою 1 (прямой запрос ФИАЦ при открытом РХБ-чипе), не к ТЗ-5.
         val tz5Lines = screen.lines().filter {
-            it.contains("tz5", ignoreCase = true) && !it.contains("weather", ignoreCase = true) && !it.contains("chipRegionCode")
+            it.contains("tz5", ignoreCase = true) && !it.contains("weather", ignoreCase = true) &&
+                !it.contains("chipRegionCode") && !it.contains("radiation", ignoreCase = true) &&
+                !it.contains("isDemoSource") && !it.contains("rhb", ignoreCase = true)
         }
         assertFalse(tz5Lines.any { it.contains("LaunchedEffect") || it.contains("delay(") || it.contains("while (") })
         assertTrue(screen.contains("if (tz5Detail != null) runCatching { Tz5Repository.loadBundled() }.getOrNull() else null"))

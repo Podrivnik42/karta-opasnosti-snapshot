@@ -40,6 +40,8 @@ class FederalRoadsTest {
         assertTrue(network.find("Р-158")!!.name.contains("Саратов"))
         assertTrue(network.find("Р-217")!!.name.contains("Кавказ"))
         assertTrue(network.find("М-12")!!.name.contains("Восток"))
+        assertTrue("у каждой записи трассы есть стабильный ref (атрибут трассы)", network.routes.all { it.ref.isNotBlank() })
+        assertEquals("ref уникален и покрывает все 128 записей", network.routes.size, refs.size)
         assertTrue(network.routes.all { it.lines.isNotEmpty() && it.regions.isNotEmpty() })
     }
 
@@ -53,13 +55,26 @@ class FederalRoadsTest {
             .takeIf { it.exists() }
             ?: File("ui/src/main/java/ru/kartaopasnosti/ui/map/DangerMapCanvas.kt")
         val source = canvas.readText()
-        val roadDraw = source.indexOf("федеральные трассы")
-        val earlyDraw = source.indexOf("if (earlyPaths.isNotEmpty())")
-        val battleDraw = source.indexOf("if (activePaths.isNotEmpty())")
-        assertTrue(roadDraw >= 0 && earlyDraw > roadDraw && battleDraw > earlyDraw)
-        val highlightDraw = source.indexOf("Правка 4: выбранная и временная")
-        val borderDraw = source.indexOf("if (borderPath != null)")
-        assertTrue("выбранная/временная трасса должна быть после боя и до границы", battleDraw < highlightDraw && highlightDraw < borderDraw)
+        val renderer = listOf(
+            File("src/main/java/ru/kartaopasnosti/ui/map/StaticMapRasterRenderer.kt"),
+            File("ui/src/main/java/ru/kartaopasnosti/ui/map/StaticMapRasterRenderer.kt"),
+        ).first { it.exists() }.readText()
+        // 13б/2б–2в: невыбранные дороги — единый software Path-композит в base-растре,
+        // который рисуется ПОД динамикой; на основном Canvas остаются early/battle,
+        // динамическая подсветка выбранной трассы и collision-safe бейджи.
+        val roadDraw = renderer.indexOf("Этап 2б:")
+        val earlyDraw = source.indexOf("layer.earlyOverlay?.let")
+        val battleDraw = source.indexOf("layer.activeOverlay?.let")
+        assertTrue(roadDraw >= 0 && renderer.indexOf("val roadsPath = Path()") > roadDraw)
+        assertTrue(earlyDraw >= 0 && battleDraw > earlyDraw)
+        assertTrue(renderer.contains("canvas.drawPath(roadsPath"))
+        val selectionDraw = source.indexOf("layer.selectionOverlay?.let")
+        assertTrue("выбранная/временная трасса должна быть после боя", selectionDraw > battleDraw)
+        assertTrue(renderer.contains("renderSelectionOverlay"))
+        assertTrue(renderer.contains("roadHighlights(selectedRouteRefs)"))
+        // Госграница — статика base-растра (под динамической подсветкой), не HW graphicsLayer.
+        assertTrue(renderer.contains("Этап 2в: госграница"))
+        assertTrue(!source.contains("graphicsLayer"))
         val screen = listOf(
             File("src/main/java/ru/kartaopasnosti/ui/DangerScreen.kt"),
             File("ui/src/main/java/ru/kartaopasnosti/ui/DangerScreen.kt"),
@@ -95,7 +110,8 @@ class FederalRoadsTest {
             Triple(zoomed, "Р-158", true),
         )
         configurations.forEach { (pose, selectedRef, selected) ->
-            assertTrue(roadLayerVisibleAtZoom(pose.logZoom))
+            // 2Б-27: z0 и zoomed=2.0 ниже порога 90 % диапазона — слой дорог скрыт.
+            assertTrue(!roadLayerVisibleAtZoom(pose.logZoom))
             assertEquals(if (selected) 2.4f else 1.0f, roadLineWidthDp(selected), 0.001f)
             assertTrue(ROAD_COLOR_ARGB == 0xFF8FA8BCL)
             assertTrue(SELECTED_ROAD_COLOR_ARGB == 0xFF4CDDF7L)
@@ -129,14 +145,18 @@ class FederalRoadsTest {
     }
 
     @Test
-    fun badgesAreMutedAndAtZ0OnlySelectedRouteBadgeIsShown() {
+    fun badgesAreMutedAndVisibleOnlyAtRoadThresholdEvenForSelectedRoute() {
         assertEquals(280f, ROAD_LABEL_MIN_SPACING_PX)
         assertTrue(ROAD_BADGE_BG_ALPHA in 0.35f..0.40f)
         assertTrue(ROAD_BADGE_FONT_SP < 8.5f)
         assertFalse(shouldShowRoadBadge("Р-158", "М-4", 0f))
         assertFalse(shouldShowRoadBadge("Р-158", null, 0f))
-        assertTrue(shouldShowRoadBadge("Р-158", "М-4", ROAD_BADGE_MIN_ZOOM))
-        assertTrue(shouldShowRoadBadge("М-4", "М-4", 0f))
+        assertFalse("выбранная трасса не поднимает бейдж ниже 80 %",
+            shouldShowRoadBadge("М-4", "М-4", 4.0f))
+        assertFalse(shouldShowRoadBadge("М-4", listOf("М-4"), 4.79f))
+        assertFalse(shouldShowRoadBadge("Р-158", "М-4", ROAD_BADGE_MIN_ZOOM))
+        assertTrue(shouldShowRoadBadge("М-4", "М-4", 4.8f))
+        assertTrue(shouldShowRoadBadge("М-4", listOf("М-4"), 4.8f))
     }
 
     @Test
@@ -184,5 +204,78 @@ class FederalRoadsTest {
             listOf(RoadHighlight("Р-158", RoadHighlightKind.SELECTED)),
             roadHighlights("Р-158", "Р-158"),
         )
+        assertEquals(
+            "мультивыбор подсвечивает все выбранные трассы",
+            listOf(
+                RoadHighlight("Р-158", RoadHighlightKind.SELECTED),
+                RoadHighlight("М-4", RoadHighlightKind.SELECTED),
+            ),
+            roadHighlights(listOf("Р-158", "М-4")),
+        )
+    }
+
+    @Test
+    fun multiRouteTapSeesSelectedAnywhereAndUnselectedOnlyAbove80Percent() {
+        val model = camera()
+        val a = RoadRoute("А-1", "Первая", listOf(listOf(LonLat(80.0, 55.0), LonLat(81.0, 55.2))))
+        val b = RoadRoute("Б-2", "Вторая", listOf(listOf(LonLat(110.0, 55.4), LonLat(111.0, 55.6))))
+        val projected = RoadGeometry.project(FederalRoads(listOf(a, b)))
+        val zoomed = model.overview.copy(logZoom = 6.0f)
+        fun screenMid(route: RoadRoute): ScreenPoint {
+            val p0 = AlbersRussia.project(route.lines[0][0].lon, route.lines[0][0].lat)
+            val p1 = AlbersRussia.project(route.lines[0][1].lon, route.lines[0][1].lat)
+            return model.worldToScreen(MapPoint((p0.x + p1.x) / 2.0, (p0.y + p1.y) / 2.0), zoomed)
+        }
+        val sa = screenMid(a)
+        val sb = screenMid(b)
+
+        // Ниже 80% невыбранная дорога не отрисована и не ловит тап.
+        assertEquals(
+            RoadTapTarget.Empty,
+            resolveRoadTap(sa.x, sa.y, emptyList(), projected, model, zoomed,
+                selectedRefs = emptySet(), roadsLayerVisible = false),
+        )
+        // Выбранная синяя трасса доступна тапом на любом зуме.
+        assertEquals(
+            RoadTapTarget.Line("А-1"),
+            resolveRoadTap(sa.x, sa.y, emptyList(), projected, model, zoomed,
+                selectedRefs = listOf("А-1"), roadsLayerVisible = false),
+        )
+        // Другая невыбранная дорога ниже порога всё ещё недоступна.
+        assertEquals(
+            RoadTapTarget.Empty,
+            resolveRoadTap(sb.x, sb.y, emptyList(), projected, model, zoomed,
+                selectedRefs = listOf("А-1"), roadsLayerVisible = false),
+        )
+        // На зуме ≥80% видимая невыбранная дорога добавляется тапом.
+        assertEquals(
+            RoadTapTarget.Line("Б-2"),
+            resolveRoadTap(sb.x, sb.y, emptyList(), projected, model, zoomed,
+                selectedRefs = listOf("А-1"), roadsLayerVisible = true),
+        )
+    }
+
+    @Test
+    fun roadsVisibleAt80PercentZoomAndTileBucketThreshold() {
+        assertTrue(!roadLayerVisibleAtZoom(0f))
+        assertTrue(!roadLayerVisibleAtZoom(2.0f))
+        assertTrue(!roadLayerVisibleAtZoom(4.79f))
+        assertTrue(roadLayerVisibleAtZoom(4.8f))
+        assertTrue(roadLayerVisibleAtZoom(6.0f))
+        // 0.8 * 6.0 = 4.8; бакеты: 9 → baseLogZoom 4.5 (скрыт), 10 → 5.0 (виден).
+        assertTrue(!roadsVisibleForTileBucket(9))
+        assertTrue(roadsVisibleForTileBucket(10))
+        assertTrue(roadsVisibleForTileBucket(11))
+    }
+
+    @Test
+    fun riversVisibleAt70PercentZoomAndTileBucketThreshold() {
+        assertTrue(!riverLayerVisibleAtZoom(0f))
+        assertTrue(!riverLayerVisibleAtZoom(4.19f))
+        assertTrue(riverLayerVisibleAtZoom(4.2f))
+        assertTrue(riverLayerVisibleAtZoom(6.0f))
+        assertTrue(!riversVisibleForTileBucket(8))
+        assertTrue(riversVisibleForTileBucket(9))
+        assertTrue(riversVisibleForTileBucket(10))
     }
 }

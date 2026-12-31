@@ -39,6 +39,7 @@ private data class StoredEvent(
     val corroboration: Corroboration? = null,
     val borderDistanceKm: Double? = null,
     val borderZone: String? = null,
+    val sourceText: String? = null,
 )
 
 /** Чистое JSON-кодирование журнала; вынесено отдельно, чтобы проверять его JVM-тестами. */
@@ -62,6 +63,7 @@ object EventHistoryCodec {
                 corroboration = event.corroboration,
                 borderDistanceKm = event.borderDistanceKm,
                 borderZone = event.borderZone,
+                sourceText = event.sourceText,
             )
         }
         return json.encodeToString(storedListSerializer, stored)
@@ -96,6 +98,7 @@ object EventHistoryCodec {
                 corroboration = event.corroboration,
                 borderDistanceKm = event.borderDistanceKm,
                 borderZone = event.borderZone,
+                sourceText = event.sourceText,
             )
         }
         return normalize(mapped)

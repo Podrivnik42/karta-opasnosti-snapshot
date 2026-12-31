@@ -33,6 +33,19 @@ data class RoadRoute(
     val cities: List<String> = emptyList(),
 ) {
     val title: String get() = if (name.isBlank() || name == ref) ref else "$ref $name"
+
+    /** A-2 v0.10.40: мировые границы трассы для зума до маршрута. */
+    fun worldBounds(): MapBounds? {
+        var minX = Double.POSITIVE_INFINITY; var minY = Double.POSITIVE_INFINITY
+        var maxX = Double.NEGATIVE_INFINITY; var maxY = Double.NEGATIVE_INFINITY
+        lines.forEach { line -> line.forEach { p ->
+            val q = AlbersRussia.project(p.lon, p.lat)
+            if (q.x < minX) minX = q.x; if (q.x > maxX) maxX = q.x
+            if (q.y < minY) minY = q.y; if (q.y > maxY) maxY = q.y
+        } }
+        if (!minX.isFinite() || !minY.isFinite() || !maxX.isFinite() || !maxY.isFinite()) return null
+        return MapBounds(minX, minY, maxX, maxY)
+    }
 }
 
 /** Локальный офлайн-реестр федеральных трасс (без сетевой загрузки). */
@@ -151,12 +164,18 @@ fun resolveRoadTap(
     model: MapCameraModel?,
     pose: CameraPose?,
     tolerancePx: Float = 14f,
+    selectedRefs: Collection<String> = emptyList(),
+    roadsLayerVisible: Boolean = true,
 ): RoadTapTarget {
     badgeHits.lastOrNull { hit ->
         x >= hit.rect.left && x <= hit.rect.right && y >= hit.rect.top && y <= hit.rect.bottom
     }?.let { return RoadTapTarget.Badge(it.ref) }
     if (roads == null || model == null || pose == null) return RoadTapTarget.Empty
-    val line = RoadGeometry.hitTest(roads, model, pose, x, y, tolerancePx)
+    val line = RoadGeometry.hitTest(
+        roads, model, pose, x, y, tolerancePx,
+        selectedRefs = selectedRefs,
+        roadsLayerVisible = roadsLayerVisible,
+    )
     return if (line != null) RoadTapTarget.Line(line) else RoadTapTarget.Empty
 }
 
@@ -164,7 +183,13 @@ enum class RoadHighlightKind { SELECTED, TRANSIENT }
 
 data class RoadHighlight(val ref: String, val kind: RoadHighlightKind)
 
-/** Выбранная — сильная; временная — слабее. Обе подсвечивают ВСЕ полилинии своего ref. */
+/** Все выбранные трассы подсвечиваются синим; их полилинии рисуются только в лёгком overlay. */
+fun roadHighlights(selectedRefs: Collection<String>): List<RoadHighlight> =
+    selectedRefs.mapNotNull { ref -> ref.trim().takeIf { it.isNotEmpty() } }
+        .distinct()
+        .map { RoadHighlight(it, RoadHighlightKind.SELECTED) }
+
+/** Совместимость со старым одиночным контрактом (используется только устаревшими тестами). */
 fun roadHighlights(selectedRef: String?, transientRef: String?): List<RoadHighlight> {
     val result = ArrayList<RoadHighlight>()
     selectedRef?.takeIf { it.isNotBlank() }?.let { result += RoadHighlight(it, RoadHighlightKind.SELECTED) }
@@ -173,8 +198,12 @@ fun roadHighlights(selectedRef: String?, transientRef: String?): List<RoadHighli
     return result
 }
 
+/** Видимость дорожных бейджей определяется только порогом зума, не выбором трассы. */
+fun shouldShowRoadBadge(ref: String, selectedRefs: Collection<String>, logZoom: Float): Boolean =
+    logZoom >= ROAD_BADGE_MIN_ZOOM && roadLayerVisibleAtZoom(logZoom)
+
 fun shouldShowRoadBadge(ref: String, selectedRef: String?, logZoom: Float): Boolean =
-    ref == selectedRef || logZoom >= ROAD_BADGE_MIN_ZOOM
+    logZoom >= ROAD_BADGE_MIN_ZOOM && roadLayerVisibleAtZoom(logZoom)
 
 const val ROAD_SEARCH_EMPTY_TEXT = "Трасса не найдена"
 
@@ -279,10 +308,16 @@ object RoadGeometry {
         screenX: Float,
         screenY: Float,
         tolerancePx: Float = 14f,
+        selectedRefs: Collection<String> = emptyList(),
+        roadsLayerVisible: Boolean = true,
     ): String? {
+        if (!roadsLayerVisible && selectedRefs.isEmpty()) return null
         var bestRef: String? = null
         var best = tolerancePx
         roads.routes.forEach { route ->
+            // Ниже порога 80% невыбранные дороги не отрисованы и не должны ловить тап.
+            // Выбранные трассы видны синим на любом зуме и снимаются тапом.
+            if (!roadsLayerVisible && route.ref !in selectedRefs) return@forEach
             route.paths.forEach { path ->
                 var previousX = 0f
                 var previousY = 0f
@@ -324,5 +359,19 @@ enum class MapLayer(val rank: Int, val title: String) {
     CHIPS_AND_PLANKS(5, "чипы и плашки"),
 }
 
-fun roadLayerVisibleAtZoom(logZoom: Float): Boolean = logZoom >= MapCameraModel.MIN_LOG_ZOOM
+/**
+ * 2Б-30 (решение владельца 00:01): слой дорог/трасс виден при zoom ≥ 80 %
+ * максимального диапазона. Порог задан одной константой.
+ * Ниже порога дороги не рендерятся и не попадают в тайлы; выбранные трассы
+ * подсвечиваются синим всегда отдельным selection-overlay.
+ */
+const val ROADS_VISIBLE_ZOOM_FRACTION: Float = 0.8f
+val ROADS_VISIBLE_LOG_ZOOM: Float =
+    MapCameraModel.MIN_LOG_ZOOM +
+        (MapCameraModel.MAX_LOG_ZOOM - MapCameraModel.MIN_LOG_ZOOM) * ROADS_VISIBLE_ZOOM_FRACTION
+
+fun roadLayerVisibleAtZoom(logZoom: Float): Boolean = logZoom + 1e-4f >= ROADS_VISIBLE_LOG_ZOOM
+
+/** Тайлы привязаны к бакету, поэтому порог применяется к baseLogZoom бакета. */
+fun roadsVisibleForTileBucket(bucket: Int): Boolean = roadLayerVisibleAtZoom(rasterBaseLogZoom(bucket))
 fun roadLineWidthDp(selected: Boolean): Float = if (selected) 2.4f else 1.0f

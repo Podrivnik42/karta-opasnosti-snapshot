@@ -110,6 +110,7 @@ import ru.kartaopasnosti.ui.map.buildRegionBorderContext
 import ru.kartaopasnosti.ui.map.MapFocusTarget
 import ru.kartaopasnosti.ui.statistics.StatisticsScreen
 import ru.kartaopasnosti.ui.tz5.Tz5HomeChips
+import ru.kartaopasnosti.ui.tz5.Tz5HomeChipsColumn
 import ru.kartaopasnosti.ui.tz5.Tz5Lexicon
 import ru.kartaopasnosti.ui.tz5.Tz5Repository
 import ru.kartaopasnosti.ui.tz5.Tz5StrikesScreen
@@ -119,6 +120,9 @@ import ru.kartaopasnosti.ui.chips.ChipExports
 import ru.kartaopasnosti.ui.chips.ChipRefreshUi
 import ru.kartaopasnosti.ui.chips.ChipSnapshotData
 import ru.kartaopasnosti.ui.chips.RHB_CHIP_VISIBLE_WHEN_EMPTY
+import ru.kartaopasnosti.ui.chips.RadiationBackground
+import ru.kartaopasnosti.ui.chips.RadiationLoadOutcome
+import ru.kartaopasnosti.ui.chips.RadiationRepository
 import ru.kartaopasnosti.ui.chips.RhbScreen
 import ru.kartaopasnosti.ui.chips.TimeScreen
 import ru.kartaopasnosti.ui.chips.WeatherLoadOutcome
@@ -312,6 +316,11 @@ fun DangerScreen(
     val weatherRepo = remember { WeatherRepository() }
     var weatherUi by remember { mutableStateOf(WeatherUiState()) }
     var weatherCityId by rememberSaveable(chipRegionCode) { mutableStateOf<String?>(null) }
+    val radiationRepo = remember { RadiationRepository() }
+    var radiationUi by remember { mutableStateOf<RadiationBackground?>(null) }
+    var radiationLoading by remember { mutableStateOf(false) }
+    var radiationError by remember { mutableStateOf<String?>(null) }
+    var rhbCityId by rememberSaveable(chipRegionCode) { mutableStateOf<String?>(null) }
     var chipRefresh by remember { mutableStateOf(ChipRefreshUi()) }
     val chipScope = rememberCoroutineScope()
     // Список городов региона считается только при открытом метео-чипе и вне главного потока.
@@ -322,7 +331,7 @@ fun DangerScreen(
         tz5Detail,
     ) {
         val ready = mapState as? MapLoadState.Ready
-        if (tz5Detail == "weather" && ready != null) {
+        if ((tz5Detail == "weather" || tz5Detail == "rhb") && ready != null) {
             value = withContext(Dispatchers.Default) {
                 val dir = ready.settlements
                 if (dir != null) weatherCitiesForRegion(dir.cities, chipRegionCode, ready.world) else emptyList()
@@ -400,6 +409,44 @@ fun DangerScreen(
             }
         }
     }
+    LaunchedEffect(tz5Detail, isDemoSource) {
+        if (tz5Detail != "rhb" || isDemoSource) return@LaunchedEffect
+        radiationLoading = true
+        radiationError = null
+        when (val outcome = radiationRepo.load(allowNetwork = true)) {
+            is RadiationLoadOutcome.Fresh -> {
+                radiationUi = outcome.background
+                radiationError = null
+            }
+            is RadiationLoadOutcome.Cached -> {
+                radiationUi = outcome.background
+                radiationError = outcome.error
+            }
+            is RadiationLoadOutcome.Failed -> radiationError = outcome.error
+        }
+        radiationLoading = false
+    }
+    val onRhbRefresh: () -> Unit = {
+        if (!radiationLoading) {
+            chipScope.launch {
+                radiationLoading = true
+                radiationError = null
+                when (val outcome = radiationRepo.load(allowNetwork = true)) {
+                    is RadiationLoadOutcome.Fresh -> {
+                        radiationUi = outcome.background
+                        radiationError = null
+                    }
+                    is RadiationLoadOutcome.Cached -> {
+                        radiationUi = outcome.background
+                        radiationError = outcome.error
+                    }
+                    is RadiationLoadOutcome.Failed -> radiationError = outcome.error
+                }
+                radiationLoading = false
+            }
+            onSnapshotChipRefresh()
+        }
+    }
     var routePickerRef by rememberSaveable { mutableStateOf<String?>(null) }
     // Последняя трасса, выбранная из списка: только для немедленного fit-pose рендера
     // до прихода анимации камеры. Тап по линии на карте сюда не пишет и камеру не двигает.
@@ -418,6 +465,7 @@ fun DangerScreen(
         LaunchedEffect(openUpdatesRequest) { if (openUpdatesRequest > 0) showSettings = true }
         var viewportSize by remember { mutableStateOf(IntSize.Zero) }
         var feedTopPx by remember { mutableIntStateOf(0) }
+        var topRightSize by remember { mutableStateOf(IntSize.Zero) }
         val camera = remember { MapCameraState() }
         val scope = rememberCoroutineScope()
         // FIX-MAP-RETURN: таймер стартует после отпускания пальца; жест/анимация его паузят.
@@ -462,6 +510,20 @@ fun DangerScreen(
         val screenProfile = remember(viewportSize) {
             screenProfileFor(windowWidthDp.value, windowHeightDp.value)
         }
+        val chipLayoutMode = remember(screenProfile.screenClass, isLandscape) {
+            chipLayoutModeFor(screenProfile, isLandscape)
+        }
+        val columnWidthDp = if (topRightSize.width > 0) {
+            with(density) { topRightSize.width.toDp() }
+        } else 136.dp
+        val topRowHeightDp = if (topRightSize.height > 0) {
+            with(density) { topRightSize.height.toDp() }
+        } else 30.dp
+        val columnTopPaddingDp = 62.dp + topRowHeightDp + 6.dp
+        val columnMaxHeightDp = if (feedTopPx > 0) {
+            (with(density) { feedTopPx.toDp() } - with(density) { statusTop.toDp() } -
+                columnTopPaddingDp - 6.dp).coerceAtLeast(34.dp)
+        } else (windowHeightDp * 0.5f).coerceAtLeast(34.dp)
         val uiExclusionRects: List<LabelRect> = remember(viewportSize, feedTopPx, density, screenProfile.chipWidthDp) {
             if (viewportSize.width <= 0 || viewportSize.height <= 0) emptyList() else buildList {
                 val width = viewportSize.width.toFloat()
@@ -873,26 +935,51 @@ fun DangerScreen(
             }
             // Слой 2: компактная непрозрачная колонка поверх карты слева.
             controls()
-            // ТЗ-5: оба чипа — сразу справа от брендированного чипа, в одном верхнем ряду.
-            Tz5HomeChips(
-                threatsTitle = tz5Lexicon?.title("chip_threats") ?: "УНИЧТОЖЕННЫЕ УГРОЗЫ",
-                strikesTitle = tz5Lexicon?.title("chip_strikes") ?: "УДАРЫ ПО ПРОТИВНИКУ",
-                compact = screenProfile.compact,
-                onThreatsClick = { tz5Detail = "threats" },
-                onStrikesClick = { tz5Detail = "strikes" },
-                weatherTitle = "МЕТЕОДАННЫЕ",
-                rhbTitle = "РХБ ОБСТАНОВКА",
-                onWeatherClick = { tz5Detail = "weather" },
-                onRhbClick = { tz5Detail = "rhb" },
-                onTimeClick = { tz5Detail = "time" },
-                showWeather = true,
-                showRhb = RHB_CHIP_VISIBLE_WHEN_EMPTY,
-                timeActive = tz5Detail == null,
-                modifier = Modifier
-                    .align(Alignment.TopStart)
-                    .statusBarsPadding()
-                    .padding(top = 6.dp, start = (screenProfile.chipWidthDp + 4f).dp),
-            )
+            // W6/W7: планшет/широкий — прежний ряд; телефон landscape — колонка
+            // справа под «ОНЛАЙН»+шестерёнкой; телефон portrait — не компонуем.
+            if (chipLayoutMode == ChipLayoutMode.TOP_ROW) {
+                Tz5HomeChips(
+                    threatsTitle = tz5Lexicon?.title("chip_threats") ?: "УНИЧТОЖЕННЫЕ УГРОЗЫ",
+                    strikesTitle = tz5Lexicon?.title("chip_strikes") ?: "УДАРЫ ПО ПРОТИВНИКУ",
+                    compact = screenProfile.compact,
+                    onThreatsClick = { tz5Detail = "threats" },
+                    onStrikesClick = { tz5Detail = "strikes" },
+                    weatherTitle = "МЕТЕОДАННЫЕ",
+                    rhbTitle = "РХБ ОБСТАНОВКА",
+                    onWeatherClick = { tz5Detail = "weather" },
+                    onRhbClick = { tz5Detail = "rhb" },
+                    onTimeClick = { tz5Detail = "time" },
+                    showWeather = true,
+                    showRhb = RHB_CHIP_VISIBLE_WHEN_EMPTY,
+                    timeActive = tz5Detail == null,
+                    modifier = Modifier
+                        .align(Alignment.TopStart)
+                        .statusBarsPadding()
+                        .padding(top = 6.dp, start = (screenProfile.chipWidthDp + 4f).dp),
+                )
+            } else if (chipLayoutMode == ChipLayoutMode.RIGHT_COLUMN) {
+                Tz5HomeChipsColumn(
+                    threatsTitle = tz5Lexicon?.title("chip_threats") ?: "УНИЧТОЖЕННЫЕ УГРОЗЫ",
+                    strikesTitle = tz5Lexicon?.title("chip_strikes") ?: "УДАРЫ ПО ПРОТИВНИКУ",
+                    compact = screenProfile.compact,
+                    onThreatsClick = { tz5Detail = "threats" },
+                    onStrikesClick = { tz5Detail = "strikes" },
+                    weatherTitle = "МЕТЕОДАННЫЕ",
+                    rhbTitle = "РХБ ОБСТАНОВКА",
+                    onWeatherClick = { tz5Detail = "weather" },
+                    onRhbClick = { tz5Detail = "rhb" },
+                    onTimeClick = { tz5Detail = "time" },
+                    showWeather = true,
+                    showRhb = RHB_CHIP_VISIBLE_WHEN_EMPTY,
+                    timeActive = tz5Detail == null,
+                    columnWidth = columnWidthDp,
+                    maxHeight = columnMaxHeightDp,
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .statusBarsPadding()
+                        .padding(top = columnTopPaddingDp, end = 14.dp),
+                )
+            }
             // DEMO/REMOTE-бейдж и шестерёнка возвращены в правый верхний угол, как в v0.10.17.
             MapTopRightControls(
                 sourceMode = state.settings.sourceMode,
@@ -903,7 +990,8 @@ fun DangerScreen(
                     .statusBarsPadding()
                     // На телефоне ряд ТЗ-5 занимает место справа от логотипа; правый
                     // служебный блок опускается ниже, чтобы не перекрывать новые чипы.
-                    .padding(top = if (screenProfile.compact) 62.dp else 8.dp, end = 14.dp),
+                    .padding(top = if (screenProfile.compact) 62.dp else 8.dp, end = 14.dp)
+                    .onSizeChanged { topRightSize = it },
             )
             if (world != null) {
                 RefreshStatusPlaque(
@@ -1028,9 +1116,15 @@ fun DangerScreen(
                     report = chipSnapshot.rhb,
                     slice = chipSlice,
                     regionCode = chipRegionCode,
-                    refresh = chipRefresh,
-                    onRefresh = onSnapshotChipRefresh,
+                    refresh = if (radiationLoading) ChipRefreshUi(refreshing = true) else chipRefresh,
+                    onRefresh = onRhbRefresh,
                     onBack = { tz5Detail = null },
+                    background = radiationUi,
+                    cities = weatherCities,
+                    selectedCityId = rhbCityId ?: weatherCities.firstOrNull()?.id,
+                    loading = radiationLoading,
+                    error = radiationError,
+                    onSelectCity = { id -> rhbCityId = id },
                 )
             }
             if (detail == "time") {

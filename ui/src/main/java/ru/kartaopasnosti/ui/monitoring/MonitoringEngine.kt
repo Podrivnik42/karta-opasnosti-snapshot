@@ -76,12 +76,14 @@ import ru.kartaopasnosti.ui.map.FederalRoadsAssetLoader
 import ru.kartaopasnosti.ui.map.RoadRoute
 import ru.kartaopasnosti.ui.roads.RouteThreatPolicy
 import ru.kartaopasnosti.ui.roads.orderEarlySignalsForRoute
-import ru.kartaopasnosti.ui.roads.normalizeSelectedRouteRef
+import ru.kartaopasnosti.ui.roads.normalizeSelectedRouteRefs
 import ru.kartaopasnosti.ui.logging.EventLog
 import ru.kartaopasnosti.ui.logging.EventLogStatus
 import ru.kartaopasnosti.ui.logging.FileEventLog
 import ru.kartaopasnosti.ui.statistics.StatisticsJournal
 import ru.kartaopasnosti.ui.statistics.toStatisticsRecord
+import ru.kartaopasnosti.ui.chips.ChipSnapshotData
+import ru.kartaopasnosti.ui.chips.ChipSnapshotStore
 
 /** Состояние кнопки «Обновить карту» и короткой плашки результата у нижней кромки. */
 data class MapRefreshState(
@@ -166,6 +168,10 @@ class MonitoringEngine private constructor(context: Context) {
     private val _diagnostics = MutableStateFlow(MonitoringDiagnostics())
     val diagnostics: StateFlow<MonitoringDiagnostics> = _diagnostics.asStateFlow()
 
+    /** ТЗ-6: последний снапшот для чипов (rhb_report, chip_slices, tz5_reports). */
+    private val chipSnapshotStore = ChipSnapshotStore()
+    val chipSnapshots: StateFlow<ChipSnapshotData> = chipSnapshotStore.state
+
     private val manualUpdates = MutableSharedFlow<DangerUpdate>(extraBufferCapacity = 32)
     private var lastSuccessfulSignature: String? = null
     private var refreshJob: Job? = null
@@ -174,13 +180,14 @@ class MonitoringEngine private constructor(context: Context) {
 
     val monitorState: StateFlow<DangerMonitorState>
 
-    private fun selectedRoute(): RoadRoute? = roads?.find(_userPreferences.value.selectedRouteRef)
+    private fun selectedRoutes(): List<RoadRoute> =
+        _userPreferences.value.selectedRouteRefs.mapNotNull { roads?.find(it) }
 
     private fun routeRefForEvent(event: DangerEvent): String? =
-        RouteThreatPolicy.match(event.place, event.regionCode, cityDirectory, selectedRoute())?.routeRef
+        RouteThreatPolicy.matchAny(event.place, event.regionCode, cityDirectory, selectedRoutes())?.routeRef
 
     private fun routeRefForSignal(signal: EarlySignal): String? =
-        RouteThreatPolicy.match(signal.place, signal.regionCode, cityDirectory, selectedRoute())?.routeRef
+        RouteThreatPolicy.matchAny(signal, cityDirectory, selectedRoutes())?.routeRef
 
     init {
         // Полный перезапуск процесса начинает чередование DEMO заново; смена источника счётчик сохраняет.
@@ -230,6 +237,7 @@ class MonitoringEngine private constructor(context: Context) {
                         earlyMonitor.reset()
                         earlyBannerController.reset("source_reset")
                         earlyNotificationLog.reset()
+                        chipSnapshotStore.reset()
                     }
                     is DangerUpdate.Snapshot -> {
                         lastSuccessfulSignature = snapshotSignature(update.records)
@@ -353,7 +361,13 @@ class MonitoringEngine private constructor(context: Context) {
             onPoll = { message -> eventLog.log("Poll", message) },
             earlyEnabled = { settingsRepository.settings.value.earlySignalsEnabled },
             onEarly = { update -> handleEarlyUpdate(update) },
+            onSnapshotBody = { body -> chipSnapshotStore.ingest(body, System.currentTimeMillis()) },
         )
+    }
+
+    /** ТЗ-6: пересчёт чипов из последнего снапшота без сетевого запроса. */
+    fun refreshChipsFromSnapshot() {
+        chipSnapshotStore.recompute(System.currentTimeMillis())
     }
 
     private fun handleEarlyUpdate(update: EarlyUpdate) {
@@ -414,6 +428,12 @@ class MonitoringEngine private constructor(context: Context) {
 
     fun setEarlySoundEnabled(enabled: Boolean) = settingsRepository.setEarlySoundEnabled(enabled)
 
+    /** A-1 v0.10.40: тумблер «Слой трасс» (по умолчанию включён). */
+    fun setRoadsLayerEnabled(enabled: Boolean) = settingsRepository.setRoadsLayerEnabled(enabled)
+
+    /** Р-26.3/2а: тумблер «Слой рек» (по умолчанию включён). */
+    fun setRiversLayerEnabled(enabled: Boolean) = settingsRepository.setRiversLayerEnabled(enabled)
+
     /** Переключает звук и вибрацию; значение сразу доступно движку и сохраняется в DataStore. */
     fun toggleSound() {
         val next = !_userPreferences.value.soundEnabled
@@ -441,15 +461,15 @@ class MonitoringEngine private constructor(context: Context) {
         }
     }
 
-    /** Ручной выбор одной федеральной трассы; null сбрасывает выбор. */
-    fun setSelectedRouteRef(ref: String?) {
-        val normalized = normalizeSelectedRouteRef(ref, roads)
-        _userPreferences.value = _userPreferences.value.copy(selectedRouteRef = normalized)
+    /** Мультивыбор федеральных трасс; пустой список сбрасывает выбор. */
+    fun setSelectedRouteRefs(refs: List<String>) {
+        val normalized = normalizeSelectedRouteRefs(refs, roads)
+        _userPreferences.value = _userPreferences.value.copy(selectedRouteRefs = normalized)
         scope.launch {
-            runCatching { userPreferencesRepository.setSelectedRouteRef(normalized) }
+            runCatching { userPreferencesRepository.setSelectedRouteRefs(normalized) }
                 .onFailure { eventLog.log("Route", "persist_error ${it.message}") }
         }
-        eventLog.log("Route", "selected=${normalized ?: "none"}")
+        eventLog.log("Route", "selected=${normalized.joinToString(",").ifEmpty { "none" }}")
     }
 
     /** Д-6: очистка только истории ленты; активные угрозы и остальные данные не меняются. */
@@ -558,6 +578,7 @@ class MonitoringEngine private constructor(context: Context) {
                     onPoll = { message -> eventLog.log("Poll", message) },
                     earlyEnabled = { settingsRepository.settings.value.earlySignalsEnabled },
                     onEarly = { update -> handleEarlyUpdate(update) },
+                    onSnapshotBody = { body -> chipSnapshotStore.ingest(body, System.currentTimeMillis()) },
                 )
                 val result = withTimeoutOrNull(MANUAL_REFRESH_TIMEOUT_MS) { remote.refreshNow() }
                 when (result) {

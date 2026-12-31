@@ -49,6 +49,16 @@ object TimeChipCore {
         return "${parts.date} ${parts.time} $label"
     }
 
+    /**
+     * W7-2: телефонная горизонталь. Каскад отображения: шаг 1 — без секунд,
+     * шаг 2 — без метки МСК/НСК, шаг 3 — точки в дате (yyyy.MM.dd). Внутри
+     * расчёт и тик по-прежнему идут с секундами: partsAt не меняется.
+     */
+    fun phoneLineAt(epochMillis: Long, offsetMinutes: Int): String {
+        val parts = partsAt(epochMillis, offsetMinutes)
+        return "${parts.date.replace('-', '.')} ${parts.time.take(5)}"
+    }
+
     /** Нормализация сохранённого выбора пояса: неизвестный id → НСК, ручной сдвиг → −12…+14. */
     fun zoneFromStored(id: String?, label: String?, offsetMinutes: Int?): TimeZoneOption {
         val offset = (offsetMinutes ?: defaultZone.offsetMinutes).coerceIn(-720, 840)

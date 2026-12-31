@@ -109,8 +109,13 @@ class AlertEffects(
     private val routeRefForEvent: (DangerEvent) -> String? = { null },
     /** Д-15: имя НП из привязки трассы (ближайший к событию). */
     private val routeCityForEvent: (DangerEvent) -> String? = { null },
+    /** Часть E: пачка событий одного типа за короткое окно — ОДНО произношение. */
+    private val speechDedupWindowMs: Long = 5_000L,
+    private val clock: () -> Long = System::currentTimeMillis,
 ) {
     private var lastProcessedEventId: Long = initialLastEventId
+    private val suppressedSpeechIds = mutableSetOf<Long>()
+    private val lastSpokenTypeAt = mutableMapOf<ru.kartaopasnosti.data.model.DangerType, Long>()
 
     init {
         val completion = speechAnnouncer as? CompletionAwareSpeechAnnouncer
@@ -144,6 +149,13 @@ class AlertEffects(
                     "(id ${staleIds.minOrNull()}–${staleIds.maxOrNull()}), " +
                     "activated_at=$activated, причина=$reasons",
             )
+        }
+        // Часть E: дедуп TTS — в пачке оставляем произношение только для первого события каждого типа.
+        val speechTypesInBatch = mutableSetOf<ru.kartaopasnosti.data.model.DangerType>()
+        for (event in freshEvents) {
+            if (event.kind == EventKind.ALERT && !isReplayStale(event, now)) {
+                if (!speechTypesInBatch.add(event.dangerType)) suppressedSpeechIds.add(event.id)
+            }
         }
         freshEvents.forEach { event ->
             if (event.id <= lastProcessedEventId) return@forEach
@@ -188,7 +200,7 @@ class AlertEffects(
                 }
                 // Озвучка подчиняется mute (внешний if) и отдельному тогглу TTS.
                 // При недоступном движке announcer молчит, а обычный сигнал уже проигран.
-                if (isTtsEnabled()) {
+                if (isTtsEnabled() && shouldSpeak(event, now)) {
                     if (routeRef != null) {
                         speechAnnouncer.announceRouteThreat(
                             event, routeRef, event.regionName, routeCityForEvent(event),
@@ -211,6 +223,7 @@ class AlertEffects(
         if (routeRef != null) notifier.notifyRouteAlert()
         else if (isUsersRegion) notifier.notifySelectedRegionAlert() else notifier.notifyNewAlert()
         if (!isTtsEnabled()) return false
+        if (!shouldSpeak(event, clock())) return false
         if (routeRef != null) {
             completion.announceRouteThreatWithCompletion(
                 event = event,
@@ -225,6 +238,15 @@ class AlertEffects(
                 cityName = cityNameForEvent(event),
             ) { threatBannerController.onSpeechFinished(event.id) }
         }
+        return true
+    }
+
+    /** Дедуп произношения: одно событие каждого типа на пачку/окно; подавленные id поглощаются. */
+    private fun shouldSpeak(event: DangerEvent, now: Long): Boolean {
+        if (suppressedSpeechIds.remove(event.id)) return false
+        val last = lastSpokenTypeAt[event.dangerType]
+        if (last != null && now - last < speechDedupWindowMs) return false
+        lastSpokenTypeAt[event.dangerType] = now
         return true
     }
 

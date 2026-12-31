@@ -135,6 +135,8 @@ data class DangerRecord(
     val borderDistanceKm: Double? = null,
     /** Д-10: зона удалённости из snapshot_v2; null — поле отсутствует (старый снапшот). */
     val borderZone: String? = null,
+    /** v0.10.45: необязательный исходный текст поста/уведомления источника — только для выбора живой формулировки. */
+    val sourceText: String? = null,
 ) {
     /** Удобный признак действующей тревоги для монитора и тестов. */
     val active: Boolean get() = status == DangerStatus.ACTIVE
@@ -218,6 +220,8 @@ data class DangerEvent(
     val corroboration: Corroboration? = null,
     val borderDistanceKm: Double? = null,
     val borderZone: String? = null,
+    /** v0.10.45: исходные слова источника для лексикона уведомлений; на классификацию и статистику не влияет. */
+    val sourceText: String? = null,
 ) {
     val key: DangerKey get() = DangerKey(regionCode, dangerType, normalizedPlaceKey(place))
 

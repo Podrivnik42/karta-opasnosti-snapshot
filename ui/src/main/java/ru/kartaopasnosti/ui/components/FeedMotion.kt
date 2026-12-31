@@ -72,9 +72,35 @@ fun feedSlopeDegrees(progress: Float, height: Float, width: Float, spec: FeedMot
     return (kotlin.math.atan2(dy, dx) * 180f / PI.toFloat())
 }
 
-/** Высота раскрытого тела: ровно сумма фактических высот первых трёх строк. */
-fun feedLashHeightPx(rowHeights: List<Int>, maxHeightPx: Int): Int =
-    if (rowHeights.size >= 3) minOf(rowHeights.take(3).sum(), maxHeightPx) else maxHeightPx
+/**
+ * Высота раскрытого тела: сумма фактических высот не более трёх первых строк.
+ * 0.10.44: до измерения используется ограниченный fallback (216 dp), а не весь экран;
+ * одна/две строки дают свою сумму, а не maxHeight. Это устраняет fullscreen в портрете
+ * и «нулевое тело» в ландшафте, сохраняя вертикальную прокрутку внутри предела.
+ */
+fun feedLashHeightPx(
+    rowHeights: List<Int>,
+    maxHeightPx: Int,
+    fallbackHeightPx: Int = 216,
+    expectedRows: Int = 3,
+): Int {
+    val cap = maxHeightPx.coerceAtLeast(0)
+    val measured = rowHeights.filter { it > 0 }.take(3)
+    val needed = expectedRows.coerceIn(0, 3)
+    // Пока не измерены все ожидаемые (до трёх) строки, держим ограниченный стартовый
+    // viewport: иначе сужение до высоты первой строки не даст LazyColumn измерить вторую/третью.
+    val desired = if (needed > 0 && measured.size >= needed) measured.sum() else fallbackHeightPx.coerceAtLeast(0)
+    return minOf(desired, cap)
+}
+
+/** Задача 3 v0.10.44: тап-переключатель реснички; чистая функция для матрицы 2 режима × 2 ориентации. */
+fun feedTapTogglesExpanded(currentlyExpanded: Boolean): Boolean = !currentlyExpanded
+
+/** Единый потолок панели для обоих устройств и обеих ориентаций; не равен высоте экрана. */
+fun feedPanelMaxHeightDp(widthDp: Float, heightDp: Float): Float {
+    val landscape = widthDp > heightDp
+    return if (landscape) heightDp * 0.65f else minOf(heightDp * 0.58f, 420f)
+}
 
 /** Вне вьюпорта анимация не получает времени: позиция детерминированно возобновляется по id. */
 fun feedFrameMillis(visible: Boolean, elapsedBeforePause: Long, deltaMillis: Long): Long =

@@ -33,6 +33,8 @@ class RemoteDangerDataSource(
     private val onPoll: (String) -> Unit = {},
     private val earlyEnabled: () -> Boolean = { false },
     private val onEarly: (EarlyUpdate) -> Unit = {},
+    /** ТЗ-6: сырое тело успешного снапшота для чипов (rhb_report/chip_slices/tz5_reports). */
+    private val onSnapshotBody: (String) -> Unit = {},
 ) : RefreshableDangerDataSource {
 
     override val mode: DataSourceMode = DataSourceMode.REMOTE
@@ -99,6 +101,7 @@ class RemoteDangerDataSource(
                 onPoll("Poll: ошибка $message")
                 return DangerUpdate.Failure(message, receivedAt)
             }
+            runCatching { onSnapshotBody(body) }
             onPoll("Poll: успех, записей=${records.size}")
             DangerUpdate.Snapshot(records, receivedAt)
         } catch (error: CancellationException) {

@@ -33,10 +33,13 @@ class UtmElevationTest {
     }
 
     @Test
-    fun cityAssetContainsOfflineElevationForAll2673AndCardShowsBothRows() {
+    fun cityAssetContainsOfflineElevationForBase2673AndNewTavolzhankaAndCardShowsBothRows() {
         val dir = CityDirectoryCodec.decode(file("cities_russia.json").readText(Charsets.UTF_8))
-        assertEquals(2673, dir.size)
-        assertEquals(2673, dir.cities.count { it.elevation != null })
+        assertEquals(21606, dir.size)
+        // Р-27.4: база 2673/2673 с высотой; у новых сёл высота только если тег ele был в OSM-кэше
+        // (честный null → «—»); 3448 = прежние 3366 + 82 новых строк с ele. Новая Таволжанка — 123 м.
+        assertEquals(3448, dir.cities.count { it.elevation != null })
+        assertEquals(123, dir.findByName("Новая Таволжанка")!!.elevation)
         assertEquals(156, dir.findByName("Москва")!!.elevation)
         assertEquals(149, dir.findByName("Новосибирск")!!.elevation)
         assertEquals(107, dir.findByName("Калевала")!!.elevation)

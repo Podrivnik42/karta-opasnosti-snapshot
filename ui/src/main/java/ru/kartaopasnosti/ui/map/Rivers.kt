@@ -95,6 +95,20 @@ object RiversAssetLoader {
 
 fun riverLineWidthDp(major: Boolean): Float = if (major) 1.8f else 0.9f
 
+/**
+ * 2Б-30 (решение владельца 00:01): реки рендерятся только в тайлах бакетов ≥ 70 %
+ * максимального диапазона (logZoom ≥ 4.2); ниже — riverShapes=0 и речные тайлы
+ * выгружаются из кеша. Механика аналога порога дорог.
+ */
+const val RIVERS_VISIBLE_ZOOM_FRACTION: Float = 0.7f
+val RIVERS_VISIBLE_LOG_ZOOM: Float =
+    MapCameraModel.MIN_LOG_ZOOM +
+        (MapCameraModel.MAX_LOG_ZOOM - MapCameraModel.MIN_LOG_ZOOM) * RIVERS_VISIBLE_ZOOM_FRACTION
+
+fun riverLayerVisibleAtZoom(logZoom: Float): Boolean = logZoom + 1e-4f >= RIVERS_VISIBLE_LOG_ZOOM
+
+fun riversVisibleForTileBucket(bucket: Int): Boolean = riverLayerVisibleAtZoom(rasterBaseLogZoom(bucket))
+
 fun riverLabelVisibleAtZoom(major: Boolean, logZoom: Float): Boolean =
     if (major) logZoom >= RIVER_MAIN_LABEL_MIN_LOG_ZOOM else logZoom >= RIVER_TRIBUTARY_LABEL_MIN_LOG_ZOOM
 

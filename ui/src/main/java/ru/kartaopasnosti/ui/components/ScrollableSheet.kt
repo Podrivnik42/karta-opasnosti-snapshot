@@ -42,6 +42,7 @@ fun ScrollableSheet(
     closeContentDescription: String = "Закрыть",
     maxHeight: Dp? = 560.dp,
     showClose: Boolean = true,
+    subtitle: String? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     BackHandler(onBack = onClose)
@@ -59,7 +60,15 @@ fun ScrollableSheet(
             .padding(horizontal = 16.dp, vertical = 12.dp),
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(title, color = DangerColors.TextPrimary, fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+            Column(Modifier.weight(1f)) {
+                Text(title, color = DangerColors.TextPrimary, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                if (subtitle != null) {
+                    Text(
+                        subtitle, color = DangerColors.TextSecondary, fontSize = 11.5.sp,
+                        fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 1.dp),
+                    )
+                }
+            }
             if (showClose) {
                 IconButton(onClick = onClose, modifier = Modifier.padding(0.dp)) {
                     Icon(Icons.Filled.Close, contentDescription = closeContentDescription, tint = DangerColors.TextSecondary)

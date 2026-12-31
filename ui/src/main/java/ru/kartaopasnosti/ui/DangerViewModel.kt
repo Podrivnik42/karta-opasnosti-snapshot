@@ -29,6 +29,7 @@ import ru.kartaopasnosti.ui.logging.EventLogStatus
 import ru.kartaopasnosti.ui.monitoring.MapRefreshState
 import ru.kartaopasnosti.ui.monitoring.MonitoringDiagnostics
 import ru.kartaopasnosti.ui.monitoring.MonitoringEngine
+import ru.kartaopasnosti.ui.chips.ChipSnapshotData
 
 /** Полное состояние экрана карты, настроек, автозума, звука, плашки и сервисных подсказок. */
 data class DangerScreenState(
@@ -45,7 +46,7 @@ data class DangerScreenState(
     val bannerEvent: DangerEvent? = null,
     val selectedRegionCode: String? = null,
     val selectedRegionCodes: List<String> = emptyList(),
-    val selectedRouteRef: String? = null,
+    val selectedRouteRefs: List<String> = emptyList(),
     val backgroundMonitoringEnabled: Boolean = false,
     /** Системная TTS-озвучка новых событий; по умолчанию включена. */
     val ttsEnabled: Boolean = true,
@@ -62,6 +63,8 @@ data class DangerScreenState(
     val earlyError: String? = null,
     /** Текущая ранняя on-screen плашка (отдельный planned=10с FIFO; не боевой bannerEvent). */
     val earlyBannerSignal: EarlySignal? = null,
+    /** ТЗ-6: данные чипов из последнего снапшота (rhb_report, срезы, tz5_reports). */
+    val chips: ChipSnapshotData = ChipSnapshotData(),
 )
 
 private data class AlertOverlayState(
@@ -80,6 +83,7 @@ private data class ExtraOverlayState(
     val earlyLastSuccessAt: Long? = null,
     val earlyError: String? = null,
     val earlyBannerSignal: EarlySignal? = null,
+    val chips: ChipSnapshotData = ChipSnapshotData(),
 )
 
 /**
@@ -135,8 +139,9 @@ class DangerViewModel(private val engine: MonitoringEngine) : ViewModel() {
             engine.refreshState,
             engine.diagnostics,
             engine.logStatus,
-            earlyUi,
-        ) { supportConfig, refresh, diagnostics, logStatus, early ->
+            combine(earlyUi, engine.chipSnapshots) { early, chips -> early to chips },
+        ) { supportConfig, refresh, diagnostics, logStatus, earlyAndChips ->
+            val (early, chips) = earlyAndChips
             ExtraOverlayState(
                 supportConfig = supportConfig,
                 refresh = refresh,
@@ -147,6 +152,7 @@ class DangerViewModel(private val engine: MonitoringEngine) : ViewModel() {
                 earlyLastSuccessAt = early.first.lastSuccessAt,
                 earlyError = early.first.lastError,
                 earlyBannerSignal = early.third,
+                chips = chips,
             )
         }
 
@@ -171,7 +177,7 @@ class DangerViewModel(private val engine: MonitoringEngine) : ViewModel() {
                 bannerEvent = alerts.bannerEvent,
                 selectedRegionCode = preferences.selectedRegionCode,
                 selectedRegionCodes = preferences.selectedRegionCodes,
-                selectedRouteRef = preferences.selectedRouteRef,
+                selectedRouteRefs = preferences.selectedRouteRefs,
                 backgroundMonitoringEnabled = preferences.backgroundMonitoringEnabled,
                 ttsEnabled = preferences.ttsEnabled,
                 monitoring = extras.diagnostics,
@@ -185,6 +191,7 @@ class DangerViewModel(private val engine: MonitoringEngine) : ViewModel() {
                 earlyLastSuccessAt = extras.earlyLastSuccessAt,
                 earlyError = extras.earlyError,
                 earlyBannerSignal = extras.earlyBannerSignal,
+                chips = extras.chips,
             )
         }.stateIn(
             scope = viewModelScope,
@@ -196,7 +203,7 @@ class DangerViewModel(private val engine: MonitoringEngine) : ViewModel() {
                 soundEnabled = initialPreferences.soundEnabled,
                 selectedRegionCode = initialPreferences.selectedRegionCode,
                 selectedRegionCodes = initialPreferences.selectedRegionCodes,
-                selectedRouteRef = initialPreferences.selectedRouteRef,
+                selectedRouteRefs = initialPreferences.selectedRouteRefs,
                 backgroundMonitoringEnabled = initialPreferences.backgroundMonitoringEnabled,
                 ttsEnabled = initialPreferences.ttsEnabled,
                 monitoring = engine.diagnostics.value,
@@ -206,6 +213,7 @@ class DangerViewModel(private val engine: MonitoringEngine) : ViewModel() {
                 earlySources = engine.earlySources.value,
                 earlyLastSuccessAt = engine.earlyState.value.lastSuccessAt,
                 earlyError = engine.earlyState.value.lastError,
+                chips = engine.chipSnapshots.value,
             ),
         )
     }
@@ -229,7 +237,7 @@ class DangerViewModel(private val engine: MonitoringEngine) : ViewModel() {
 
     fun setSelectedRegionCodes(codes: List<String>) = engine.setSelectedRegionCodes(codes)
 
-    fun setSelectedRouteRef(ref: String?) = engine.setSelectedRouteRef(ref)
+    fun setSelectedRouteRefs(refs: List<String>) = engine.setSelectedRouteRefs(refs)
 
     fun clearEventHistory() = engine.clearEventHistory()
 
@@ -242,12 +250,19 @@ class DangerViewModel(private val engine: MonitoringEngine) : ViewModel() {
 
     fun setEarlySoundEnabled(enabled: Boolean) = engine.setEarlySoundEnabled(enabled)
 
+    fun setRoadsLayerEnabled(enabled: Boolean) = engine.setRoadsLayerEnabled(enabled)
+
+    fun setRiversLayerEnabled(enabled: Boolean) = engine.setRiversLayerEnabled(enabled)
+
     /** Записывает причину исключения ContextCompat.startForegroundService в диагностику. */
     fun reportServiceStartFailure(error: Throwable) = engine.reportServiceFailure(error)
 
     fun refreshSupportConfig() = engine.refreshSupportConfig()
 
     fun refreshMapNow() = engine.refreshNow()
+
+    /** ТЗ-6: пересчёт чипов из последнего снапшота, без сети. */
+    fun refreshChipsFromSnapshot() = engine.refreshChipsFromSnapshot()
 
     fun logFeedPanelDiagnostic(message: String) = engine.logUiEvent("FeedPanel", message)
 

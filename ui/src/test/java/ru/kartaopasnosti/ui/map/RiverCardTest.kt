@@ -17,7 +17,7 @@ class RiverCardTest {
     private fun world() = RegionGeometry.project(RegionGeoJsonCodec.decode(file("regions.json").readText(Charsets.UTF_8)))
 
     @Test
-    fun riverLinesHaveNoZoomCutoffButLabelsKeepEchelons() {
+    fun riverLinesFollow70PercentThresholdAndLabelsKeepEchelons() {
         val model = MapCameraModel(
             worldBounds = MapBounds(-2.5, -2.5, 2.5, 2.5), width = 1000f, height = 700f,
             overviewRect = ScreenRect(0f, 0f, 1000f, 700f), zoomRect = ScreenRect(0f, 0f, 1000f, 700f),
@@ -29,7 +29,11 @@ class RiverCardTest {
             near, near.x, near.y, near.x + 0.01, near.y,
         )
         val rs = Rivers(listOf(river))
-        for (zoom in listOf(0f, 0.5f, 4.5f)) {
+        assertTrue(!riverLayerVisibleAtZoom(0f))
+        assertTrue(!riverLayerVisibleAtZoom(0.5f))
+        assertTrue(riverLayerVisibleAtZoom(4.2f))
+        assertTrue(riverLayerVisibleAtZoom(4.5f))
+        for (zoom in listOf(4.2f, 4.5f, 6f)) {
             val pose = model.overview.copy(centerX = near.x, centerY = near.y, logZoom = zoom)
             assertEquals("линия видна на зуме $zoom", listOf("Волга-тест"), visibleRiverFeatures(rs, model, pose, 1000f, 700f).map { it.name })
         }
@@ -38,8 +42,14 @@ class RiverCardTest {
         assertTrue(!riverLabelVisibleAtZoom(false, 2.5f))
         assertTrue(riverLabelVisibleAtZoom(false, 3.0f))
         val canvas = src("src/main/java/ru/kartaopasnosti/ui/map/DangerMapCanvas.kt")
-        assertTrue(canvas.contains("visibleRiverFeatures(rivers, currentModel, currentPose, size.width, size.height).forEach"))
-        assertTrue(!canvas.contains("riverLayerVisibleAtZoom"))
+        assertTrue(canvas.contains("drawRasterOverlay(mask, 1f)"))
+        assertTrue(!canvas.contains("visibleRiverFeatures(rivers, currentModel, currentPose, size.width, size.height).forEach"))
+        // 2Б-30: подписи рек тоже под порогом 70%.
+        assertTrue(canvas.contains("riverLayerVisibleAtZoom(currentPose.logZoom)"))
+        val overlay = src("src/main/java/ru/kartaopasnosti/ui/map/SoftwareRiverOverlayRenderer.kt")
+        assertTrue(overlay.contains("Canvas(bitmap)"))
+        assertTrue(overlay.contains("Bitmap.Config.ARGB_8888"))
+        assertTrue(overlay.contains("class MergedRiverPaths"))
     }
 
     @Test

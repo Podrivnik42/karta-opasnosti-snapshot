@@ -83,8 +83,8 @@ class BannerPipelineTest {
         assertEquals(1L, banner.event.value?.id)
         advanceTimeBy(1L); runCurrent()
         assertEquals("После 10 с и onDone показана следующая", 2L, banner.event.value?.id)
-        assertEquals(2, speech.calls.size)
-        speech.done(1); runCurrent()
+        // Часть E: вторая плашка того же типа (DRONE) в коротком окне — без повторного произношения.
+        assertEquals(1, speech.calls.size)
         advanceTimeBy(10_000L); runCurrent()
         assertNull(banner.event.value)
     }
@@ -101,7 +101,8 @@ class BannerPipelineTest {
         assertEquals("Без onDone плашка ещё ждёт", 1L, banner.event.value?.id)
         advanceTimeBy(10_000L); runCurrent()
         assertEquals(2L, banner.event.value?.id)
-        assertEquals(2, speech.calls.size)
+        // Часть E: пачка одного типа — одно произношение; вторая плашка без TTS.
+        assertEquals(1, speech.calls.size)
         assertTrue(log.lines.contains("Banner | TTS watchdog: id=1"))
     }
 

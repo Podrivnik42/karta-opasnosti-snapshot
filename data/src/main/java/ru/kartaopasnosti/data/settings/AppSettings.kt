@@ -14,6 +14,10 @@ data class AppSettings(
     val earlySignalsEnabled: Boolean = false,
     /** Поднастройка «Звук ранних сигналов»: по умолчанию включена. */
     val earlySoundEnabled: Boolean = true,
+    /** Правка A-1 v0.10.40: слой федеральных трасс; по умолчанию включён. */
+    val roadsLayerEnabled: Boolean = true,
+    /** Р-26.3/2а: слой рек (единый software-буфер); по умолчанию включён. */
+    val riversLayerEnabled: Boolean = true,
 ) {
     /** Интервал опроса, приведённый к допустимому диапазону. */
     val normalizedPollIntervalSeconds: Int
@@ -77,4 +81,8 @@ interface SettingsRepository {
     fun setEarlySignalsEnabled(enabled: Boolean)
 
     fun setEarlySoundEnabled(enabled: Boolean)
+
+    fun setRoadsLayerEnabled(enabled: Boolean)
+
+    fun setRiversLayerEnabled(enabled: Boolean)
 }

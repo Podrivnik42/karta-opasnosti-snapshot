@@ -12,6 +12,7 @@ import android.os.VibratorManager
 import android.speech.tts.TextToSpeech
 import java.util.Locale
 import ru.kartaopasnosti.data.model.EarlySignal
+import ru.kartaopasnosti.data.model.hasOfficialConfirmation
 import ru.kartaopasnosti.ui.logging.EventLog
 import ru.kartaopasnosti.ui.logging.NoOpEventLog
 import ru.kartaopasnosti.ui.roads.routeThreatSpeechText
@@ -25,9 +26,12 @@ fun earlySoundDecision(signal: EarlySignal, earlySoundEnabled: Boolean): EarlySo
     else -> EarlySoundDecision.WEAK_BEEP
 }
 
-/** TTS-формула слоя 2: «Неофициальный источник: {регион}, {тип угрозы}». */
-fun earlySpeechText(signal: EarlySignal): String =
-    "Неофициальный источник: ${signal.regionName}, ${signal.type.displayTitle}"
+/** TTS слоя 2 v0.10.45: раннее/подтверждённое — по живой лексике, без канцелярского префикса. */
+fun earlySpeechText(signal: EarlySignal): String {
+    val lexicon = NotificationLexicon.shared
+    val status = if (signal.hasOfficialConfirmation()) NotificationSpeechStatus.CONFIRMED else NotificationSpeechStatus.EARLY
+    return lexicon.speechText(status, signal.regionName, lexicon.phraseForEarly(signal))
+}
 
 /**
  * Отдельный от боевого конвейера звук раннего слоя.

@@ -49,13 +49,47 @@ fun routeCityForEvent(
     return null
 }
 
-fun routesForCity(cityName: String, roads: FederalRoads?): List<String> =
-    roads?.routes?.asSequence()
-        ?.filter { route -> route.cities.any { it.equals(cityName, ignoreCase = true) } }
-        ?.map { it.ref }
-        ?.sorted()
-        ?.toList()
-        .orEmpty()
+/**
+ * 0.10.44: имя в федеральной привязке — не идентификатор. Для карточки дополнительно
+ * проверяем расстояние от координат ЭТОГО НП до линии трассы (тот же буфер 15 км,
+ * с запасом 1 км на округление), иначе башкирский Благовещенск получал бы Р-297 «Амур».
+ */
+fun routesForCity(
+    cityName: String,
+    roads: FederalRoads?,
+    lat: Double? = null,
+    lon: Double? = null,
+): List<String> {
+    if (roads == null) return emptyList()
+    return roads.routes.asSequence()
+        .filter { route -> route.cities.any { it.equals(cityName, ignoreCase = true) } }
+        .filter { route ->
+            lat == null || lon == null || routePointDistanceKm(route, lat, lon) <= 16.0
+        }
+        .map { it.ref }
+        .sorted()
+        .toList()
+}
+
+private fun routePointDistanceKm(route: RoadRoute, lat: Double, lon: Double): Double {
+    val kx = cos(Math.toRadians(lat)).coerceAtLeast(1e-6)
+    var best = Double.MAX_VALUE
+    route.lines.forEach { line ->
+        var i = 0
+        while (i + 1 < line.size) {
+            val a = line[i]; val b = line[i + 1]
+            val ax = (a.lon - lon) * kx * 111.195; val ay = (a.lat - lat) * 111.195
+            val bx = (b.lon - lon) * kx * 111.195; val by = (b.lat - lat) * 111.195
+            val dx = bx - ax; val dy = by - ay
+            val len2 = dx * dx + dy * dy
+            val t = if (len2 == 0.0) 0.0 else (-(ax * dx + ay * dy) / len2).coerceIn(0.0, 1.0)
+            val d = hypot(ax + t * dx, ay + t * dy)
+            if (d < best) best = d
+            i++
+        }
+    }
+    return best
+}
 
 fun routeBadgeText(ref: String, cityName: String?): String =
     if (cityName.isNullOrBlank()) ref else "$ref · $cityName"

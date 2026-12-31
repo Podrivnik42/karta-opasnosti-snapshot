@@ -7,6 +7,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
+import ru.kartaopasnosti.ui.map.CameraPose
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class AutoZoomCoordinatorTest {
@@ -186,5 +187,14 @@ class AutoZoomCoordinatorTest {
         runCurrent()
         assertNull(coordinator.snapshot.targetRegionCode)
         assertEquals(true, coordinator.snapshot.returnToOverview)
+    }
+
+    @Test
+    fun alarmAutoZoomCapsSmallRegionAt68PercentButKeepsLargeRegionLower() {
+        assertEquals(4.08f, ALARM_AUTO_ZOOM_MAX_LOG_ZOOM, 1e-5f)
+        val small = CameraPose(centerX = 1.0, centerY = 2.0, logZoom = 5.9f)
+        assertEquals(4.08f, alarmAutoZoomPose(small).logZoom, 1e-5f)
+        val large = CameraPose(centerX = 1.0, centerY = 2.0, logZoom = 3.1f)
+        assertEquals(3.1f, alarmAutoZoomPose(large).logZoom, 1e-5f)
     }
 }

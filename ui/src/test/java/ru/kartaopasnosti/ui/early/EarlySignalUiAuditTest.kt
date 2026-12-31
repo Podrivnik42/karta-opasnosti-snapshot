@@ -104,9 +104,10 @@ class EarlySignalUiAuditTest {
         assertFalse(canvas.contains("onEarlyMarkerClick"))
         assertTrue(canvas.contains("earlyRegionCodes: List<String> = emptyList()"))
         assertTrue(canvas.contains("earlyWarningStyle = remember { earlyWarningVisualStyle() }"))
-        assertTrue(canvas.contains("if (earlyPaths.isNotEmpty())"))
-        assertTrue(canvas.contains("if (activePaths.isNotEmpty())"))
-        assertTrue(canvas.indexOf("if (earlyPaths.isNotEmpty())") < canvas.indexOf("if (activePaths.isNotEmpty())"))
+        // 2Б-27: early/active — только offscreen Bitmap, в кадре drawImage.
+        assertTrue(canvas.contains("layer.earlyOverlay?.let"))
+        assertTrue(canvas.contains("layer.activeOverlay?.let"))
+        assertTrue(canvas.indexOf("layer.earlyOverlay?.let") < canvas.indexOf("layer.activeOverlay?.let"))
         assertFalse("На карте нет ранних силуэтов/траекторий", canvas.contains("earlyFlightSignals"))
         assertFalse("На карте нет FeedMotion-слоя", canvas.contains("feedMotionSpec(") || canvas.contains("feedTrailPoints("))
         assertFalse(canvas.contains("feedHorizontalProgress(") || canvas.contains("feedVerticalOffset(") || canvas.contains("feedSlopeDegrees("))

@@ -26,14 +26,14 @@ import ru.kartaopasnosti.ui.theme.DangerColors
 fun RoutePickerDialog(
     roads: FederalRoads,
     initialRef: String?,
-    selectedRef: String?,
-    onSelect: (String) -> Unit,
+    selectedRefs: List<String>,
+    onToggle: (String) -> Unit,
     onDismiss: () -> Unit,
 ) {
     val initial = roads.find(initialRef)
     val routes = roads.routes.sortedWith(
         compareBy<RoadRoute>(
-            { if (it.ref == selectedRef) 0 else if (it.ref == initialRef) 1 else 2 },
+            { if (it.ref in selectedRefs) 0 else if (it.ref == initialRef) 1 else 2 },
             { it.ref },
         ),
     )
@@ -64,11 +64,11 @@ fun RoutePickerDialog(
                 }
                 LazyColumn(modifier = Modifier.fillMaxWidth().heightIn(max = 390.dp)) {
                     items(routes, key = { it.ref }) { route ->
-                        val selected = route.ref == selectedRef
+                        val selected = route.ref in selectedRefs
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clickable { onSelect(route.ref) }
+                                .clickable { onToggle(route.ref) }
                                 .padding(vertical = 9.dp, horizontal = 2.dp),
                         ) {
                             Text(

@@ -68,7 +68,13 @@ class EarlySignalMonitor(private val clock: () -> Long = System::currentTimeMill
     @Synchronized
     fun apply(signals: List<EarlySignal>, now: Long): EarlyApplyResult {
         val prevById = _state.value.signals.associateBy { it.id }
-        val merged = signals.mapNotNull { incoming ->
+        // Сервер может прислать один и тот же id дважды (наблюдалось в snapshot_v2:
+        // RU-KHER:drone:1798455831 ×2). LazyColumn требует уникальные ключи, поэтому
+        // схлопываем дубли на входе монитора, а не маскируем ключом по индексу.
+        val uniqueSignals = signals.groupBy { it.id }.values.map { sameId ->
+            sameId.reduce { acc, next -> merge(acc, next) }
+        }
+        val merged = uniqueSignals.mapNotNull { incoming ->
             val prev = prevById[incoming.id]
             val chosen = if (prev != null) merge(prev, incoming) else incoming
             advance(chosen, now) ?: chosen

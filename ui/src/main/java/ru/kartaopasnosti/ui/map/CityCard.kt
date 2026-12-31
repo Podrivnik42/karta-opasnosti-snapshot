@@ -37,7 +37,8 @@ import ru.kartaopasnosti.data.model.ActiveDanger
 import ru.kartaopasnosti.ui.theme.DangerColors
 import ru.kartaopasnosti.ui.components.ScrollableSheet
 
-data class CityTapTarget(val name: String, val lat: Double, val lon: Double)
+/** 0.10.44: id обязателен для точки справочника; пустой id — только у событийного маячка без OSM id. */
+data class CityTapTarget(val name: String, val lat: Double, val lon: Double, val id: String = "")
 
 /** Д-10 метрика для APK: ближайшая точка контура РФ—Украина + haversine. */
 class UkraineBorder(private val segments: List<DoubleArray>) {
@@ -106,13 +107,21 @@ data class CityCardData(
     val areaLabel: String = "—",
 )
 
-fun activeEventsCountForCity(name: String, active: List<ActiveDanger>, hotPoints: List<CityHotPoint>): Int {
+fun activeEventsCountForCity(
+    name: String,
+    active: List<ActiveDanger>,
+    hotPoints: List<CityHotPoint>,
+    regionCode: String? = null,
+): Int {
     val hot = hotPoints.firstOrNull { it.name.equals(name, ignoreCase = true) || it.aliases.any { a -> a.equals(name, ignoreCase = true) } }
     val names = buildSet {
         add(name.trim().lowercase(Locale.ROOT))
         hot?.aliases?.forEach { add(it.trim().lowercase(Locale.ROOT)) }
     }
-    return active.count { it.place?.trim()?.lowercase(Locale.ROOT) in names }
+    return active.count {
+        (regionCode == null || it.regionCode.equals(regionCode, ignoreCase = true)) &&
+            it.place?.trim()?.lowercase(Locale.ROOT) in names
+    }
 }
 
 fun buildCityCard(
@@ -127,8 +136,16 @@ fun buildCityCard(
     hotPoints: List<CityHotPoint>,
     boundaries: CityBoundaries? = null,
     rivers: Rivers? = null,
+    cityId: String? = null,
 ): CityCardData {
-    val dir = directory?.findByName(name)
+    // 0.10.44: явный id — единственный путь к карточке справочника. Неизвестный id
+    // не откатывается к поиску по имени (иначе одноимённый НП снова получил бы чужую карточку).
+    // Fallback по координатам используется только для событийных маячков без OSM id.
+    val dir = if (!cityId.isNullOrBlank()) {
+        directory?.findById(cityId)
+    } else {
+        directory?.findNearestSameName(name, lat, lon)
+    }
     val probe = dir ?: DirectoryCity(name, lat, lon)
     val (regionCode, regionName) = regionNameForCity(probe, world)
     val distance = border?.distanceKm(lat, lon)
@@ -142,8 +159,8 @@ fun buildCityCard(
         lon = lon,
         distanceKm = distance,
         borderZone = distance?.let(::borderZoneForDistance),
-        routes = routesForCity(name, roads),
-        activeEvents = activeEventsCountForCity(name, active, hotPoints),
+        routes = routesForCity(name, roads, lat, lon),
+        activeEvents = activeEventsCountForCity(name, active, hotPoints, regionCode),
         elevation = dir?.elevation,
         utmText = wgs84ToUtm(lat, lon).text(),
         boundaryConditional = boundaries?.isConditional(name, lat, lon) == true,
