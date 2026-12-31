@@ -1,0 +1,54 @@
+/* v02.14 W6/W7: телефонная горизонталь — колонка чипов справа под «ОНЛАЙН»+шестерёнкой.
+   Телефонная вертикаль — чипов нет в документе (см. panel-v035-layout.js).
+   Планшет/широкий экран — прежний верхний ряд. */
+body.v035-layout-column #tz5Chips {
+  position: fixed !important;
+  display: flex !important;
+  flex-direction: column !important;
+  flex-wrap: nowrap !important;
+  align-items: stretch !important;
+  gap: 4px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  z-index: 45;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  scrollbar-width: thin;
+  scrollbar-color: #31536e transparent;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+body.v035-layout-column #tz5Chips .tz5-chip {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  flex: 0 0 auto !important;
+  min-height: 34px !important;
+  height: auto !important;
+  padding: 4px 4px !important;
+  border-radius: 11px !important;
+  white-space: nowrap !important;
+  line-height: 1.08 !important;
+  letter-spacing: .01em !important;
+}
+body.v035-layout-column #tz5Chips .tz5-chip.time-chip {
+  flex-direction: column !important;
+  gap: 0 !important;
+  padding: 3px 2px !important;
+  font-family: var(--mono, monospace) !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}
+body.v035-layout-column #tz5Chips .time-chip-line {
+  display: block !important;
+  width: 100% !important;
+  white-space: nowrap !important;
+  text-align: center !important;
+}
+body.v035-layout-column #tz5Chips .tz5-chip .time-chip-line { white-space: nowrap !important; }
+/* В колонке эталон — только «ОНЛАЙН»-чип и шестерёнка; прочие служебные
+   элементы верхней строки на время телефонной горизонтали скрываются. */
+body.v035-layout-column .top-right > * { display: none !important; }
+body.v035-layout-column .top-right > #settingsBtn { display: grid !important; }
+body.v035-layout-column .top-right > .v035-source-chip { display: inline-flex !important; }
+body.v035-layout-hidden #tz5Chips { display: none !important; }

@@ -41,6 +41,8 @@
 <link rel="stylesheet" href="panel-v031-weather.css">
 <link rel="stylesheet" href="panel-v032-rhb.css">
 <link rel="stylesheet" href="panel-v033-time.css">
+<link rel="stylesheet" href="panel-v034-web-final.css">
+<link rel="stylesheet" href="panel-v035-layout.css">
 </head>
 <body>
 <div class="app">
@@ -104,7 +106,7 @@
     <div class="sec">ИСТОЧНИК ДАННЫХ</div>
     <div class="source-cards"><button class="source-card" id="sourceRemote" type="button"><b>ОНЛАЙН</b><small>JSON по URL · опрос по таймеру</small></button><button class="source-card" id="sourceDemo" type="button"><b>ДЕМО</b><small>Без сети · 24–29 с, затем 20–40 с</small></button></div>
     <div class="callout" id="sourceExplain"></div>
-    <div class="sec">МОЙ РЕГИОН</div><div class="panelbox"><label class="field">Выбранный регион<select id="myRegionSelect"></select></label><div class="status-line" id="myRegionHint"></div></div>
+    <div class="sec">МОЙ РЕГИОН</div><div class="panelbox"><label class="field">Выбранный регион<select id="myRegionSelect"></select></label><div class="status-line" id="myRegionHint"></div></div><div class="sec">МУЛЬТИВЫБОР РЕГИОНОВ</div><div class="panelbox"><details id="regionMultiDetails" class="v034-region-details"><summary>Регионы для фильтра ленты <b id="regionMultiCount">0</b></summary><div id="regionMultiList" class="v034-region-list"></div></details><div class="status-line" id="regionMultiHint">Отметьте регионы — лента покажет только их, у каждого выбранного региона свой счётчик записей.</div></div>
     <div class="sec">ТРЕВОГИ</div><div class="panelbox">
       <div class="row"><div><div class="label">Автозум на тревогу</div><div class="hint">К региону на 1300 мс по плашке, возврат к обзору за 1200 мс.</div></div><input class="switch" id="autoZoomToggle" type="checkbox"></div>
       <div class="row"><div><div class="label">Озвучка вкл/выкл</div><div class="hint">SpeechSynthesis ru-RU; для «Моего региона» — «Внимание!» и pitch 0.66.</div></div><input class="switch" id="ttsToggle" type="checkbox"></div>
@@ -186,9 +188,9 @@ function isoLocal(d=new Date()){const off=-d.getTimezoneOffset(),sign=off>=0?"+"
 // ---------- localStorage с памятью как резервом ----------
 const storage={available:false,mem:{},init(){try{const k="__karta_v02_probe";localStorage.setItem(k,"1");localStorage.removeItem(k);this.available=true}catch(e){this.available=false}},get(k){if(this.available){try{return localStorage.getItem(k)}catch(e){this.available=false}}return Object.prototype.hasOwnProperty.call(this.mem,k)?this.mem[k]:null},set(k,v){this.mem[k]=v;if(this.available){try{localStorage.setItem(k,v);return true}catch(e){this.available=false}}return false},remove(k){delete this.mem[k];if(this.available){try{localStorage.removeItem(k);return true}catch(e){this.available=false}}return false}};
 storage.init();
-const DEFAULT_SETTINGS={source_mode:"REMOTE",remote_url:DEFAULT_SNAPSHOT_URL,poll_seconds:REFRESH_DEFAULT,auto_zoom:true,my_region_code:null,sound_enabled:true,tts_enabled:true,notifications_enabled:false,feed_expanded:window.innerWidth>980,history_reset_d5_done:false};
+const DEFAULT_SETTINGS={source_mode:"REMOTE",remote_url:DEFAULT_SNAPSHOT_URL,poll_seconds:REFRESH_DEFAULT,auto_zoom:true,my_region_code:null,filter_regions:[],sound_enabled:true,tts_enabled:true,notifications_enabled:false,feed_expanded:window.innerWidth>980,history_reset_d5_done:false};
 let settings={...DEFAULT_SETTINGS};
-function loadSettings(){let p=null;try{p=JSON.parse(storage.get(STORAGE_SETTINGS)||"null")}catch(e){}if(!p||typeof p!=="object")return {...DEFAULT_SETTINGS};const out={...DEFAULT_SETTINGS};out.source_mode=p.source_mode==="DEMO"?"DEMO":"REMOTE";out.remote_url=typeof p.remote_url==="string"&&p.remote_url.trim()?p.remote_url:DEFAULT_SNAPSHOT_URL;out.poll_seconds=Math.min(POLL_MAX,Math.max(POLL_MIN,Number.isFinite(Number(p.poll_seconds))?Math.round(Number(p.poll_seconds)):REFRESH_DEFAULT));for(const k of ["auto_zoom","sound_enabled","tts_enabled","notifications_enabled","feed_expanded","history_reset_d5_done"])if(typeof p[k]==="boolean")out[k]=p[k];out.my_region_code=typeof p.my_region_code==="string"&&CATALOG_BY.has(p.my_region_code)?p.my_region_code:null;return out}
+function loadSettings(){let p=null;try{p=JSON.parse(storage.get(STORAGE_SETTINGS)||"null")}catch(e){}if(!p||typeof p!=="object")return {...DEFAULT_SETTINGS};const out={...DEFAULT_SETTINGS};out.source_mode=p.source_mode==="DEMO"?"DEMO":"REMOTE";out.remote_url=typeof p.remote_url==="string"&&p.remote_url.trim()?p.remote_url:DEFAULT_SNAPSHOT_URL;out.poll_seconds=Math.min(POLL_MAX,Math.max(POLL_MIN,Number.isFinite(Number(p.poll_seconds))?Math.round(Number(p.poll_seconds)):REFRESH_DEFAULT));for(const k of ["auto_zoom","sound_enabled","tts_enabled","notifications_enabled","feed_expanded","history_reset_d5_done"])if(typeof p[k]==="boolean")out[k]=p[k];out.my_region_code=typeof p.my_region_code==="string"&&CATALOG_BY.has(p.my_region_code)?p.my_region_code:null;out.filter_regions=Array.isArray(p.filter_regions)?Array.from(new Set(p.filter_regions.filter(c=>typeof c==="string"&&(CATALOG_BY.has(c)||LOGICAL.has(c))))):[];return out}
 settings=loadSettings();
 logInfo("BOOT","Настройки загружены",{source:settings.source_mode,pollSeconds:settings.poll_seconds,myRegion:settings.my_region_code,autoZoom:settings.auto_zoom,sound:settings.sound_enabled,tts:settings.tts_enabled,notifications:settings.notifications_enabled,storage:storage.available});
 function saveSettings(){const ok=storage.set(STORAGE_SETTINGS,JSON.stringify(settings));if(!ok)logWarn("STORAGE","Настройки не сохранены в localStorage — работа в памяти вкладки");return ok}
@@ -650,5 +652,7 @@ if(cfg.enabled)loadSourceConfig(false);
 <script src="panel-v032-rhb.js"></script>
 <script src="panel-v030-time-core.js"></script>
 <script src="panel-v030-time.js"></script>
+<script src="panel-v034-web-final.js"></script>
+<script src="panel-v035-layout.js"></script>
 </body>
 </html>

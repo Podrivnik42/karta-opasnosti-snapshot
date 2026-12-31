@@ -14,7 +14,13 @@
   try { roadsEnabled = localStorage.getItem("karta_panel_v026_roads") === "1"; } catch (_) {}
   let riversEnabled = true;
   try { riversEnabled = localStorage.getItem("karta_panel_v028_rivers") !== "0"; } catch (_) {}
-  const state = { selectedRoad: null, selectedCity: null, selectedRegion: null, statsTab: "types", zone: null, corrUpdatedAt: null, roadsEnabled, riversEnabled, corrActive: 0, corrEarly: 0, corrConfirmed: 0, foundCity: null, foundCityId: null, foundUntil: 0 };
+  const ROADS_VISIBLE_LOG_ZOOM = 4.8;
+  const ROUTES_KEY = "karta_panel_v030_routes";
+  let savedRoutes = [];
+  try { savedRoutes = JSON.parse(localStorage.getItem(ROUTES_KEY) || "[]"); } catch (_) {}
+  const validRouteRefs = new Set(DATA.roads.map((r) => r.r));
+  const initialRoutes = Array.isArray(savedRoutes) ? savedRoutes.filter((ref) => validRouteRefs.has(ref)).slice(0, 64) : [];
+  const state = { selectedRoad: initialRoutes.length ? DATA.roads.find((r) => r.r === initialRoutes[initialRoutes.length - 1]) : null, selectedRoads: initialRoutes, selectedCity: null, selectedRegion: null, statsTab: "types", zone: null, corrUpdatedAt: null, roadsEnabled, riversEnabled, corrActive: 0, corrEarly: 0, corrConfirmed: 0, foundCity: null, foundCityId: null, foundUntil: 0 };
 
   function initDom() {
     const top = document.querySelector(".top-right");
@@ -37,6 +43,8 @@
     if (settingsHead && !byId("v026RoadsToggle")) {
       settingsHead.insertAdjacentHTML("afterend", '<div class="v026-setting-row"><div><b>Слой трасс</b><small>Федеральные трассы на карте. По умолчанию выключен; включается этим тумблером.</small></div><label class="v026-switch"><input id="v026RoadsToggle" type="checkbox"><span></span></label></div>');
       settingsHead.insertAdjacentHTML("afterend", '<div class="v026-setting-row"><div><b>Слой рек</b><small>Реки России на карте, как в APK. По умолчанию включён; выключение немедленно убирает слой.</small></div><label class="v026-switch"><input id="v028RiversToggle" type="checkbox" checked><span></span></label></div>');
+      const roadsRow = byId("v026RoadsToggle") && byId("v026RoadsToggle").closest(".v026-setting-row");
+      if (roadsRow && !byId("routePicker")) roadsRow.insertAdjacentHTML("afterend", '<details id="routePicker" class="v030-route-picker"><summary>Выбранные трассы <b id="routeSelectedCount">0</b></summary><div id="routePickerList" class="v030-route-list"></div></details>');
     }
     if (sheet && !byId("v027Help")) {
       sheet.insertAdjacentHTML("beforeend", '<details id="v027Help" class="v027-help"><summary>Справка · звук и голос (Д-22)</summary><p><b>Голос (TTS):</b> только НОВЫЕ события официального/активного типа, появившиеся после загрузки снапшота. Старые события и ранние сигналы — бип + визуал, без голоса.</p><p>Если русского системного голоса нет, TTS недоступен; лента и визуальные оповещения работают.</p></details>');
@@ -67,10 +75,6 @@
   function drawRoads() {
     const cv = byId("roadsCanvas");
     if (!cv || !camera.model || !camera.pose) return;
-    if (!state.roadsEnabled) {
-      const c0 = cv.getContext("2d"); if (c0) { c0.setTransform(1, 0, 0, 1, 0, 0); c0.clearRect(0, 0, cv.width, cv.height); }
-      return;
-    }
     const m = camera.model, p = camera.pose, W = byId("mapWrap").clientWidth, H = byId("mapWrap").clientHeight;
     if (W <= 0 || H <= 0) return;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -82,15 +86,22 @@
     ctx.clearRect(0, 0, cv.width, cv.height);
     if (!allRoadsPath) buildRoadPaths();
     const s = m.scale(p), k = dpr * s;
+    const selected = selectedRouteSet();
+    const roadsVisible = state.roadsEnabled && (p.logZoom + 1e-4 >= ROADS_VISIBLE_LOG_ZOOM);
+    if (!roadsVisible && !selected.size) return;
     ctx.save();
     ctx.setTransform(k, 0, 0, k, dpr * (m.W / 2 - p.centerX * s), dpr * (m.H / 2 - p.centerY * s));
     ctx.lineJoin = "round";
     ctx.lineCap = "round";
-    ctx.strokeStyle = "rgba(143,168,188,0.48)";
-    ctx.lineWidth = 1.05 / s;
-    ctx.stroke(allRoadsPath);
-    const sel = state.selectedRoad && roadPaths.get(state.selectedRoad.r);
-    if (sel) {
+    if (roadsVisible) {
+      ctx.strokeStyle = "rgba(143,168,188,0.48)";
+      ctx.lineWidth = 1.05 / s;
+      ctx.stroke(allRoadsPath);
+    }
+    for (const r of DATA.roads) {
+      if (!selected.has(r.r)) continue;
+      const sel = roadPaths.get(r.r);
+      if (!sel) continue;
       ctx.strokeStyle = "rgba(6,19,31,0.92)";
       ctx.lineWidth = 4.6 / s;
       ctx.stroke(sel);
@@ -256,11 +267,33 @@
     const t = l2 ? Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / l2)) : 0;
     return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
   }
-  function hitTestRoad(x, y, threshold = 11) {
+  function selectedRouteSet() {
+    return new Set(Array.isArray(state.selectedRoads) ? state.selectedRoads : []);
+  }
+  function persistRoutes() {
+    try { localStorage.setItem(ROUTES_KEY, JSON.stringify(state.selectedRoads || [])); } catch (_) {}
+  }
+  function syncLegacyRoad() {
+    const set = selectedRouteSet();
+    state.selectedRoad = DATA.roads.filter((r) => set.has(r.r)).pop() || null;
+  }
+  function toggleRouteRef(ref) {
+    const set = selectedRouteSet();
+    if (set.has(ref)) set.delete(ref); else set.add(ref);
+    state.selectedRoads = DATA.roads.filter((r) => set.has(r.r)).map((r) => r.r);
+    syncLegacyRoad(); persistRoutes();
+    if (typeof renderRoutePicker === "function") renderRoutePicker();
+    renderRoadInfo(); drawRoads();
+    return set.has(ref);
+  }
+  function hitTestRoad(x, y, threshold = 14) {
     if (!camera.model || !camera.pose) return null;
     const m = camera.model, p = camera.pose;
+    const selected = selectedRouteSet();
+    const roadsVisible = state.roadsEnabled && (p.logZoom + 1e-4 >= ROADS_VISIBLE_LOG_ZOOM);
     let best = null, bestD = threshold;
     for (const r of DATA.roads) {
+      if (!roadsVisible && !selected.has(r.r)) continue;
       for (const line of r.l) {
         let prev = null;
         for (let i = 0; i + 1 < line.length; i += 2) {
@@ -275,6 +308,26 @@
     }
     return best;
   }
+  function buildRoutePicker() {
+    const list = byId("routePickerList");
+    if (!list || list.dataset.built === "1") return;
+    list.innerHTML = DATA.roads.slice().sort((a, b) => String(a.r).localeCompare(String(b.r), "ru")).map((r) =>
+      '<label class="v030-route-row"><input type="checkbox" data-route-ref="' + escHtml(r.r) + '"><span><b>' + escHtml(r.r) + '</b>' + (r.n ? ' — ' + escHtml(r.n) : '') + '</span></label>'
+    ).join("");
+    list.dataset.built = "1";
+    list.addEventListener("change", (e) => {
+      const cb = e.target && e.target.closest ? e.target.closest("input[data-route-ref]") : null;
+      if (cb) toggleRouteRef(cb.dataset.routeRef);
+    });
+  }
+  function renderRoutePicker() {
+    const list = byId("routePickerList");
+    if (!list) return;
+    const set = selectedRouteSet();
+    list.querySelectorAll("input[data-route-ref]").forEach((cb) => { cb.checked = set.has(cb.dataset.routeRef); });
+    const count = byId("routeSelectedCount");
+    if (count) count.textContent = String(set.size);
+  }
   function renderRoadInfo() {
     const box = byId("roadInfo");
     if (!box) return;
@@ -285,9 +338,18 @@
     box.hidden = false;
     box.innerHTML = '<button class="v025-close" type="button" id="roadInfoClose" aria-label="Закрыть трассу">✕</button><h3>' + escHtml(r.r) + (r.n ? " — " + escHtml(r.n) : "") + '</h3><div class="v025-kv"><span>Пересечения</span><span>' + escHtml((r.i || []).join(", ") || "—") + '</span><span>Регионы</span><span>' + escHtml(regions || "—") + '</span></div><div class="v025-cities"><b>Привязанные НП:</b> ' + cities + '</div>';
     const close = byId("roadInfoClose");
-    if (close) close.onclick = () => { state.selectedRoad = null; renderRoadInfo(); drawRoads(); };
+    if (close) close.onclick = () => {
+      state.selectedRoads = []; syncLegacyRoad(); persistRoutes();
+      renderRoutePicker(); renderRoadInfo(); drawRoads();
+    };
   }
-  function selectRoad(r) { state.selectedRoad = r || null; renderRoadInfo(); drawRoads(); return !!r; }
+  function selectRoad(r) {
+    state.selectedRoads = r ? [r.r] : [];
+    syncLegacyRoad(); persistRoutes();
+    if (typeof renderRoutePicker === "function") renderRoutePicker();
+    renderRoadInfo(); drawRoads();
+    return !!r;
+  }
   function onRoadTap(e) {
     if (e.target && e.target.closest && e.target.closest(".v028-region-label,.beacon-label")) return;
     if (!camera.model || !camera.pose || !gesture || gesture.dragged || performance.now() - gesture.start >= 650) return;
@@ -296,9 +358,7 @@
     if (hitTestCity(loc.x, loc.y) || hitTestRegionLabel(loc.x, loc.y)) return;
     const r = hitTestRoad(loc.x, loc.y);
     if (!r) return;
-    state.selectedRoad = state.selectedRoad && state.selectedRoad.r === r.r ? null : r;
-    renderRoadInfo();
-    drawRoads();
+    toggleRouteRef(r.r);
     gesture.dragged = true; // не переключать фильтр региона под тапом по трассе
   }
 
@@ -651,7 +711,6 @@
       rt.onchange = () => {
         state.roadsEnabled = rt.checked;
         try { localStorage.setItem("karta_panel_v026_roads", rt.checked ? "1" : "0"); } catch (_) {}
-        if (!rt.checked) state.selectedRoad = null;
         renderRoadInfo(); drawRoads();
       };
     }
@@ -692,6 +751,10 @@
     drawRoads,
     hitTestRoad,
     selectRoad,
+    toggleRouteRef,
+    renderRoutePicker,
+    get selectedRoads() { return (state.selectedRoads || []).slice(); },
+    get roadsVisibleLogZoom() { return ROADS_VISIBLE_LOG_ZOOM; },
     openCity,
     zoomToCity,
     drawCities,
@@ -727,6 +790,8 @@
   function start() {
     initDom();
     buildRoadPaths();
+    buildRoutePicker();
+    renderRoutePicker();
     patchFunctions();
     bind();
     initPwa();

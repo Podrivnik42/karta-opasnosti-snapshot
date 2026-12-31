@@ -27,9 +27,15 @@
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(zone)); } catch (_) {}
   }
   function setText(id, text) { var e = byId(id); if (e) e.textContent = text; }
+  function chipLine(now, offsetMinutes, label) {
+    try {
+      if (window.__v035TimeChipLine) return window.__v035TimeChipLine(now, offsetMinutes, label);
+    } catch (_) {}
+    return core.lineAt(now, offsetMinutes, label);
+  }
   function renderChip(z, now) {
-    setText('timeChipMsk', core.lineAt(now, core.moscow.offsetMinutes, core.moscow.label));
-    setText('timeChipLocal', core.lineAt(now, z.offsetMinutes, z.label));
+    setText('timeChipMsk', chipLine(now, core.moscow.offsetMinutes, core.moscow.label));
+    setText('timeChipLocal', chipLine(now, z.offsetMinutes, z.label));
   }
   function renderScreen(z, now) {
     var msk = core.partsAt(now, core.moscow.offsetMinutes);

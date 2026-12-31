@@ -170,3 +170,13 @@
 @media(max-width:360px){
   .tz5-chip{width:80px;font-size:7.5px}
 }
+
+/* v02.13 W2: выбор и мультивыбор федеральных трасс на веб-карте. */
+.v030-route-picker{margin:10px 0 4px;border:1px solid #29465e;border-radius:13px;background:#0d1d2ecc;padding:9px 12px}
+.v030-route-picker summary{cursor:pointer;color:#dcecff;font-weight:800;font-size:12px}
+.v030-route-picker summary b{color:#6ed8ff}
+.v030-route-list{max-height:230px;overflow:auto;margin-top:8px;display:flex;flex-direction:column;gap:2px}
+.v030-route-row{display:flex;align-items:flex-start;gap:8px;padding:5px 3px;border-radius:7px;font-size:11px;line-height:1.3;color:#dcecff;cursor:pointer}
+.v030-route-row:hover{background:#122d45}
+.v030-route-row input{margin-top:2px;flex:none}
+.v030-route-row b{color:#f4f8fd}
