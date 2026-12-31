@@ -991,6 +991,9 @@ fun DangerScreen(
                 // W7-7: телефонный портрет, как и landscape, ставит «ОНЛАЙН»
                 // на верх строки; планшетный ряд сохраняет CenterVertically.
                 topAlign = chipLayoutMode != ChipLayoutMode.TOP_ROW,
+                // TZ-TIMEFIX: только телефонный landscape; строка и колонка
+                // расширяются влево на 12 dp (~1,9 мм), правый край на месте.
+                leadingSpacerDp = if (chipLayoutMode == ChipLayoutMode.RIGHT_COLUMN) 12.dp else 0.dp,
                 modifier = Modifier
                     .align(Alignment.TopEnd)
                     .statusBarsPadding()

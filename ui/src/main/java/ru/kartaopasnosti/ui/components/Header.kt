@@ -146,11 +146,15 @@ fun MapTopRightControls(
     onSettingsClick: () -> Unit,
     modifier: Modifier = Modifier,
     topAlign: Boolean = false,
+    leadingSpacerDp: Dp = 0.dp,
 ) {
     Row(
         modifier = modifier,
         verticalAlignment = if (topAlign) Alignment.Top else Alignment.CenterVertically,
     ) {
+        // TZ-TIMEFIX: в телефонном landscape расширяем строку влево (правый
+        // край не двигается), чтобы колонка чипов получила запас под время.
+        if (leadingSpacerDp > 0.dp) Spacer(Modifier.width(leadingSpacerDp))
         SourceStatusChip(sourceMode = sourceMode, connection = connection)
         Spacer(Modifier.width(7.dp))
         SettingsButton(onClick = onSettingsClick)

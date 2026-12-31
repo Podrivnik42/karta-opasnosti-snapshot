@@ -47,9 +47,12 @@ class ScreenProfileTest {
         assertFalse(screen.contains("62.dp + topRowHeightDp"))
         assertTrue(screen.contains("statusBarsPadding()"))
         assertTrue(screen.contains("topAlign = chipLayoutMode != ChipLayoutMode.TOP_ROW"))
+        assertTrue(screen.contains("leadingSpacerDp = if (chipLayoutMode == ChipLayoutMode.RIGHT_COLUMN) 12.dp else 0.dp"))
         val header = src("ui/src/main/java/ru/kartaopasnosti/ui/components/Header.kt")
         assertTrue(header.contains("topAlign: Boolean = false"))
         assertTrue(header.contains("if (topAlign) Alignment.Top else Alignment.CenterVertically"))
+        assertTrue(header.contains("leadingSpacerDp: Dp = 0.dp"))
+        assertTrue(header.contains("if (leadingSpacerDp > 0.dp) Spacer(Modifier.width(leadingSpacerDp))"))
     }
 
     @Test fun phoneCompactDimensionsApplyWhileTabletRemainsUnchanged() {
