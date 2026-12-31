@@ -1,10 +1,49 @@
 {
   "schema_version": 2,
-  "generated_at": "2026-12-31T22:52:03.110821+00:00",
-  "events": [],
+  "generated_at": "2026-12-31T23:26:46.998707+00:00",
+  "events": [
+    {
+      "region_code": "RU-LNR",
+      "danger_type": "drone",
+      "level": "attack",
+      "status": "active",
+      "updated_at": "2027-01-01T02:25:53+03:00",
+      "activated_at": "2027-01-01T02:01:35+03:00",
+      "place": null,
+      "source": "ЛНР/ДНР оповещения (@Lpr1LDPR_alarm)",
+      "note": null,
+      "source_type": "aggregator",
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      },
+      "source_text": "Белолуцк и близлежащие Опасность по БПЛА на электротяге ЛНР"
+    },
+    {
+      "region_code": "RU-LNR",
+      "danger_type": "drone",
+      "level": "attack",
+      "status": "active",
+      "updated_at": "2027-01-01T02:25:17+03:00",
+      "activated_at": "2027-01-01T02:03:57+03:00",
+      "place": null,
+      "source": "Радар⚡️Россия (@radar_russia_monitor)",
+      "note": null,
+      "source_type": "aggregator",
+      "corroboration": {
+        "types": [
+          "aggregator"
+        ],
+        "strength": "none"
+      },
+      "source_text": "Белолуцк и близлежащие Опасность по БПЛА на электротяге ЛНР 🔎 Радар ⚡️ Россия"
+    }
+  ],
   "r_signals": [
     {
-      "id": "RU-BEL:fpv:1798756785",
+      "id": "RU-BEL:fpv:1798759240",
       "region": "RU-BEL",
       "type": "fpv",
       "place": null,
@@ -13,10 +52,10 @@
       ],
       "confirmations": 1,
       "confidence": "weak",
-      "first_at": "2026-12-31T22:39:45+00:00",
-      "last_at": "2026-12-31T22:45:08+00:00",
-      "display_until": "2027-01-01T00:45:08+00:00",
-      "link_until": "2027-01-01T01:39:45+00:00",
+      "first_at": "2026-12-31T23:20:40+00:00",
+      "last_at": "2026-12-31T23:25:15+00:00",
+      "display_until": "2027-01-01T01:25:15+00:00",
+      "link_until": "2027-01-01T02:20:40+00:00",
       "status": "cleared_by_source",
       "confirmed_by": null,
       "confirmed_at": null,
@@ -27,8 +66,35 @@
         ],
         "strength": "none"
       },
-      "source_text": "🚨 [Транскрипция] Внимание, Козинка, МАП, опасность атаки FPV.",
-      "cleared_at": "2026-12-31T22:48:14+00:00"
+      "source_text": "🚨 [Транскрипция] Внимание! Козинка, МАП, опасность атаки FPV на оптоволокне.",
+      "cleared_at": "2026-12-31T23:26:35+00:00"
+    },
+    {
+      "id": "RU-LNR:drone:1798758112",
+      "region": "RU-LNR",
+      "type": "drone",
+      "place": null,
+      "source_ids": [
+        "lpr1_LDPR_alarm"
+      ],
+      "confirmations": 1,
+      "confidence": "weak",
+      "first_at": "2026-12-31T23:01:52+00:00",
+      "last_at": "2026-12-31T23:01:52+00:00",
+      "display_until": "2027-01-01T01:01:52+00:00",
+      "link_until": "2027-01-01T02:01:52+00:00",
+      "status": "confirmed_official",
+      "confirmed_by": "Радар⚡️Россия (@radar_russia_monitor)",
+      "confirmed_at": "2027-01-01T02:03:57+03:00",
+      "delay_minutes": 2.1,
+      "corroboration": {
+        "types": [
+          "primary",
+          "aggregator"
+        ],
+        "strength": "weak"
+      },
+      "source_text": "Белолуцк и близлежащие\nТревога по БПЛА с юго-запада\nЛНР"
     },
     {
       "id": "RU-KUR:drone:1798756504",
@@ -134,7 +200,7 @@
         "strength": "none"
       },
       "source_text": "Внимание. Ясные зори, Черемошное. Займите укрытие. В вашем направлении летит Fpv-дрон",
-      "cleared_at": "2026-12-31T22:48:14+00:00"
+      "cleared_at": "2026-12-31T23:26:35+00:00"
     },
     {
       "id": "RU-ZAP:drone:1798751555",
@@ -177,10 +243,10 @@
       "last_at": "2026-12-31T21:07:15+00:00",
       "display_until": "2026-12-31T23:07:15+00:00",
       "link_until": "2027-01-01T00:07:15+00:00",
-      "status": "active",
-      "confirmed_by": null,
-      "confirmed_at": null,
-      "delay_minutes": null,
+      "status": "confirmed_official",
+      "confirmed_by": "ЛНР/ДНР оповещения (@Lpr1LDPR_alarm)",
+      "confirmed_at": "2027-01-01T02:01:35+03:00",
+      "delay_minutes": 114.3,
       "corroboration": {
         "types": [
           "primary"
@@ -203,7 +269,7 @@
       "last_at": "2026-12-31T20:53:03+00:00",
       "display_until": "2026-12-31T22:53:03+00:00",
       "link_until": "2026-12-31T23:53:03+00:00",
-      "status": "cleared_by_source",
+      "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
       "delay_minutes": null,
@@ -213,8 +279,7 @@
         ],
         "strength": "none"
       },
-      "source_text": "Леоновка, Дубровка, Опасность FPV",
-      "cleared_at": "2026-12-31T22:48:14+00:00"
+      "source_text": "Леоновка, Дубровка, Опасность FPV"
     },
     {
       "id": "RU-BEL:fpv:1798750140",
@@ -335,10 +400,10 @@
       "last_at": "2026-12-31T20:02:18+00:00",
       "display_until": "2026-12-31T22:02:18+00:00",
       "link_until": "2026-12-31T23:02:18+00:00",
-      "status": "expired_unconfirmed",
-      "confirmed_by": null,
-      "confirmed_at": null,
-      "delay_minutes": null,
+      "status": "confirmed_official",
+      "confirmed_by": "ЛНР/ДНР оповещения (@Lpr1LDPR_alarm)",
+      "confirmed_at": "2027-01-01T02:01:35+03:00",
+      "delay_minutes": 179.3,
       "corroboration": {
         "types": [
           "primary"
@@ -440,7 +505,7 @@
       "last_at": "2026-12-31T19:13:02+00:00",
       "display_until": "2026-12-31T21:13:02+00:00",
       "link_until": "2026-12-31T22:06:56+00:00",
-      "status": "cleared_by_source",
+      "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
       "delay_minutes": null,
@@ -450,8 +515,7 @@
         ],
         "strength": "none"
       },
-      "source_text": "Внимание. Поляна. Крутой лог Гремячий. Займите укрытие. В вашем направлении летит Fpv-дрон.",
-      "cleared_at": "2026-12-31T19:42:28+00:00"
+      "source_text": "Внимание. Поляна. Крутой лог Гремячий. Займите укрытие. В вашем направлении летит Fpv-дрон."
     },
     {
       "id": "RU-DNR:drone:1798741595",
@@ -713,32 +777,6 @@
         "strength": "none"
       },
       "source_text": "Внимание, Отрадное. Октябрьский, Займите укрытие. В вашем направлении летит Fpv-дрон. ‼ ‼ ‼"
-    },
-    {
-      "id": "RU-LNR:drone:1798733134",
-      "region": "RU-LNR",
-      "type": "drone",
-      "place": "Новопсков",
-      "source_ids": [
-        "lpr1_LDPR_alarm"
-      ],
-      "confirmations": 1,
-      "confidence": "weak",
-      "first_at": "2026-12-31T16:05:34+00:00",
-      "last_at": "2026-12-31T16:05:34+00:00",
-      "display_until": "2026-12-31T18:05:34+00:00",
-      "link_until": "2026-12-31T19:05:34+00:00",
-      "status": "expired_unconfirmed",
-      "confirmed_by": null,
-      "confirmed_at": null,
-      "delay_minutes": null,
-      "corroboration": {
-        "types": [
-          "primary"
-        ],
-        "strength": "none"
-      },
-      "source_text": "Новопсков и близлежащие\nТревога по БПЛА\nПринять меры безопасности\n\nЛНР"
     },
     {
       "id": "RU-BEL:drone:1798732074",
@@ -1324,10 +1362,10 @@
     "total": 50,
     "confident": 5,
     "weak": 45,
-    "confirmed_official": 2,
-    "cleared_by_source": 9,
+    "confirmed_official": 5,
+    "cleared_by_source": 7,
     "expired_unconfirmed": 35,
-    "active": 4
+    "active": 3
   },
   "rhb_report": null,
   "rhb_background": {
@@ -1338,7 +1376,7 @@
     "valid_hours": 24,
     "measured_at": "31.12.2026 21:00",
     "measured_at_iso": "2026-12-31T21:00:00+03:00",
-    "fetched_at": "2026-12-31T22:52:24+00:00",
+    "fetched_at": "2026-12-31T23:27:04+00:00",
     "normal_limit_mkr": 35.0,
     "normal_limit_usv_h": 0.3,
     "posts": [
@@ -5853,7 +5891,7 @@
   "rhb_events": [],
   "chip_slices": {
     "schedule": "06:00/18:00",
-    "generated_at": "2026-12-31T22:52:24+00:00",
+    "generated_at": "2026-12-31T23:27:04+00:00",
     "by_region": {
       "RU-AD": {
         "region_code": "RU-AD",
@@ -5866,15 +5904,15 @@
         "region_code": "RU-AL",
         "tz": "Asia/Novosibirsk",
         "schedule": "06:00/18:00",
-        "slice_at": "2026-12-31T18:00:00+07:00",
-        "label": "18:00"
+        "slice_at": "2027-01-01T06:00:00+07:00",
+        "label": "06:00"
       },
       "RU-ALT": {
         "region_code": "RU-ALT",
         "tz": "Asia/Novosibirsk",
         "schedule": "06:00/18:00",
-        "slice_at": "2026-12-31T18:00:00+07:00",
-        "label": "18:00"
+        "slice_at": "2027-01-01T06:00:00+07:00",
+        "label": "06:00"
       },
       "RU-AMU": {
         "region_code": "RU-AMU",
@@ -6027,8 +6065,8 @@
         "region_code": "RU-KEM",
         "tz": "Asia/Novosibirsk",
         "schedule": "06:00/18:00",
-        "slice_at": "2026-12-31T18:00:00+07:00",
-        "label": "18:00"
+        "slice_at": "2027-01-01T06:00:00+07:00",
+        "label": "06:00"
       },
       "RU-KGD": {
         "region_code": "RU-KGD",
@@ -6076,8 +6114,8 @@
         "region_code": "RU-KK",
         "tz": "Asia/Krasnoyarsk",
         "schedule": "06:00/18:00",
-        "slice_at": "2026-12-31T18:00:00+07:00",
-        "label": "18:00"
+        "slice_at": "2027-01-01T06:00:00+07:00",
+        "label": "06:00"
       },
       "RU-KL": {
         "region_code": "RU-KL",
@@ -6125,8 +6163,8 @@
         "region_code": "RU-KYA",
         "tz": "Asia/Krasnoyarsk",
         "schedule": "06:00/18:00",
-        "slice_at": "2026-12-31T18:00:00+07:00",
-        "label": "18:00"
+        "slice_at": "2027-01-01T06:00:00+07:00",
+        "label": "06:00"
       },
       "RU-LEN": {
         "region_code": "RU-LEN",
@@ -6216,8 +6254,8 @@
         "region_code": "RU-NVS",
         "tz": "Asia/Novosibirsk",
         "schedule": "06:00/18:00",
-        "slice_at": "2026-12-31T18:00:00+07:00",
-        "label": "18:00"
+        "slice_at": "2027-01-01T06:00:00+07:00",
+        "label": "06:00"
       },
       "RU-OMS": {
         "region_code": "RU-OMS",
@@ -6370,8 +6408,8 @@
         "region_code": "RU-TOM",
         "tz": "Asia/Tomsk",
         "schedule": "06:00/18:00",
-        "slice_at": "2026-12-31T18:00:00+07:00",
-        "label": "18:00"
+        "slice_at": "2027-01-01T06:00:00+07:00",
+        "label": "06:00"
       },
       "RU-TUL": {
         "region_code": "RU-TUL",
@@ -6391,8 +6429,8 @@
         "region_code": "RU-TY",
         "tz": "Asia/Krasnoyarsk",
         "schedule": "06:00/18:00",
-        "slice_at": "2026-12-31T18:00:00+07:00",
-        "label": "18:00"
+        "slice_at": "2027-01-01T06:00:00+07:00",
+        "label": "06:00"
       },
       "RU-TYU": {
         "region_code": "RU-TYU",
