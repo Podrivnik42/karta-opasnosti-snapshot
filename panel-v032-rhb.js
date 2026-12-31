@@ -241,7 +241,7 @@
           } else if (near.length) {
             out += '<div class="tz5-sub">Постов в радиусе ' + W.radiusKm + ' км: ' + near.length + '</div>';
             near.slice(0, 6).forEach(function (x) {
-              out += '<div class="rhb-post"><b>' + esc(x.p.name) + '</b> · ' + esc(x.p.value_mkr_h) + ' мкР/ч (' + esc(x.p.value_usv_h) + ' мкЗв/ч) · ' + fmtKm(x.d) + ' · замер ' + esc(x.p.measured_at || (x.p.date + ' ' + x.p.time)) + '</div>';
+              out += '<div class="rhb-post"><b>' + esc(x.p.name) + '</b> · ' + esc(x.p.value_mkr_h) + ' мкР/ч (' + esc(x.p.value_usv_h) + ' мкЗв/ч) · ' + fmtKm(x.d) + ' · замер ' + esc((x.p.date + ' ' + x.p.time).trim() || x.p.measured_at) + '</div>';
             });
           }
           if (nearest && near.length) out += '<div class="tz5-muted">Ближайший пост: ' + esc(nearest.p.name) + ', ' + fmtKm(nearest.d) + '</div>';
@@ -307,7 +307,7 @@
       if (bg) {
         var all = cityPosts(city), near = all.filter(function (x) { return x.d <= W.radiusKm; }), nearest = all[0];
         if (!near.length && nearest) lines.push('посты наблюдения в радиусе ' + W.radiusKm + ' км отсутствуют; ближайший пост: ' + nearest.p.name + ', ' + fmtKm(nearest.d));
-        else near.slice(0, 12).forEach(function (x) { lines.push('- ' + x.p.name + ': ' + x.p.value_mkr_h + ' мкР/ч, ' + fmtKm(x.d) + ', замер ' + (x.p.measured_at || x.p.date + ' ' + x.p.time)); });
+        else near.slice(0, 12).forEach(function (x) { lines.push('- ' + x.p.name + ': ' + x.p.value_mkr_h + ' мкР/ч, ' + fmtKm(x.d) + ', замер ' + ((x.p.date + ' ' + x.p.time).trim() || x.p.measured_at)); });
       }
     }
     return lines.join('\n');
