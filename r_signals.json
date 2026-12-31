@@ -1,6 +1,84 @@
 {
-  "generated_at": "2026-12-31T19:23:20.740481+00:00",
+  "generated_at": "2026-12-31T20:07:02.684645+00:00",
   "r_signals": [
+    {
+      "id": "RU-BEL:drone:1798747581",
+      "region": "RU-BEL",
+      "type": "drone",
+      "place": null,
+      "source_ids": [
+        "info_bpla_borisovka"
+      ],
+      "confirmations": 1,
+      "confidence": "weak",
+      "first_at": "2026-12-31T20:06:21+00:00",
+      "last_at": "2026-12-31T20:06:21+00:00",
+      "display_until": "2026-12-31T22:06:21+00:00",
+      "link_until": "2026-12-31T23:06:21+00:00",
+      "status": "active",
+      "confirmed_by": null,
+      "confirmed_at": null,
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      },
+      "source_text": "Снова стрельба. По угрозам нет информации. Бдительность не теряем ❗️"
+    },
+    {
+      "id": "RU-LNR:drone:1798747338",
+      "region": "RU-LNR",
+      "type": "drone",
+      "place": "Белокуракино",
+      "source_ids": [
+        "lpr1_LDPR_alarm"
+      ],
+      "confirmations": 1,
+      "confidence": "weak",
+      "first_at": "2026-12-31T20:02:18+00:00",
+      "last_at": "2026-12-31T20:02:18+00:00",
+      "display_until": "2026-12-31T22:02:18+00:00",
+      "link_until": "2026-12-31T23:02:18+00:00",
+      "status": "active",
+      "confirmed_by": null,
+      "confirmed_at": null,
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      },
+      "source_text": "Белокуракино и близлежащие\nБелокуракинский округ\nОпасность по БПЛА\nЛНР"
+    },
+    {
+      "id": "RU-LNR:drone:1798746582",
+      "region": "RU-LNR",
+      "type": "drone",
+      "place": null,
+      "source_ids": [
+        "lpr1_LDPR_alarm"
+      ],
+      "confirmations": 1,
+      "confidence": "weak",
+      "first_at": "2026-12-31T19:49:42+00:00",
+      "last_at": "2026-12-31T19:49:42+00:00",
+      "display_until": "2026-12-31T21:49:42+00:00",
+      "link_until": "2026-12-31T22:49:42+00:00",
+      "status": "confirmed_official",
+      "confirmed_by": "ЛНР/ДНР оповещения (@Lpr1LDPR_alarm)",
+      "confirmed_at": "2026-12-31T22:49:49+03:00",
+      "delay_minutes": 0.1,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      },
+      "source_text": "Старобельск и близлежащие\nТревога по БПЛА\nЛНР"
+    },
     {
       "id": "RU-DNR:fpv:1798744625",
       "region": "RU-DNR",
@@ -203,7 +281,7 @@
       "last_at": "2026-12-31T17:33:03+00:00",
       "display_until": "2026-12-31T19:33:03+00:00",
       "link_until": "2026-12-31T20:33:03+00:00",
-      "status": "active",
+      "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
       "delay_minutes": null,
@@ -229,16 +307,15 @@
       "last_at": "2026-12-31T17:28:18+00:00",
       "display_until": "2026-12-31T19:28:18+00:00",
       "link_until": "2026-12-31T20:28:18+00:00",
-      "status": "confirmed_official",
-      "confirmed_by": "Радар⚡️Россия (@radar_russia_monitor)",
-      "confirmed_at": "2026-12-31T20:32:43+03:00",
-      "delay_minutes": 4.4,
+      "status": "expired_unconfirmed",
+      "confirmed_by": null,
+      "confirmed_at": null,
+      "delay_minutes": null,
       "corroboration": {
         "types": [
-          "primary",
-          "aggregator"
+          "primary"
         ],
-        "strength": "weak"
+        "strength": "none"
       },
       "source_text": "Днепрорудное, Весёлое, Мелитополь трасса и близлежащие населенные пункты \n\nОпасность по БПЛА \nЗапорожская область РФ"
     },
@@ -439,10 +516,10 @@
       "last_at": "2026-12-31T16:05:34+00:00",
       "display_until": "2026-12-31T18:05:34+00:00",
       "link_until": "2026-12-31T19:05:34+00:00",
-      "status": "confirmed_official",
-      "confirmed_by": "ЛНР/ДНР оповещения (@Lpr1LDPR_alarm)",
-      "confirmed_at": "2026-12-31T20:33:36+03:00",
-      "delay_minutes": 88.0,
+      "status": "expired_unconfirmed",
+      "confirmed_by": null,
+      "confirmed_at": null,
+      "delay_minutes": null,
       "corroboration": {
         "types": [
           "primary"
@@ -491,10 +568,10 @@
       "last_at": "2026-12-31T15:55:50+00:00",
       "display_until": "2026-12-31T17:55:50+00:00",
       "link_until": "2026-12-31T18:43:38+00:00",
-      "status": "confirmed_official",
-      "confirmed_by": "ЛНР/ДНР оповещения (@Lpr1LDPR_alarm)",
-      "confirmed_at": "2026-12-31T20:33:36+03:00",
-      "delay_minutes": 110.0,
+      "status": "expired_unconfirmed",
+      "confirmed_by": null,
+      "confirmed_at": null,
+      "delay_minutes": null,
       "corroboration": {
         "types": [
           "primary"
@@ -606,58 +683,6 @@
         "strength": "none"
       },
       "source_text": "Сватово и близлежащие\nТревога по ФПВ\nЛНР"
-    },
-    {
-      "id": "RU-LNR:drone:1798730079",
-      "region": "RU-LNR",
-      "type": "drone",
-      "place": "Белокуракино",
-      "source_ids": [
-        "lpr1_LDPR_alarm"
-      ],
-      "confirmations": 1,
-      "confidence": "weak",
-      "first_at": "2026-12-31T15:14:39+00:00",
-      "last_at": "2026-12-31T15:14:39+00:00",
-      "display_until": "2026-12-31T17:14:39+00:00",
-      "link_until": "2026-12-31T18:14:39+00:00",
-      "status": "confirmed_official",
-      "confirmed_by": "ЛНР/ДНР оповещения (@Lpr1LDPR_alarm)",
-      "confirmed_at": "2026-12-31T20:33:36+03:00",
-      "delay_minutes": 138.9,
-      "corroboration": {
-        "types": [
-          "primary"
-        ],
-        "strength": "none"
-      },
-      "source_text": "Белокуракино \nТревога по БПЛА с запада\nЛНР"
-    },
-    {
-      "id": "RU-LNR:drone:1798729739",
-      "region": "RU-LNR",
-      "type": "drone",
-      "place": null,
-      "source_ids": [
-        "lpr1_LDPR_alarm"
-      ],
-      "confirmations": 1,
-      "confidence": "weak",
-      "first_at": "2026-12-31T15:08:59+00:00",
-      "last_at": "2026-12-31T15:11:39+00:00",
-      "display_until": "2026-12-31T17:11:39+00:00",
-      "link_until": "2026-12-31T18:08:59+00:00",
-      "status": "confirmed_official",
-      "confirmed_by": "ЛНР/ДНР оповещения (@Lpr1LDPR_alarm)",
-      "confirmed_at": "2026-12-31T20:33:36+03:00",
-      "delay_minutes": 144.6,
-      "corroboration": {
-        "types": [
-          "primary"
-        ],
-        "strength": "none"
-      },
-      "source_text": "Старобельск и близлежащие тревога по БПЛА на электротяге"
     },
     {
       "id": "RU-BEL:fpv:1798728663",
@@ -1213,95 +1238,15 @@
         "strength": "none"
       },
       "source_text": "Витино (Евпатория МО) и близлежащие Сакский район \nВнимание по возможным БПЛА"
-    },
-    {
-      "id": "RU-BEL:missile:1798660432",
-      "region": "RU-BEL",
-      "type": "missile",
-      "place": "Белгород",
-      "source_ids": [
-        "operativno31",
-        "p_volokonovka"
-      ],
-      "confirmations": 2,
-      "confidence": "confident",
-      "first_at": "2026-12-30T19:53:52+00:00",
-      "last_at": "2026-12-30T19:53:58+00:00",
-      "display_until": "2026-12-30T21:53:58+00:00",
-      "link_until": "2026-12-30T22:53:52+00:00",
-      "status": "cleared_by_source",
-      "confirmed_by": null,
-      "confirmed_at": null,
-      "delay_minutes": null,
-      "corroboration": {
-        "types": [
-          "primary"
-        ],
-        "strength": "none"
-      },
-      "source_text": "РАКЕТНАЯ ОПАСНОСТЬ в Белгородской области 22:53. Спуститесь в подвальное помещение или подземное пространство.",
-      "cleared_at": "2026-12-30T19:59:44+00:00"
-    },
-    {
-      "id": "RU-CR:fpv:1798660414",
-      "region": "RU-CR",
-      "type": "fpv",
-      "place": "Джанкой",
-      "source_ids": [
-        "lpr1_Crimea_Alarm"
-      ],
-      "confirmations": 1,
-      "confidence": "weak",
-      "first_at": "2026-12-30T19:53:34+00:00",
-      "last_at": "2026-12-30T19:53:34+00:00",
-      "display_until": "2026-12-30T21:53:34+00:00",
-      "link_until": "2026-12-30T22:53:34+00:00",
-      "status": "expired_unconfirmed",
-      "confirmed_by": null,
-      "confirmed_at": null,
-      "delay_minutes": null,
-      "corroboration": {
-        "types": [
-          "primary"
-        ],
-        "strength": "none"
-      },
-      "source_text": "Чонгар, АПП Джанкой и далее на юго-восток \n\nТревога по МРШ со сбросами БПЛА и ФПВ с северо-запада"
-    },
-    {
-      "id": "RU-BEL:missile:1798660371",
-      "region": "RU-BEL",
-      "type": "missile",
-      "place": "Красногвардейское",
-      "source_ids": [
-        "operativno31"
-      ],
-      "confirmations": 1,
-      "confidence": "weak",
-      "first_at": "2026-12-30T19:52:51+00:00",
-      "last_at": "2026-12-30T19:52:51+00:00",
-      "display_until": "2026-12-30T21:52:51+00:00",
-      "link_until": "2026-12-30T22:52:51+00:00",
-      "status": "expired_unconfirmed",
-      "confirmed_by": null,
-      "confirmed_at": null,
-      "delay_minutes": null,
-      "corroboration": {
-        "types": [
-          "primary"
-        ],
-        "strength": "none"
-      },
-      "source_text": "РАКЕТНАЯ ОПАСНОСТЬ в Красногвардейском и Валуйском МО 22:52. Спуститесь в подвальное помещение или подземное пространство."
     }
   ],
   "stats": {
-    "total": 49,
-    "confident": 8,
-    "weak": 41,
-    "confirmed_official": 9,
-    "cleared_by_source": 5,
-    "expired_unconfirmed": 30,
-    "active": 5
+    "total": 47,
+    "confident": 7,
+    "weak": 40,
+    "confirmed_official": 5,
+    "cleared_by_source": 4,
+    "expired_unconfirmed": 32,
+    "active": 6
   }
 }
