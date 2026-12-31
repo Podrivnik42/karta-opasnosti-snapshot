@@ -6,6 +6,14 @@
 .rhb-current .tz5-main{color:#ffd23f;font-weight:900;font-size:21px}
 .rhb-quote{margin:12px 0 0;padding:10px 12px;border-left:3px solid #ffd23f;color:#f4f8fd;line-height:1.5}
 .rhb-hist{padding:5px 0;color:#dbe7f3;font-size:13px}
+.rhb-sep{height:1px;background:#29465e;margin:9px 0 7px}
+.rhb-history{margin-top:6px;border-top:1px dashed #29465e;padding-top:4px}
+.rhb-events{margin-top:6px;border-top:1px dashed #29465e;padding-top:4px}
+.rhb-post{padding:4px 0;color:#dbe7f3;font-size:12px;line-height:1.4}
+.rhb-post b{color:#f4f8fd}
+.rhb-city-list{margin-top:8px}
+.rhb-general .tz5-main{font-size:15px}
+.rhb-city-current .tz5-warn{font-size:11.5px;line-height:1.4}
 @media(max-width:600px){
   .tz5-chip#rhbChip{flex:1 1 100%;font-size:8px;min-height:36px}
 }

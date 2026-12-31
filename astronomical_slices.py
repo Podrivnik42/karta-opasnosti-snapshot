@@ -131,9 +131,18 @@ def chip_slices(now: datetime | None = None, region_codes: Iterable[str] | None 
     }
 
 
-def attach_chip_entities(snapshot: dict, now: datetime | None = None, tz5_reports: dict | None = None) -> dict:
-    """Добавить в снапшот сущности чипов: rhb_report (сейчас пусто), chip_slices, tz5_reports."""
-    snapshot["rhb_report"] = None  # парсер РХБ-строк — отдельным ТЗ после волны MAX-A
+def attach_chip_entities(
+    snapshot: dict,
+    now: datetime | None = None,
+    tz5_reports: dict | None = None,
+    rhb_report: dict | None = None,
+    rhb_background: dict | None = None,
+    rhb_events: list | None = None,
+) -> dict:
+    """Добавить в снапшот сущности чипов: РХБ-слои, chip_slices, tz5_reports."""
+    snapshot["rhb_report"] = rhb_report
+    snapshot["rhb_background"] = rhb_background
+    snapshot["rhb_events"] = list(rhb_events or [])
     snapshot["chip_slices"] = chip_slices(now)
     if tz5_reports is not None:
         snapshot["tz5_reports"] = tz5_reports

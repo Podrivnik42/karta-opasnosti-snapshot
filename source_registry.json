@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-31T11:04:02+07:00",
+  "updated_at": "2026-12-31T16:55:00+07:00",
   "notes": "Единый реестр источников TZ-MULTISRC-V3-6601 (MS-1) + волна 3 «Конвейер доверия» (27.12.2026 04:21). role: primary|official|aggregator|control; trust_score 0–100 — стартовые значения (official 70, lpr1 80, aggregators 50, marketly Radar 0; прочие community-primary 50, control 50). control/aggregator с layers=['control'] — только корроборация/контроль, самостоятельных событий не создают. runtime-проводка и суточный trust-job — последующие подшаги; волна 3а верифицирована (reports/multisrc-wave3a-report.md), волна 3б верифицирована (reports/multisrc-wave3b-report.md); в прод-пул каналы не включены (enabled=false). MS-2b: включены 4 official MAX (battle) + 7 районных MAX Белгородской (primary/early); LPRalarm join-каналы остаются enabled=false (join-заглушки без постов). Публикуемый снапшот/пуш — отдельной командой владельца. MAX-A-1 (TZ-MAXA-ENABLE-1058, 31.12.2026): 13 региональных каналов включены в battle; ЕДДС Климово и оба РСЧС ЛНР — binding_scope=local; Хинштейн — context_only/official_informational; остальные — region. Откат — revert конфига.",
   "poll_policy_seconds": {
     "official": 60,
@@ -2602,6 +2602,34 @@
       "auto_alerts": true,
       "attachment": "region-wide: все города слоя RU-BRY",
       "notes": "Волна MAX-A-1, включено в боевой слой по TZ-MAXA-ENABLE-1058 2026-12-31T11:04:02+07:00; staging candidate max:evkovalchuk; subtype=regional_head; binding_scope=region; откат — revert конфига."
+    },
+    {
+      "id": "rhb_feerc",
+      "display_name": "ФИАЦ Росгидромет — радиационный фон (FEERC)",
+      "network": "web",
+      "url": "https://feerc.ru/radiationmonitoring/application/services/getData.php?lang=ru&source=1&type=1&tind=0&valid=24",
+      "regions": [
+        "*"
+      ],
+      "source_type": "official",
+      "role": "official",
+      "layers": [
+        "battle"
+      ],
+      "parser_profiles": {
+        "battle": "feerc_radiation"
+      },
+      "clear_rule": "replace_on_success_preserve_previous_on_failure",
+      "enabled": true,
+      "poll_seconds": 60,
+      "added_at": "2026-12-31T16:55:00+07:00",
+      "first_post_at": null,
+      "aliases": [
+        "feerc",
+        "rosgidromet_radiation"
+      ],
+      "trust_score": 70,
+      "notes": "R4-1/R4-3: слой 1 РХБ, боевой источник по решению владельца 16:22; APK — прямой запрос, веб — снапшот/коннектор; свежесть по дате последнего замера."
     }
   ]
 }

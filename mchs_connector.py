@@ -865,6 +865,15 @@ def build_snapshot(channels=None, out="snapshot.json", report=None, refresh_mod_
         # ТЗ-6 B3: суточные срезы 06:00/18:00 по времени региона (чипы) + сущности чипов.
         try:
             from astronomical_slices import attach_chip_entities
+            # R4: при сбое источника сохраняем прежний проверенный слой,
+            # а не подменяем его пустотой или выдуманными значениями.
+            previous = {}
+            try:
+                previous = json.loads((out_dir / "snapshot_v2.json").read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                previous = {}
+            prev_rhb_report = previous.get("rhb_report")
+            prev_rhb_background = previous.get("rhb_background")
             tz5_payload = None
             tz5_path = root / "tz5_reports.json"
             # ТЗ-MO-REFRESH: сводки МО обновляются при каждом запуске коннектора.
@@ -884,7 +893,49 @@ def build_snapshot(channels=None, out="snapshot.json", report=None, refresh_mod_
                 fallback_tz5 = root / "ui/src/main/resources/tz5_reports.json"
                 if fallback_tz5.is_file():
                     tz5_payload = json.loads(fallback_tz5.read_text(encoding="utf-8"))
-            attach_chip_entities(enriched, tz5_reports=tz5_payload)
+            rhb_posts = []
+            mo_ok = True
+            if refresh_mod_reports:
+                try:
+                    from mod_reports_refresh import fetch_mod_russia_posts
+                    mo_posts, _ = fetch_mod_russia_posts(max_age_hours=120, max_pages=18)
+                    for post in mo_posts:
+                        rhb_posts.append({**post, "source_name": "Минобороны России"})
+                except Exception as rhb_ex:
+                    mo_ok = False
+                    print(f"[RHB] посты МО не получены: {type(rhb_ex).__name__}: {rhb_ex}")
+            from rhb_reports import build_rhb_report
+            rhb_report = build_rhb_report(rhb_posts)
+            if not rhb_report and not mo_ok and prev_rhb_report:
+                rhb_report = prev_rhb_report
+                print("[RHB] источник недоступен; сохранён прежний rhb_report")
+            if rhb_report:
+                print(f"[RHB] записей {len(rhb_report['history'])}; последняя {rhb_report['source_time']} {rhb_report['status']}")
+            else:
+                print("[RHB] РХБ-строк не найдено; rhb_report пустой")
+            rhb_background = None
+            if refresh_mod_reports:
+                try:
+                    from rhb_background import fetch_rhb_background
+                    rhb_background = fetch_rhb_background(valid_hours=24)
+                    if rhb_background:
+                        print(f"[RHB] слой 1: постов {rhb_background['stats']['count']}; последний замер {rhb_background['measured_at']}")
+                    else:
+                        print("[RHB] слой 1: ФИАЦ вернул пустой список постов")
+                except Exception as bg_ex:
+                    print(f"[RHB] слой 1 ФИАЦ недоступен: {type(bg_ex).__name__}: {bg_ex}")
+            if rhb_background is None and prev_rhb_background:
+                rhb_background = prev_rhb_background
+                print(f"[RHB] слой 1: сохранён прежний снимок (замер {rhb_background.get('measured_at')})")
+            from rhb_background import build_rhb_events
+            rhb_events = build_rhb_events(v2_events)
+            attach_chip_entities(
+                enriched,
+                tz5_reports=tz5_payload,
+                rhb_report=rhb_report,
+                rhb_background=rhb_background,
+                rhb_events=rhb_events,
+            )
         except Exception as chips_ex:
             print(f"[CHIPS] сущности чипов не добавлены: {type(chips_ex).__name__}: {chips_ex}")
             enriched.setdefault("rhb_report", None)
