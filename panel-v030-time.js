@@ -106,6 +106,7 @@
         '<div class="time-line"><span class="time-date-above" id="timeMskDateAbove"></span><span class="time-date-inline" id="timeMskDate"></span><span class="time-clock" id="timeMskClock"></span><span class="time-label">МСК</span></div>' +
         '<div class="time-astro-label">АСТРОНОМИЧЕСКОЕ</div>' +
         '<button type="button" class="time-line time-line-button" id="timeLocalLine" aria-label="Настроить пояс"><span class="time-date-above" id="timeLocalDateAbove"></span><span class="time-date-inline" id="timeLocalDate"></span><span class="time-clock" id="timeLocalClock"></span><span class="time-label" id="timeLocalLabel"></span></button>' +
+        '<div id="timeOpsRoot"></div>' +
         '<div class="time-zone-picker" id="timeZonePicker" hidden><div class="tz5-section">ПОЯС</div>' +
         '<label class="time-select-label">Город / пояс <select id="timeZoneSelect"></select></label>' +
         '<label class="time-select-label">Сдвиг вручную <select id="timeOffsetSelect"></select></label>' +
