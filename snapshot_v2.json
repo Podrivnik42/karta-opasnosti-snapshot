@@ -1,13 +1,13 @@
 {
   "schema_version": 2,
-  "generated_at": "2026-12-31T07:56:47.611712+00:00",
+  "generated_at": "2026-12-31T08:01:40.803305+00:00",
   "events": [
     {
       "region_code": "RU-DNR",
       "danger_type": "drone",
       "level": "attack",
       "status": "active",
-      "updated_at": "2026-12-31T10:55:59+03:00",
+      "updated_at": "2026-12-31T11:00:40+03:00",
       "activated_at": "2026-12-31T09:36:11+03:00",
       "place": null,
       "source": "ЛНР/ДНР оповещения (@Lpr1LDPR_alarm)",
@@ -26,7 +26,7 @@
       "danger_type": "drone",
       "level": "attack",
       "status": "active",
-      "updated_at": "2026-12-31T10:55:59+03:00",
+      "updated_at": "2026-12-31T11:00:40+03:00",
       "activated_at": "2026-12-31T10:49:12+03:00",
       "place": "Дебальцево",
       "source": "ЛНР/ДНР оповещения (@Lpr1LDPR_alarm)",
@@ -47,7 +47,7 @@
       "danger_type": "drone",
       "level": "attack",
       "status": "active",
-      "updated_at": "2026-12-31T10:55:26+03:00",
+      "updated_at": "2026-12-31T11:00:03+03:00",
       "activated_at": "2026-12-31T10:52:30+03:00",
       "place": "Дебальцево",
       "source": "Радар⚡️Россия (@radar_russia_monitor)",
@@ -68,7 +68,7 @@
       "danger_type": "drone",
       "level": "warning",
       "status": "active",
-      "updated_at": "2026-12-31T10:55:59+03:00",
+      "updated_at": "2026-12-31T11:00:40+03:00",
       "activated_at": "2026-12-31T10:18:36+03:00",
       "place": "Кременная",
       "source": "ЛНР/ДНР оповещения (@Lpr1LDPR_alarm)",
@@ -89,7 +89,7 @@
       "danger_type": "drone",
       "level": "warning",
       "status": "active",
-      "updated_at": "2026-12-31T10:55:59+03:00",
+      "updated_at": "2026-12-31T11:00:40+03:00",
       "activated_at": "2026-12-31T10:24:13+03:00",
       "place": "Лисичанск",
       "source": "ЛНР/ДНР оповещения (@Lpr1LDPR_alarm)",
@@ -108,7 +108,7 @@
       "danger_type": "drone",
       "level": "warning",
       "status": "active",
-      "updated_at": "2026-12-31T10:55:59+03:00",
+      "updated_at": "2026-12-31T11:00:40+03:00",
       "activated_at": "2026-12-31T09:11:57+03:00",
       "place": "Первомайск",
       "source": "ЛНР/ДНР оповещения (@Lpr1LDPR_alarm)",
@@ -129,7 +129,7 @@
       "danger_type": "drone",
       "level": "warning",
       "status": "active",
-      "updated_at": "2026-12-31T10:55:59+03:00",
+      "updated_at": "2026-12-31T11:00:40+03:00",
       "activated_at": "2026-12-31T09:11:57+03:00",
       "place": "Попасная",
       "source": "ЛНР/ДНР оповещения (@Lpr1LDPR_alarm)",
@@ -150,7 +150,7 @@
       "danger_type": "drone",
       "level": "warning",
       "status": "active",
-      "updated_at": "2026-12-31T10:55:59+03:00",
+      "updated_at": "2026-12-31T11:00:40+03:00",
       "activated_at": "2026-12-31T10:18:36+03:00",
       "place": "Рубежное",
       "source": "ЛНР/ДНР оповещения (@Lpr1LDPR_alarm)",
@@ -169,7 +169,7 @@
       "danger_type": "drone",
       "level": "warning",
       "status": "active",
-      "updated_at": "2026-12-31T10:55:59+03:00",
+      "updated_at": "2026-12-31T11:00:40+03:00",
       "activated_at": "2026-12-31T10:18:36+03:00",
       "place": "Северодонецк",
       "source": "ЛНР/ДНР оповещения (@Lpr1LDPR_alarm)",
@@ -2037,7 +2037,7 @@
   "rhb_report": null,
   "chip_slices": {
     "schedule": "06:00/18:00",
-    "generated_at": "2026-12-31T07:56:50+00:00",
+    "generated_at": "2026-12-31T08:01:44+00:00",
     "by_region": {
       "RU-AD": {
         "region_code": "RU-AD",
@@ -2232,8 +2232,8 @@
         "region_code": "RU-KHA",
         "tz": "Asia/Vladivostok",
         "schedule": "06:00/18:00",
-        "slice_at": "2026-12-31T06:00:00+10:00",
-        "label": "06:00"
+        "slice_at": "2026-12-31T18:00:00+10:00",
+        "label": "18:00"
       },
       "RU-KHER": {
         "region_code": "RU-KHER",
@@ -2442,8 +2442,8 @@
         "region_code": "RU-PRI",
         "tz": "Asia/Vladivostok",
         "schedule": "06:00/18:00",
-        "slice_at": "2026-12-31T06:00:00+10:00",
-        "label": "06:00"
+        "slice_at": "2026-12-31T18:00:00+10:00",
+        "label": "18:00"
       },
       "RU-PSK": {
         "region_code": "RU-PSK",
@@ -2645,8 +2645,8 @@
         "region_code": "RU-YEV",
         "tz": "Asia/Vladivostok",
         "schedule": "06:00/18:00",
-        "slice_at": "2026-12-31T06:00:00+10:00",
-        "label": "06:00"
+        "slice_at": "2026-12-31T18:00:00+10:00",
+        "label": "18:00"
       },
       "RU-ZAB": {
         "region_code": "RU-ZAB",
@@ -4300,6 +4300,15 @@
           "source_name": "Минобороны России",
           "source_url": "https://t.me/mod_russia/70363",
           "quote": "освободили населенные пункты Боковое и Урицкое в Донецкой Народной Республике."
+        },
+        {
+          "name": "Революционное",
+          "region": "Харьковская область",
+          "group": "Север",
+          "published_at": "2026-12-30T11:54:24+03:00",
+          "source_name": "Минобороны России",
+          "source_url": "https://t.me/mod_russia/70396",
+          "quote": "установили контроль над населенным пунктом Революционное в Харьковской области."
         }
       ]
     }
