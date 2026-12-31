@@ -1,6 +1,33 @@
 {
-  "generated_at": "2026-12-31T02:55:21.380731+00:00",
+  "generated_at": "2026-12-31T03:44:55.098098+00:00",
   "r_signals": [
+    {
+      "id": "RU-BEL:drone:1798685898",
+      "region": "RU-BEL",
+      "type": "drone",
+      "place": null,
+      "source_ids": [
+        "Info_bpla_Shebekino"
+      ],
+      "confirmations": 1,
+      "confidence": "weak",
+      "first_at": "2026-12-31T02:58:18+00:00",
+      "last_at": "2026-12-31T02:58:18+00:00",
+      "display_until": "2026-12-31T04:58:18+00:00",
+      "link_until": "2026-12-31T05:58:18+00:00",
+      "status": "cleared_by_source",
+      "confirmed_by": null,
+      "confirmed_at": null,
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      },
+      "source_text": "Объездная, Харьковская, Южная, Ильина, Рынок, Автовокзал. Займите укрытие. Летит оптоволокно.",
+      "cleared_at": "2026-12-31T03:07:50+00:00"
+    },
     {
       "id": "RU-LNR:recon:1798665922",
       "region": "RU-LNR",
@@ -13,7 +40,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T21:25:22+00:00",
       "last_at": "2026-12-30T21:25:22+00:00",
-      "display_until": "2026-12-30T21:40:22+00:00",
+      "display_until": "2026-12-30T23:25:22+00:00",
       "link_until": "2026-12-31T00:25:22+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -24,7 +51,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Луганское в направлении Дебальцево фиксация БПЛА\nМеры безопасности\nДНР"
     },
     {
       "id": "RU-DNR:drone:1798665555",
@@ -38,7 +66,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T21:19:15+00:00",
       "last_at": "2026-12-30T21:19:15+00:00",
-      "display_until": "2026-12-30T21:34:15+00:00",
+      "display_until": "2026-12-30T23:19:15+00:00",
       "link_until": "2026-12-31T00:19:15+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -49,7 +77,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Светлодарск по трассе в направлении Дебальцево тревога по БПЛА на электротяге.\nМеры безопасности.\nДНР"
     },
     {
       "id": "RU-LNR:recon:1798665496",
@@ -63,7 +92,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T21:18:16+00:00",
       "last_at": "2026-12-30T21:18:16+00:00",
-      "display_until": "2026-12-30T21:33:16+00:00",
+      "display_until": "2026-12-30T23:18:16+00:00",
       "link_until": "2026-12-31T00:18:16+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -74,7 +103,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "ДНР сохраняется опасность по БПЛА Дебальцево, Мироновский, Светлодарск, в том числе по БПЛА Баба Яга \n\nВозможны единичные фиксации в направлении ЛНР от Дебальцево"
     },
     {
       "id": "RU-DNR:recon:1798665427",
@@ -88,7 +118,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T21:17:07+00:00",
       "last_at": "2026-12-30T21:17:07+00:00",
-      "display_until": "2026-12-30T21:32:07+00:00",
+      "display_until": "2026-12-30T23:17:07+00:00",
       "link_until": "2026-12-31T00:17:07+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -99,7 +129,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Зайцево, Гольмовский, Горловка, Светлодарск, Мировновский и близлежащие \nОпасность по БПЛА, ещё фиксации \nДНР"
     },
     {
       "id": "RU-DNR:recon:1798665037",
@@ -113,7 +144,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T21:10:37+00:00",
       "last_at": "2026-12-30T21:10:37+00:00",
-      "display_until": "2026-12-30T21:25:37+00:00",
+      "display_until": "2026-12-30T23:10:37+00:00",
       "link_until": "2026-12-31T00:10:37+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -124,7 +155,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Первомайское, Пески, Спартак, Донецк Киевский, Куйбышевский районы и близлежащие \nОпасность по БПЛА, единичные фиксации \nДНР"
     },
     {
       "id": "RU-LNR:recon:1798664808",
@@ -138,7 +170,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T21:06:48+00:00",
       "last_at": "2026-12-30T21:06:48+00:00",
-      "display_until": "2026-12-30T21:21:48+00:00",
+      "display_until": "2026-12-30T23:06:48+00:00",
       "link_until": "2026-12-31T00:06:48+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -149,7 +181,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Район Торез фиксация БпЛА, идёт по трассе курсом н.п. Снежное, Миусинск, Красный Луч\n\n 181 Обстановка 🟢 Чат | Обратная связь"
     },
     {
       "id": "RU-BEL:missile:1798664205",
@@ -163,7 +196,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T20:56:45+00:00",
       "last_at": "2026-12-30T20:56:45+00:00",
-      "display_until": "2026-12-30T21:11:45+00:00",
+      "display_until": "2026-12-30T22:56:45+00:00",
       "link_until": "2026-12-30T23:56:45+00:00",
       "status": "cleared_by_source",
       "confirmed_by": null,
@@ -175,6 +208,7 @@
         ],
         "strength": "none"
       },
+      "source_text": "Белгородская область ракетная опасность",
       "cleared_at": "2026-12-30T21:01:34+00:00"
     },
     {
@@ -189,7 +223,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T20:54:08+00:00",
       "last_at": "2026-12-30T20:54:08+00:00",
-      "display_until": "2026-12-30T21:09:08+00:00",
+      "display_until": "2026-12-30T22:54:08+00:00",
       "link_until": "2026-12-30T23:54:08+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -200,7 +234,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Соледар и близлежащие от Славянск опасность по БПЛА \nДНР"
     },
     {
       "id": "RU-DNR:drone:1798664019",
@@ -214,7 +249,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T20:53:39+00:00",
       "last_at": "2026-12-30T20:53:39+00:00",
-      "display_until": "2026-12-30T21:08:39+00:00",
+      "display_until": "2026-12-30T22:53:39+00:00",
       "link_until": "2026-12-30T23:53:39+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -225,7 +260,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Светлодарск, Мировновский и близлежащие \nТревога по БПЛА \nМеры безопасности \nДНР"
     },
     {
       "id": "RU-LNR:drone:1798663988",
@@ -239,7 +275,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T20:53:08+00:00",
       "last_at": "2026-12-30T20:53:08+00:00",
-      "display_until": "2026-12-30T21:08:08+00:00",
+      "display_until": "2026-12-30T22:53:08+00:00",
       "link_until": "2026-12-30T23:53:08+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -250,7 +286,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Вергулевка и близлежащие \nТревога по БПЛА Баба Яга\nПеревальский МО\nЛНР"
     },
     {
       "id": "RU-BEL:drone:1798663821",
@@ -264,7 +301,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T20:50:21+00:00",
       "last_at": "2026-12-30T20:50:21+00:00",
-      "display_until": "2026-12-30T21:05:21+00:00",
+      "display_until": "2026-12-30T22:50:21+00:00",
       "link_until": "2026-12-30T23:50:21+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -275,7 +312,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "🚨 [Транскрипция] Внимание, город Грайворон, улица Генерала Антонова, опасность атаки…"
     },
     {
       "id": "RU-DNR:recon:1798663810",
@@ -289,7 +327,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T20:50:10+00:00",
       "last_at": "2026-12-30T20:50:10+00:00",
-      "display_until": "2026-12-30T21:05:10+00:00",
+      "display_until": "2026-12-30T22:50:10+00:00",
       "link_until": "2026-12-30T23:50:10+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -300,7 +338,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Гольмовский, Горловка, Карло, Углегорск и близлежащие \nОпасность по БПЛА, ещё фиксации \nДНР"
     },
     {
       "id": "RU-ZAP:drone:1798663588",
@@ -314,7 +353,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T20:46:28+00:00",
       "last_at": "2026-12-30T20:46:28+00:00",
-      "display_until": "2026-12-30T21:01:28+00:00",
+      "display_until": "2026-12-30T22:46:28+00:00",
       "link_until": "2026-12-30T23:46:28+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -325,7 +364,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Токмак от Вербовое опасность по БПЛА \nЗапорожская область РФ"
     },
     {
       "id": "RU-DNR:drone:1798663527",
@@ -339,7 +379,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T20:45:27+00:00",
       "last_at": "2026-12-30T20:45:27+00:00",
-      "display_until": "2026-12-30T21:00:27+00:00",
+      "display_until": "2026-12-30T22:45:27+00:00",
       "link_until": "2026-12-30T23:45:27+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -350,7 +390,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Мироновский в направлении Дебальцево БПЛА \nДНР"
     },
     {
       "id": "RU-BEL:fpv:1798663513",
@@ -364,9 +405,9 @@
       "confidence": "weak",
       "first_at": "2026-12-30T20:45:13+00:00",
       "last_at": "2026-12-30T20:49:53+00:00",
-      "display_until": "2026-12-30T21:04:53+00:00",
+      "display_until": "2026-12-30T22:49:53+00:00",
       "link_until": "2026-12-30T23:45:13+00:00",
-      "status": "expired_unconfirmed",
+      "status": "cleared_by_source",
       "confirmed_by": null,
       "confirmed_at": null,
       "delay_minutes": null,
@@ -375,7 +416,9 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "🚨 [Транскрипция] Внимание, Замостье, карьер, опасность атаки FPV на оптоволокне.",
+      "cleared_at": "2026-12-30T21:25:40+00:00"
     },
     {
       "id": "RU-DNR:fpv:1798663295",
@@ -389,7 +432,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T20:41:35+00:00",
       "last_at": "2026-12-30T20:41:35+00:00",
-      "display_until": "2026-12-30T20:56:35+00:00",
+      "display_until": "2026-12-30T22:41:35+00:00",
       "link_until": "2026-12-30T23:41:35+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -400,7 +443,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Светлодарск, Мировновский и близлежащие \nТревога по ФПВ"
     },
     {
       "id": "RU-DNR:drone:1798662433",
@@ -414,7 +458,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T20:27:13+00:00",
       "last_at": "2026-12-30T20:38:36+00:00",
-      "display_until": "2026-12-30T20:53:36+00:00",
+      "display_until": "2026-12-30T22:38:36+00:00",
       "link_until": "2026-12-30T23:27:13+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -425,7 +469,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Светлодарск, Гольмовский, Углегорск, Горловка, Карло и близлежащие \nОпасность по БПЛА \nДНР"
     },
     {
       "id": "RU-BEL:fpv:1798662253",
@@ -440,9 +485,9 @@
       "confidence": "confident",
       "first_at": "2026-12-30T20:24:13+00:00",
       "last_at": "2026-12-30T20:28:13+00:00",
-      "display_until": "2026-12-30T20:43:13+00:00",
+      "display_until": "2026-12-30T22:28:13+00:00",
       "link_until": "2026-12-30T23:24:13+00:00",
-      "status": "expired_unconfirmed",
+      "status": "cleared_by_source",
       "confirmed_by": null,
       "confirmed_at": null,
       "delay_minutes": null,
@@ -451,7 +496,9 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Внимание. Ясные зори Черемошное, а также трасса от Черемашного до Салтыкова. Займите безопасные места. Летит ударный Fpv-дрон",
+      "cleared_at": "2026-12-30T21:25:40+00:00"
     },
     {
       "id": "RU-DNR:drone:1798661661",
@@ -465,7 +512,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T20:14:21+00:00",
       "last_at": "2026-12-30T20:14:21+00:00",
-      "display_until": "2026-12-30T20:29:21+00:00",
+      "display_until": "2026-12-30T22:14:21+00:00",
       "link_until": "2026-12-30T23:14:21+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -476,7 +523,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Селидово, Михайловка и далее на восток, ю-в \nОпасность по БПЛА \nДНР"
     },
     {
       "id": "RU-DNR:recon:1798661032",
@@ -490,7 +538,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T20:03:52+00:00",
       "last_at": "2026-12-30T20:03:52+00:00",
-      "display_until": "2026-12-30T20:18:52+00:00",
+      "display_until": "2026-12-30T22:03:52+00:00",
       "link_until": "2026-12-30T23:03:52+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -501,7 +549,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "В направлении Дебальцево из района Светлодарск фиксация БПЛА \nДНР"
     },
     {
       "id": "RU-BEL:recon:1798660650",
@@ -515,7 +564,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T19:57:30+00:00",
       "last_at": "2026-12-30T19:57:30+00:00",
-      "display_until": "2026-12-30T20:12:30+00:00",
+      "display_until": "2026-12-30T21:57:30+00:00",
       "link_until": "2026-12-30T22:57:30+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -526,7 +575,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Валуйский округ на север и далее в направлении Воронежской области фиксации реактивных БПЛА"
     },
     {
       "id": "RU-BEL:missile:1798660455",
@@ -540,9 +590,9 @@
       "confidence": "weak",
       "first_at": "2026-12-30T19:54:15+00:00",
       "last_at": "2026-12-30T19:54:15+00:00",
-      "display_until": "2026-12-30T20:09:15+00:00",
+      "display_until": "2026-12-30T21:54:15+00:00",
       "link_until": "2026-12-30T22:54:15+00:00",
-      "status": "expired_unconfirmed",
+      "status": "cleared_by_source",
       "confirmed_by": null,
       "confirmed_at": null,
       "delay_minutes": null,
@@ -551,7 +601,9 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Белгородская область \nРакетная опасность",
+      "cleared_at": "2026-12-30T21:01:34+00:00"
     },
     {
       "id": "RU-BEL:missile:1798660432",
@@ -568,7 +620,7 @@
       "confidence": "confident",
       "first_at": "2026-12-30T19:53:52+00:00",
       "last_at": "2026-12-30T19:58:13+00:00",
-      "display_until": "2026-12-30T20:13:13+00:00",
+      "display_until": "2026-12-30T21:58:13+00:00",
       "link_until": "2026-12-30T22:53:52+00:00",
       "status": "cleared_by_source",
       "confirmed_by": null,
@@ -580,6 +632,7 @@
         ],
         "strength": "none"
       },
+      "source_text": "РАКЕТНАЯ ОПАСНОСТЬ в Белгородской области 22:53. Спуститесь в подвальное помещение или подземное пространство.",
       "cleared_at": "2026-12-30T19:59:44+00:00"
     },
     {
@@ -594,7 +647,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T19:53:34+00:00",
       "last_at": "2026-12-30T19:53:34+00:00",
-      "display_until": "2026-12-30T20:08:34+00:00",
+      "display_until": "2026-12-30T21:53:34+00:00",
       "link_until": "2026-12-30T22:53:34+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -605,7 +658,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Чонгар, АПП Джанкой и далее на юго-восток \n\nТревога по МРШ со сбросами БПЛА и ФПВ с северо-запада"
     },
     {
       "id": "RU-CR:fpv:1798660414",
@@ -619,7 +673,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T19:53:34+00:00",
       "last_at": "2026-12-30T19:53:34+00:00",
-      "display_until": "2026-12-30T20:08:34+00:00",
+      "display_until": "2026-12-30T21:53:34+00:00",
       "link_until": "2026-12-30T22:53:34+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -630,7 +684,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Чонгар, АПП Джанкой и далее на юго-восток \n\nТревога по МРШ со сбросами БПЛА и ФПВ с северо-запада"
     },
     {
       "id": "RU-BEL:missile:1798660371",
@@ -646,7 +701,7 @@
       "confidence": "confident",
       "first_at": "2026-12-30T19:52:51+00:00",
       "last_at": "2026-12-30T19:53:11+00:00",
-      "display_until": "2026-12-30T20:08:11+00:00",
+      "display_until": "2026-12-30T21:53:11+00:00",
       "link_until": "2026-12-30T22:52:51+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -657,7 +712,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "РАКЕТНАЯ ОПАСНОСТЬ в Красногвардейском и Валуйском МО 22:52. Спуститесь в подвальное помещение или подземное пространство."
     },
     {
       "id": "RU-BEL:fpv:1798660306",
@@ -671,7 +727,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T19:51:46+00:00",
       "last_at": "2026-12-30T19:51:46+00:00",
-      "display_until": "2026-12-30T20:06:46+00:00",
+      "display_until": "2026-12-30T21:51:46+00:00",
       "link_until": "2026-12-30T22:51:46+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -682,7 +738,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "От кольца Вознесеновки во все направления \nТревога по ФПВ \nШебекинский район"
     },
     {
       "id": "RU-ZAP:drone:1798660077",
@@ -696,7 +753,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T19:47:57+00:00",
       "last_at": "2026-12-30T19:47:57+00:00",
-      "display_until": "2026-12-30T20:02:57+00:00",
+      "display_until": "2026-12-30T21:47:57+00:00",
       "link_until": "2026-12-30T22:47:57+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -707,7 +764,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Шелюги \nДавыдова\nОхримовка в направлении Кирилловка\n Запорожская область РФ \nТревога по БПЛА"
     },
     {
       "id": "RU-ZAP:drone:1798659818",
@@ -721,7 +779,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T19:43:38+00:00",
       "last_at": "2026-12-30T19:55:05+00:00",
-      "display_until": "2026-12-30T20:10:05+00:00",
+      "display_until": "2026-12-30T21:55:05+00:00",
       "link_until": "2026-12-30T22:43:38+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -732,7 +790,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Мелитополь \nМеры безопасности \nТревога по БПЛА сохраняется \nЗапорожская область РФ"
     },
     {
       "id": "RU-ZAP:drone:1798659141",
@@ -746,7 +805,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T19:32:21+00:00",
       "last_at": "2026-12-30T19:32:21+00:00",
-      "display_until": "2026-12-30T19:47:21+00:00",
+      "display_until": "2026-12-30T21:32:21+00:00",
       "link_until": "2026-12-30T22:32:21+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -757,7 +816,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Червоное Поле, Осипенко\nОпасность по БПЛА\nЗапорожская область РФ"
     },
     {
       "id": "RU-ZAP:drone:1798657292",
@@ -771,7 +831,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T19:01:32+00:00",
       "last_at": "2026-12-30T19:01:32+00:00",
-      "display_until": "2026-12-30T19:16:32+00:00",
+      "display_until": "2026-12-30T21:01:32+00:00",
       "link_until": "2026-12-30T22:01:32+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -782,7 +842,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Осипенко в направлении Бердянск \nЗапорожская область РФ \nТревога по БПЛА сохраняется \n\nМеры безопасности!"
     },
     {
       "id": "RU-BEL:drone:1798657023",
@@ -797,9 +858,9 @@
       "confidence": "confident",
       "first_at": "2026-12-30T18:57:03+00:00",
       "last_at": "2026-12-30T18:59:03+00:00",
-      "display_until": "2026-12-30T19:14:03+00:00",
+      "display_until": "2026-12-30T20:59:03+00:00",
       "link_until": "2026-12-30T21:57:03+00:00",
-      "status": "expired_unconfirmed",
+      "status": "cleared_by_source",
       "confirmed_by": null,
       "confirmed_at": null,
       "delay_minutes": null,
@@ -808,7 +869,9 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "ОПАСНОСТЬ АТАКИ БПЛА в Губкинском и Старооскольском ГО 21:56. Оставайтесь дома, не подходите к окнам или пройдите в укрытие.",
+      "cleared_at": "2026-12-30T20:00:02+00:00"
     },
     {
       "id": "RU-BEL:drone:1798656891",
@@ -822,7 +885,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T18:54:51+00:00",
       "last_at": "2026-12-30T18:54:51+00:00",
-      "display_until": "2026-12-30T19:09:51+00:00",
+      "display_until": "2026-12-30T20:54:51+00:00",
       "link_until": "2026-12-30T21:54:51+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -833,7 +896,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Маслова Пристань, Ивановка, Пристень, Пуляевка Находитесь в укрытии. \nУдарный БПЛА в направлении \nШебекинский район \nБелгородская область"
     },
     {
       "id": "RU-BEL:fpv:1798656652",
@@ -847,7 +911,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T18:50:52+00:00",
       "last_at": "2026-12-30T18:50:52+00:00",
-      "display_until": "2026-12-30T19:05:52+00:00",
+      "display_until": "2026-12-30T20:50:52+00:00",
       "link_until": "2026-12-30T21:50:52+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -858,7 +922,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Внимание. Трасса Муром-Никольское, также Никольское. Займите безопасные места. В вашу сторону летит ударный fpv дрон"
     },
     {
       "id": "RU-ZAP:recon:1798656548",
@@ -872,7 +937,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T18:49:08+00:00",
       "last_at": "2026-12-30T18:49:08+00:00",
-      "display_until": "2026-12-30T19:04:08+00:00",
+      "display_until": "2026-12-30T20:49:08+00:00",
       "link_until": "2026-12-30T21:49:08+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -883,7 +948,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Продолжаются множественные фиксации БПЛА Запорожская область РФ в направлении Азовского моря"
     },
     {
       "id": "RU-CR:recon:1798656548",
@@ -897,7 +963,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T18:49:08+00:00",
       "last_at": "2026-12-30T18:49:08+00:00",
-      "display_until": "2026-12-30T19:04:08+00:00",
+      "display_until": "2026-12-30T20:49:08+00:00",
       "link_until": "2026-12-30T21:49:08+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -908,7 +974,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Продолжаются множественные фиксации БПЛА Запорожская область РФ в направлении Азовского моря"
     },
     {
       "id": "RU-CR:drone:1798656022",
@@ -922,7 +989,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T18:40:22+00:00",
       "last_at": "2026-12-30T18:46:58+00:00",
-      "display_until": "2026-12-30T19:01:58+00:00",
+      "display_until": "2026-12-30T20:46:58+00:00",
       "link_until": "2026-12-30T21:40:22+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -933,7 +1000,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Керченский полуостров в направлении Щелкино с Азовского моря тревога по БПЛА"
     },
     {
       "id": "RU-CR:fpv:1798655759",
@@ -947,7 +1015,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T18:35:59+00:00",
       "last_at": "2026-12-30T18:35:59+00:00",
-      "display_until": "2026-12-30T18:50:59+00:00",
+      "display_until": "2026-12-30T20:35:59+00:00",
       "link_until": "2026-12-30T21:35:59+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -958,7 +1026,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Западнее Раздольное и далее в направлении Новоселовское тревога по МРШ со сбросами БПЛА и ФПВ"
     },
     {
       "id": "RU-CR:fpv:1798655631",
@@ -972,7 +1041,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T18:33:51+00:00",
       "last_at": "2026-12-30T18:33:51+00:00",
-      "display_until": "2026-12-30T18:48:51+00:00",
+      "display_until": "2026-12-30T20:33:51+00:00",
       "link_until": "2026-12-30T21:33:51+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -983,7 +1052,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Красноперекопск \nИшунь\nИ близлежащие \nОпасность по МРШ со сбросами ФПВ и БПЛА \nРеспублика Крым"
     },
     {
       "id": "RU-BEL:fpv:1798655628",
@@ -997,7 +1067,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T18:33:48+00:00",
       "last_at": "2026-12-30T18:33:48+00:00",
-      "display_until": "2026-12-30T18:48:48+00:00",
+      "display_until": "2026-12-30T20:33:48+00:00",
       "link_until": "2026-12-30T21:33:48+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -1008,7 +1078,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Внимание. Ясные зори, Черемошное. Займите безопасные места. В вашу сторону летит ударный Fpv-дрон"
     },
     {
       "id": "RU-ZAP:drone:1798655610",
@@ -1022,7 +1093,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T18:33:30+00:00",
       "last_at": "2026-12-30T18:33:30+00:00",
-      "display_until": "2026-12-30T18:48:30+00:00",
+      "display_until": "2026-12-30T20:33:30+00:00",
       "link_until": "2026-12-30T21:33:30+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -1033,7 +1104,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Бердянск \nБердянский район \nМеры безопасности \nТревога по БПЛА сохраняется"
     },
     {
       "id": "RU-ZAP:drone:1798655059",
@@ -1047,7 +1119,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T18:24:19+00:00",
       "last_at": "2026-12-30T18:24:19+00:00",
-      "display_until": "2026-12-30T18:39:19+00:00",
+      "display_until": "2026-12-30T20:24:19+00:00",
       "link_until": "2026-12-30T21:24:19+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -1058,7 +1130,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Мелитополь и близлежащие\nТревога по БПЛА и далее на юго-восток в направлении Приазовское, Инзовка \nЗапорожская область РФ"
     },
     {
       "id": "RU-ZAP:recon:1798654640",
@@ -1072,7 +1145,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T18:17:20+00:00",
       "last_at": "2026-12-30T18:17:20+00:00",
-      "display_until": "2026-12-30T18:32:20+00:00",
+      "display_until": "2026-12-30T20:17:20+00:00",
       "link_until": "2026-12-30T21:17:20+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -1083,7 +1156,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "От н.п Покровск в направлении Бердянск и далее в залив \nМассовые фиксации БПЛА \nЗапорожская область РФ"
     },
     {
       "id": "RU-ZAP:drone:1798654548",
@@ -1097,7 +1171,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T18:15:48+00:00",
       "last_at": "2026-12-30T18:15:48+00:00",
-      "display_until": "2026-12-30T18:30:48+00:00",
+      "display_until": "2026-12-30T20:15:48+00:00",
       "link_until": "2026-12-30T21:15:48+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -1108,7 +1182,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Акимовка \nАкимовский район \nМеры безопасности \nТревога по БПЛА сохраняется \nЗапорожская область РФ"
     },
     {
       "id": "RU-BEL:fpv:1798654183",
@@ -1122,7 +1197,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T18:09:43+00:00",
       "last_at": "2026-12-30T18:12:43+00:00",
-      "display_until": "2026-12-30T18:27:43+00:00",
+      "display_until": "2026-12-30T20:12:43+00:00",
       "link_until": "2026-12-30T21:09:43+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -1133,7 +1208,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Внимание. Салтыкова, Бехревка, Варваровка. Займите безопасные места. В вашу сторону летит ударный Fpv-дрон"
     },
     {
       "id": "RU-CR:drone:1798653794",
@@ -1147,7 +1223,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T18:03:14+00:00",
       "last_at": "2026-12-30T18:03:14+00:00",
-      "display_until": "2026-12-30T18:18:14+00:00",
+      "display_until": "2026-12-30T20:03:14+00:00",
       "link_until": "2026-12-30T21:03:14+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -1158,7 +1234,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Керченский полуостров, Керченский пролив, Таманский полуостров тревога по реактивным БПЛА с Азовского моря"
     },
     {
       "id": "RU-CR:drone:1798652568",
@@ -1172,7 +1249,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T17:42:48+00:00",
       "last_at": "2026-12-30T17:42:48+00:00",
-      "display_until": "2026-12-30T17:57:48+00:00",
+      "display_until": "2026-12-30T19:42:48+00:00",
       "link_until": "2026-12-30T20:42:48+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -1183,7 +1260,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Херсонская область РФ в направлении Геническ и близлежащие, Азовского моря \n\nТревога по реактивным БПЛА"
     },
     {
       "id": "RU-BEL:fpv:1798652319",
@@ -1197,7 +1275,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T17:38:39+00:00",
       "last_at": "2026-12-30T17:38:39+00:00",
-      "display_until": "2026-12-30T17:53:39+00:00",
+      "display_until": "2026-12-30T19:38:39+00:00",
       "link_until": "2026-12-30T20:38:39+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -1208,7 +1286,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Посохово опасность фпв на волокне❗️❗️❗️"
     },
     {
       "id": "RU-CR:drone:1798651267",
@@ -1222,7 +1301,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T17:21:07+00:00",
       "last_at": "2026-12-30T17:21:07+00:00",
-      "display_until": "2026-12-30T17:36:07+00:00",
+      "display_until": "2026-12-30T19:21:07+00:00",
       "link_until": "2026-12-30T20:21:07+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -1233,7 +1312,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Ленинский район, Кировский район, Феодосия, Чауда и близлежащие \nОпасность по БПЛА с Азовского моря"
     },
     {
       "id": "RU-CR:recon:1798651037",
@@ -1247,7 +1327,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T17:17:17+00:00",
       "last_at": "2026-12-30T17:17:17+00:00",
-      "display_until": "2026-12-30T17:32:17+00:00",
+      "display_until": "2026-12-30T19:17:17+00:00",
       "link_until": "2026-12-30T20:17:17+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -1258,7 +1338,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Запорожская область РФ продолжаются многочисленные фиксации БПЛА в направлении Азовского моря"
     },
     {
       "id": "RU-CR:drone:1798650838",
@@ -1272,7 +1353,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T17:13:58+00:00",
       "last_at": "2026-12-30T17:13:58+00:00",
-      "display_until": "2026-12-30T17:28:58+00:00",
+      "display_until": "2026-12-30T19:13:58+00:00",
       "link_until": "2026-12-30T20:13:58+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -1283,7 +1364,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Курортное, Глазовка, Бондаренково, энергомост и далее на Керчь с севера\n\nТревога по БПЛА с Азовского моря"
     },
     {
       "id": "RU-CR:drone:1798650751",
@@ -1297,7 +1379,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T17:12:31+00:00",
       "last_at": "2026-12-30T17:22:17+00:00",
-      "display_until": "2026-12-30T17:37:17+00:00",
+      "display_until": "2026-12-30T19:22:17+00:00",
       "link_until": "2026-12-30T20:12:31+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -1308,7 +1390,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Керченский полуостров, Керченский пролив, Таманский полуостров с Азовского моря тревога по БПЛА"
     },
     {
       "id": "RU-BEL:drone:1798650370",
@@ -1322,7 +1405,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T17:06:10+00:00",
       "last_at": "2026-12-30T17:06:10+00:00",
-      "display_until": "2026-12-30T17:21:10+00:00",
+      "display_until": "2026-12-30T19:06:10+00:00",
       "link_until": "2026-12-30T20:06:10+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -1333,7 +1416,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "УГРОЗА ПОВТОРНОЙ АТАКИ БПЛА в Валуйском МО 20:05. Оставайтесь дома, не подходите к окнам или пройдите в укрытие."
     },
     {
       "id": "RU-BEL:drone:1798649510",
@@ -1347,7 +1431,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T16:51:50+00:00",
       "last_at": "2026-12-30T16:51:50+00:00",
-      "display_until": "2026-12-30T17:06:50+00:00",
+      "display_until": "2026-12-30T18:51:50+00:00",
       "link_until": "2026-12-30T19:51:50+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -1358,7 +1442,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "УГРОЗА ПОВТОРНОЙ АТАКИ БПЛА в Белгородском МО 19:51. Оставайтесь дома, не подходите к окнам или пройдите в укрытие."
     },
     {
       "id": "RU-KUR:drone:1798647548",
@@ -1372,7 +1457,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T16:19:08+00:00",
       "last_at": "2026-12-30T16:19:08+00:00",
-      "display_until": "2026-12-30T16:34:08+00:00",
+      "display_until": "2026-12-30T18:19:08+00:00",
       "link_until": "2026-12-30T19:19:08+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -1383,7 +1468,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Хомутовский район в направлении Дмитриев-Льговский, Железногорск тревога по БПЛА \n\nИ далее на Орловскую область"
     },
     {
       "id": "RU-BEL:drone:1798647269",
@@ -1397,7 +1483,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T16:14:29+00:00",
       "last_at": "2026-12-30T16:14:29+00:00",
-      "display_until": "2026-12-30T16:29:29+00:00",
+      "display_until": "2026-12-30T18:14:29+00:00",
       "link_until": "2026-12-30T19:14:29+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -1408,7 +1494,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "ОПАСНОСТЬ АТАКИ БПЛА в Валуйском МО 19:14. Оставайтесь дома, не подходите к окнам или пройдите в укрытие."
     },
     {
       "id": "RU-KUR:missile:1798644239",
@@ -1422,7 +1509,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T15:23:59+00:00",
       "last_at": "2026-12-30T15:23:59+00:00",
-      "display_until": "2026-12-30T15:38:59+00:00",
+      "display_until": "2026-12-30T17:23:59+00:00",
       "link_until": "2026-12-30T18:23:59+00:00",
       "status": "confirmed_official",
       "confirmed_by": "gubernator_46",
@@ -1434,7 +1521,9 @@
           "primary"
         ],
         "strength": "strong"
-      }
+      },
+      "source_text": "Курская область\nРакетная опасность",
+      "cleared_at": "2026-12-30T15:49:07+00:00"
     },
     {
       "id": "RU-KUR:drone:1798643132",
@@ -1448,7 +1537,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T15:05:32+00:00",
       "last_at": "2026-12-30T15:05:32+00:00",
-      "display_until": "2026-12-30T15:20:32+00:00",
+      "display_until": "2026-12-30T17:05:32+00:00",
       "link_until": "2026-12-30T18:05:32+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -1459,7 +1548,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Обоянский \nСолнцевский\nКурский\nИ далее районы на север\nОпасность по БПЛА от Белгородской области и в направлении Орловской области"
     },
     {
       "id": "RU-BEL:drone:1798642985",
@@ -1473,7 +1563,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T15:03:05+00:00",
       "last_at": "2026-12-30T15:03:05+00:00",
-      "display_until": "2026-12-30T15:18:05+00:00",
+      "display_until": "2026-12-30T17:03:05+00:00",
       "link_until": "2026-12-30T18:03:05+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -1484,7 +1574,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "УГРОЗА ПОВТОРНОЙ АТАКИ БПЛА в Грайворонском МО 18:02. Оставайтесь дома, не подходите к окнам или пройдите в укрытие."
     },
     {
       "id": "RU-BEL:drone:1798642928",
@@ -1498,7 +1589,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T15:02:08+00:00",
       "last_at": "2026-12-30T15:02:08+00:00",
-      "display_until": "2026-12-30T15:17:08+00:00",
+      "display_until": "2026-12-30T17:02:08+00:00",
       "link_until": "2026-12-30T18:02:08+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -1509,7 +1600,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "ОПАСНОСТЬ АТАКИ БПЛА в Ракитянский, Ивнянский, Яковлевский и Прохоровский МО 18:01. Оставайтесь дома, не подходите к окнам или пройдите в укрытие."
     },
     {
       "id": "RU-BEL:missile:1798637730",
@@ -1523,7 +1615,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T13:35:30+00:00",
       "last_at": "2026-12-30T13:35:30+00:00",
-      "display_until": "2026-12-30T13:50:30+00:00",
+      "display_until": "2026-12-30T15:35:30+00:00",
       "link_until": "2026-12-30T16:35:30+00:00",
       "status": "cleared_by_source",
       "confirmed_by": null,
@@ -1535,6 +1627,7 @@
         ],
         "strength": "none"
       },
+      "source_text": "РАКЕТНАЯ ОПАСНОСТЬ в г. Белгороде, Белгородском, Шебекинском и Яковлевском МО 16:35. Спуститесь в подвальное помещение или подземное пространство.",
       "cleared_at": "2026-12-30T13:45:38+00:00"
     },
     {
@@ -1549,7 +1642,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T13:03:54+00:00",
       "last_at": "2026-12-30T13:06:39+00:00",
-      "display_until": "2026-12-30T13:21:39+00:00",
+      "display_until": "2026-12-30T15:06:39+00:00",
       "link_until": "2026-12-30T16:03:54+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -1560,7 +1653,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Льговский , Курчатовский районы\nОпасность по БПЛА \nКурская область"
     },
     {
       "id": "RU-KUR:drone:1798635672",
@@ -1574,7 +1668,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T13:01:12+00:00",
       "last_at": "2026-12-30T13:01:12+00:00",
-      "display_until": "2026-12-30T13:16:12+00:00",
+      "display_until": "2026-12-30T15:01:12+00:00",
       "link_until": "2026-12-30T16:01:12+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -1585,7 +1679,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Фатеж и близлежащие\nТревога по БПЛА\nКурская область"
     },
     {
       "id": "RU-BEL:missile:1798635328",
@@ -1600,7 +1695,7 @@
       "confidence": "confident",
       "first_at": "2026-12-30T12:55:28+00:00",
       "last_at": "2026-12-30T12:55:32+00:00",
-      "display_until": "2026-12-30T13:10:32+00:00",
+      "display_until": "2026-12-30T14:55:32+00:00",
       "link_until": "2026-12-30T15:55:28+00:00",
       "status": "cleared_by_source",
       "confirmed_by": null,
@@ -1612,6 +1707,7 @@
         ],
         "strength": "none"
       },
+      "source_text": "РАКЕТНАЯ ОПАСНОСТЬ в Белгородской области 15:55. Спуститесь в подвальное помещение или подземное пространство.",
       "cleared_at": "2026-12-30T13:09:44+00:00"
     },
     {
@@ -1626,7 +1722,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T12:45:33+00:00",
       "last_at": "2026-12-30T12:45:33+00:00",
-      "display_until": "2026-12-30T13:00:33+00:00",
+      "display_until": "2026-12-30T14:45:33+00:00",
       "link_until": "2026-12-30T15:45:33+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -1637,7 +1733,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Хомутовка в направлении Льгов, Рыльск фиксации БПЛА противника \nКурская область"
     },
     {
       "id": "RU-BEL:drone:1798634142",
@@ -1651,7 +1748,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T12:35:42+00:00",
       "last_at": "2026-12-30T12:46:08+00:00",
-      "display_until": "2026-12-30T13:01:08+00:00",
+      "display_until": "2026-12-30T14:46:08+00:00",
       "link_until": "2026-12-30T15:35:42+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -1662,7 +1759,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "УГРОЗА ПОВТОРНОЙ АТАКИ БПЛА в Белгородском МО 15:35. Оставайтесь дома, не подходите к окнам или пройдите в укрытие."
     },
     {
       "id": "RU-KUR:drone:1798633955",
@@ -1676,7 +1774,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T12:32:35+00:00",
       "last_at": "2026-12-30T12:32:35+00:00",
-      "display_until": "2026-12-30T12:47:35+00:00",
+      "display_until": "2026-12-30T14:32:35+00:00",
       "link_until": "2026-12-30T15:32:35+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -1687,7 +1785,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Рыльск, Льгов\nОпасность по БПЛА\nКурская область"
     },
     {
       "id": "RU-BEL:missile:1798628085",
@@ -1701,9 +1800,9 @@
       "confidence": "weak",
       "first_at": "2026-12-30T10:54:45+00:00",
       "last_at": "2026-12-30T10:54:45+00:00",
-      "display_until": "2026-12-30T11:09:45+00:00",
+      "display_until": "2026-12-30T12:54:45+00:00",
       "link_until": "2026-12-30T13:54:45+00:00",
-      "status": "expired_unconfirmed",
+      "status": "cleared_by_source",
       "confirmed_by": null,
       "confirmed_at": null,
       "delay_minutes": null,
@@ -1712,7 +1811,9 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "РАКЕТНАЯ ОПАСНОСТЬ в Белгородской области 13:54. Спуститесь в подвальное помещение…",
+      "cleared_at": "2026-12-30T11:17:26+00:00"
     },
     {
       "id": "RU-KUR:missile:1798628043",
@@ -1726,7 +1827,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T10:54:03+00:00",
       "last_at": "2026-12-30T10:54:03+00:00",
-      "display_until": "2026-12-30T11:09:03+00:00",
+      "display_until": "2026-12-30T12:54:03+00:00",
       "link_until": "2026-12-30T13:54:03+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -1737,7 +1838,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Курская область\nРакетная опасность"
     },
     {
       "id": "RU-KUR:drone:1798625149",
@@ -1751,7 +1853,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T10:05:49+00:00",
       "last_at": "2026-12-30T10:05:49+00:00",
-      "display_until": "2026-12-30T10:20:49+00:00",
+      "display_until": "2026-12-30T12:05:49+00:00",
       "link_until": "2026-12-30T13:05:49+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -1762,7 +1864,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "г. Курск и близлежащие опасность по БПЛА"
     },
     {
       "id": "RU-BEL:missile:1798617143",
@@ -1776,7 +1879,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T07:52:23+00:00",
       "last_at": "2026-12-30T07:52:23+00:00",
-      "display_until": "2026-12-30T08:07:23+00:00",
+      "display_until": "2026-12-30T09:52:23+00:00",
       "link_until": "2026-12-30T10:52:23+00:00",
       "status": "cleared_by_source",
       "confirmed_by": null,
@@ -1788,16 +1891,17 @@
         ],
         "strength": "none"
       },
+      "source_text": "РАКЕТНАЯ ОПАСНОСТЬ в Белгородской области 10:51. Спуститесь в подвальное помещение…",
       "cleared_at": "2026-12-30T07:58:28+00:00"
     }
   ],
   "stats": {
-    "total": 71,
+    "total": 72,
     "confident": 5,
-    "weak": 66,
+    "weak": 67,
     "confirmed_official": 1,
-    "cleared_by_source": 5,
-    "expired_unconfirmed": 65,
+    "cleared_by_source": 11,
+    "expired_unconfirmed": 60,
     "active": 0
   }
 }

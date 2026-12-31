@@ -1,8 +1,35 @@
 {
   "schema_version": 2,
-  "generated_at": "2026-12-31T02:55:21.380731+00:00",
+  "generated_at": "2026-12-31T03:44:55.098098+00:00",
   "events": [],
   "r_signals": [
+    {
+      "id": "RU-BEL:drone:1798685898",
+      "region": "RU-BEL",
+      "type": "drone",
+      "place": null,
+      "source_ids": [
+        "Info_bpla_Shebekino"
+      ],
+      "confirmations": 1,
+      "confidence": "weak",
+      "first_at": "2026-12-31T02:58:18+00:00",
+      "last_at": "2026-12-31T02:58:18+00:00",
+      "display_until": "2026-12-31T04:58:18+00:00",
+      "link_until": "2026-12-31T05:58:18+00:00",
+      "status": "cleared_by_source",
+      "confirmed_by": null,
+      "confirmed_at": null,
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      },
+      "source_text": "Объездная, Харьковская, Южная, Ильина, Рынок, Автовокзал. Займите укрытие. Летит оптоволокно.",
+      "cleared_at": "2026-12-31T03:07:50+00:00"
+    },
     {
       "id": "RU-LNR:recon:1798665922",
       "region": "RU-LNR",
@@ -15,7 +42,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T21:25:22+00:00",
       "last_at": "2026-12-30T21:25:22+00:00",
-      "display_until": "2026-12-30T21:40:22+00:00",
+      "display_until": "2026-12-30T23:25:22+00:00",
       "link_until": "2026-12-31T00:25:22+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -26,7 +53,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Луганское в направлении Дебальцево фиксация БПЛА\nМеры безопасности\nДНР"
     },
     {
       "id": "RU-DNR:drone:1798665555",
@@ -40,7 +68,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T21:19:15+00:00",
       "last_at": "2026-12-30T21:19:15+00:00",
-      "display_until": "2026-12-30T21:34:15+00:00",
+      "display_until": "2026-12-30T23:19:15+00:00",
       "link_until": "2026-12-31T00:19:15+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -51,7 +79,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Светлодарск по трассе в направлении Дебальцево тревога по БПЛА на электротяге.\nМеры безопасности.\nДНР"
     },
     {
       "id": "RU-LNR:recon:1798665496",
@@ -65,7 +94,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T21:18:16+00:00",
       "last_at": "2026-12-30T21:18:16+00:00",
-      "display_until": "2026-12-30T21:33:16+00:00",
+      "display_until": "2026-12-30T23:18:16+00:00",
       "link_until": "2026-12-31T00:18:16+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -76,7 +105,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "ДНР сохраняется опасность по БПЛА Дебальцево, Мироновский, Светлодарск, в том числе по БПЛА Баба Яга \n\nВозможны единичные фиксации в направлении ЛНР от Дебальцево"
     },
     {
       "id": "RU-DNR:recon:1798665427",
@@ -90,7 +120,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T21:17:07+00:00",
       "last_at": "2026-12-30T21:17:07+00:00",
-      "display_until": "2026-12-30T21:32:07+00:00",
+      "display_until": "2026-12-30T23:17:07+00:00",
       "link_until": "2026-12-31T00:17:07+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -101,7 +131,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Зайцево, Гольмовский, Горловка, Светлодарск, Мировновский и близлежащие \nОпасность по БПЛА, ещё фиксации \nДНР"
     },
     {
       "id": "RU-DNR:recon:1798665037",
@@ -115,7 +146,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T21:10:37+00:00",
       "last_at": "2026-12-30T21:10:37+00:00",
-      "display_until": "2026-12-30T21:25:37+00:00",
+      "display_until": "2026-12-30T23:10:37+00:00",
       "link_until": "2026-12-31T00:10:37+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -126,7 +157,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Первомайское, Пески, Спартак, Донецк Киевский, Куйбышевский районы и близлежащие \nОпасность по БПЛА, единичные фиксации \nДНР"
     },
     {
       "id": "RU-LNR:recon:1798664808",
@@ -140,7 +172,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T21:06:48+00:00",
       "last_at": "2026-12-30T21:06:48+00:00",
-      "display_until": "2026-12-30T21:21:48+00:00",
+      "display_until": "2026-12-30T23:06:48+00:00",
       "link_until": "2026-12-31T00:06:48+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -151,7 +183,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Район Торез фиксация БпЛА, идёт по трассе курсом н.п. Снежное, Миусинск, Красный Луч\n\n 181 Обстановка 🟢 Чат | Обратная связь"
     },
     {
       "id": "RU-BEL:missile:1798664205",
@@ -165,7 +198,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T20:56:45+00:00",
       "last_at": "2026-12-30T20:56:45+00:00",
-      "display_until": "2026-12-30T21:11:45+00:00",
+      "display_until": "2026-12-30T22:56:45+00:00",
       "link_until": "2026-12-30T23:56:45+00:00",
       "status": "cleared_by_source",
       "confirmed_by": null,
@@ -177,6 +210,7 @@
         ],
         "strength": "none"
       },
+      "source_text": "Белгородская область ракетная опасность",
       "cleared_at": "2026-12-30T21:01:34+00:00"
     },
     {
@@ -191,7 +225,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T20:54:08+00:00",
       "last_at": "2026-12-30T20:54:08+00:00",
-      "display_until": "2026-12-30T21:09:08+00:00",
+      "display_until": "2026-12-30T22:54:08+00:00",
       "link_until": "2026-12-30T23:54:08+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -202,7 +236,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Соледар и близлежащие от Славянск опасность по БПЛА \nДНР"
     },
     {
       "id": "RU-DNR:drone:1798664019",
@@ -216,7 +251,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T20:53:39+00:00",
       "last_at": "2026-12-30T20:53:39+00:00",
-      "display_until": "2026-12-30T21:08:39+00:00",
+      "display_until": "2026-12-30T22:53:39+00:00",
       "link_until": "2026-12-30T23:53:39+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -227,7 +262,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Светлодарск, Мировновский и близлежащие \nТревога по БПЛА \nМеры безопасности \nДНР"
     },
     {
       "id": "RU-LNR:drone:1798663988",
@@ -241,7 +277,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T20:53:08+00:00",
       "last_at": "2026-12-30T20:53:08+00:00",
-      "display_until": "2026-12-30T21:08:08+00:00",
+      "display_until": "2026-12-30T22:53:08+00:00",
       "link_until": "2026-12-30T23:53:08+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -252,7 +288,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Вергулевка и близлежащие \nТревога по БПЛА Баба Яга\nПеревальский МО\nЛНР"
     },
     {
       "id": "RU-BEL:drone:1798663821",
@@ -266,7 +303,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T20:50:21+00:00",
       "last_at": "2026-12-30T20:50:21+00:00",
-      "display_until": "2026-12-30T21:05:21+00:00",
+      "display_until": "2026-12-30T22:50:21+00:00",
       "link_until": "2026-12-30T23:50:21+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -277,7 +314,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "🚨 [Транскрипция] Внимание, город Грайворон, улица Генерала Антонова, опасность атаки…"
     },
     {
       "id": "RU-DNR:recon:1798663810",
@@ -291,7 +329,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T20:50:10+00:00",
       "last_at": "2026-12-30T20:50:10+00:00",
-      "display_until": "2026-12-30T21:05:10+00:00",
+      "display_until": "2026-12-30T22:50:10+00:00",
       "link_until": "2026-12-30T23:50:10+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -302,7 +340,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Гольмовский, Горловка, Карло, Углегорск и близлежащие \nОпасность по БПЛА, ещё фиксации \nДНР"
     },
     {
       "id": "RU-ZAP:drone:1798663588",
@@ -316,7 +355,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T20:46:28+00:00",
       "last_at": "2026-12-30T20:46:28+00:00",
-      "display_until": "2026-12-30T21:01:28+00:00",
+      "display_until": "2026-12-30T22:46:28+00:00",
       "link_until": "2026-12-30T23:46:28+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -327,7 +366,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Токмак от Вербовое опасность по БПЛА \nЗапорожская область РФ"
     },
     {
       "id": "RU-DNR:drone:1798663527",
@@ -341,7 +381,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T20:45:27+00:00",
       "last_at": "2026-12-30T20:45:27+00:00",
-      "display_until": "2026-12-30T21:00:27+00:00",
+      "display_until": "2026-12-30T22:45:27+00:00",
       "link_until": "2026-12-30T23:45:27+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -352,7 +392,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Мироновский в направлении Дебальцево БПЛА \nДНР"
     },
     {
       "id": "RU-BEL:fpv:1798663513",
@@ -366,9 +407,9 @@
       "confidence": "weak",
       "first_at": "2026-12-30T20:45:13+00:00",
       "last_at": "2026-12-30T20:49:53+00:00",
-      "display_until": "2026-12-30T21:04:53+00:00",
+      "display_until": "2026-12-30T22:49:53+00:00",
       "link_until": "2026-12-30T23:45:13+00:00",
-      "status": "expired_unconfirmed",
+      "status": "cleared_by_source",
       "confirmed_by": null,
       "confirmed_at": null,
       "delay_minutes": null,
@@ -377,7 +418,9 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "🚨 [Транскрипция] Внимание, Замостье, карьер, опасность атаки FPV на оптоволокне.",
+      "cleared_at": "2026-12-30T21:25:40+00:00"
     },
     {
       "id": "RU-DNR:fpv:1798663295",
@@ -391,7 +434,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T20:41:35+00:00",
       "last_at": "2026-12-30T20:41:35+00:00",
-      "display_until": "2026-12-30T20:56:35+00:00",
+      "display_until": "2026-12-30T22:41:35+00:00",
       "link_until": "2026-12-30T23:41:35+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -402,7 +445,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Светлодарск, Мировновский и близлежащие \nТревога по ФПВ"
     },
     {
       "id": "RU-DNR:drone:1798662433",
@@ -416,7 +460,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T20:27:13+00:00",
       "last_at": "2026-12-30T20:38:36+00:00",
-      "display_until": "2026-12-30T20:53:36+00:00",
+      "display_until": "2026-12-30T22:38:36+00:00",
       "link_until": "2026-12-30T23:27:13+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -427,7 +471,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Светлодарск, Гольмовский, Углегорск, Горловка, Карло и близлежащие \nОпасность по БПЛА \nДНР"
     },
     {
       "id": "RU-BEL:fpv:1798662253",
@@ -442,9 +487,9 @@
       "confidence": "confident",
       "first_at": "2026-12-30T20:24:13+00:00",
       "last_at": "2026-12-30T20:28:13+00:00",
-      "display_until": "2026-12-30T20:43:13+00:00",
+      "display_until": "2026-12-30T22:28:13+00:00",
       "link_until": "2026-12-30T23:24:13+00:00",
-      "status": "expired_unconfirmed",
+      "status": "cleared_by_source",
       "confirmed_by": null,
       "confirmed_at": null,
       "delay_minutes": null,
@@ -453,7 +498,9 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Внимание. Ясные зори Черемошное, а также трасса от Черемашного до Салтыкова. Займите безопасные места. Летит ударный Fpv-дрон",
+      "cleared_at": "2026-12-30T21:25:40+00:00"
     },
     {
       "id": "RU-DNR:drone:1798661661",
@@ -467,7 +514,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T20:14:21+00:00",
       "last_at": "2026-12-30T20:14:21+00:00",
-      "display_until": "2026-12-30T20:29:21+00:00",
+      "display_until": "2026-12-30T22:14:21+00:00",
       "link_until": "2026-12-30T23:14:21+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -478,7 +525,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Селидово, Михайловка и далее на восток, ю-в \nОпасность по БПЛА \nДНР"
     },
     {
       "id": "RU-DNR:recon:1798661032",
@@ -492,7 +540,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T20:03:52+00:00",
       "last_at": "2026-12-30T20:03:52+00:00",
-      "display_until": "2026-12-30T20:18:52+00:00",
+      "display_until": "2026-12-30T22:03:52+00:00",
       "link_until": "2026-12-30T23:03:52+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -503,7 +551,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "В направлении Дебальцево из района Светлодарск фиксация БПЛА \nДНР"
     },
     {
       "id": "RU-BEL:recon:1798660650",
@@ -517,7 +566,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T19:57:30+00:00",
       "last_at": "2026-12-30T19:57:30+00:00",
-      "display_until": "2026-12-30T20:12:30+00:00",
+      "display_until": "2026-12-30T21:57:30+00:00",
       "link_until": "2026-12-30T22:57:30+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -528,7 +577,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Валуйский округ на север и далее в направлении Воронежской области фиксации реактивных БПЛА"
     },
     {
       "id": "RU-BEL:missile:1798660455",
@@ -542,9 +592,9 @@
       "confidence": "weak",
       "first_at": "2026-12-30T19:54:15+00:00",
       "last_at": "2026-12-30T19:54:15+00:00",
-      "display_until": "2026-12-30T20:09:15+00:00",
+      "display_until": "2026-12-30T21:54:15+00:00",
       "link_until": "2026-12-30T22:54:15+00:00",
-      "status": "expired_unconfirmed",
+      "status": "cleared_by_source",
       "confirmed_by": null,
       "confirmed_at": null,
       "delay_minutes": null,
@@ -553,7 +603,9 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Белгородская область \nРакетная опасность",
+      "cleared_at": "2026-12-30T21:01:34+00:00"
     },
     {
       "id": "RU-BEL:missile:1798660432",
@@ -570,7 +622,7 @@
       "confidence": "confident",
       "first_at": "2026-12-30T19:53:52+00:00",
       "last_at": "2026-12-30T19:58:13+00:00",
-      "display_until": "2026-12-30T20:13:13+00:00",
+      "display_until": "2026-12-30T21:58:13+00:00",
       "link_until": "2026-12-30T22:53:52+00:00",
       "status": "cleared_by_source",
       "confirmed_by": null,
@@ -582,6 +634,7 @@
         ],
         "strength": "none"
       },
+      "source_text": "РАКЕТНАЯ ОПАСНОСТЬ в Белгородской области 22:53. Спуститесь в подвальное помещение или подземное пространство.",
       "cleared_at": "2026-12-30T19:59:44+00:00"
     },
     {
@@ -596,7 +649,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T19:53:34+00:00",
       "last_at": "2026-12-30T19:53:34+00:00",
-      "display_until": "2026-12-30T20:08:34+00:00",
+      "display_until": "2026-12-30T21:53:34+00:00",
       "link_until": "2026-12-30T22:53:34+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -607,7 +660,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Чонгар, АПП Джанкой и далее на юго-восток \n\nТревога по МРШ со сбросами БПЛА и ФПВ с северо-запада"
     },
     {
       "id": "RU-CR:fpv:1798660414",
@@ -621,7 +675,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T19:53:34+00:00",
       "last_at": "2026-12-30T19:53:34+00:00",
-      "display_until": "2026-12-30T20:08:34+00:00",
+      "display_until": "2026-12-30T21:53:34+00:00",
       "link_until": "2026-12-30T22:53:34+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -632,7 +686,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Чонгар, АПП Джанкой и далее на юго-восток \n\nТревога по МРШ со сбросами БПЛА и ФПВ с северо-запада"
     },
     {
       "id": "RU-BEL:missile:1798660371",
@@ -648,7 +703,7 @@
       "confidence": "confident",
       "first_at": "2026-12-30T19:52:51+00:00",
       "last_at": "2026-12-30T19:53:11+00:00",
-      "display_until": "2026-12-30T20:08:11+00:00",
+      "display_until": "2026-12-30T21:53:11+00:00",
       "link_until": "2026-12-30T22:52:51+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -659,7 +714,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "РАКЕТНАЯ ОПАСНОСТЬ в Красногвардейском и Валуйском МО 22:52. Спуститесь в подвальное помещение или подземное пространство."
     },
     {
       "id": "RU-BEL:fpv:1798660306",
@@ -673,7 +729,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T19:51:46+00:00",
       "last_at": "2026-12-30T19:51:46+00:00",
-      "display_until": "2026-12-30T20:06:46+00:00",
+      "display_until": "2026-12-30T21:51:46+00:00",
       "link_until": "2026-12-30T22:51:46+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -684,7 +740,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "От кольца Вознесеновки во все направления \nТревога по ФПВ \nШебекинский район"
     },
     {
       "id": "RU-ZAP:drone:1798660077",
@@ -698,7 +755,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T19:47:57+00:00",
       "last_at": "2026-12-30T19:47:57+00:00",
-      "display_until": "2026-12-30T20:02:57+00:00",
+      "display_until": "2026-12-30T21:47:57+00:00",
       "link_until": "2026-12-30T22:47:57+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -709,7 +766,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Шелюги \nДавыдова\nОхримовка в направлении Кирилловка\n Запорожская область РФ \nТревога по БПЛА"
     },
     {
       "id": "RU-ZAP:drone:1798659818",
@@ -723,7 +781,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T19:43:38+00:00",
       "last_at": "2026-12-30T19:55:05+00:00",
-      "display_until": "2026-12-30T20:10:05+00:00",
+      "display_until": "2026-12-30T21:55:05+00:00",
       "link_until": "2026-12-30T22:43:38+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -734,7 +792,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Мелитополь \nМеры безопасности \nТревога по БПЛА сохраняется \nЗапорожская область РФ"
     },
     {
       "id": "RU-ZAP:drone:1798659141",
@@ -748,7 +807,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T19:32:21+00:00",
       "last_at": "2026-12-30T19:32:21+00:00",
-      "display_until": "2026-12-30T19:47:21+00:00",
+      "display_until": "2026-12-30T21:32:21+00:00",
       "link_until": "2026-12-30T22:32:21+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -759,7 +818,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Червоное Поле, Осипенко\nОпасность по БПЛА\nЗапорожская область РФ"
     },
     {
       "id": "RU-ZAP:drone:1798657292",
@@ -773,7 +833,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T19:01:32+00:00",
       "last_at": "2026-12-30T19:01:32+00:00",
-      "display_until": "2026-12-30T19:16:32+00:00",
+      "display_until": "2026-12-30T21:01:32+00:00",
       "link_until": "2026-12-30T22:01:32+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -784,7 +844,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Осипенко в направлении Бердянск \nЗапорожская область РФ \nТревога по БПЛА сохраняется \n\nМеры безопасности!"
     },
     {
       "id": "RU-BEL:drone:1798657023",
@@ -799,9 +860,9 @@
       "confidence": "confident",
       "first_at": "2026-12-30T18:57:03+00:00",
       "last_at": "2026-12-30T18:59:03+00:00",
-      "display_until": "2026-12-30T19:14:03+00:00",
+      "display_until": "2026-12-30T20:59:03+00:00",
       "link_until": "2026-12-30T21:57:03+00:00",
-      "status": "expired_unconfirmed",
+      "status": "cleared_by_source",
       "confirmed_by": null,
       "confirmed_at": null,
       "delay_minutes": null,
@@ -810,7 +871,9 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "ОПАСНОСТЬ АТАКИ БПЛА в Губкинском и Старооскольском ГО 21:56. Оставайтесь дома, не подходите к окнам или пройдите в укрытие.",
+      "cleared_at": "2026-12-30T20:00:02+00:00"
     },
     {
       "id": "RU-BEL:drone:1798656891",
@@ -824,7 +887,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T18:54:51+00:00",
       "last_at": "2026-12-30T18:54:51+00:00",
-      "display_until": "2026-12-30T19:09:51+00:00",
+      "display_until": "2026-12-30T20:54:51+00:00",
       "link_until": "2026-12-30T21:54:51+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -835,7 +898,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Маслова Пристань, Ивановка, Пристень, Пуляевка Находитесь в укрытии. \nУдарный БПЛА в направлении \nШебекинский район \nБелгородская область"
     },
     {
       "id": "RU-BEL:fpv:1798656652",
@@ -849,7 +913,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T18:50:52+00:00",
       "last_at": "2026-12-30T18:50:52+00:00",
-      "display_until": "2026-12-30T19:05:52+00:00",
+      "display_until": "2026-12-30T20:50:52+00:00",
       "link_until": "2026-12-30T21:50:52+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -860,7 +924,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Внимание. Трасса Муром-Никольское, также Никольское. Займите безопасные места. В вашу сторону летит ударный fpv дрон"
     },
     {
       "id": "RU-ZAP:recon:1798656548",
@@ -874,7 +939,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T18:49:08+00:00",
       "last_at": "2026-12-30T18:49:08+00:00",
-      "display_until": "2026-12-30T19:04:08+00:00",
+      "display_until": "2026-12-30T20:49:08+00:00",
       "link_until": "2026-12-30T21:49:08+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -885,7 +950,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Продолжаются множественные фиксации БПЛА Запорожская область РФ в направлении Азовского моря"
     },
     {
       "id": "RU-CR:recon:1798656548",
@@ -899,7 +965,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T18:49:08+00:00",
       "last_at": "2026-12-30T18:49:08+00:00",
-      "display_until": "2026-12-30T19:04:08+00:00",
+      "display_until": "2026-12-30T20:49:08+00:00",
       "link_until": "2026-12-30T21:49:08+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -910,7 +976,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Продолжаются множественные фиксации БПЛА Запорожская область РФ в направлении Азовского моря"
     },
     {
       "id": "RU-CR:drone:1798656022",
@@ -924,7 +991,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T18:40:22+00:00",
       "last_at": "2026-12-30T18:46:58+00:00",
-      "display_until": "2026-12-30T19:01:58+00:00",
+      "display_until": "2026-12-30T20:46:58+00:00",
       "link_until": "2026-12-30T21:40:22+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -935,7 +1002,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Керченский полуостров в направлении Щелкино с Азовского моря тревога по БПЛА"
     },
     {
       "id": "RU-CR:fpv:1798655759",
@@ -949,7 +1017,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T18:35:59+00:00",
       "last_at": "2026-12-30T18:35:59+00:00",
-      "display_until": "2026-12-30T18:50:59+00:00",
+      "display_until": "2026-12-30T20:35:59+00:00",
       "link_until": "2026-12-30T21:35:59+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -960,7 +1028,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Западнее Раздольное и далее в направлении Новоселовское тревога по МРШ со сбросами БПЛА и ФПВ"
     },
     {
       "id": "RU-CR:fpv:1798655631",
@@ -974,7 +1043,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T18:33:51+00:00",
       "last_at": "2026-12-30T18:33:51+00:00",
-      "display_until": "2026-12-30T18:48:51+00:00",
+      "display_until": "2026-12-30T20:33:51+00:00",
       "link_until": "2026-12-30T21:33:51+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -985,7 +1054,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Красноперекопск \nИшунь\nИ близлежащие \nОпасность по МРШ со сбросами ФПВ и БПЛА \nРеспублика Крым"
     },
     {
       "id": "RU-BEL:fpv:1798655628",
@@ -999,7 +1069,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T18:33:48+00:00",
       "last_at": "2026-12-30T18:33:48+00:00",
-      "display_until": "2026-12-30T18:48:48+00:00",
+      "display_until": "2026-12-30T20:33:48+00:00",
       "link_until": "2026-12-30T21:33:48+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -1010,7 +1080,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Внимание. Ясные зори, Черемошное. Займите безопасные места. В вашу сторону летит ударный Fpv-дрон"
     },
     {
       "id": "RU-ZAP:drone:1798655610",
@@ -1024,7 +1095,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T18:33:30+00:00",
       "last_at": "2026-12-30T18:33:30+00:00",
-      "display_until": "2026-12-30T18:48:30+00:00",
+      "display_until": "2026-12-30T20:33:30+00:00",
       "link_until": "2026-12-30T21:33:30+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -1035,7 +1106,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Бердянск \nБердянский район \nМеры безопасности \nТревога по БПЛА сохраняется"
     },
     {
       "id": "RU-ZAP:drone:1798655059",
@@ -1049,7 +1121,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T18:24:19+00:00",
       "last_at": "2026-12-30T18:24:19+00:00",
-      "display_until": "2026-12-30T18:39:19+00:00",
+      "display_until": "2026-12-30T20:24:19+00:00",
       "link_until": "2026-12-30T21:24:19+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -1060,7 +1132,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Мелитополь и близлежащие\nТревога по БПЛА и далее на юго-восток в направлении Приазовское, Инзовка \nЗапорожская область РФ"
     },
     {
       "id": "RU-ZAP:recon:1798654640",
@@ -1074,7 +1147,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T18:17:20+00:00",
       "last_at": "2026-12-30T18:17:20+00:00",
-      "display_until": "2026-12-30T18:32:20+00:00",
+      "display_until": "2026-12-30T20:17:20+00:00",
       "link_until": "2026-12-30T21:17:20+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -1085,7 +1158,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "От н.п Покровск в направлении Бердянск и далее в залив \nМассовые фиксации БПЛА \nЗапорожская область РФ"
     },
     {
       "id": "RU-ZAP:drone:1798654548",
@@ -1099,7 +1173,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T18:15:48+00:00",
       "last_at": "2026-12-30T18:15:48+00:00",
-      "display_until": "2026-12-30T18:30:48+00:00",
+      "display_until": "2026-12-30T20:15:48+00:00",
       "link_until": "2026-12-30T21:15:48+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -1110,7 +1184,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Акимовка \nАкимовский район \nМеры безопасности \nТревога по БПЛА сохраняется \nЗапорожская область РФ"
     },
     {
       "id": "RU-BEL:fpv:1798654183",
@@ -1124,7 +1199,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T18:09:43+00:00",
       "last_at": "2026-12-30T18:12:43+00:00",
-      "display_until": "2026-12-30T18:27:43+00:00",
+      "display_until": "2026-12-30T20:12:43+00:00",
       "link_until": "2026-12-30T21:09:43+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -1135,7 +1210,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Внимание. Салтыкова, Бехревка, Варваровка. Займите безопасные места. В вашу сторону летит ударный Fpv-дрон"
     },
     {
       "id": "RU-CR:drone:1798653794",
@@ -1149,7 +1225,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T18:03:14+00:00",
       "last_at": "2026-12-30T18:03:14+00:00",
-      "display_until": "2026-12-30T18:18:14+00:00",
+      "display_until": "2026-12-30T20:03:14+00:00",
       "link_until": "2026-12-30T21:03:14+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -1160,7 +1236,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Керченский полуостров, Керченский пролив, Таманский полуостров тревога по реактивным БПЛА с Азовского моря"
     },
     {
       "id": "RU-CR:drone:1798652568",
@@ -1174,7 +1251,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T17:42:48+00:00",
       "last_at": "2026-12-30T17:42:48+00:00",
-      "display_until": "2026-12-30T17:57:48+00:00",
+      "display_until": "2026-12-30T19:42:48+00:00",
       "link_until": "2026-12-30T20:42:48+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -1185,7 +1262,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Херсонская область РФ в направлении Геническ и близлежащие, Азовского моря \n\nТревога по реактивным БПЛА"
     },
     {
       "id": "RU-BEL:fpv:1798652319",
@@ -1199,7 +1277,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T17:38:39+00:00",
       "last_at": "2026-12-30T17:38:39+00:00",
-      "display_until": "2026-12-30T17:53:39+00:00",
+      "display_until": "2026-12-30T19:38:39+00:00",
       "link_until": "2026-12-30T20:38:39+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -1210,7 +1288,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Посохово опасность фпв на волокне❗️❗️❗️"
     },
     {
       "id": "RU-CR:drone:1798651267",
@@ -1224,7 +1303,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T17:21:07+00:00",
       "last_at": "2026-12-30T17:21:07+00:00",
-      "display_until": "2026-12-30T17:36:07+00:00",
+      "display_until": "2026-12-30T19:21:07+00:00",
       "link_until": "2026-12-30T20:21:07+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -1235,7 +1314,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Ленинский район, Кировский район, Феодосия, Чауда и близлежащие \nОпасность по БПЛА с Азовского моря"
     },
     {
       "id": "RU-CR:recon:1798651037",
@@ -1249,7 +1329,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T17:17:17+00:00",
       "last_at": "2026-12-30T17:17:17+00:00",
-      "display_until": "2026-12-30T17:32:17+00:00",
+      "display_until": "2026-12-30T19:17:17+00:00",
       "link_until": "2026-12-30T20:17:17+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -1260,7 +1340,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Запорожская область РФ продолжаются многочисленные фиксации БПЛА в направлении Азовского моря"
     },
     {
       "id": "RU-CR:drone:1798650838",
@@ -1274,7 +1355,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T17:13:58+00:00",
       "last_at": "2026-12-30T17:13:58+00:00",
-      "display_until": "2026-12-30T17:28:58+00:00",
+      "display_until": "2026-12-30T19:13:58+00:00",
       "link_until": "2026-12-30T20:13:58+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -1285,7 +1366,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Курортное, Глазовка, Бондаренково, энергомост и далее на Керчь с севера\n\nТревога по БПЛА с Азовского моря"
     },
     {
       "id": "RU-CR:drone:1798650751",
@@ -1299,7 +1381,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T17:12:31+00:00",
       "last_at": "2026-12-30T17:22:17+00:00",
-      "display_until": "2026-12-30T17:37:17+00:00",
+      "display_until": "2026-12-30T19:22:17+00:00",
       "link_until": "2026-12-30T20:12:31+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -1310,7 +1392,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Керченский полуостров, Керченский пролив, Таманский полуостров с Азовского моря тревога по БПЛА"
     },
     {
       "id": "RU-BEL:drone:1798650370",
@@ -1324,7 +1407,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T17:06:10+00:00",
       "last_at": "2026-12-30T17:06:10+00:00",
-      "display_until": "2026-12-30T17:21:10+00:00",
+      "display_until": "2026-12-30T19:06:10+00:00",
       "link_until": "2026-12-30T20:06:10+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -1335,7 +1418,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "УГРОЗА ПОВТОРНОЙ АТАКИ БПЛА в Валуйском МО 20:05. Оставайтесь дома, не подходите к окнам или пройдите в укрытие."
     },
     {
       "id": "RU-BEL:drone:1798649510",
@@ -1349,7 +1433,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T16:51:50+00:00",
       "last_at": "2026-12-30T16:51:50+00:00",
-      "display_until": "2026-12-30T17:06:50+00:00",
+      "display_until": "2026-12-30T18:51:50+00:00",
       "link_until": "2026-12-30T19:51:50+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -1360,7 +1444,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "УГРОЗА ПОВТОРНОЙ АТАКИ БПЛА в Белгородском МО 19:51. Оставайтесь дома, не подходите к окнам или пройдите в укрытие."
     },
     {
       "id": "RU-KUR:drone:1798647548",
@@ -1374,7 +1459,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T16:19:08+00:00",
       "last_at": "2026-12-30T16:19:08+00:00",
-      "display_until": "2026-12-30T16:34:08+00:00",
+      "display_until": "2026-12-30T18:19:08+00:00",
       "link_until": "2026-12-30T19:19:08+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -1385,7 +1470,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Хомутовский район в направлении Дмитриев-Льговский, Железногорск тревога по БПЛА \n\nИ далее на Орловскую область"
     },
     {
       "id": "RU-BEL:drone:1798647269",
@@ -1399,7 +1485,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T16:14:29+00:00",
       "last_at": "2026-12-30T16:14:29+00:00",
-      "display_until": "2026-12-30T16:29:29+00:00",
+      "display_until": "2026-12-30T18:14:29+00:00",
       "link_until": "2026-12-30T19:14:29+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -1410,7 +1496,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "ОПАСНОСТЬ АТАКИ БПЛА в Валуйском МО 19:14. Оставайтесь дома, не подходите к окнам или пройдите в укрытие."
     },
     {
       "id": "RU-KUR:missile:1798644239",
@@ -1424,7 +1511,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T15:23:59+00:00",
       "last_at": "2026-12-30T15:23:59+00:00",
-      "display_until": "2026-12-30T15:38:59+00:00",
+      "display_until": "2026-12-30T17:23:59+00:00",
       "link_until": "2026-12-30T18:23:59+00:00",
       "status": "confirmed_official",
       "confirmed_by": "gubernator_46",
@@ -1436,7 +1523,9 @@
           "primary"
         ],
         "strength": "strong"
-      }
+      },
+      "source_text": "Курская область\nРакетная опасность",
+      "cleared_at": "2026-12-30T15:49:07+00:00"
     },
     {
       "id": "RU-KUR:drone:1798643132",
@@ -1450,7 +1539,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T15:05:32+00:00",
       "last_at": "2026-12-30T15:05:32+00:00",
-      "display_until": "2026-12-30T15:20:32+00:00",
+      "display_until": "2026-12-30T17:05:32+00:00",
       "link_until": "2026-12-30T18:05:32+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -1461,7 +1550,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Обоянский \nСолнцевский\nКурский\nИ далее районы на север\nОпасность по БПЛА от Белгородской области и в направлении Орловской области"
     },
     {
       "id": "RU-BEL:drone:1798642985",
@@ -1475,7 +1565,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T15:03:05+00:00",
       "last_at": "2026-12-30T15:03:05+00:00",
-      "display_until": "2026-12-30T15:18:05+00:00",
+      "display_until": "2026-12-30T17:03:05+00:00",
       "link_until": "2026-12-30T18:03:05+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -1486,7 +1576,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "УГРОЗА ПОВТОРНОЙ АТАКИ БПЛА в Грайворонском МО 18:02. Оставайтесь дома, не подходите к окнам или пройдите в укрытие."
     },
     {
       "id": "RU-BEL:drone:1798642928",
@@ -1500,7 +1591,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T15:02:08+00:00",
       "last_at": "2026-12-30T15:02:08+00:00",
-      "display_until": "2026-12-30T15:17:08+00:00",
+      "display_until": "2026-12-30T17:02:08+00:00",
       "link_until": "2026-12-30T18:02:08+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -1511,7 +1602,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "ОПАСНОСТЬ АТАКИ БПЛА в Ракитянский, Ивнянский, Яковлевский и Прохоровский МО 18:01. Оставайтесь дома, не подходите к окнам или пройдите в укрытие."
     },
     {
       "id": "RU-BEL:missile:1798637730",
@@ -1525,7 +1617,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T13:35:30+00:00",
       "last_at": "2026-12-30T13:35:30+00:00",
-      "display_until": "2026-12-30T13:50:30+00:00",
+      "display_until": "2026-12-30T15:35:30+00:00",
       "link_until": "2026-12-30T16:35:30+00:00",
       "status": "cleared_by_source",
       "confirmed_by": null,
@@ -1537,6 +1629,7 @@
         ],
         "strength": "none"
       },
+      "source_text": "РАКЕТНАЯ ОПАСНОСТЬ в г. Белгороде, Белгородском, Шебекинском и Яковлевском МО 16:35. Спуститесь в подвальное помещение или подземное пространство.",
       "cleared_at": "2026-12-30T13:45:38+00:00"
     },
     {
@@ -1551,7 +1644,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T13:03:54+00:00",
       "last_at": "2026-12-30T13:06:39+00:00",
-      "display_until": "2026-12-30T13:21:39+00:00",
+      "display_until": "2026-12-30T15:06:39+00:00",
       "link_until": "2026-12-30T16:03:54+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -1562,7 +1655,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Льговский , Курчатовский районы\nОпасность по БПЛА \nКурская область"
     },
     {
       "id": "RU-KUR:drone:1798635672",
@@ -1576,7 +1670,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T13:01:12+00:00",
       "last_at": "2026-12-30T13:01:12+00:00",
-      "display_until": "2026-12-30T13:16:12+00:00",
+      "display_until": "2026-12-30T15:01:12+00:00",
       "link_until": "2026-12-30T16:01:12+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -1587,7 +1681,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Фатеж и близлежащие\nТревога по БПЛА\nКурская область"
     },
     {
       "id": "RU-BEL:missile:1798635328",
@@ -1602,7 +1697,7 @@
       "confidence": "confident",
       "first_at": "2026-12-30T12:55:28+00:00",
       "last_at": "2026-12-30T12:55:32+00:00",
-      "display_until": "2026-12-30T13:10:32+00:00",
+      "display_until": "2026-12-30T14:55:32+00:00",
       "link_until": "2026-12-30T15:55:28+00:00",
       "status": "cleared_by_source",
       "confirmed_by": null,
@@ -1614,6 +1709,7 @@
         ],
         "strength": "none"
       },
+      "source_text": "РАКЕТНАЯ ОПАСНОСТЬ в Белгородской области 15:55. Спуститесь в подвальное помещение или подземное пространство.",
       "cleared_at": "2026-12-30T13:09:44+00:00"
     },
     {
@@ -1628,7 +1724,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T12:45:33+00:00",
       "last_at": "2026-12-30T12:45:33+00:00",
-      "display_until": "2026-12-30T13:00:33+00:00",
+      "display_until": "2026-12-30T14:45:33+00:00",
       "link_until": "2026-12-30T15:45:33+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -1639,7 +1735,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Хомутовка в направлении Льгов, Рыльск фиксации БПЛА противника \nКурская область"
     },
     {
       "id": "RU-BEL:drone:1798634142",
@@ -1653,7 +1750,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T12:35:42+00:00",
       "last_at": "2026-12-30T12:46:08+00:00",
-      "display_until": "2026-12-30T13:01:08+00:00",
+      "display_until": "2026-12-30T14:46:08+00:00",
       "link_until": "2026-12-30T15:35:42+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -1664,7 +1761,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "УГРОЗА ПОВТОРНОЙ АТАКИ БПЛА в Белгородском МО 15:35. Оставайтесь дома, не подходите к окнам или пройдите в укрытие."
     },
     {
       "id": "RU-KUR:drone:1798633955",
@@ -1678,7 +1776,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T12:32:35+00:00",
       "last_at": "2026-12-30T12:32:35+00:00",
-      "display_until": "2026-12-30T12:47:35+00:00",
+      "display_until": "2026-12-30T14:32:35+00:00",
       "link_until": "2026-12-30T15:32:35+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -1689,7 +1787,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Рыльск, Льгов\nОпасность по БПЛА\nКурская область"
     },
     {
       "id": "RU-BEL:missile:1798628085",
@@ -1703,9 +1802,9 @@
       "confidence": "weak",
       "first_at": "2026-12-30T10:54:45+00:00",
       "last_at": "2026-12-30T10:54:45+00:00",
-      "display_until": "2026-12-30T11:09:45+00:00",
+      "display_until": "2026-12-30T12:54:45+00:00",
       "link_until": "2026-12-30T13:54:45+00:00",
-      "status": "expired_unconfirmed",
+      "status": "cleared_by_source",
       "confirmed_by": null,
       "confirmed_at": null,
       "delay_minutes": null,
@@ -1714,7 +1813,9 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "РАКЕТНАЯ ОПАСНОСТЬ в Белгородской области 13:54. Спуститесь в подвальное помещение…",
+      "cleared_at": "2026-12-30T11:17:26+00:00"
     },
     {
       "id": "RU-KUR:missile:1798628043",
@@ -1728,7 +1829,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T10:54:03+00:00",
       "last_at": "2026-12-30T10:54:03+00:00",
-      "display_until": "2026-12-30T11:09:03+00:00",
+      "display_until": "2026-12-30T12:54:03+00:00",
       "link_until": "2026-12-30T13:54:03+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -1739,7 +1840,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "Курская область\nРакетная опасность"
     },
     {
       "id": "RU-KUR:drone:1798625149",
@@ -1753,7 +1855,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T10:05:49+00:00",
       "last_at": "2026-12-30T10:05:49+00:00",
-      "display_until": "2026-12-30T10:20:49+00:00",
+      "display_until": "2026-12-30T12:05:49+00:00",
       "link_until": "2026-12-30T13:05:49+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -1764,7 +1866,8 @@
           "primary"
         ],
         "strength": "none"
-      }
+      },
+      "source_text": "г. Курск и близлежащие опасность по БПЛА"
     },
     {
       "id": "RU-BEL:missile:1798617143",
@@ -1778,7 +1881,7 @@
       "confidence": "weak",
       "first_at": "2026-12-30T07:52:23+00:00",
       "last_at": "2026-12-30T07:52:23+00:00",
-      "display_until": "2026-12-30T08:07:23+00:00",
+      "display_until": "2026-12-30T09:52:23+00:00",
       "link_until": "2026-12-30T10:52:23+00:00",
       "status": "cleared_by_source",
       "confirmed_by": null,
@@ -1790,16 +1893,2287 @@
         ],
         "strength": "none"
       },
+      "source_text": "РАКЕТНАЯ ОПАСНОСТЬ в Белгородской области 10:51. Спуститесь в подвальное помещение…",
       "cleared_at": "2026-12-30T07:58:28+00:00"
     }
   ],
   "stats": {
-    "total": 71,
+    "total": 72,
     "confident": 5,
-    "weak": 66,
+    "weak": 67,
     "confirmed_official": 1,
-    "cleared_by_source": 5,
-    "expired_unconfirmed": 65,
+    "cleared_by_source": 11,
+    "expired_unconfirmed": 60,
     "active": 0
+  },
+  "rhb_report": null,
+  "chip_slices": {
+    "schedule": "06:00/18:00",
+    "generated_at": "2026-12-31T03:44:58+00:00",
+    "by_region": {
+      "RU-AD": {
+        "region_code": "RU-AD",
+        "tz": "Europe/Moscow",
+        "schedule": "06:00/18:00",
+        "slice_at": "2026-12-31T06:00:00+03:00",
+        "label": "06:00"
+      },
+      "RU-AL": {
+        "region_code": "RU-AL",
+        "tz": "Asia/Novosibirsk",
+        "schedule": "06:00/18:00",
+        "slice_at": "2026-12-31T06:00:00+07:00",
+        "label": "06:00"
+      },
+      "RU-ALT": {
+        "region_code": "RU-ALT",
+        "tz": "Asia/Novosibirsk",
+        "schedule": "06:00/18:00",
+        "slice_at": "2026-12-31T06:00:00+07:00",
+        "label": "06:00"
+      },
+      "RU-AMU": {
+        "region_code": "RU-AMU",
+        "tz": "Asia/Yakutsk",
+        "schedule": "06:00/18:00",
+        "slice_at": "2026-12-31T06:00:00+09:00",
+        "label": "06:00"
+      },
+      "RU-ARK": {
+        "region_code": "RU-ARK",
+        "tz": "Europe/Moscow",
+        "schedule": "06:00/18:00",
+        "slice_at": "2026-12-31T06:00:00+03:00",
+        "label": "06:00"
+      },
+      "RU-AST": {
+        "region_code": "RU-AST",
+        "tz": "Europe/Astrakhan",
+        "schedule": "06:00/18:00",
+        "slice_at": "2026-12-31T06:00:00+04:00",
+        "label": "06:00"
+      },
+      "RU-BA": {
+        "region_code": "RU-BA",
+        "tz": "Asia/Yekaterinburg",
+        "schedule": "06:00/18:00",
+        "slice_at": "2026-12-31T06:00:00+05:00",
+        "label": "06:00"
+      },
+      "RU-BEL": {
+        "region_code": "RU-BEL",
+        "tz": "Europe/Moscow",
+        "schedule": "06:00/18:00",
+        "slice_at": "2026-12-31T06:00:00+03:00",
+        "label": "06:00"
+      },
+      "RU-BRY": {
+        "region_code": "RU-BRY",
+        "tz": "Europe/Moscow",
+        "schedule": "06:00/18:00",
+        "slice_at": "2026-12-31T06:00:00+03:00",
+        "label": "06:00"
+      },
+      "RU-BU": {
+        "region_code": "RU-BU",
+        "tz": "Asia/Irkutsk",
+        "schedule": "06:00/18:00",
+        "slice_at": "2026-12-31T06:00:00+08:00",
+        "label": "06:00"
+      },
+      "RU-CE": {
+        "region_code": "RU-CE",
+        "tz": "Europe/Moscow",
+        "schedule": "06:00/18:00",
+        "slice_at": "2026-12-31T06:00:00+03:00",
+        "label": "06:00"
+      },
+      "RU-CHE": {
+        "region_code": "RU-CHE",
+        "tz": "Asia/Yekaterinburg",
+        "schedule": "06:00/18:00",
+        "slice_at": "2026-12-31T06:00:00+05:00",
+        "label": "06:00"
+      },
+      "RU-CHU": {
+        "region_code": "RU-CHU",
+        "tz": "Asia/Anadyr",
+        "schedule": "06:00/18:00",
+        "slice_at": "2026-12-31T06:00:00+12:00",
+        "label": "06:00"
+      },
+      "RU-CR": {
+        "region_code": "RU-CR",
+        "tz": "Europe/Moscow",
+        "schedule": "06:00/18:00",
+        "slice_at": "2026-12-31T06:00:00+03:00",
+        "label": "06:00"
+      },
+      "RU-CU": {
+        "region_code": "RU-CU",
+        "tz": "Europe/Moscow",
+        "schedule": "06:00/18:00",
+        "slice_at": "2026-12-31T06:00:00+03:00",
+        "label": "06:00"
+      },
+      "RU-DA": {
+        "region_code": "RU-DA",
+        "tz": "Europe/Moscow",
+        "schedule": "06:00/18:00",
+        "slice_at": "2026-12-31T06:00:00+03:00",
+        "label": "06:00"
+      },
+      "RU-DNR": {
+        "region_code": "RU-DNR",
+        "tz": "Europe/Moscow",
+        "schedule": "06:00/18:00",
+        "slice_at": "2026-12-31T06:00:00+03:00",
+        "label": "06:00"
+      },
+      "RU-IN": {
+        "region_code": "RU-IN",
+        "tz": "Europe/Moscow",
+        "schedule": "06:00/18:00",
+        "slice_at": "2026-12-31T06:00:00+03:00",
+        "label": "06:00"
+      },
+      "RU-IRK": {
+        "region_code": "RU-IRK",
+        "tz": "Asia/Irkutsk",
+        "schedule": "06:00/18:00",
+        "slice_at": "2026-12-31T06:00:00+08:00",
+        "label": "06:00"
+      },
+      "RU-IVA": {
+        "region_code": "RU-IVA",
+        "tz": "Europe/Moscow",
+        "schedule": "06:00/18:00",
+        "slice_at": "2026-12-31T06:00:00+03:00",
+        "label": "06:00"
+      },
+      "RU-KAM": {
+        "region_code": "RU-KAM",
+        "tz": "Asia/Kamchatka",
+        "schedule": "06:00/18:00",
+        "slice_at": "2026-12-31T06:00:00+12:00",
+        "label": "06:00"
+      },
+      "RU-KB": {
+        "region_code": "RU-KB",
+        "tz": "Europe/Moscow",
+        "schedule": "06:00/18:00",
+        "slice_at": "2026-12-31T06:00:00+03:00",
+        "label": "06:00"
+      },
+      "RU-KC": {
+        "region_code": "RU-KC",
+        "tz": "Europe/Moscow",
+        "schedule": "06:00/18:00",
+        "slice_at": "2026-12-31T06:00:00+03:00",
+        "label": "06:00"
+      },
+      "RU-KDA": {
+        "region_code": "RU-KDA",
+        "tz": "Europe/Moscow",
+        "schedule": "06:00/18:00",
+        "slice_at": "2026-12-31T06:00:00+03:00",
+        "label": "06:00"
+      },
+      "RU-KEM": {
+        "region_code": "RU-KEM",
+        "tz": "Asia/Novosibirsk",
+        "schedule": "06:00/18:00",
+        "slice_at": "2026-12-31T06:00:00+07:00",
+        "label": "06:00"
+      },
+      "RU-KGD": {
+        "region_code": "RU-KGD",
+        "tz": "Europe/Kaliningrad",
+        "schedule": "06:00/18:00",
+        "slice_at": "2026-12-30T18:00:00+02:00",
+        "label": "18:00"
+      },
+      "RU-KGN": {
+        "region_code": "RU-KGN",
+        "tz": "Asia/Yekaterinburg",
+        "schedule": "06:00/18:00",
+        "slice_at": "2026-12-31T06:00:00+05:00",
+        "label": "06:00"
+      },
+      "RU-KHA": {
+        "region_code": "RU-KHA",
+        "tz": "Asia/Vladivostok",
+        "schedule": "06:00/18:00",
+        "slice_at": "2026-12-31T06:00:00+10:00",
+        "label": "06:00"
+      },
+      "RU-KHER": {
+        "region_code": "RU-KHER",
+        "tz": "Europe/Moscow",
+        "schedule": "06:00/18:00",
+        "slice_at": "2026-12-31T06:00:00+03:00",
+        "label": "06:00"
+      },
+      "RU-KHM": {
+        "region_code": "RU-KHM",
+        "tz": "Asia/Yekaterinburg",
+        "schedule": "06:00/18:00",
+        "slice_at": "2026-12-31T06:00:00+05:00",
+        "label": "06:00"
+      },
+      "RU-KIR": {
+        "region_code": "RU-KIR",
+        "tz": "Europe/Moscow",
+        "schedule": "06:00/18:00",
+        "slice_at": "2026-12-31T06:00:00+03:00",
+        "label": "06:00"
+      },
+      "RU-KK": {
+        "region_code": "RU-KK",
+        "tz": "Asia/Krasnoyarsk",
+        "schedule": "06:00/18:00",
+        "slice_at": "2026-12-31T06:00:00+07:00",
+        "label": "06:00"
+      },
+      "RU-KL": {
+        "region_code": "RU-KL",
+        "tz": "Europe/Moscow",
+        "schedule": "06:00/18:00",
+        "slice_at": "2026-12-31T06:00:00+03:00",
+        "label": "06:00"
+      },
+      "RU-KLU": {
+        "region_code": "RU-KLU",
+        "tz": "Europe/Moscow",
+        "schedule": "06:00/18:00",
+        "slice_at": "2026-12-31T06:00:00+03:00",
+        "label": "06:00"
+      },
+      "RU-KO": {
+        "region_code": "RU-KO",
+        "tz": "Europe/Moscow",
+        "schedule": "06:00/18:00",
+        "slice_at": "2026-12-31T06:00:00+03:00",
+        "label": "06:00"
+      },
+      "RU-KOS": {
+        "region_code": "RU-KOS",
+        "tz": "Europe/Moscow",
+        "schedule": "06:00/18:00",
+        "slice_at": "2026-12-31T06:00:00+03:00",
+        "label": "06:00"
+      },
+      "RU-KR": {
+        "region_code": "RU-KR",
+        "tz": "Europe/Moscow",
+        "schedule": "06:00/18:00",
+        "slice_at": "2026-12-31T06:00:00+03:00",
+        "label": "06:00"
+      },
+      "RU-KRS": {
+        "region_code": "RU-KRS",
+        "tz": "Europe/Moscow",
+        "schedule": "06:00/18:00",
+        "slice_at": "2026-12-31T06:00:00+03:00",
+        "label": "06:00"
+      },
+      "RU-KYA": {
+        "region_code": "RU-KYA",
+        "tz": "Asia/Krasnoyarsk",
+        "schedule": "06:00/18:00",
+        "slice_at": "2026-12-31T06:00:00+07:00",
+        "label": "06:00"
+      },
+      "RU-LEN": {
+        "region_code": "RU-LEN",
+        "tz": "Europe/Moscow",
+        "schedule": "06:00/18:00",
+        "slice_at": "2026-12-31T06:00:00+03:00",
+        "label": "06:00"
+      },
+      "RU-LIP": {
+        "region_code": "RU-LIP",
+        "tz": "Europe/Moscow",
+        "schedule": "06:00/18:00",
+        "slice_at": "2026-12-31T06:00:00+03:00",
+        "label": "06:00"
+      },
+      "RU-LNR": {
+        "region_code": "RU-LNR",
+        "tz": "Europe/Moscow",
+        "schedule": "06:00/18:00",
+        "slice_at": "2026-12-31T06:00:00+03:00",
+        "label": "06:00"
+      },
+      "RU-MAG": {
+        "region_code": "RU-MAG",
+        "tz": "Asia/Magadan",
+        "schedule": "06:00/18:00",
+        "slice_at": "2026-12-31T06:00:00+11:00",
+        "label": "06:00"
+      },
+      "RU-ME": {
+        "region_code": "RU-ME",
+        "tz": "Europe/Moscow",
+        "schedule": "06:00/18:00",
+        "slice_at": "2026-12-31T06:00:00+03:00",
+        "label": "06:00"
+      },
+      "RU-MO": {
+        "region_code": "RU-MO",
+        "tz": "Europe/Moscow",
+        "schedule": "06:00/18:00",
+        "slice_at": "2026-12-31T06:00:00+03:00",
+        "label": "06:00"
+      },
+      "RU-MOS": {
+        "region_code": "RU-MOS",
+        "tz": "Europe/Moscow",
+        "schedule": "06:00/18:00",
+        "slice_at": "2026-12-31T06:00:00+03:00",
+        "label": "06:00"
+      },
+      "RU-MOW": {
+        "region_code": "RU-MOW",
+        "tz": "Europe/Moscow",
+        "schedule": "06:00/18:00",
+        "slice_at": "2026-12-31T06:00:00+03:00",
+        "label": "06:00"
+      },
+      "RU-MUR": {
+        "region_code": "RU-MUR",
+        "tz": "Europe/Moscow",
+        "schedule": "06:00/18:00",
+        "slice_at": "2026-12-31T06:00:00+03:00",
+        "label": "06:00"
+      },
+      "RU-NEN": {
+        "region_code": "RU-NEN",
+        "tz": "Europe/Moscow",
+        "schedule": "06:00/18:00",
+        "slice_at": "2026-12-31T06:00:00+03:00",
+        "label": "06:00"
+      },
+      "RU-NGR": {
+        "region_code": "RU-NGR",
+        "tz": "Europe/Moscow",
+        "schedule": "06:00/18:00",
+        "slice_at": "2026-12-31T06:00:00+03:00",
+        "label": "06:00"
+      },
+      "RU-NIZ": {
+        "region_code": "RU-NIZ",
+        "tz": "Europe/Moscow",
+        "schedule": "06:00/18:00",
+        "slice_at": "2026-12-31T06:00:00+03:00",
+        "label": "06:00"
+      },
+      "RU-NVS": {
+        "region_code": "RU-NVS",
+        "tz": "Asia/Novosibirsk",
+        "schedule": "06:00/18:00",
+        "slice_at": "2026-12-31T06:00:00+07:00",
+        "label": "06:00"
+      },
+      "RU-OMS": {
+        "region_code": "RU-OMS",
+        "tz": "Asia/Omsk",
+        "schedule": "06:00/18:00",
+        "slice_at": "2026-12-31T06:00:00+06:00",
+        "label": "06:00"
+      },
+      "RU-ORE": {
+        "region_code": "RU-ORE",
+        "tz": "Asia/Yekaterinburg",
+        "schedule": "06:00/18:00",
+        "slice_at": "2026-12-31T06:00:00+05:00",
+        "label": "06:00"
+      },
+      "RU-ORL": {
+        "region_code": "RU-ORL",
+        "tz": "Europe/Moscow",
+        "schedule": "06:00/18:00",
+        "slice_at": "2026-12-31T06:00:00+03:00",
+        "label": "06:00"
+      },
+      "RU-PER": {
+        "region_code": "RU-PER",
+        "tz": "Asia/Yekaterinburg",
+        "schedule": "06:00/18:00",
+        "slice_at": "2026-12-31T06:00:00+05:00",
+        "label": "06:00"
+      },
+      "RU-PNZ": {
+        "region_code": "RU-PNZ",
+        "tz": "Europe/Moscow",
+        "schedule": "06:00/18:00",
+        "slice_at": "2026-12-31T06:00:00+03:00",
+        "label": "06:00"
+      },
+      "RU-PRI": {
+        "region_code": "RU-PRI",
+        "tz": "Asia/Vladivostok",
+        "schedule": "06:00/18:00",
+        "slice_at": "2026-12-31T06:00:00+10:00",
+        "label": "06:00"
+      },
+      "RU-PSK": {
+        "region_code": "RU-PSK",
+        "tz": "Europe/Moscow",
+        "schedule": "06:00/18:00",
+        "slice_at": "2026-12-31T06:00:00+03:00",
+        "label": "06:00"
+      },
+      "RU-ROS": {
+        "region_code": "RU-ROS",
+        "tz": "Europe/Moscow",
+        "schedule": "06:00/18:00",
+        "slice_at": "2026-12-31T06:00:00+03:00",
+        "label": "06:00"
+      },
+      "RU-RYA": {
+        "region_code": "RU-RYA",
+        "tz": "Europe/Moscow",
+        "schedule": "06:00/18:00",
+        "slice_at": "2026-12-31T06:00:00+03:00",
+        "label": "06:00"
+      },
+      "RU-SA": {
+        "region_code": "RU-SA",
+        "tz": "Asia/Yakutsk",
+        "schedule": "06:00/18:00",
+        "slice_at": "2026-12-31T06:00:00+09:00",
+        "label": "06:00"
+      },
+      "RU-SAK": {
+        "region_code": "RU-SAK",
+        "tz": "Asia/Sakhalin",
+        "schedule": "06:00/18:00",
+        "slice_at": "2026-12-31T06:00:00+11:00",
+        "label": "06:00"
+      },
+      "RU-SAM": {
+        "region_code": "RU-SAM",
+        "tz": "Europe/Samara",
+        "schedule": "06:00/18:00",
+        "slice_at": "2026-12-31T06:00:00+04:00",
+        "label": "06:00"
+      },
+      "RU-SAR": {
+        "region_code": "RU-SAR",
+        "tz": "Europe/Saratov",
+        "schedule": "06:00/18:00",
+        "slice_at": "2026-12-31T06:00:00+04:00",
+        "label": "06:00"
+      },
+      "RU-SE": {
+        "region_code": "RU-SE",
+        "tz": "Europe/Moscow",
+        "schedule": "06:00/18:00",
+        "slice_at": "2026-12-31T06:00:00+03:00",
+        "label": "06:00"
+      },
+      "RU-SEV": {
+        "region_code": "RU-SEV",
+        "tz": "Europe/Moscow",
+        "schedule": "06:00/18:00",
+        "slice_at": "2026-12-31T06:00:00+03:00",
+        "label": "06:00"
+      },
+      "RU-SMO": {
+        "region_code": "RU-SMO",
+        "tz": "Europe/Moscow",
+        "schedule": "06:00/18:00",
+        "slice_at": "2026-12-31T06:00:00+03:00",
+        "label": "06:00"
+      },
+      "RU-SPE": {
+        "region_code": "RU-SPE",
+        "tz": "Europe/Moscow",
+        "schedule": "06:00/18:00",
+        "slice_at": "2026-12-31T06:00:00+03:00",
+        "label": "06:00"
+      },
+      "RU-STA": {
+        "region_code": "RU-STA",
+        "tz": "Europe/Moscow",
+        "schedule": "06:00/18:00",
+        "slice_at": "2026-12-31T06:00:00+03:00",
+        "label": "06:00"
+      },
+      "RU-SVE": {
+        "region_code": "RU-SVE",
+        "tz": "Asia/Yekaterinburg",
+        "schedule": "06:00/18:00",
+        "slice_at": "2026-12-31T06:00:00+05:00",
+        "label": "06:00"
+      },
+      "RU-TA": {
+        "region_code": "RU-TA",
+        "tz": "Europe/Moscow",
+        "schedule": "06:00/18:00",
+        "slice_at": "2026-12-31T06:00:00+03:00",
+        "label": "06:00"
+      },
+      "RU-TAM": {
+        "region_code": "RU-TAM",
+        "tz": "Europe/Moscow",
+        "schedule": "06:00/18:00",
+        "slice_at": "2026-12-31T06:00:00+03:00",
+        "label": "06:00"
+      },
+      "RU-TOM": {
+        "region_code": "RU-TOM",
+        "tz": "Asia/Tomsk",
+        "schedule": "06:00/18:00",
+        "slice_at": "2026-12-31T06:00:00+07:00",
+        "label": "06:00"
+      },
+      "RU-TUL": {
+        "region_code": "RU-TUL",
+        "tz": "Europe/Moscow",
+        "schedule": "06:00/18:00",
+        "slice_at": "2026-12-31T06:00:00+03:00",
+        "label": "06:00"
+      },
+      "RU-TVE": {
+        "region_code": "RU-TVE",
+        "tz": "Europe/Moscow",
+        "schedule": "06:00/18:00",
+        "slice_at": "2026-12-31T06:00:00+03:00",
+        "label": "06:00"
+      },
+      "RU-TY": {
+        "region_code": "RU-TY",
+        "tz": "Asia/Krasnoyarsk",
+        "schedule": "06:00/18:00",
+        "slice_at": "2026-12-31T06:00:00+07:00",
+        "label": "06:00"
+      },
+      "RU-TYU": {
+        "region_code": "RU-TYU",
+        "tz": "Asia/Yekaterinburg",
+        "schedule": "06:00/18:00",
+        "slice_at": "2026-12-31T06:00:00+05:00",
+        "label": "06:00"
+      },
+      "RU-UD": {
+        "region_code": "RU-UD",
+        "tz": "Europe/Samara",
+        "schedule": "06:00/18:00",
+        "slice_at": "2026-12-31T06:00:00+04:00",
+        "label": "06:00"
+      },
+      "RU-ULY": {
+        "region_code": "RU-ULY",
+        "tz": "Europe/Ulyanovsk",
+        "schedule": "06:00/18:00",
+        "slice_at": "2026-12-31T06:00:00+04:00",
+        "label": "06:00"
+      },
+      "RU-VGG": {
+        "region_code": "RU-VGG",
+        "tz": "Europe/Moscow",
+        "schedule": "06:00/18:00",
+        "slice_at": "2026-12-31T06:00:00+03:00",
+        "label": "06:00"
+      },
+      "RU-VLA": {
+        "region_code": "RU-VLA",
+        "tz": "Europe/Moscow",
+        "schedule": "06:00/18:00",
+        "slice_at": "2026-12-31T06:00:00+03:00",
+        "label": "06:00"
+      },
+      "RU-VLG": {
+        "region_code": "RU-VLG",
+        "tz": "Europe/Moscow",
+        "schedule": "06:00/18:00",
+        "slice_at": "2026-12-31T06:00:00+03:00",
+        "label": "06:00"
+      },
+      "RU-VOR": {
+        "region_code": "RU-VOR",
+        "tz": "Europe/Moscow",
+        "schedule": "06:00/18:00",
+        "slice_at": "2026-12-31T06:00:00+03:00",
+        "label": "06:00"
+      },
+      "RU-YAN": {
+        "region_code": "RU-YAN",
+        "tz": "Asia/Yekaterinburg",
+        "schedule": "06:00/18:00",
+        "slice_at": "2026-12-31T06:00:00+05:00",
+        "label": "06:00"
+      },
+      "RU-YAR": {
+        "region_code": "RU-YAR",
+        "tz": "Europe/Moscow",
+        "schedule": "06:00/18:00",
+        "slice_at": "2026-12-31T06:00:00+03:00",
+        "label": "06:00"
+      },
+      "RU-YEV": {
+        "region_code": "RU-YEV",
+        "tz": "Asia/Vladivostok",
+        "schedule": "06:00/18:00",
+        "slice_at": "2026-12-31T06:00:00+10:00",
+        "label": "06:00"
+      },
+      "RU-ZAB": {
+        "region_code": "RU-ZAB",
+        "tz": "Asia/Chita",
+        "schedule": "06:00/18:00",
+        "slice_at": "2026-12-31T06:00:00+09:00",
+        "label": "06:00"
+      },
+      "RU-ZAP": {
+        "region_code": "RU-ZAP",
+        "tz": "Europe/Moscow",
+        "schedule": "06:00/18:00",
+        "slice_at": "2026-12-31T06:00:00+03:00",
+        "label": "06:00"
+      }
+    }
+  },
+  "tz5_reports": {
+    "schema": "tz5.ui.v1",
+    "generated_for": "2026-12-30",
+    "feature_start": "2026-12-29",
+    "source_name": "Минобороны России",
+    "daily_defense_reports": [
+      {
+        "entity_type": "daily_defense_report",
+        "schema_version": "tz5.report.v1",
+        "report_id": "daily_defense_report:mod_russia:70314",
+        "source": {
+          "source_id": "mod_russia",
+          "source_name": "Минобороны России",
+          "source_type": "official",
+          "source_group": "official_mod",
+          "url": "https://t.me/mod_russia/70314",
+          "published_at": "2026-12-27T08:37:10+03:00",
+          "published_at_utc": "2026-12-27T05:37:10+00:00",
+          "publication_timezone": "Europe/Moscow",
+          "verification": "верифицировано вручную",
+          "verification_note": "сверено вручную с публикацией @mod_russia; опубликовано 29.12.2026, данные 27–28.12.2026"
+        },
+        "published_at": "2026-12-27T08:37:10+03:00",
+        "published_at_utc": "2026-12-27T05:37:10+00:00",
+        "publication_timezone": "Europe/Moscow",
+        "display_timezone": "device_local",
+        "slice": "night",
+        "slice_label": "ночь",
+        "destroyed": [
+          {
+            "target_type": "uav_aircraft",
+            "target_label": "БПЛА самолётного типа",
+            "count": 153,
+            "source_quotes": [
+              "⚡️ В течение прошедшей ночи дежурными силами ПВО перехвачены и уничтожены 153 украинских беспилотных летательных аппарата самолетного типа над территориями Белгородской, Брянской, Воронежской, Курской, Орловской, Ростовской, Тамбовской областей, Краснодарского края, Республики Крым и над акваторией Черного моря."
+            ]
+          }
+        ],
+        "suppressed_ew": [],
+        "regional_counts": [],
+        "mentioned_regions": [
+          {
+            "name": "Белгородская область",
+            "region_code": "RU-BEL"
+          },
+          {
+            "name": "Брянская область",
+            "region_code": "RU-BRY"
+          },
+          {
+            "name": "Воронежская область",
+            "region_code": "RU-VOR"
+          },
+          {
+            "name": "Курская область",
+            "region_code": "RU-KRS"
+          },
+          {
+            "name": "Орловская область",
+            "region_code": "RU-ORL"
+          },
+          {
+            "name": "Ростовская область",
+            "region_code": "RU-ROS"
+          },
+          {
+            "name": "Тамбовская область",
+            "region_code": "RU-TAM"
+          },
+          {
+            "name": "Краснодарский край",
+            "region_code": "RU-KDA"
+          },
+          {
+            "name": "Республика Крым",
+            "region_code": "RU-CR"
+          }
+        ],
+        "mentioned_water_areas": [
+          "Черного моря"
+        ],
+        "reconciliation": [
+          {
+            "outcome": "destroyed",
+            "target_type": "uav_aircraft",
+            "target_label": "БПЛА самолётного типа",
+            "total": 153,
+            "regional_sum": 0,
+            "without_regional_attribution": 153,
+            "unattributed_label": "без региональной привязки: 153"
+          }
+        ],
+        "verbatim_text": "⚡️\nВ течение прошедшей ночи дежурными силами ПВО\nперехвачены и уничтожены 153 украинских беспилотных летательных аппарата самолетного типа\nнад территориями Белгородской, Брянской, Воронежской, Курской, Орловской, Ростовской, Тамбовской областей, Краснодарского края, Республики Крым и над акваторией Черного моря.\n🔹\nМинобороны России"
+      },
+      {
+        "entity_type": "daily_defense_report",
+        "schema_version": "tz5.report.v1",
+        "report_id": "daily_defense_report:mod_russia:70336",
+        "source": {
+          "source_id": "mod_russia",
+          "source_name": "Минобороны России",
+          "source_type": "official",
+          "source_group": "official_mod",
+          "url": "https://t.me/mod_russia/70336",
+          "published_at": "2026-12-27T20:31:48+03:00",
+          "published_at_utc": "2026-12-27T17:31:48+00:00",
+          "publication_timezone": "Europe/Moscow",
+          "verification": "верифицировано вручную",
+          "verification_note": "сверено вручную с публикацией @mod_russia; опубликовано 29.12.2026, данные 27–28.12.2026"
+        },
+        "published_at": "2026-12-27T20:31:48+03:00",
+        "published_at_utc": "2026-12-27T17:31:48+00:00",
+        "publication_timezone": "Europe/Moscow",
+        "display_timezone": "device_local",
+        "slice": "day",
+        "slice_label": "день",
+        "destroyed": [
+          {
+            "target_type": "uav_aircraft",
+            "target_label": "БПЛА самолётного типа",
+            "count": 16,
+            "source_quotes": [
+              "⚡️ В течение дня в период с 8.00 мск до 20.00 мск дежурными силами ПВО уничтожены 16 украинских беспилотных летательных аппаратов самолетного типа над территориями Белгородской, Курской областей и Краснодарского края."
+            ]
+          }
+        ],
+        "suppressed_ew": [],
+        "regional_counts": [],
+        "mentioned_regions": [
+          {
+            "name": "Белгородская область",
+            "region_code": "RU-BEL"
+          },
+          {
+            "name": "Курская область",
+            "region_code": "RU-KRS"
+          },
+          {
+            "name": "Краснодарский край",
+            "region_code": "RU-KDA"
+          }
+        ],
+        "mentioned_water_areas": [],
+        "reconciliation": [
+          {
+            "outcome": "destroyed",
+            "target_type": "uav_aircraft",
+            "target_label": "БПЛА самолётного типа",
+            "total": 16,
+            "regional_sum": 0,
+            "without_regional_attribution": 16,
+            "unattributed_label": "без региональной привязки: 16"
+          }
+        ],
+        "verbatim_text": "⚡️\nВ течение дня в период с 8.00 мск до 20.00 мск дежурными силами ПВО\nуничтожены 16 украинских беспилотных летательных аппаратов самолетного типа\nнад территориями Белгородской, Курской областей и Краснодарского края.\nМинобороны России"
+      },
+      {
+        "entity_type": "daily_defense_report",
+        "schema_version": "tz5.report.v1",
+        "report_id": "daily_defense_report:mod_russia:70347",
+        "source": {
+          "source_id": "mod_russia",
+          "source_name": "Минобороны России",
+          "source_type": "official",
+          "source_group": "official_mod",
+          "url": "https://t.me/mod_russia/70347",
+          "published_at": "2026-12-28T09:18:19+03:00",
+          "published_at_utc": "2026-12-28T06:18:19+00:00",
+          "publication_timezone": "Europe/Moscow",
+          "verification": "верифицировано вручную",
+          "verification_note": "сверено вручную с публикацией @mod_russia; опубликовано 29.12.2026, данные 27–28.12.2026"
+        },
+        "published_at": "2026-12-28T09:18:19+03:00",
+        "published_at_utc": "2026-12-28T06:18:19+00:00",
+        "publication_timezone": "Europe/Moscow",
+        "display_timezone": "device_local",
+        "slice": "night",
+        "slice_label": "ночь",
+        "destroyed": [
+          {
+            "target_type": "uav_aircraft",
+            "target_label": "БПЛА самолётного типа",
+            "count": 198,
+            "source_quotes": [
+              "⚡️ В течение прошедшей ночи дежурными силами ПВО перехвачены и уничтожены 198 украинских беспилотных летательных аппаратов самолетного типа над территориями Белгородской, Брянской, Воронежской, Курской, Ростовской областей, Краснодарского края, Ставропольского края, Республики Адыгея, Республики Крым и над акваториями Черного и Азовского морей."
+            ]
+          }
+        ],
+        "suppressed_ew": [],
+        "regional_counts": [],
+        "mentioned_regions": [
+          {
+            "name": "Белгородская область",
+            "region_code": "RU-BEL"
+          },
+          {
+            "name": "Брянская область",
+            "region_code": "RU-BRY"
+          },
+          {
+            "name": "Воронежская область",
+            "region_code": "RU-VOR"
+          },
+          {
+            "name": "Курская область",
+            "region_code": "RU-KRS"
+          },
+          {
+            "name": "Ростовская область",
+            "region_code": "RU-ROS"
+          },
+          {
+            "name": "Краснодарский край",
+            "region_code": "RU-KDA"
+          },
+          {
+            "name": "Ставропольский край",
+            "region_code": "RU-STA"
+          },
+          {
+            "name": "Республика Адыгея",
+            "region_code": "RU-AD"
+          },
+          {
+            "name": "Республика Крым",
+            "region_code": "RU-CR"
+          }
+        ],
+        "mentioned_water_areas": [
+          "Черного и Азовского морей"
+        ],
+        "reconciliation": [
+          {
+            "outcome": "destroyed",
+            "target_type": "uav_aircraft",
+            "target_label": "БПЛА самолётного типа",
+            "total": 198,
+            "regional_sum": 0,
+            "without_regional_attribution": 198,
+            "unattributed_label": "без региональной привязки: 198"
+          }
+        ],
+        "verbatim_text": "⚡️\nВ течение прошедшей ночи дежурными силами ПВО\nперехвачены и уничтожены 198 украинских беспилотных летательных аппаратов самолетного типа\nнад территориями Белгородской, Брянской, Воронежской, Курской, Ростовской областей, Краснодарского края, Ставропольского края, Республики Адыгея, Республики Крым и над акваториями Черного и Азовского морей.\nМинобороны России"
+      },
+      {
+        "entity_type": "daily_defense_report",
+        "schema_version": "tz5.report.v1",
+        "report_id": "daily_defense_report:mod_russia:70360",
+        "source": {
+          "source_id": "mod_russia",
+          "source_name": "Минобороны России",
+          "source_type": "official",
+          "source_group": "official_mod",
+          "url": "https://t.me/mod_russia/70360",
+          "published_at": "2026-12-28T20:06:39+03:00",
+          "published_at_utc": "2026-12-28T17:06:39+00:00",
+          "publication_timezone": "Europe/Moscow",
+          "verification": "верифицировано вручную",
+          "verification_note": "сверено вручную с публикацией @mod_russia; опубликовано 29.12.2026, данные 27–28.12.2026"
+        },
+        "published_at": "2026-12-28T20:06:39+03:00",
+        "published_at_utc": "2026-12-28T17:06:39+00:00",
+        "publication_timezone": "Europe/Moscow",
+        "display_timezone": "device_local",
+        "slice": "day",
+        "slice_label": "день",
+        "destroyed": [
+          {
+            "target_type": "uav_aircraft",
+            "target_label": "БПЛА самолётного типа",
+            "count": 29,
+            "source_quotes": [
+              "⚡️ В течение дня в период с 8.00 мск до 20.00 мск дежурными силами ПВО уничтожены 29 украинских беспилотных летательных аппаратов самолетного типа над территориями Краснодарского края, Республики Крым и над акваторией Черного моря."
+            ]
+          }
+        ],
+        "suppressed_ew": [],
+        "regional_counts": [],
+        "mentioned_regions": [
+          {
+            "name": "Краснодарский край",
+            "region_code": "RU-KDA"
+          },
+          {
+            "name": "Республика Крым",
+            "region_code": "RU-CR"
+          }
+        ],
+        "mentioned_water_areas": [
+          "Черного моря"
+        ],
+        "reconciliation": [
+          {
+            "outcome": "destroyed",
+            "target_type": "uav_aircraft",
+            "target_label": "БПЛА самолётного типа",
+            "total": 29,
+            "regional_sum": 0,
+            "without_regional_attribution": 29,
+            "unattributed_label": "без региональной привязки: 29"
+          }
+        ],
+        "verbatim_text": "⚡️\nВ течение дня в период с 8.00 мск до 20.00 мск дежурными силами ПВО\nуничтожены 29 украинских беспилотных летательных аппаратов самолетного типа\nнад территориями Краснодарского края, Республики Крым и над акваторией Черного моря.\n🔹\nМинобороны России"
+      },
+      {
+        "entity_type": "daily_defense_report",
+        "schema_version": "tz5.report.v1",
+        "report_id": "daily_defense_report:mod_russia:70368",
+        "source": {
+          "source_id": "mod_russia",
+          "source_name": "Минобороны России",
+          "source_type": "official",
+          "source_group": "official_mod",
+          "url": "https://t.me/mod_russia/70368",
+          "published_at": "2026-12-29T08:13:06+03:00",
+          "published_at_utc": "2026-12-29T05:13:06+00:00",
+          "publication_timezone": "Europe/Moscow",
+          "verification": "получено автоматически",
+          "verification_note": "получено автоматически при refresh публичной ленты @mod_russia; ручная сверка не выполнялась"
+        },
+        "published_at": "2026-12-29T08:13:06+03:00",
+        "published_at_utc": "2026-12-29T05:13:06+00:00",
+        "publication_timezone": "Europe/Moscow",
+        "display_timezone": "device_local",
+        "slice": "night",
+        "slice_label": "ночь",
+        "destroyed": [
+          {
+            "target_type": "uav_aircraft",
+            "target_label": "БПЛА самолётного типа",
+            "count": 21,
+            "source_quotes": [
+              "⚡️ В течение прошедшей ночи дежурными силами ПВО перехвачен и уничтожен 21 украинский беспилотный летательный аппарат самолетного типа над территориями Брянской области и Республики Крым."
+            ]
+          }
+        ],
+        "suppressed_ew": [],
+        "regional_counts": [],
+        "mentioned_regions": [
+          {
+            "name": "Брянская область",
+            "region_code": "RU-BRY"
+          },
+          {
+            "name": "Республика Крым",
+            "region_code": "RU-CR"
+          }
+        ],
+        "mentioned_water_areas": [],
+        "reconciliation": [
+          {
+            "outcome": "destroyed",
+            "target_type": "uav_aircraft",
+            "target_label": "БПЛА самолётного типа",
+            "total": 21,
+            "regional_sum": 0,
+            "without_regional_attribution": 21,
+            "unattributed_label": "без региональной привязки: 21"
+          }
+        ],
+        "verbatim_text": "⚡️\nВ течение прошедшей ночи дежурными силами ПВО\nперехвачен и уничтожен 21 украинский беспилотный летательный аппарат самолетного типа\nнад территориями Брянской области и Республики Крым.\n🔹\nMAКС – территория СВОих"
+      },
+      {
+        "entity_type": "daily_defense_report",
+        "schema_version": "tz5.report.v1",
+        "report_id": "daily_defense_report:mod_russia:70384",
+        "source": {
+          "source_id": "mod_russia",
+          "source_name": "Минобороны России",
+          "source_type": "official",
+          "source_group": "official_mod",
+          "url": "https://t.me/mod_russia/70384",
+          "published_at": "2026-12-29T20:11:34+03:00",
+          "published_at_utc": "2026-12-29T17:11:34+00:00",
+          "publication_timezone": "Europe/Moscow",
+          "verification": "получено автоматически",
+          "verification_note": "получено автоматически при refresh публичной ленты @mod_russia; ручная сверка не выполнялась"
+        },
+        "published_at": "2026-12-29T20:11:34+03:00",
+        "published_at_utc": "2026-12-29T17:11:34+00:00",
+        "publication_timezone": "Europe/Moscow",
+        "display_timezone": "device_local",
+        "slice": "day",
+        "slice_label": "день",
+        "destroyed": [
+          {
+            "target_type": "uav_aircraft",
+            "target_label": "БПЛА самолётного типа",
+            "count": 10,
+            "source_quotes": [
+              "⚡️ В течение дня, в период с 8.00 до 20.00 мск, дежурными силами ПВО перехвачены и уничтожены 10 украинских беспилотных летательных аппаратов самолетного типа над территориями Белгородской области, Республики Крым и акваторией Азовского моря."
+            ]
+          }
+        ],
+        "suppressed_ew": [],
+        "regional_counts": [],
+        "mentioned_regions": [
+          {
+            "name": "Белгородская область",
+            "region_code": "RU-BEL"
+          },
+          {
+            "name": "Республика Крым",
+            "region_code": "RU-CR"
+          }
+        ],
+        "mentioned_water_areas": [],
+        "reconciliation": [
+          {
+            "outcome": "destroyed",
+            "target_type": "uav_aircraft",
+            "target_label": "БПЛА самолётного типа",
+            "total": 10,
+            "regional_sum": 0,
+            "without_regional_attribution": 10,
+            "unattributed_label": "без региональной привязки: 10"
+          }
+        ],
+        "verbatim_text": "⚡️\nВ течение дня, в период с 8.00 до 20.00 мск, дежурными силами ПВО\nперехвачены и уничтожены 10 украинских беспилотных летательных аппаратов самолетного типа\nнад территориями Белгородской области, Республики Крым и акваторией Азовского моря.\n🔹\nМинобороны России"
+      },
+      {
+        "entity_type": "daily_defense_report",
+        "schema_version": "tz5.report.v1",
+        "report_id": "daily_defense_report:mod_russia:70391",
+        "source": {
+          "source_id": "mod_russia",
+          "source_name": "Минобороны России",
+          "source_type": "official",
+          "source_group": "official_mod",
+          "url": "https://t.me/mod_russia/70391",
+          "published_at": "2026-12-30T08:33:39+03:00",
+          "published_at_utc": "2026-12-30T05:33:39+00:00",
+          "publication_timezone": "Europe/Moscow",
+          "verification": "получено автоматически",
+          "verification_note": "получено автоматически при refresh публичной ленты @mod_russia; ручная сверка не выполнялась"
+        },
+        "published_at": "2026-12-30T08:33:39+03:00",
+        "published_at_utc": "2026-12-30T05:33:39+00:00",
+        "publication_timezone": "Europe/Moscow",
+        "display_timezone": "device_local",
+        "slice": "night",
+        "slice_label": "ночь",
+        "destroyed": [
+          {
+            "target_type": "uav_aircraft",
+            "target_label": "БПЛА самолётного типа",
+            "count": 69,
+            "source_quotes": [
+              "⚡️ В течение прошедшей ночи дежурными силами ПВО перехвачены и уничтожены 69 украинских беспилотных летательных аппаратов самолетного типа над территориями Белгородской, Брянской, Курской, Ростовской областей, Краснодарского края, Республики Крым, над акваториями Черного и Азовского морей."
+            ]
+          }
+        ],
+        "suppressed_ew": [],
+        "regional_counts": [],
+        "mentioned_regions": [
+          {
+            "name": "Белгородская область",
+            "region_code": "RU-BEL"
+          },
+          {
+            "name": "Брянская область",
+            "region_code": "RU-BRY"
+          },
+          {
+            "name": "Курская область",
+            "region_code": "RU-KRS"
+          },
+          {
+            "name": "Ростовская область",
+            "region_code": "RU-ROS"
+          },
+          {
+            "name": "Краснодарский край",
+            "region_code": "RU-KDA"
+          },
+          {
+            "name": "Республика Крым",
+            "region_code": "RU-CR"
+          }
+        ],
+        "mentioned_water_areas": [
+          "Черного и Азовского морей"
+        ],
+        "reconciliation": [
+          {
+            "outcome": "destroyed",
+            "target_type": "uav_aircraft",
+            "target_label": "БПЛА самолётного типа",
+            "total": 69,
+            "regional_sum": 0,
+            "without_regional_attribution": 69,
+            "unattributed_label": "без региональной привязки: 69"
+          }
+        ],
+        "verbatim_text": "⚡️\nВ течение прошедшей ночи дежурными силами ПВО\nперехвачены и уничтожены 69 украинских беспилотных летательных аппаратов самолетного типа\nнад территориями Белгородской, Брянской, Курской, Ростовской областей, Краснодарского края, Республики Крым, над акваториями Черного и Азовского морей.\n🔹\nMAКС – территория СВОих"
+      },
+      {
+        "entity_type": "daily_defense_report",
+        "schema_version": "tz5.report.v1",
+        "report_id": "daily_defense_report:mod_russia:70408",
+        "source": {
+          "source_id": "mod_russia",
+          "source_name": "Минобороны России",
+          "source_type": "official",
+          "source_group": "official_mod",
+          "url": "https://t.me/mod_russia/70408",
+          "published_at": "2026-12-30T20:17:08+03:00",
+          "published_at_utc": "2026-12-30T17:17:08+00:00",
+          "publication_timezone": "Europe/Moscow",
+          "verification": "получено автоматически",
+          "verification_note": "получено автоматически при refresh публичной ленты @mod_russia; ручная сверка не выполнялась"
+        },
+        "published_at": "2026-12-30T20:17:08+03:00",
+        "published_at_utc": "2026-12-30T17:17:08+00:00",
+        "publication_timezone": "Europe/Moscow",
+        "display_timezone": "device_local",
+        "slice": "day",
+        "slice_label": "день",
+        "destroyed": [
+          {
+            "target_type": "uav_aircraft",
+            "target_label": "БПЛА самолётного типа",
+            "count": 19,
+            "source_quotes": [
+              "⚡️ В течение дня, с 8.00 до 20.00 мск, дежурными силами ПВО уничтожены 19 украинских беспилотных летательных аппаратов самолетного типа над территориями Белгородской, Курской, Ростовской областей, Республики Крым и над акваторией Черного моря."
+            ]
+          }
+        ],
+        "suppressed_ew": [],
+        "regional_counts": [],
+        "mentioned_regions": [
+          {
+            "name": "Белгородская область",
+            "region_code": "RU-BEL"
+          },
+          {
+            "name": "Курская область",
+            "region_code": "RU-KRS"
+          },
+          {
+            "name": "Ростовская область",
+            "region_code": "RU-ROS"
+          },
+          {
+            "name": "Республика Крым",
+            "region_code": "RU-CR"
+          }
+        ],
+        "mentioned_water_areas": [
+          "Черного моря"
+        ],
+        "reconciliation": [
+          {
+            "outcome": "destroyed",
+            "target_type": "uav_aircraft",
+            "target_label": "БПЛА самолётного типа",
+            "total": 19,
+            "regional_sum": 0,
+            "without_regional_attribution": 19,
+            "unattributed_label": "без региональной привязки: 19"
+          }
+        ],
+        "verbatim_text": "⚡️\nВ течение дня, с 8.00 до 20.00 мск, дежурными силами ПВО\nуничтожены 19 украинских беспилотных летательных аппаратов самолетного типа\nнад территориями Белгородской, Курской, Ростовской областей, Республики Крым и над акваторией Черного моря.\n🔹\nКанал Минобороны России в MAКС – боевая работа 24/7"
+      }
+    ],
+    "enemy_damage_reports": [
+      {
+        "entity_type": "enemy_damage_report",
+        "schema_version": "tz5.report.v1",
+        "report_id": "enemy_damage_report:mod_russia:70315",
+        "source": {
+          "source_id": "mod_russia",
+          "source_name": "Минобороны России",
+          "source_type": "official",
+          "source_group": "official_mod",
+          "url": "https://t.me/mod_russia/70315",
+          "published_at": "2026-12-27T08:48:01+03:00",
+          "published_at_utc": "2026-12-27T05:48:01+00:00",
+          "publication_timezone": "Europe/Moscow",
+          "verification": "верифицировано вручную",
+          "verification_note": "сверено вручную с публикацией @mod_russia; опубликовано 29.12.2026, данные 27–28.12.2026"
+        },
+        "published_at": "2026-12-27T08:48:01+03:00",
+        "published_at_utc": "2026-12-27T05:48:01+00:00",
+        "publication_timezone": "Europe/Moscow",
+        "display_timezone": "device_local",
+        "period": "night",
+        "period_basis": "explicit_in_source",
+        "context_country": "Украина",
+        "derived_target_count": 6,
+        "derived_note": "количество целей получено разбором перечня источника, не официальный итог",
+        "targets": [
+          {
+            "target_id": "mod_russia:70315:t01",
+            "category": "industrial_enterprise",
+            "category_label": "промышленное предприятие",
+            "object_type": "промышленное предприятие",
+            "description": "завод сверхмощных трансформаторов «Супер» в Запорожье",
+            "geography": {
+              "settlements": [
+                "Запорожье"
+              ],
+              "regions": [],
+              "water_areas": [],
+              "ports": [],
+              "relative_location": null,
+              "coordinates": null,
+              "coordinates_note": "координаты не выдумываются; для карты требуется отдельное точное геокодирование"
+            },
+            "time": {
+              "basis": "publication",
+              "published_at": "2026-12-27T08:48:01+03:00",
+              "published_at_utc": "2026-12-27T05:48:01+00:00",
+              "display_timezone": "device_local"
+            },
+            "source": {
+              "source_id": "mod_russia",
+              "source_name": "Минобороны России",
+              "source_type": "official",
+              "source_group": "official_mod",
+              "url": "https://t.me/mod_russia/70315",
+              "published_at": "2026-12-27T08:48:01+03:00",
+              "published_at_utc": "2026-12-27T05:48:01+00:00",
+              "publication_timezone": "Europe/Moscow",
+              "verification": "верифицировано вручную",
+              "verification_note": "сверено вручную с публикацией @mod_russia; опубликовано 29.12.2026, данные 27–28.12.2026"
+            }
+          },
+          {
+            "target_id": "mod_russia:70315:t02",
+            "category": "energy_infrastructure",
+            "category_label": "энергетическая инфраструктура",
+            "object_type": "электроподстанция",
+            "description": "электроподстанция 330 кВ в Тернополе Тернопольской области",
+            "geography": {
+              "settlements": [
+                "Тернополе"
+              ],
+              "regions": [
+                "Тернопольская область"
+              ],
+              "water_areas": [],
+              "ports": [],
+              "relative_location": null,
+              "coordinates": null,
+              "coordinates_note": "координаты не выдумываются; для карты требуется отдельное точное геокодирование"
+            },
+            "time": {
+              "basis": "publication",
+              "published_at": "2026-12-27T08:48:01+03:00",
+              "published_at_utc": "2026-12-27T05:48:01+00:00",
+              "display_timezone": "device_local"
+            },
+            "source": {
+              "source_id": "mod_russia",
+              "source_name": "Минобороны России",
+              "source_type": "official",
+              "source_group": "official_mod",
+              "url": "https://t.me/mod_russia/70315",
+              "published_at": "2026-12-27T08:48:01+03:00",
+              "published_at_utc": "2026-12-27T05:48:01+00:00",
+              "publication_timezone": "Europe/Moscow",
+              "verification": "верифицировано вручную",
+              "verification_note": "сверено вручную с публикацией @mod_russia; опубликовано 29.12.2026, данные 27–28.12.2026"
+            }
+          },
+          {
+            "target_id": "mod_russia:70315:t03",
+            "category": "energy_infrastructure",
+            "category_label": "энергетическая инфраструктура",
+            "object_type": "электроподстанция",
+            "description": "электроподстанции 110 кВ в г. Дубно Ровенской области",
+            "geography": {
+              "settlements": [
+                "Дубно"
+              ],
+              "regions": [
+                "Ровенская область"
+              ],
+              "water_areas": [],
+              "ports": [],
+              "relative_location": null,
+              "coordinates": null,
+              "coordinates_note": "координаты не выдумываются; для карты требуется отдельное точное геокодирование"
+            },
+            "time": {
+              "basis": "publication",
+              "published_at": "2026-12-27T08:48:01+03:00",
+              "published_at_utc": "2026-12-27T05:48:01+00:00",
+              "display_timezone": "device_local"
+            },
+            "source": {
+              "source_id": "mod_russia",
+              "source_name": "Минобороны России",
+              "source_type": "official",
+              "source_group": "official_mod",
+              "url": "https://t.me/mod_russia/70315",
+              "published_at": "2026-12-27T08:48:01+03:00",
+              "published_at_utc": "2026-12-27T05:48:01+00:00",
+              "publication_timezone": "Europe/Moscow",
+              "verification": "верифицировано вручную",
+              "verification_note": "сверено вручную с публикацией @mod_russia; опубликовано 29.12.2026, данные 27–28.12.2026"
+            }
+          },
+          {
+            "target_id": "mod_russia:70315:t04",
+            "category": "energy_infrastructure",
+            "category_label": "энергетическая инфраструктура",
+            "object_type": "электроподстанция",
+            "description": "электроподстанции 110 кВ в г. Липовец Винницкой области",
+            "geography": {
+              "settlements": [
+                "Липовец"
+              ],
+              "regions": [
+                "Винницкая область"
+              ],
+              "water_areas": [],
+              "ports": [],
+              "relative_location": null,
+              "coordinates": null,
+              "coordinates_note": "координаты не выдумываются; для карты требуется отдельное точное геокодирование"
+            },
+            "time": {
+              "basis": "publication",
+              "published_at": "2026-12-27T08:48:01+03:00",
+              "published_at_utc": "2026-12-27T05:48:01+00:00",
+              "display_timezone": "device_local"
+            },
+            "source": {
+              "source_id": "mod_russia",
+              "source_name": "Минобороны России",
+              "source_type": "official",
+              "source_group": "official_mod",
+              "url": "https://t.me/mod_russia/70315",
+              "published_at": "2026-12-27T08:48:01+03:00",
+              "published_at_utc": "2026-12-27T05:48:01+00:00",
+              "publication_timezone": "Europe/Moscow",
+              "verification": "верифицировано вручную",
+              "verification_note": "сверено вручную с публикацией @mod_russia; опубликовано 29.12.2026, данные 27–28.12.2026"
+            }
+          },
+          {
+            "target_id": "mod_russia:70315:t05",
+            "category": "energy_infrastructure",
+            "category_label": "энергетическая инфраструктура",
+            "object_type": "электроподстанция",
+            "description": "электроподстанции 110 кВ в н.п. Дунаевцы Хмельницкой области",
+            "geography": {
+              "settlements": [
+                "Дунаевцы"
+              ],
+              "regions": [
+                "Хмельницкая область"
+              ],
+              "water_areas": [],
+              "ports": [],
+              "relative_location": null,
+              "coordinates": null,
+              "coordinates_note": "координаты не выдумываются; для карты требуется отдельное точное геокодирование"
+            },
+            "time": {
+              "basis": "publication",
+              "published_at": "2026-12-27T08:48:01+03:00",
+              "published_at_utc": "2026-12-27T05:48:01+00:00",
+              "display_timezone": "device_local"
+            },
+            "source": {
+              "source_id": "mod_russia",
+              "source_name": "Минобороны России",
+              "source_type": "official",
+              "source_group": "official_mod",
+              "url": "https://t.me/mod_russia/70315",
+              "published_at": "2026-12-27T08:48:01+03:00",
+              "published_at_utc": "2026-12-27T05:48:01+00:00",
+              "publication_timezone": "Europe/Moscow",
+              "verification": "верифицировано вручную",
+              "verification_note": "сверено вручную с публикацией @mod_russia; опубликовано 29.12.2026, данные 27–28.12.2026"
+            }
+          },
+          {
+            "target_id": "mod_russia:70315:t06",
+            "category": "maritime_target",
+            "category_label": "морская цель",
+            "object_type": "морское судно",
+            "description": "в акватории Черного моря, в 26 км. северо-восточнее г. Одесса морское судно типа «сухогруз»",
+            "geography": {
+              "settlements": [
+                "Одесса"
+              ],
+              "regions": [],
+              "water_areas": [
+                "Черного моря"
+              ],
+              "ports": [],
+              "relative_location": "в 26 км. северо-восточнее г. Одесса",
+              "coordinates": null,
+              "coordinates_note": "координаты не выдумываются; для карты требуется отдельное точное геокодирование"
+            },
+            "time": {
+              "basis": "publication",
+              "published_at": "2026-12-27T08:48:01+03:00",
+              "published_at_utc": "2026-12-27T05:48:01+00:00",
+              "display_timezone": "device_local"
+            },
+            "source": {
+              "source_id": "mod_russia",
+              "source_name": "Минобороны России",
+              "source_type": "official",
+              "source_group": "official_mod",
+              "url": "https://t.me/mod_russia/70315",
+              "published_at": "2026-12-27T08:48:01+03:00",
+              "published_at_utc": "2026-12-27T05:48:01+00:00",
+              "publication_timezone": "Europe/Moscow",
+              "verification": "верифицировано вручную",
+              "verification_note": "сверено вручную с публикацией @mod_russia; опубликовано 29.12.2026, данные 27–28.12.2026"
+            }
+          }
+        ],
+        "verbatim_text": "❗️\nСегодня ночью\nВооруженными Силами Российской Федерации нанесены удары\nбеспилотными летательными аппаратами по объектам военной промышленности, энергетической инфраструктуры Украины и морским судам, задействованным в интересах ВСУ.\n💥\nВ результате ударов\nпоражены:\n▫️\nзавод сверхмощных трансформаторов «Супер»\nв Запорожье\n,\nвыпускающий силовые трансформаторы и электрооборудование для предприятий ВПК Украины;\n▫️\nэлектроподстанция 330 кВ\nв Тернополе Тернопольской области, обеспечивающая работу предприятий военно-промышленного комплекса в западных областях Украины;\n▫️\nэлектроподстанции 110 кВ\nв г. Дубно Ровенской области, г. Липовец Винницкой области и н.п. Дунаевцы Хмельницкой области, обеспечивающие работу предприятий военной промышленности.\n🔥\nКроме того, в акватории Черного моря, в 26 км. северо-восточнее г. Одесса,\nпоражено морское судно типа «сухогруз»,\nдоставлявшее на Украину грузы военного назначения.\n🔹\nКанал Минобороны России в MAКС – боевая работа 24/7"
+      },
+      {
+        "entity_type": "enemy_damage_report",
+        "schema_version": "tz5.report.v1",
+        "report_id": "enemy_damage_report:mod_russia:70334",
+        "source": {
+          "source_id": "mod_russia",
+          "source_name": "Минобороны России",
+          "source_type": "official",
+          "source_group": "official_mod",
+          "url": "https://t.me/mod_russia/70334",
+          "published_at": "2026-12-27T16:58:11+03:00",
+          "published_at_utc": "2026-12-27T13:58:11+00:00",
+          "publication_timezone": "Europe/Moscow",
+          "verification": "верифицировано вручную",
+          "verification_note": "сверено вручную с публикацией @mod_russia; опубликовано 29.12.2026, данные 27–28.12.2026"
+        },
+        "published_at": "2026-12-27T16:58:11+03:00",
+        "published_at_utc": "2026-12-27T13:58:11+00:00",
+        "publication_timezone": "Europe/Moscow",
+        "display_timezone": "device_local",
+        "period": null,
+        "period_basis": null,
+        "context_country": "Украина",
+        "derived_target_count": 2,
+        "derived_note": "количество целей получено разбором перечня источника, не официальный итог",
+        "targets": [
+          {
+            "target_id": "mod_russia:70334:t01",
+            "category": "energy_infrastructure",
+            "category_label": "энергетическая инфраструктура",
+            "object_type": "электроподстанция",
+            "description": "электроподстанция 330 кВ в г. Ковеле, Волынской области",
+            "geography": {
+              "settlements": [
+                "Ковеле"
+              ],
+              "regions": [
+                "Волынская область"
+              ],
+              "water_areas": [],
+              "ports": [],
+              "relative_location": null,
+              "coordinates": null,
+              "coordinates_note": "координаты не выдумываются; для карты требуется отдельное точное геокодирование"
+            },
+            "time": {
+              "basis": "publication",
+              "published_at": "2026-12-27T16:58:11+03:00",
+              "published_at_utc": "2026-12-27T13:58:11+00:00",
+              "display_timezone": "device_local"
+            },
+            "source": {
+              "source_id": "mod_russia",
+              "source_name": "Минобороны России",
+              "source_type": "official",
+              "source_group": "official_mod",
+              "url": "https://t.me/mod_russia/70334",
+              "published_at": "2026-12-27T16:58:11+03:00",
+              "published_at_utc": "2026-12-27T13:58:11+00:00",
+              "publication_timezone": "Europe/Moscow",
+              "verification": "верифицировано вручную",
+              "verification_note": "сверено вручную с публикацией @mod_russia; опубликовано 29.12.2026, данные 27–28.12.2026"
+            }
+          },
+          {
+            "target_id": "mod_russia:70334:t02",
+            "category": "maritime_target",
+            "category_label": "морская цель",
+            "object_type": "морское судно",
+            "description": "в акватории Черного моря юго-западнее г. Одесса морское судно типа «сухогруз»",
+            "geography": {
+              "settlements": [
+                "Одесса"
+              ],
+              "regions": [],
+              "water_areas": [
+                "Черного моря"
+              ],
+              "ports": [],
+              "relative_location": "юго-западнее г. Одесса",
+              "coordinates": null,
+              "coordinates_note": "координаты не выдумываются; для карты требуется отдельное точное геокодирование"
+            },
+            "time": {
+              "basis": "publication",
+              "published_at": "2026-12-27T16:58:11+03:00",
+              "published_at_utc": "2026-12-27T13:58:11+00:00",
+              "display_timezone": "device_local"
+            },
+            "source": {
+              "source_id": "mod_russia",
+              "source_name": "Минобороны России",
+              "source_type": "official",
+              "source_group": "official_mod",
+              "url": "https://t.me/mod_russia/70334",
+              "published_at": "2026-12-27T16:58:11+03:00",
+              "published_at_utc": "2026-12-27T13:58:11+00:00",
+              "publication_timezone": "Europe/Moscow",
+              "verification": "верифицировано вручную",
+              "verification_note": "сверено вручную с публикацией @mod_russia; опубликовано 29.12.2026, данные 27–28.12.2026"
+            }
+          }
+        ],
+        "verbatim_text": "❗️\nСегодня Вооруженными Силами Российской Федерации\nнанесены удары беспилотными летательными аппаратами\nпо объектам энергетической инфраструктуры Украины и морским судам, задействованным в интересах ВСУ.\n💥\nВ результате ударов поражена электроподстанция 330 кВ в г. Ковеле, Волынской области\n, обеспечивающая работу предприятий военно-промышленного комплекса Украины.\n🔥\nКроме того,\nв акватории Черного моря юго-западнее г. Одесса поражено морское судно типа «сухогруз\n», доставлявшее на Украину грузы военного назначения.\n🔹\nМинобороны России"
+      },
+      {
+        "entity_type": "enemy_damage_report",
+        "schema_version": "tz5.report.v1",
+        "report_id": "enemy_damage_report:mod_russia:70346",
+        "source": {
+          "source_id": "mod_russia",
+          "source_name": "Минобороны России",
+          "source_type": "official",
+          "source_group": "official_mod",
+          "url": "https://t.me/mod_russia/70346",
+          "published_at": "2026-12-28T08:02:25+03:00",
+          "published_at_utc": "2026-12-28T05:02:25+00:00",
+          "publication_timezone": "Europe/Moscow",
+          "verification": "верифицировано вручную",
+          "verification_note": "сверено вручную с публикацией @mod_russia; опубликовано 29.12.2026, данные 27–28.12.2026"
+        },
+        "published_at": "2026-12-28T08:02:25+03:00",
+        "published_at_utc": "2026-12-28T05:02:25+00:00",
+        "publication_timezone": "Europe/Moscow",
+        "display_timezone": "device_local",
+        "period": null,
+        "period_basis": null,
+        "context_country": "Украина",
+        "derived_target_count": 8,
+        "derived_note": "количество целей получено разбором перечня источника, не официальный итог",
+        "targets": [
+          {
+            "target_id": "mod_russia:70346:t01",
+            "category": "transport_infrastructure",
+            "category_label": "транспортная инфраструктура",
+            "object_type": "автодорожный мост",
+            "description": "автодорожный мост в н.п. Барвенково Харьковской области",
+            "geography": {
+              "settlements": [
+                "Барвенково"
+              ],
+              "regions": [
+                "Харьковская область"
+              ],
+              "water_areas": [],
+              "ports": [],
+              "relative_location": null,
+              "coordinates": null,
+              "coordinates_note": "координаты не выдумываются; для карты требуется отдельное точное геокодирование"
+            },
+            "time": {
+              "basis": "publication",
+              "published_at": "2026-12-28T08:02:25+03:00",
+              "published_at_utc": "2026-12-28T05:02:25+00:00",
+              "display_timezone": "device_local"
+            },
+            "source": {
+              "source_id": "mod_russia",
+              "source_name": "Минобороны России",
+              "source_type": "official",
+              "source_group": "official_mod",
+              "url": "https://t.me/mod_russia/70346",
+              "published_at": "2026-12-28T08:02:25+03:00",
+              "published_at_utc": "2026-12-28T05:02:25+00:00",
+              "publication_timezone": "Europe/Moscow",
+              "verification": "верифицировано вручную",
+              "verification_note": "сверено вручную с публикацией @mod_russia; опубликовано 29.12.2026, данные 27–28.12.2026"
+            }
+          },
+          {
+            "target_id": "mod_russia:70346:t02",
+            "category": "energy_infrastructure",
+            "category_label": "энергетическая инфраструктура",
+            "object_type": "электроподстанция",
+            "description": "электроподстанция 150 кВ «Октябрьская» в н.п. Жовтневое Николаевской области",
+            "geography": {
+              "settlements": [
+                "Жовтневое"
+              ],
+              "regions": [
+                "Николаевская область"
+              ],
+              "water_areas": [],
+              "ports": [],
+              "relative_location": null,
+              "coordinates": null,
+              "coordinates_note": "координаты не выдумываются; для карты требуется отдельное точное геокодирование"
+            },
+            "time": {
+              "basis": "publication",
+              "published_at": "2026-12-28T08:02:25+03:00",
+              "published_at_utc": "2026-12-28T05:02:25+00:00",
+              "display_timezone": "device_local"
+            },
+            "source": {
+              "source_id": "mod_russia",
+              "source_name": "Минобороны России",
+              "source_type": "official",
+              "source_group": "official_mod",
+              "url": "https://t.me/mod_russia/70346",
+              "published_at": "2026-12-28T08:02:25+03:00",
+              "published_at_utc": "2026-12-28T05:02:25+00:00",
+              "publication_timezone": "Europe/Moscow",
+              "verification": "верифицировано вручную",
+              "verification_note": "сверено вручную с публикацией @mod_russia; опубликовано 29.12.2026, данные 27–28.12.2026"
+            }
+          },
+          {
+            "target_id": "mod_russia:70346:t03",
+            "category": "energy_infrastructure",
+            "category_label": "энергетическая инфраструктура",
+            "object_type": "электроподстанция",
+            "description": "электроподстанция 330 кВ «Правобережная» в г. Запорожье",
+            "geography": {
+              "settlements": [
+                "Запорожье"
+              ],
+              "regions": [],
+              "water_areas": [],
+              "ports": [],
+              "relative_location": null,
+              "coordinates": null,
+              "coordinates_note": "координаты не выдумываются; для карты требуется отдельное точное геокодирование"
+            },
+            "time": {
+              "basis": "publication",
+              "published_at": "2026-12-28T08:02:25+03:00",
+              "published_at_utc": "2026-12-28T05:02:25+00:00",
+              "display_timezone": "device_local"
+            },
+            "source": {
+              "source_id": "mod_russia",
+              "source_name": "Минобороны России",
+              "source_type": "official",
+              "source_group": "official_mod",
+              "url": "https://t.me/mod_russia/70346",
+              "published_at": "2026-12-28T08:02:25+03:00",
+              "published_at_utc": "2026-12-28T05:02:25+00:00",
+              "publication_timezone": "Europe/Moscow",
+              "verification": "верифицировано вручную",
+              "verification_note": "сверено вручную с публикацией @mod_russia; опубликовано 29.12.2026, данные 27–28.12.2026"
+            }
+          },
+          {
+            "target_id": "mod_russia:70346:t04",
+            "category": "energy_infrastructure",
+            "category_label": "энергетическая инфраструктура",
+            "object_type": "электроподстанция",
+            "description": "электроподстанция110 кВ в г. Николаеве",
+            "geography": {
+              "settlements": [
+                "Николаеве"
+              ],
+              "regions": [],
+              "water_areas": [],
+              "ports": [],
+              "relative_location": null,
+              "coordinates": null,
+              "coordinates_note": "координаты не выдумываются; для карты требуется отдельное точное геокодирование"
+            },
+            "time": {
+              "basis": "publication",
+              "published_at": "2026-12-28T08:02:25+03:00",
+              "published_at_utc": "2026-12-28T05:02:25+00:00",
+              "display_timezone": "device_local"
+            },
+            "source": {
+              "source_id": "mod_russia",
+              "source_name": "Минобороны России",
+              "source_type": "official",
+              "source_group": "official_mod",
+              "url": "https://t.me/mod_russia/70346",
+              "published_at": "2026-12-28T08:02:25+03:00",
+              "published_at_utc": "2026-12-28T05:02:25+00:00",
+              "publication_timezone": "Europe/Moscow",
+              "verification": "верифицировано вручную",
+              "verification_note": "сверено вручную с публикацией @mod_russia; опубликовано 29.12.2026, данные 27–28.12.2026"
+            }
+          },
+          {
+            "target_id": "mod_russia:70346:t05",
+            "category": "gas_infrastructure",
+            "category_label": "газовая инфраструктура",
+            "object_type": "газораспределительная станция",
+            "description": "газораспределительная станция в г. Запорожье",
+            "geography": {
+              "settlements": [
+                "Запорожье"
+              ],
+              "regions": [],
+              "water_areas": [],
+              "ports": [],
+              "relative_location": null,
+              "coordinates": null,
+              "coordinates_note": "координаты не выдумываются; для карты требуется отдельное точное геокодирование"
+            },
+            "time": {
+              "basis": "publication",
+              "published_at": "2026-12-28T08:02:25+03:00",
+              "published_at_utc": "2026-12-28T05:02:25+00:00",
+              "display_timezone": "device_local"
+            },
+            "source": {
+              "source_id": "mod_russia",
+              "source_name": "Минобороны России",
+              "source_type": "official",
+              "source_group": "official_mod",
+              "url": "https://t.me/mod_russia/70346",
+              "published_at": "2026-12-28T08:02:25+03:00",
+              "published_at_utc": "2026-12-28T05:02:25+00:00",
+              "publication_timezone": "Europe/Moscow",
+              "verification": "верифицировано вручную",
+              "verification_note": "сверено вручную с публикацией @mod_russia; опубликовано 29.12.2026, данные 27–28.12.2026"
+            }
+          },
+          {
+            "target_id": "mod_russia:70346:t06",
+            "category": "rail_infrastructure",
+            "category_label": "железнодорожная инфраструктура",
+            "object_type": "железнодорожный локомотив",
+            "description": "железнодорожный локомотив в населенном пункте Коростень Житомирской области",
+            "geography": {
+              "settlements": [
+                "Коростень"
+              ],
+              "regions": [
+                "Житомирская область"
+              ],
+              "water_areas": [],
+              "ports": [],
+              "relative_location": null,
+              "coordinates": null,
+              "coordinates_note": "координаты не выдумываются; для карты требуется отдельное точное геокодирование"
+            },
+            "time": {
+              "basis": "publication",
+              "published_at": "2026-12-28T08:02:25+03:00",
+              "published_at_utc": "2026-12-28T05:02:25+00:00",
+              "display_timezone": "device_local"
+            },
+            "source": {
+              "source_id": "mod_russia",
+              "source_name": "Минобороны России",
+              "source_type": "official",
+              "source_group": "official_mod",
+              "url": "https://t.me/mod_russia/70346",
+              "published_at": "2026-12-28T08:02:25+03:00",
+              "published_at_utc": "2026-12-28T05:02:25+00:00",
+              "publication_timezone": "Europe/Moscow",
+              "verification": "верифицировано вручную",
+              "verification_note": "сверено вручную с публикацией @mod_russia; опубликовано 29.12.2026, данные 27–28.12.2026"
+            }
+          },
+          {
+            "target_id": "mod_russia:70346:t07",
+            "category": "maritime_target",
+            "category_label": "морская цель",
+            "object_type": "морское судно",
+            "description": "в порту Одесса морское судно типа «сухогруз» с грузами военного назначения",
+            "geography": {
+              "settlements": [
+                "Одесса"
+              ],
+              "regions": [],
+              "water_areas": [],
+              "ports": [
+                "Одесса"
+              ],
+              "relative_location": null,
+              "coordinates": null,
+              "coordinates_note": "координаты не выдумываются; для карты требуется отдельное точное геокодирование"
+            },
+            "time": {
+              "basis": "publication",
+              "published_at": "2026-12-28T08:02:25+03:00",
+              "published_at_utc": "2026-12-28T05:02:25+00:00",
+              "display_timezone": "device_local"
+            },
+            "source": {
+              "source_id": "mod_russia",
+              "source_name": "Минобороны России",
+              "source_type": "official",
+              "source_group": "official_mod",
+              "url": "https://t.me/mod_russia/70346",
+              "published_at": "2026-12-28T08:02:25+03:00",
+              "published_at_utc": "2026-12-28T05:02:25+00:00",
+              "publication_timezone": "Europe/Moscow",
+              "verification": "верифицировано вручную",
+              "verification_note": "сверено вручную с публикацией @mod_russia; опубликовано 29.12.2026, данные 27–28.12.2026"
+            }
+          },
+          {
+            "target_id": "mod_russia:70346:t08",
+            "category": "port_infrastructure",
+            "category_label": "портовая инфраструктура",
+            "object_type": "портовая инфраструктура",
+            "description": "инфраструктура порта Измаил",
+            "geography": {
+              "settlements": [
+                "Измаил"
+              ],
+              "regions": [],
+              "water_areas": [],
+              "ports": [
+                "Измаил"
+              ],
+              "relative_location": null,
+              "coordinates": null,
+              "coordinates_note": "координаты не выдумываются; для карты требуется отдельное точное геокодирование"
+            },
+            "time": {
+              "basis": "publication",
+              "published_at": "2026-12-28T08:02:25+03:00",
+              "published_at_utc": "2026-12-28T05:02:25+00:00",
+              "display_timezone": "device_local"
+            },
+            "source": {
+              "source_id": "mod_russia",
+              "source_name": "Минобороны России",
+              "source_type": "official",
+              "source_group": "official_mod",
+              "url": "https://t.me/mod_russia/70346",
+              "published_at": "2026-12-28T08:02:25+03:00",
+              "published_at_utc": "2026-12-28T05:02:25+00:00",
+              "publication_timezone": "Europe/Moscow",
+              "verification": "верифицировано вручную",
+              "verification_note": "сверено вручную с публикацией @mod_russia; опубликовано 29.12.2026, данные 27–28.12.2026"
+            }
+          }
+        ],
+        "verbatim_text": "❗️\nВооруженными Силами Российской Федерации\nнанесены удары беспилотными летательными аппаратами по объектам транспортной, энергетической и портовой инфраструктуры Украины, а также морским судам\n, задействованным в интересах ВСУ.\n💥\nВ результате ударов\nпоражены\n:\n▪️\nавтодорожный мост в н.п. Барвенково\nХарьковской области, используемый для перевозок военной техники и доставки грузов для ВСУ;\n▪️\nэлектроподстанция 150 кВ «Октябрьская» в н.п. Жовтневое\nНиколаевской области,\nэлектроподстанция 330 кВ «Правобережная» в г. Запорожье и электроподстанция110 кВ в г. Николаеве\n, обеспечивавшие работу предприятий военно-промышленного комплекса Украины;\n▪️\nгазораспределительная станция в г. Запорожье\n, обеспечивавшая подачу природного газа на военные предприятия Украины;\n▪️\nжелезнодорожный локомотив в населенном пункте Коростень\nЖитомирской области, используемый для перевозки грузов военного назначения.\n🔥\nКроме того,\nв порту Одесса поражены морское судно типа «сухогруз» с грузами военного назначения, а также инфраструктура порта Измаил\n, используемая для разгрузки судов, доставляющих вооружения и боеприпасы с западных стран.\n🔹\nМинобороны России"
+      },
+      {
+        "entity_type": "enemy_damage_report",
+        "schema_version": "tz5.report.v1",
+        "report_id": "enemy_damage_report:mod_russia:70355",
+        "source": {
+          "source_id": "mod_russia",
+          "source_name": "Минобороны России",
+          "source_type": "official",
+          "source_group": "official_mod",
+          "url": "https://t.me/mod_russia/70355",
+          "published_at": "2026-12-28T17:17:56+03:00",
+          "published_at_utc": "2026-12-28T14:17:56+00:00",
+          "publication_timezone": "Europe/Moscow",
+          "verification": "верифицировано вручную",
+          "verification_note": "сверено вручную с публикацией @mod_russia; опубликовано 29.12.2026, данные 27–28.12.2026"
+        },
+        "published_at": "2026-12-28T17:17:56+03:00",
+        "published_at_utc": "2026-12-28T14:17:56+00:00",
+        "publication_timezone": "Europe/Moscow",
+        "display_timezone": "device_local",
+        "period": null,
+        "period_basis": null,
+        "context_country": "Украина",
+        "derived_target_count": 2,
+        "derived_note": "количество целей получено разбором перечня источника, не официальный итог",
+        "targets": [
+          {
+            "target_id": "mod_russia:70355:t01",
+            "category": "energy_infrastructure",
+            "category_label": "энергетическая инфраструктура",
+            "object_type": "электроподстанция",
+            "description": "электроподстанция 110 кВ в г. Староконстантинове Хмельницкой области",
+            "geography": {
+              "settlements": [
+                "Староконстантинове"
+              ],
+              "regions": [
+                "Хмельницкая область"
+              ],
+              "water_areas": [],
+              "ports": [],
+              "relative_location": null,
+              "coordinates": null,
+              "coordinates_note": "координаты не выдумываются; для карты требуется отдельное точное геокодирование"
+            },
+            "time": {
+              "basis": "publication",
+              "published_at": "2026-12-28T17:17:56+03:00",
+              "published_at_utc": "2026-12-28T14:17:56+00:00",
+              "display_timezone": "device_local"
+            },
+            "source": {
+              "source_id": "mod_russia",
+              "source_name": "Минобороны России",
+              "source_type": "official",
+              "source_group": "official_mod",
+              "url": "https://t.me/mod_russia/70355",
+              "published_at": "2026-12-28T17:17:56+03:00",
+              "published_at_utc": "2026-12-28T14:17:56+00:00",
+              "publication_timezone": "Europe/Moscow",
+              "verification": "верифицировано вручную",
+              "verification_note": "сверено вручную с публикацией @mod_russia; опубликовано 29.12.2026, данные 27–28.12.2026"
+            }
+          },
+          {
+            "target_id": "mod_russia:70355:t02",
+            "category": "maritime_target",
+            "category_label": "морская цель",
+            "object_type": "морское судно",
+            "description": "в акватории Черного моря, юго-западнее г. Одесса морское судно типа «сухогруз»",
+            "geography": {
+              "settlements": [
+                "Одесса"
+              ],
+              "regions": [],
+              "water_areas": [
+                "Черного моря"
+              ],
+              "ports": [],
+              "relative_location": "юго-западнее г. Одесса",
+              "coordinates": null,
+              "coordinates_note": "координаты не выдумываются; для карты требуется отдельное точное геокодирование"
+            },
+            "time": {
+              "basis": "publication",
+              "published_at": "2026-12-28T17:17:56+03:00",
+              "published_at_utc": "2026-12-28T14:17:56+00:00",
+              "display_timezone": "device_local"
+            },
+            "source": {
+              "source_id": "mod_russia",
+              "source_name": "Минобороны России",
+              "source_type": "official",
+              "source_group": "official_mod",
+              "url": "https://t.me/mod_russia/70355",
+              "published_at": "2026-12-28T17:17:56+03:00",
+              "published_at_utc": "2026-12-28T14:17:56+00:00",
+              "publication_timezone": "Europe/Moscow",
+              "verification": "верифицировано вручную",
+              "verification_note": "сверено вручную с публикацией @mod_russia; опубликовано 29.12.2026, данные 27–28.12.2026"
+            }
+          }
+        ],
+        "verbatim_text": "❗️\nВооруженные Силы Российской Федерации продолжают нанесение ударов\nбеспилотными летательными аппаратами по объектам энергетической инфраструктуры Украины и морским судам, задействованным в интересах ВСУ.\n📍\nСегодня в результате ударов поражена\nэлектроподстанция 110 кВ\nв г. Староконстантинове Хмельницкой области, обеспечивающая работу предприятий военно-промышленного комплекса Украины.\n📍\nКроме того, в акватории Черного моря, юго-западнее г. Одесса, поражено\nморское судно типа\n«\nсухогруз\n», доставлявшее на Украину грузы военного и двойного назначения.\n🔹\nМинобороны России"
+      },
+      {
+        "entity_type": "enemy_damage_report",
+        "schema_version": "tz5.report.v1",
+        "report_id": "enemy_damage_report:mod_russia:70367",
+        "source": {
+          "source_id": "mod_russia",
+          "source_name": "Минобороны России",
+          "source_type": "official",
+          "source_group": "official_mod",
+          "url": "https://t.me/mod_russia/70367",
+          "published_at": "2026-12-29T07:54:41+03:00",
+          "published_at_utc": "2026-12-29T04:54:41+00:00",
+          "publication_timezone": "Europe/Moscow",
+          "verification": "получено автоматически",
+          "verification_note": "получено автоматически при refresh публичной ленты @mod_russia; ручная сверка не выполнялась"
+        },
+        "published_at": "2026-12-29T07:54:41+03:00",
+        "published_at_utc": "2026-12-29T04:54:41+00:00",
+        "publication_timezone": "Europe/Moscow",
+        "display_timezone": "device_local",
+        "period": null,
+        "period_basis": null,
+        "context_country": "Украина",
+        "derived_target_count": 2,
+        "derived_note": "количество целей получено разбором перечня источника, не официальный итог",
+        "targets": [
+          {
+            "target_id": "mod_russia:70367:t01",
+            "category": "other",
+            "category_label": "иная цель",
+            "object_type": "иная цель",
+            "description": "объекты инфраструктуры порта Килия Одесской области",
+            "geography": {
+              "settlements": [
+                "Килия"
+              ],
+              "regions": [
+                "Одесская область"
+              ],
+              "water_areas": [],
+              "ports": [
+                "Килия"
+              ],
+              "relative_location": null,
+              "coordinates": null,
+              "coordinates_note": "координаты не выдумываются; для карты требуется отдельное точное геокодирование"
+            },
+            "time": {
+              "basis": "publication",
+              "published_at": "2026-12-29T07:54:41+03:00",
+              "published_at_utc": "2026-12-29T04:54:41+00:00",
+              "display_timezone": "device_local"
+            },
+            "source": {
+              "source_id": "mod_russia",
+              "source_name": "Минобороны России",
+              "source_type": "official",
+              "source_group": "official_mod",
+              "url": "https://t.me/mod_russia/70367",
+              "published_at": "2026-12-29T07:54:41+03:00",
+              "published_at_utc": "2026-12-29T04:54:41+00:00",
+              "publication_timezone": "Europe/Moscow",
+              "verification": "получено автоматически",
+              "verification_note": "получено автоматически при refresh публичной ленты @mod_russia; ручная сверка не выполнялась"
+            }
+          },
+          {
+            "target_id": "mod_russia:70367:t02",
+            "category": "maritime_target",
+            "category_label": "морская цель",
+            "object_type": "морское судно",
+            "description": "юго-западнее порта «Одесса» морское судно типа «морской буксир»",
+            "geography": null,
+            "time": {
+              "basis": "publication",
+              "published_at": "2026-12-29T07:54:41+03:00",
+              "published_at_utc": "2026-12-29T04:54:41+00:00",
+              "display_timezone": "device_local"
+            },
+            "source": {
+              "source_id": "mod_russia",
+              "source_name": "Минобороны России",
+              "source_type": "official",
+              "source_group": "official_mod",
+              "url": "https://t.me/mod_russia/70367",
+              "published_at": "2026-12-29T07:54:41+03:00",
+              "published_at_utc": "2026-12-29T04:54:41+00:00",
+              "publication_timezone": "Europe/Moscow",
+              "verification": "получено автоматически",
+              "verification_note": "получено автоматически при refresh публичной ленты @mod_russia; ручная сверка не выполнялась"
+            }
+          }
+        ],
+        "verbatim_text": "❗️\nВооруженными Силами Российской Федерации нанесены удары\nбеспилотными летательными аппаратами по объектам портовой инфраструктуры Украины, а также морским судам, задействованным в интересах ВСУ.\n📍\nВ результате ударов поражены\nобъекты инфраструктуры порта Килия\nОдесской области, используемой для хранения грузов военного назначения.\n📍\nКроме того, юго-западнее порта «Одесса»\nпоражено морское судно типа «морской буксир»\n, используемое для обеспечения судов, доставляющих вооружения и боеприпасы с западных стран.\n🔹\nМинобороны России"
+      },
+      {
+        "entity_type": "enemy_damage_report",
+        "schema_version": "tz5.report.v1",
+        "report_id": "enemy_damage_report:mod_russia:70403",
+        "source": {
+          "source_id": "mod_russia",
+          "source_name": "Минобороны России",
+          "source_type": "official",
+          "source_group": "official_mod",
+          "url": "https://t.me/mod_russia/70403",
+          "published_at": "2026-12-30T17:03:23+03:00",
+          "published_at_utc": "2026-12-30T14:03:23+00:00",
+          "publication_timezone": "Europe/Moscow",
+          "verification": "получено автоматически",
+          "verification_note": "получено автоматически при refresh публичной ленты @mod_russia; ручная сверка не выполнялась"
+        },
+        "published_at": "2026-12-30T17:03:23+03:00",
+        "published_at_utc": "2026-12-30T14:03:23+00:00",
+        "publication_timezone": "Europe/Moscow",
+        "display_timezone": "device_local",
+        "period": null,
+        "period_basis": null,
+        "context_country": "Украина",
+        "derived_target_count": 2,
+        "derived_note": "количество целей получено разбором перечня источника, не официальный итог",
+        "targets": [
+          {
+            "target_id": "mod_russia:70403:t01",
+            "category": "other",
+            "category_label": "иная цель",
+            "object_type": "иная цель",
+            "description": "гидроэлектростанции Каневская Черкасской области и Кременчугская Кировоградской области",
+            "geography": {
+              "settlements": [],
+              "regions": [
+                "Черкасская область",
+                "Кировоградская область"
+              ],
+              "water_areas": [],
+              "ports": [],
+              "relative_location": null,
+              "coordinates": null,
+              "coordinates_note": "координаты не выдумываются; для карты требуется отдельное точное геокодирование"
+            },
+            "time": {
+              "basis": "publication",
+              "published_at": "2026-12-30T17:03:23+03:00",
+              "published_at_utc": "2026-12-30T14:03:23+00:00",
+              "display_timezone": "device_local"
+            },
+            "source": {
+              "source_id": "mod_russia",
+              "source_name": "Минобороны России",
+              "source_type": "official",
+              "source_group": "official_mod",
+              "url": "https://t.me/mod_russia/70403",
+              "published_at": "2026-12-30T17:03:23+03:00",
+              "published_at_utc": "2026-12-30T14:03:23+00:00",
+              "publication_timezone": "Europe/Moscow",
+              "verification": "получено автоматически",
+              "verification_note": "получено автоматически при refresh публичной ленты @mod_russia; ручная сверка не выполнялась"
+            }
+          },
+          {
+            "target_id": "mod_russia:70403:t02",
+            "category": "energy_infrastructure",
+            "category_label": "энергетическая инфраструктура",
+            "object_type": "электроподстанция",
+            "description": "электроподстанция 110 кВ в г. Орджоникидзе Днепропетровской области",
+            "geography": {
+              "settlements": [
+                "Орджоникидзе"
+              ],
+              "regions": [
+                "Днепропетровская область"
+              ],
+              "water_areas": [],
+              "ports": [],
+              "relative_location": null,
+              "coordinates": null,
+              "coordinates_note": "координаты не выдумываются; для карты требуется отдельное точное геокодирование"
+            },
+            "time": {
+              "basis": "publication",
+              "published_at": "2026-12-30T17:03:23+03:00",
+              "published_at_utc": "2026-12-30T14:03:23+00:00",
+              "display_timezone": "device_local"
+            },
+            "source": {
+              "source_id": "mod_russia",
+              "source_name": "Минобороны России",
+              "source_type": "official",
+              "source_group": "official_mod",
+              "url": "https://t.me/mod_russia/70403",
+              "published_at": "2026-12-30T17:03:23+03:00",
+              "published_at_utc": "2026-12-30T14:03:23+00:00",
+              "publication_timezone": "Europe/Moscow",
+              "verification": "получено автоматически",
+              "verification_note": "получено автоматически при refresh публичной ленты @mod_russia; ручная сверка не выполнялась"
+            }
+          }
+        ],
+        "verbatim_text": "❗️\nВооруженные Силы Российской Федерации\nпродолжают нанесение ударов по объектам транспортной и энергетической инфраструктуры Украины, а также морским судам\n, задействованным в интересах ВСУ.\nСегодня в результате ударов высокоточным оружием воздушного, наземного базирования и беспилотными летательными аппаратами\nпоражены\n:\n▪️\nгидроэлектростанции\nКаневская Черкасской области и Кременчугская Кировоградской области,\n▪️\nэлектроподстанция 110 кВ\nв г. Орджоникидзе Днепропетровской области, обеспечивающие работу предприятий военно-промышленного комплекса Украины.\nКроме того, в порту Южный Одесской области\nпоражено морское судно типа «сухогруз»\n, доставившее на Украину грузы военного и двойного назначения.\n▫️\nКанал Минобороны России в MAКС – только для своих!"
+      }
+    ],
+    "horizons": [
+      {
+        "key": "day",
+        "label": "сутки",
+        "period": "29.12.2026",
+        "source_name": "Минобороны России",
+        "reports_count": 0,
+        "destroyed": [],
+        "suppressed_ew": []
+      },
+      {
+        "key": "week",
+        "label": "неделя",
+        "period": "29.12.2026–04.01.2027",
+        "source_name": "Минобороны России",
+        "reports_count": 0,
+        "destroyed": [],
+        "suppressed_ew": []
+      },
+      {
+        "key": "month",
+        "label": "месяц",
+        "period": "29.12.2026–27.01.2027",
+        "source_name": "Минобороны России",
+        "reports_count": 0,
+        "destroyed": [],
+        "suppressed_ew": []
+      },
+      {
+        "key": "quarter",
+        "label": "квартал",
+        "period": "29.12.2026–28.03.2027",
+        "source_name": "Минобороны России",
+        "reports_count": 0,
+        "destroyed": [],
+        "suppressed_ew": []
+      },
+      {
+        "key": "year",
+        "label": "год",
+        "period": "29.12.2026–28.12.2027",
+        "source_name": "Минобороны России",
+        "reports_count": 0,
+        "destroyed": [],
+        "suppressed_ew": []
+      }
+    ],
+    "enemy_context": {
+      "scale_districts": null,
+      "cumulative_losses": null,
+      "group_losses": [],
+      "liberated_settlements": [
+        {
+          "name": "Святогоровка",
+          "region": "Донецкая Народная Республика",
+          "group": null,
+          "published_at": "2026-12-28T16:19:17+03:00",
+          "source_name": "Минобороны России",
+          "source_url": "https://t.me/mod_russia/70354",
+          "quote": "освобождением населенного пункта Святогоровка Донецкой Народной Республики."
+        },
+        {
+          "name": "Боковое",
+          "region": "Донецкая Народная Республика",
+          "group": "Центр",
+          "published_at": "2026-12-28T21:31:47+03:00",
+          "source_name": "Минобороны России",
+          "source_url": "https://t.me/mod_russia/70363",
+          "quote": "освободили населенные пункты Боковое и Урицкое в Донецкой Народной Республике."
+        },
+        {
+          "name": "Урицкое",
+          "region": "Донецкая Народная Республика",
+          "group": "Центр",
+          "published_at": "2026-12-28T21:31:47+03:00",
+          "source_name": "Минобороны России",
+          "source_url": "https://t.me/mod_russia/70363",
+          "quote": "освободили населенные пункты Боковое и Урицкое в Донецкой Народной Республике."
+        }
+      ]
+    }
   }
 }
