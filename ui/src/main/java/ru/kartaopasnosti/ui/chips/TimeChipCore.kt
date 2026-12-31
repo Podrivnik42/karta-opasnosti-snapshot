@@ -43,6 +43,21 @@ object TimeChipCore {
         return Parts(value.format(DATE), value.format(TIME))
     }
 
+    /** Единый формат строки чипа и экрана настроек: yyyy-MM-dd HH:mm:ss <метка>. */
+    fun lineAt(epochMillis: Long, offsetMinutes: Int, label: String): String {
+        val parts = partsAt(epochMillis, offsetMinutes)
+        return "${parts.date} ${parts.time} $label"
+    }
+
+    /** Нормализация сохранённого выбора пояса: неизвестный id → НСК, ручной сдвиг → −12…+14. */
+    fun zoneFromStored(id: String?, label: String?, offsetMinutes: Int?): TimeZoneOption {
+        val offset = (offsetMinutes ?: defaultZone.offsetMinutes).coerceIn(-720, 840)
+        if (id == "manual") {
+            return TimeZoneOption("manual", "Вручную", label ?: formatOffset(offset), offset)
+        }
+        return zones.firstOrNull { it.id == id } ?: defaultZone
+    }
+
     fun formatOffset(offsetMinutes: Int): String {
         val sign = if (offsetMinutes < 0) "-" else "+"
         val abs = kotlin.math.abs(offsetMinutes)

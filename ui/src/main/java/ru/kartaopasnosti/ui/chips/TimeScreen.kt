@@ -1,6 +1,5 @@
 package ru.kartaopasnosti.ui.chips
 
-import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -30,6 +29,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
@@ -37,35 +37,18 @@ import ru.kartaopasnosti.ui.theme.DangerColors
 
 /**
  * Чип «ВРЕМЯ»: две живые строки — Москва (UTC+3) и настраиваемый пояс.
- * Тик только при раскрытом экране; свёрнутый чип показывает только название.
+ * На главном экране обе строки живут прямо в свёрнутом чипе; здесь — экран
+ * настроек, где вторая строка помечена как «АСТРОНОМИЧЕСКОЕ».
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun TimeScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     val context = LocalContext.current
-    val prefs = remember {
-        context.getSharedPreferences("karta_time_chip", Context.MODE_PRIVATE)
-    }
-
-    fun loadZone(): TimeZoneOption {
-        val id = prefs.getString("zone_id", null)
-        val offset = prefs.getInt("offset_minutes", TimeChipCore.defaultZone.offsetMinutes)
-        val label = prefs.getString("zone_label", null)
-        if (id == "manual") {
-            return TimeZoneOption("manual", "Вручную", label ?: TimeChipCore.formatOffset(offset), offset)
-        }
-        return TimeChipCore.zones.firstOrNull { it.id == id } ?: TimeChipCore.defaultZone
-    }
-
-    var selected by remember { mutableStateOf(loadZone()) }
+    LaunchedEffect(Unit) { TimeZoneStore.load(context) }
+    val selected = TimeZoneStore.current
 
     fun applyZone(zone: TimeZoneOption) {
-        prefs.edit()
-            .putString("zone_id", zone.id)
-            .putString("zone_label", zone.label)
-            .putInt("offset_minutes", zone.offsetMinutes)
-            .apply()
-        selected = zone
+        TimeZoneStore.save(context, zone)
     }
 
     var now by remember { mutableStateOf(System.currentTimeMillis()) }
@@ -85,6 +68,16 @@ fun TimeScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     ChipScreenFrame(title = "ВРЕМЯ", onBack = onBack, modifier = modifier) {
         TimeLine(msk, TimeChipCore.moscow.label, compact)
         Spacer(Modifier.height(8.dp))
+        Text(
+            "АСТРОНОМИЧЕСКОЕ",
+            color = DangerColors.Accent,
+            fontSize = 11.5.sp,
+            lineHeight = 15.sp,
+            fontWeight = FontWeight.ExtraBold,
+            letterSpacing = 0.8.sp,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 2.dp),
+        )
         TimeLine(local, selected.label, compact) { pickerOpen = !pickerOpen }
         if (pickerOpen) {
             Spacer(Modifier.height(10.dp))

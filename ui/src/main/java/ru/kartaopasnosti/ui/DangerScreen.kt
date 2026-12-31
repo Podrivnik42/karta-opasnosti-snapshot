@@ -887,6 +887,7 @@ fun DangerScreen(
                 onTimeClick = { tz5Detail = "time" },
                 showWeather = true,
                 showRhb = RHB_CHIP_VISIBLE_WHEN_EMPTY,
+                timeActive = tz5Detail == null,
                 modifier = Modifier
                     .align(Alignment.TopStart)
                     .statusBarsPadding()

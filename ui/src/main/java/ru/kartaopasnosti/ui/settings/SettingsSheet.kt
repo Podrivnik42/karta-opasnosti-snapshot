@@ -124,6 +124,7 @@ import ru.kartaopasnosti.ui.monitoring.MonitoringCardState
 import ru.kartaopasnosti.ui.monitoring.monitoringCardHintText
 import ru.kartaopasnosti.ui.monitoring.monitoringCardState
 import ru.kartaopasnosti.ui.monitoring.monitoringCardStatusText
+import ru.kartaopasnosti.ui.components.sourceModeDisplayName
 import ru.kartaopasnosti.ui.roads.RouteEditorUiState
 import ru.kartaopasnosti.ui.roads.selectedRouteCardSubtitle
 import ru.kartaopasnosti.ui.regions.filterRegions
@@ -309,16 +310,16 @@ private fun SettingsContent(
         ) {
             SourceModeCard(
                 modifier = Modifier.weight(1f),
-                title = "DEMO",
-                monogram = "D",
+                title = sourceModeDisplayName(DataSourceMode.DEMO),
+                monogram = "Д",
                 subtitle = "Без сети · каждые 20–40 с",
                 selected = settings.sourceMode == DataSourceMode.DEMO,
                 onClick = { onSourceModeChange(DataSourceMode.DEMO) },
             )
             SourceModeCard(
                 modifier = Modifier.weight(1f),
-                title = "REMOTE",
-                monogram = "R",
+                title = sourceModeDisplayName(DataSourceMode.REMOTE),
+                monogram = "О",
                 subtitle = "JSON по сохранённому URL · опрос по таймеру",
                 selected = settings.sourceMode == DataSourceMode.REMOTE,
                 onClick = { onSourceModeChange(DataSourceMode.REMOTE) },
@@ -346,7 +347,7 @@ private fun SettingsContent(
             Column {
                 Spacer(Modifier.height(12.dp))
                 InfoCallout(
-                    text = "REMOTE работает по сохранённому адресу снапшота. URL, сброс к стандартному, интервал опроса и фоновый мониторинг находятся в «Расширенных настройках».",
+                    text = "ОНЛАЙН работает по сохранённому адресу снапшота. URL, сброс к стандартному, интервал опроса и фоновый мониторинг находятся в «Расширенных настройках».",
                 )
             }
         }

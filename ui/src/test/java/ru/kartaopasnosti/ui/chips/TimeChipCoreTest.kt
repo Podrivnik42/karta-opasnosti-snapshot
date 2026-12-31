@@ -36,6 +36,31 @@ class TimeChipCoreTest {
     }
 
     @Test
+    fun chipAndSettingsLinesUseExactDateTimeZoneFormat() {
+        val instant = Instant.parse("2026-12-31T06:51:00Z").toEpochMilli()
+        assertEquals("2026-12-31 09:51:00 МСК", TimeChipCore.lineAt(instant, 180, "МСК"))
+        assertEquals("2026-12-31 13:51:00 НСК", TimeChipCore.lineAt(instant, 420, "НСК"))
+        assertEquals("2026-12-31 16:51:00 ВЛД", TimeChipCore.lineAt(instant, 600, "ВЛД"))
+    }
+
+    @Test
+    fun storedZoneRestoresDefaultsAndClampsManualOffset() {
+        assertEquals(TimeChipCore.defaultZone, TimeChipCore.zoneFromStored(null, null, null))
+        assertEquals(
+            TimeChipCore.zones.first { it.id == "Asia/Vladivostok" },
+            TimeChipCore.zoneFromStored("Asia/Vladivostok", "старая метка", 1),
+        )
+        assertEquals(
+            TimeZoneOption("manual", "Вручную", "UTC-12", -720),
+            TimeChipCore.zoneFromStored("manual", "UTC-12", -999),
+        )
+        assertEquals(
+            TimeZoneOption("manual", "Вручную", "UTC+14", 840),
+            TimeChipCore.zoneFromStored("manual", "UTC+14", 999),
+        )
+    }
+
+    @Test
     fun rhbHistoryTimeSortsDescending() {
         val latest = rhbTimeValue("31.12.2026 06:00")
         val evening = rhbTimeValue("30.12.2026 18:00")

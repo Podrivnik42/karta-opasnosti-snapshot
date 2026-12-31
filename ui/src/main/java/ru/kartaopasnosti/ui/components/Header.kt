@@ -175,10 +175,10 @@ private fun SourceStatusChip(sourceMode: DataSourceMode, connection: ConnectionS
         else -> DangerColors.Warning
     }
     val statusText = when {
-        sourceMode == DataSourceMode.DEMO -> "источник DEMO активен"
-        connection == ConnectionStatus.ONLINE -> "REMOTE, связь есть"
-        connection == ConnectionStatus.CONNECTING -> "REMOTE, подключение"
-        else -> "REMOTE, ошибка связи"
+        sourceMode == DataSourceMode.DEMO -> "источник ДЕМО активен"
+        connection == ConnectionStatus.ONLINE -> "ОНЛАЙН, связь есть"
+        connection == ConnectionStatus.CONNECTING -> "ОНЛАЙН, подключение"
+        else -> "ОНЛАЙН, ошибка связи"
     }
     val pulse = rememberInfiniteTransition(label = "Индикатор источника")
     val pulseAlpha by pulse.animateFloat(
@@ -208,7 +208,7 @@ private fun SourceStatusChip(sourceMode: DataSourceMode, connection: ConnectionS
         )
         Spacer(Modifier.width(6.dp))
         Text(
-            text = sourceMode.name,
+            text = sourceModeDisplayName(sourceMode),
             color = DangerColors.TextSecondary,
             fontFamily = FontFamily.Monospace,
             fontSize = 10.sp,
