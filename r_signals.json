@@ -1,6 +1,60 @@
 {
-  "generated_at": "2026-12-31T21:27:06.295667+00:00",
+  "generated_at": "2026-12-31T22:10:46.991764+00:00",
   "r_signals": [
+    {
+      "id": "RU-BEL:fpv:1798754640",
+      "region": "RU-BEL",
+      "type": "fpv",
+      "place": null,
+      "source_ids": [
+        "info_bpla_grayvoron"
+      ],
+      "confirmations": 1,
+      "confidence": "weak",
+      "first_at": "2026-12-31T22:04:00+00:00",
+      "last_at": "2026-12-31T22:06:25+00:00",
+      "display_until": "2027-01-01T00:06:25+00:00",
+      "link_until": "2027-01-01T01:04:00+00:00",
+      "status": "active",
+      "confirmed_by": null,
+      "confirmed_at": null,
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      },
+      "source_text": "🚨 [Транскрипция] Внимание! Комендатура, кирпичный завод, опасность атаки FPV."
+    },
+    {
+      "id": "RU-BEL:fpv:1798752413",
+      "region": "RU-BEL",
+      "type": "fpv",
+      "place": null,
+      "source_ids": [
+        "BelgorodDRONE",
+        "CHUrazovo"
+      ],
+      "confirmations": 2,
+      "confidence": "confident",
+      "first_at": "2026-12-31T21:26:53+00:00",
+      "last_at": "2026-12-31T21:34:36+00:00",
+      "display_until": "2026-12-31T23:34:36+00:00",
+      "link_until": "2027-01-01T00:26:53+00:00",
+      "status": "cleared_by_source",
+      "confirmed_by": null,
+      "confirmed_at": null,
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      },
+      "source_text": "Внимание. Ясные зори, Черемошное. Займите укрытие. В вашем направлении летит Fpv-дрон",
+      "cleared_at": "2026-12-31T21:55:52+00:00"
+    },
     {
       "id": "RU-ZAP:drone:1798751555",
       "region": "RU-ZAP",
@@ -68,7 +122,7 @@
       "last_at": "2026-12-31T20:53:03+00:00",
       "display_until": "2026-12-31T22:53:03+00:00",
       "link_until": "2026-12-31T23:53:03+00:00",
-      "status": "active",
+      "status": "cleared_by_source",
       "confirmed_by": null,
       "confirmed_at": null,
       "delay_minutes": null,
@@ -78,7 +132,8 @@
         ],
         "strength": "none"
       },
-      "source_text": "Леоновка, Дубровка, Опасность FPV"
+      "source_text": "Леоновка, Дубровка, Опасность FPV",
+      "cleared_at": "2026-12-31T21:55:52+00:00"
     },
     {
       "id": "RU-BEL:fpv:1798750140",
@@ -199,7 +254,7 @@
       "last_at": "2026-12-31T20:02:18+00:00",
       "display_until": "2026-12-31T22:02:18+00:00",
       "link_until": "2026-12-31T23:02:18+00:00",
-      "status": "active",
+      "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
       "delay_minutes": null,
@@ -225,10 +280,10 @@
       "last_at": "2026-12-31T19:49:42+00:00",
       "display_until": "2026-12-31T21:49:42+00:00",
       "link_until": "2026-12-31T22:49:42+00:00",
-      "status": "confirmed_official",
-      "confirmed_by": "ЛНР/ДНР оповещения (@Lpr1LDPR_alarm)",
-      "confirmed_at": "2026-12-31T22:49:49+03:00",
-      "delay_minutes": 0.1,
+      "status": "expired_unconfirmed",
+      "confirmed_by": null,
+      "confirmed_at": null,
+      "delay_minutes": null,
       "corroboration": {
         "types": [
           "primary"
@@ -264,32 +319,6 @@
       "source_text": "Горловка и близлежащие \nОпасность по БПЛА и возможным ФПВ с запада \nДНР"
     },
     {
-      "id": "RU-BEL:fpv:1798744343",
-      "region": "RU-BEL",
-      "type": "fpv",
-      "place": "Грайворон",
-      "source_ids": [
-        "info_bpla_grayvoron"
-      ],
-      "confirmations": 1,
-      "confidence": "weak",
-      "first_at": "2026-12-31T19:12:23+00:00",
-      "last_at": "2026-12-31T19:12:23+00:00",
-      "display_until": "2026-12-31T21:12:23+00:00",
-      "link_until": "2026-12-31T22:12:23+00:00",
-      "status": "expired_unconfirmed",
-      "confirmed_by": null,
-      "confirmed_at": null,
-      "delay_minutes": null,
-      "corroboration": {
-        "types": [
-          "primary"
-        ],
-        "strength": "none"
-      },
-      "source_text": "🚨 [Транскрипция] Внимание, город Грайворон, ЦРБ, опасность атаки FPV."
-    },
-    {
       "id": "RU-BEL:drone:1798744064",
       "region": "RU-BEL",
       "type": "drone",
@@ -317,21 +346,19 @@
       "source_text": "УГРОЗА ПОВТОРНОЙ АТАКИ БПЛА в Белгородском МО 22:07. Оставайтесь дома, не подходите к окнам или пройдите в укрытие."
     },
     {
-      "id": "RU-BEL:fpv:1798743760",
+      "id": "RU-BEL:fpv:1798744016",
       "region": "RU-BEL",
       "type": "fpv",
       "place": null,
       "source_ids": [
-        "CHUrazovo",
-        "info_bpla_grayvoron",
         "BelgorodDRONE"
       ],
-      "confirmations": 3,
-      "confidence": "confident",
-      "first_at": "2026-12-31T19:02:40+00:00",
+      "confirmations": 1,
+      "confidence": "weak",
+      "first_at": "2026-12-31T19:06:56+00:00",
       "last_at": "2026-12-31T19:13:02+00:00",
       "display_until": "2026-12-31T21:13:02+00:00",
-      "link_until": "2026-12-31T22:02:40+00:00",
+      "link_until": "2026-12-31T22:06:56+00:00",
       "status": "cleared_by_source",
       "confirmed_by": null,
       "confirmed_at": null,
@@ -342,34 +369,8 @@
         ],
         "strength": "none"
       },
-      "source_text": "Леоновка. Внимание. Опасность. FPV",
-      "cleared_at": "2026-12-31T19:09:49+00:00"
-    },
-    {
-      "id": "RU-BEL:fpv:1798743593",
-      "region": "RU-BEL",
-      "type": "fpv",
-      "place": "Бирюч",
-      "source_ids": [
-        "CHUrazovo"
-      ],
-      "confirmations": 1,
-      "confidence": "weak",
-      "first_at": "2026-12-31T18:59:53+00:00",
-      "last_at": "2026-12-31T18:59:53+00:00",
-      "display_until": "2026-12-31T20:59:53+00:00",
-      "link_until": "2026-12-31T21:59:53+00:00",
-      "status": "expired_unconfirmed",
-      "confirmed_by": null,
-      "confirmed_at": null,
-      "delay_minutes": null,
-      "corroboration": {
-        "types": [
-          "primary"
-        ],
-        "strength": "none"
-      },
-      "source_text": "БИРЮЧ, Казначеевка, Леоновка, Михайловка, Казинка. Внимание. Опасность. FPV двигается к…"
+      "source_text": "Внимание. Поляна. Крутой лог Гремячий. Займите укрытие. В вашем направлении летит Fpv-дрон.",
+      "cleared_at": "2026-12-31T19:42:28+00:00"
     },
     {
       "id": "RU-DNR:drone:1798741595",
@@ -790,20 +791,19 @@
       "source_text": "ОПАСНОСТЬ АТАКИ БПЛА в Борисовском МО 17:47. Оставайтесь дома, не подходите к окнам или пройдите в укрытие."
     },
     {
-      "id": "RU-BEL:drone:1798727264",
+      "id": "RU-BEL:drone:1798727999",
       "region": "RU-BEL",
       "type": "drone",
       "place": null,
       "source_ids": [
-        "BelgorodDRONE",
         "lpr1_Belgorod_alarm"
       ],
-      "confirmations": 2,
-      "confidence": "confident",
-      "first_at": "2026-12-31T14:27:44+00:00",
+      "confirmations": 1,
+      "confidence": "weak",
+      "first_at": "2026-12-31T14:39:59+00:00",
       "last_at": "2026-12-31T14:39:59+00:00",
       "display_until": "2026-12-31T16:39:59+00:00",
-      "link_until": "2026-12-31T17:27:44+00:00",
+      "link_until": "2026-12-31T17:39:59+00:00",
       "status": "cleared_by_source",
       "confirmed_by": null,
       "confirmed_at": null,
@@ -814,8 +814,8 @@
         ],
         "strength": "none"
       },
-      "source_text": "Внимание, Мясоедово, Дальняя Игуменка. Займите безопасные места. В вашу сторону летит ударный БПЛА.",
-      "cleared_at": "2026-12-31T14:39:47+00:00"
+      "source_text": "Мясоедово, Дальняя Игуменка. Займите безопасные места. В вашу сторону летит ударный БПЛА.\n\nБелгородская область",
+      "cleared_at": "2026-12-31T15:38:00+00:00"
     },
     {
       "id": "RU-BEL:drone:1798726843",
@@ -1267,11 +1267,11 @@
   ],
   "stats": {
     "total": 48,
-    "confident": 6,
-    "weak": 42,
-    "confirmed_official": 3,
-    "cleared_by_source": 6,
+    "confident": 5,
+    "weak": 43,
+    "confirmed_official": 2,
+    "cleared_by_source": 8,
     "expired_unconfirmed": 33,
-    "active": 6
+    "active": 5
   }
 }
