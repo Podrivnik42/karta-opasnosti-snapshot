@@ -1,0 +1,60 @@
+{
+ "entity_type": "daily_defense_report",
+ "schema_version": "tz5.report.v1",
+ "report_id": "daily_defense_report:mod_russia:70360",
+ "source": {
+  "source_id": "mod_russia",
+  "source_name": "Минобороны России",
+  "source_type": "official",
+  "source_group": "official_mod",
+  "url": "https://t.me/mod_russia/70360",
+  "published_at": "2026-12-28T20:06:39+03:00",
+  "published_at_utc": "2026-12-28T17:06:39+00:00",
+  "publication_timezone": "Europe/Moscow",
+  "verification": "верифицировано вручную",
+  "verification_note": "сверено вручную с публикацией @mod_russia; опубликовано 29.12.2026, данные 27–28.12.2026"
+ },
+ "published_at": "2026-12-28T20:06:39+03:00",
+ "published_at_utc": "2026-12-28T17:06:39+00:00",
+ "publication_timezone": "Europe/Moscow",
+ "display_timezone": "device_local",
+ "slice": "day",
+ "slice_label": "день",
+ "destroyed": [
+  {
+   "target_type": "uav_aircraft",
+   "target_label": "БПЛА самолётного типа",
+   "count": 29,
+   "source_quotes": [
+    "⚡️ В течение дня в период с 8.00 мск до 20.00 мск дежурными силами ПВО уничтожены 29 украинских беспилотных летательных аппаратов самолетного типа над территориями Краснодарского края, Республики Крым и над акваторией Черного моря."
+   ]
+  }
+ ],
+ "suppressed_ew": [],
+ "regional_counts": [],
+ "mentioned_regions": [
+  {
+   "name": "Краснодарский край",
+   "region_code": "RU-KDA"
+  },
+  {
+   "name": "Республика Крым",
+   "region_code": "RU-CR"
+  }
+ ],
+ "mentioned_water_areas": [
+  "Черного моря"
+ ],
+ "reconciliation": [
+  {
+   "outcome": "destroyed",
+   "target_type": "uav_aircraft",
+   "target_label": "БПЛА самолётного типа",
+   "total": 29,
+   "regional_sum": 0,
+   "without_regional_attribution": 29,
+   "unattributed_label": "без региональной привязки: 29"
+  }
+ ],
+ "verbatim_text": "⚡️\nВ течение дня в период с 8.00 мск до 20.00 мск дежурными силами ПВО\nуничтожены 29 украинских беспилотных летательных аппаратов самолетного типа\nнад территориями Краснодарского края, Республики Крым и над акваторией Черного моря.\n🔹\nМинобороны России"
+}

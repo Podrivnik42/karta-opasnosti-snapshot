@@ -133,7 +133,7 @@ REGION_MAP = [
 _PLACE_PATTERNS = [
     # Белгородская область — только Шебекино и Новая Таволжанка (решение владельца).
     ("RU-BEL", "Шебекино", r"шебекин\w*"),
-    ("RU-BEL", "Новая Таволжанка", r"нов\w*\s+таволжанк\w*"),
+    ("RU-BEL", "Новая Таволжанка", r"(?:нов\w*\s+)?таволжанк\w*"),
     # Ростовская область: Донецк Ростовский не должен становиться ДНР-городом.
     ("RU-ROS", "Донецк Ростовский", r"донецк\s+ростовск\w*"),
     # Донецкая Народная Республика.
@@ -346,6 +346,7 @@ TTL_MIN = 120
 
 MSG_WRAP = "tgme_widget_message_wrap"
 TIME_RE = re.compile(r'datetime="([^"]+)"')
+POST_ID_RE = re.compile(r'data-post="([^"]+)"')
 
 
 def _build_alive_mchs():
@@ -386,6 +387,21 @@ def _build_max_official_channels():
             regions = source.get("regions") or []
             if len(regions) == 1 and regions[0] != "*":
                 cfg["region_code"] = regions[0]
+            if regions and "*" not in regions:
+                # Волна MAX-A: каждый региональный канал ограничен своими
+                # регионами, как в staging; иначе возможны чужие регионы.
+                cfg["allowed_regions"] = list(regions)
+            cfg["binding_scope"] = source.get("binding_scope") or (
+                "local" if source.get("region_wide") is False else "region"
+            )
+            cfg["region_wide"] = source.get("region_wide", True)
+            cfg["context_only"] = (
+                bool(source.get("context_only"))
+                or source.get("subtype") == "official_informational"
+            )
+            cfg["auto_alerts"] = source.get("auto_alerts", True)
+            cfg["subtype"] = source.get("subtype")
+            cfg["source_group"] = source.get("source_group")
             out[source["id"]] = cfg
     return out
 
@@ -530,6 +546,8 @@ def parse_post(text, default_region=None, allowed_regions=None):
                         "time": time_str,
                         "regions_raw": note,
                         "place": place,
+                        # v0.10.45: только для слоя формулировок; классификация выше не меняется.
+                        "_source_text": text[:4000],
                     }
                     marker = (iso, danger_type, level, event["status"], place, time_str)
                     if marker not in seen_events:
@@ -563,6 +581,39 @@ def fetch_channel_messages(channel):
                 dt = None
         msgs.append((dt, text))
     return msgs
+
+
+def fetch_channel_message_records(channel):
+    """Посты t.me/s с post_id, datetime и текстом (для РХБ-парсера и дедупа)."""
+    url = f"https://t.me/s/{channel}"
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+    try:
+        html = urllib.request.urlopen(req, timeout=20).read().decode("utf-8", "ignore")
+    except urllib.error.HTTPError as e:
+        raise RuntimeError(f"HTTP {e.code}")
+    records = []
+    for block in html.split(MSG_WRAP)[1:]:
+        m_text = DIV_RE.search(block)
+        if not m_text:
+            continue
+        text = TAG_RE.sub(" ", m_text.group(1)).strip()
+        dt = None
+        m_time = TIME_RE.search(block)
+        if m_time:
+            try:
+                dt = datetime.fromisoformat(m_time.group(1))
+                if dt.tzinfo is None:
+                    dt = dt.replace(tzinfo=TZ)
+            except ValueError:
+                dt = None
+        m_post = POST_ID_RE.search(block)
+        post_id = m_post.group(1).rsplit("/", 1)[-1] if m_post else None
+        records.append({
+            "post_id": post_id,
+            "datetime": dt.isoformat() if dt is not None else None,
+            "text": text,
+        })
+    return records
 
 
 def fetch_channel_posts(channel):
@@ -601,11 +652,12 @@ def consolidate(events, cfg, now=None):
             continue  # событие без региона не попадает в снапшот
         if dt is not None and (now_utc - dt.astimezone(timezone.utc)).total_seconds() > TTL_MIN * 60:
             continue  # сигнал истёк: активный пост старше TTL, отбоя не дождались
-        level = e["level"] or "attack"  # missile/aviation: канона уровней нет -> максимальный
+        level = normalize_event_level(e)  # missile/aviation: канона уровней нет -> максимальный
         out.append({"region_code": rc, "danger_type": e["danger_type"], "level": level,
                     "status": "active", "updated_at": now.isoformat(timespec="seconds"),
                     "activated_at": _canonical_activated_at(dt, e["time"], now),
-                    "place": place, "source": cfg["source"], "note": e["regions_raw"]})
+                    "place": place, "source": cfg["source"], "note": e["regions_raw"],
+                    "_source_text": e.get("_source_text")})
     return out
 
 
@@ -617,23 +669,54 @@ def scan_channel(channel, cfg):
             posts = max_adapter.parse_max_posts(page)
             _MAX_RINGS.setdefault(channel, max_adapter.MaxPostRing()).merge(posts)
             messages = [(p["at"], p["text"]) for p in posts]
+            records = posts
         else:
-            messages = fetch_channel_messages(channel)
+            records = fetch_channel_message_records(channel)
+            messages = [
+                (datetime.fromisoformat(r["datetime"]) if r.get("datetime") else None, r.get("text") or "")
+                for r in records
+            ]
     except Exception as ex:
         entry["status"] = "not_found" if "404" in str(ex) else "error"
         entry["error"] = str(ex)
         return [], entry
     entry["posts"] = len(messages)
+    source_name = cfg.get("source") or cfg.get("display_name") or channel
+    for record in records:
+        if record.get("post_id") is not None and record.get("text"):
+            _RHB_POSTS.append({
+                "post_id": record.get("post_id"),
+                "datetime": record.get("datetime", record.get("at")),
+                "text": record.get("text") or "",
+                "source_name": source_name,
+            })
     events = []
+    context_only = (
+        bool(cfg.get("context_only"))
+        or cfg.get("subtype") == "official_informational"
+    )
+    binding_scope = cfg.get("binding_scope") or (
+        "local" if cfg.get("region_wide") is False else "region"
+    )
+    binding_held = 0
+    entry["context_only"] = context_only
+    entry["binding_scope"] = binding_scope
     # t.me/s отдаёт новые посты первыми. Для отбоя и актуального activated_at
     # разбираем хронологически: старые -> новые.
     messages.sort(key=lambda item: item[0].timestamp() if item[0] is not None else float("-inf"))
     for dt, text in messages:
+        if context_only:
+            continue  # context-only: пост виден в отчёте, но не создаёт алертов/бейджей
         for e in parse_post(
             text,
             default_region=cfg.get("region_code"),
             allowed_regions=cfg.get("allowed_regions"),
         ):
+            if binding_scope == "local" and not e.get("place"):
+                # П-5.2: без карты район→города region-wide для локальных
+                # ЕДДС/районных каналов не выпускаем; событие удерживается.
+                binding_held += 1
+                continue
             events.append((dt, e))
     items = consolidate(events, cfg)
     # Решение владельца RSV-OK-2312: official для всех mchsNN и gubernator_46; остальные — aggregator.
@@ -642,12 +725,14 @@ def scan_channel(channel, cfg):
         item["source_type"] = source_type
     entry["events"] = len(events)
     entry["regions"] = len(items)
+    entry["binding_held"] = binding_held
     if entry["posts"] == 0:
         entry["status"] = "empty"
     return items, entry
 
 
 _MAX_RINGS = {}
+_RHB_POSTS = []
 
 
 LEVEL_ORDER = {"warning": 0, "attack": 1}
@@ -661,13 +746,60 @@ DANGER_ORDER = {"drone": 0, "missile": 1, "air": 2, "aviation": 3}
 def source_priority(source):
     """Чем меньше число — тем выше доверие источника при дедупликации."""
     s = source.lower()
-    if "мчс" in s:
+    if "мчс" in s or "mchs" in s:
         return 0  # официальный канал ГУ МЧС
-    if any(k in s for k in ("оперштаб", "губернатор", "тревога", "область")):
+    if any(k in s for k in (
+        "оперштаб", "губернатор", "тревога", "область",
+        "opstab", "gubernator", "head-",
+    )):
         return 1  # официальные/полуофициальные региональные
-    if "радар" in s:
+    if "радар" in s or "radar" in s:
         return 2  # мониторинговая сеть «Радар»
     return 3      # прочие агрегаторы
+
+
+def normalize_event_level(event):
+    """Единое правило уровня для сырых событий и consolidate: None -> attack.
+
+    Для missile/aviation канонического warning-уровня нет; это правило уже
+    применялось в consolidate(). Здесь оно вынесено для staging/дедупа без
+    изменения сырого parse_post-контракта.
+    """
+    return event.get("level") or "attack"
+
+
+def dedup_event_stream(events):
+    """Дедуп сырого потока событий, включая off/cancel, без изменения входа.
+
+    Ключ: регион, тип, нормализованный уровень, статус, place, время события.
+    При совпадении остаётся источник с более высоким приоритетом (МЧС выше
+    главы/агрегатора); при равном приоритете — первое событие в порядке входа.
+    Это дополняет dedup() активного снапшота, который не видит отмены.
+    """
+    best = {}
+    order = []
+    for index, event in enumerate(events):
+        normalized = dict(event)
+        normalized["level"] = normalize_event_level(normalized)
+        source = " ".join(
+            str(normalized.get(key) or "")
+            for key in ("source", "source_group", "channel_id")
+        )
+        key = (
+            normalized.get("region_code"),
+            normalized.get("danger_type"),
+            normalized.get("level"),
+            normalized.get("status"),
+            normalized.get("place"),
+            normalized.get("occurred_at") or normalized.get("activated_at"),
+        )
+        priority = source_priority(source)
+        if key not in best:
+            best[key] = (priority, index, normalized)
+            order.append(key)
+        elif priority < best[key][0]:
+            best[key] = (priority, index, normalized)
+    return [best[key][2] for key in order]
 
 
 def dedup(items, role_lookup=None):
@@ -713,8 +845,9 @@ def dedup(items, role_lookup=None):
     )
 
 
-def build_snapshot(channels=None, out="snapshot.json", report=None):
+def build_snapshot(channels=None, out="snapshot.json", report=None, refresh_mod_reports=True):
     channels = channels or build_candidates()
+    _RHB_POSTS.clear()
     role_lookup = {}
     try:
         registry = json.loads((Path(__file__).resolve().with_name("source_registry.json")).read_text(encoding="utf-8"))
@@ -739,7 +872,7 @@ def build_snapshot(channels=None, out="snapshot.json", report=None):
     items = [it for it in items if it.get("region_code") in ALLOWED_REGIONS]
     dedup_items = dedup(items, role_lookup=role_lookup)
     # snapshot.json — legacy-контракт без corroboration; snapshot_v2.events — с ним.
-    legacy_items = [{k: v for k, v in it.items() if k != "corroboration"} for it in dedup_items]
+    legacy_items = [{k: v for k, v in it.items() if k not in ("corroboration", "_source_text")} for it in dedup_items]
     with open(out, "w", encoding="utf-8") as f:
         json.dump(legacy_items, f, ensure_ascii=False, indent=2)
     print(f"[OK] {out}: активных сигналов {len(dedup_items)} после дедупликации "
@@ -765,6 +898,10 @@ def build_snapshot(channels=None, out="snapshot.json", report=None):
         finally:
             shutil.rmtree(store_dir, ignore_errors=True)
         (out_dir / "r_signals.json").write_text(json.dumps(early, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        # v0.10.45: source_text — исходные слова источника для живой лексики (только v2).
+        for it in dedup_items:
+            text = it.pop("_source_text", None)
+            it["source_text"] = text.strip()[:4000] if isinstance(text, str) and text.strip() else None
         # Д-10: добавочные border_distance_km/border_zone только в snapshot_v2.events[].
         # legacy snapshot.json (выше) остаётся прежним; r_signals не участвуют.
         try:
@@ -775,6 +912,83 @@ def build_snapshot(channels=None, out="snapshot.json", report=None):
             v2_events = dedup_items
         enriched = {"schema_version": 2, "generated_at": early["generated_at"], "events": v2_events,
                     "r_signals": early["r_signals"], "stats": early["stats"]}
+        # ТЗ-6 B3: суточные срезы 06:00/18:00 по времени региона (чипы) + сущности чипов.
+        try:
+            from astronomical_slices import attach_chip_entities
+            # Честный fallback: если источник недоступен, не подменяем его
+            # пустотой/выдумкой, а сохраняем прежний проверенный снимок слоя.
+            previous = {}
+            try:
+                previous = json.loads((out_dir / "snapshot_v2.json").read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                previous = {}
+            prev_rhb_report = previous.get("rhb_report")
+            prev_rhb_background = previous.get("rhb_background")
+            tz5_payload = None
+            tz5_path = root / "tz5_reports.json"
+            # ТЗ-MO-REFRESH: сводки МО обновляются при каждом запуске коннектора.
+            # Сбой канала не роняет снапшот: refresh_tz5_reports сам пишет одну
+            # строку в лог и оставляет прежний tz5_reports.json нетронутым.
+            if refresh_mod_reports:
+                try:
+                    from mod_reports_refresh import refresh_tz5_reports
+                    refresh_tz5_reports(tz5_path)
+                except Exception as refresh_ex:
+                    print(f"[TZ5] refresh не выполнен: {type(refresh_ex).__name__}: {refresh_ex}")
+            if tz5_path.is_file():
+                tz5_payload = json.loads(tz5_path.read_text(encoding="utf-8"))
+            else:
+                # Первый запуск при недоступном канале: не оставляем чип без
+                # прежних проверенных сводок, но и не подменяем их пустотой.
+                fallback_tz5 = root / "ui/src/main/resources/tz5_reports.json"
+                if fallback_tz5.is_file():
+                    tz5_payload = json.loads(fallback_tz5.read_text(encoding="utf-8"))
+            rhb_posts = list(_RHB_POSTS)
+            mo_ok = True
+            if refresh_mod_reports:
+                try:
+                    from mod_reports_refresh import fetch_mod_russia_posts
+                    mo_posts, _ = fetch_mod_russia_posts(max_age_hours=120, max_pages=18)
+                    for post in mo_posts:
+                        rhb_posts.append({**post, "source_name": "Минобороны России"})
+                except Exception as rhb_ex:
+                    mo_ok = False
+                    print(f"[RHB] посты МО не получены: {type(rhb_ex).__name__}: {rhb_ex}")
+            from rhb_reports import build_rhb_report
+            rhb_report = build_rhb_report(rhb_posts)
+            if not rhb_report and not mo_ok and prev_rhb_report:
+                rhb_report = prev_rhb_report
+                print("[RHB] источник недоступен; сохранён прежний rhb_report")
+            if rhb_report:
+                print(f"[RHB] записей {len(rhb_report['history'])}; последняя {rhb_report['source_time']} {rhb_report['status']}")
+            else:
+                print("[RHB] РХБ-строк не найдено; rhb_report пустой")
+            rhb_background = None
+            if refresh_mod_reports:
+                try:
+                    from rhb_background import fetch_rhb_background
+                    rhb_background = fetch_rhb_background(valid_hours=24)
+                    if rhb_background:
+                        print(f"[RHB] слой 1: постов {rhb_background['stats']['count']}; последний замер {rhb_background['measured_at']}")
+                    else:
+                        print("[RHB] слой 1: ФИАЦ вернул пустой список постов")
+                except Exception as bg_ex:
+                    print(f"[RHB] слой 1 ФИАЦ недоступен: {type(bg_ex).__name__}: {bg_ex}")
+            if rhb_background is None and prev_rhb_background:
+                rhb_background = prev_rhb_background
+                print(f"[RHB] слой 1: сохранён прежний снимок (замер {rhb_background.get('measured_at')})")
+            from rhb_background import build_rhb_events
+            rhb_events = build_rhb_events(v2_events)
+            attach_chip_entities(
+                enriched,
+                tz5_reports=tz5_payload,
+                rhb_report=rhb_report,
+                rhb_background=rhb_background,
+                rhb_events=rhb_events,
+            )
+        except Exception as chips_ex:
+            print(f"[CHIPS] сущности чипов не добавлены: {type(chips_ex).__name__}: {chips_ex}")
+            enriched.setdefault("rhb_report", None)
         (out_dir / "snapshot_v2.json").write_text(json.dumps(enriched, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         print(f"[EARLY] r_signals={len(early['r_signals'])}; snapshot_v2.json + r_signals.json")
     except Exception as ex:

@@ -1,0 +1,88 @@
+{
+ "entity_type": "daily_defense_report",
+ "schema_version": "tz5.report.v1",
+ "report_id": "daily_defense_report:mod_russia:70314",
+ "source": {
+  "source_id": "mod_russia",
+  "source_name": "Минобороны России",
+  "source_type": "official",
+  "source_group": "official_mod",
+  "url": "https://t.me/mod_russia/70314",
+  "published_at": "2026-12-27T08:37:10+03:00",
+  "published_at_utc": "2026-12-27T05:37:10+00:00",
+  "publication_timezone": "Europe/Moscow",
+  "verification": "верифицировано вручную",
+  "verification_note": "сверено вручную с публикацией @mod_russia; опубликовано 29.12.2026, данные 27–28.12.2026"
+ },
+ "published_at": "2026-12-27T08:37:10+03:00",
+ "published_at_utc": "2026-12-27T05:37:10+00:00",
+ "publication_timezone": "Europe/Moscow",
+ "display_timezone": "device_local",
+ "slice": "night",
+ "slice_label": "ночь",
+ "destroyed": [
+  {
+   "target_type": "uav_aircraft",
+   "target_label": "БПЛА самолётного типа",
+   "count": 153,
+   "source_quotes": [
+    "⚡️ В течение прошедшей ночи дежурными силами ПВО перехвачены и уничтожены 153 украинских беспилотных летательных аппарата самолетного типа над территориями Белгородской, Брянской, Воронежской, Курской, Орловской, Ростовской, Тамбовской областей, Краснодарского края, Республики Крым и над акваторией Черного моря."
+   ]
+  }
+ ],
+ "suppressed_ew": [],
+ "regional_counts": [],
+ "mentioned_regions": [
+  {
+   "name": "Белгородская область",
+   "region_code": "RU-BEL"
+  },
+  {
+   "name": "Брянская область",
+   "region_code": "RU-BRY"
+  },
+  {
+   "name": "Воронежская область",
+   "region_code": "RU-VOR"
+  },
+  {
+   "name": "Курская область",
+   "region_code": "RU-KRS"
+  },
+  {
+   "name": "Орловская область",
+   "region_code": "RU-ORL"
+  },
+  {
+   "name": "Ростовская область",
+   "region_code": "RU-ROS"
+  },
+  {
+   "name": "Тамбовская область",
+   "region_code": "RU-TAM"
+  },
+  {
+   "name": "Краснодарский край",
+   "region_code": "RU-KDA"
+  },
+  {
+   "name": "Республика Крым",
+   "region_code": "RU-CR"
+  }
+ ],
+ "mentioned_water_areas": [
+  "Черного моря"
+ ],
+ "reconciliation": [
+  {
+   "outcome": "destroyed",
+   "target_type": "uav_aircraft",
+   "target_label": "БПЛА самолётного типа",
+   "total": 153,
+   "regional_sum": 0,
+   "without_regional_attribution": 153,
+   "unattributed_label": "без региональной привязки: 153"
+  }
+ ],
+ "verbatim_text": "⚡️\nВ течение прошедшей ночи дежурными силами ПВО\nперехвачены и уничтожены 153 украинских беспилотных летательных аппарата самолетного типа\nнад территориями Белгородской, Брянской, Воронежской, Курской, Орловской, Ростовской, Тамбовской областей, Краснодарского края, Республики Крым и над акваторией Черного моря.\n🔹\nМинобороны России"
+}

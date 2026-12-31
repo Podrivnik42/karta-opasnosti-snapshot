@@ -1,0 +1,105 @@
+{
+ "entity_type": "enemy_damage_report",
+ "schema_version": "tz5.report.v1",
+ "report_id": "enemy_damage_report:mod_russia:70355",
+ "source": {
+  "source_id": "mod_russia",
+  "source_name": "Минобороны России",
+  "source_type": "official",
+  "source_group": "official_mod",
+  "url": "https://t.me/mod_russia/70355",
+  "published_at": "2026-12-28T17:17:56+03:00",
+  "published_at_utc": "2026-12-28T14:17:56+00:00",
+  "publication_timezone": "Europe/Moscow",
+  "verification": "верифицировано вручную",
+  "verification_note": "сверено вручную с публикацией @mod_russia; опубликовано 29.12.2026, данные 27–28.12.2026"
+ },
+ "published_at": "2026-12-28T17:17:56+03:00",
+ "published_at_utc": "2026-12-28T14:17:56+00:00",
+ "publication_timezone": "Europe/Moscow",
+ "display_timezone": "device_local",
+ "period": null,
+ "period_basis": null,
+ "context_country": "Украина",
+ "derived_target_count": 2,
+ "derived_note": "количество целей получено разбором перечня источника, не официальный итог",
+ "targets": [
+  {
+   "target_id": "mod_russia:70355:t01",
+   "category": "energy_infrastructure",
+   "category_label": "энергетическая инфраструктура",
+   "object_type": "электроподстанция",
+   "description": "электроподстанция 110 кВ в г. Староконстантинове Хмельницкой области",
+   "geography": {
+    "settlements": [
+     "Староконстантинове"
+    ],
+    "regions": [
+     "Хмельницкая область"
+    ],
+    "water_areas": [],
+    "ports": [],
+    "relative_location": null,
+    "coordinates": null,
+    "coordinates_note": "координаты не выдумываются; для карты требуется отдельное точное геокодирование"
+   },
+   "time": {
+    "basis": "publication",
+    "published_at": "2026-12-28T17:17:56+03:00",
+    "published_at_utc": "2026-12-28T14:17:56+00:00",
+    "display_timezone": "device_local"
+   },
+   "source": {
+    "source_id": "mod_russia",
+    "source_name": "Минобороны России",
+    "source_type": "official",
+    "source_group": "official_mod",
+    "url": "https://t.me/mod_russia/70355",
+    "published_at": "2026-12-28T17:17:56+03:00",
+    "published_at_utc": "2026-12-28T14:17:56+00:00",
+    "publication_timezone": "Europe/Moscow",
+    "verification": "верифицировано вручную",
+    "verification_note": "сверено вручную с публикацией @mod_russia; опубликовано 29.12.2026, данные 27–28.12.2026"
+   }
+  },
+  {
+   "target_id": "mod_russia:70355:t02",
+   "category": "maritime_target",
+   "category_label": "морская цель",
+   "object_type": "морское судно",
+   "description": "в акватории Черного моря, юго-западнее г. Одесса морское судно типа «сухогруз»",
+   "geography": {
+    "settlements": [
+     "Одесса"
+    ],
+    "regions": [],
+    "water_areas": [
+     "Черного моря"
+    ],
+    "ports": [],
+    "relative_location": "юго-западнее г. Одесса",
+    "coordinates": null,
+    "coordinates_note": "координаты не выдумываются; для карты требуется отдельное точное геокодирование"
+   },
+   "time": {
+    "basis": "publication",
+    "published_at": "2026-12-28T17:17:56+03:00",
+    "published_at_utc": "2026-12-28T14:17:56+00:00",
+    "display_timezone": "device_local"
+   },
+   "source": {
+    "source_id": "mod_russia",
+    "source_name": "Минобороны России",
+    "source_type": "official",
+    "source_group": "official_mod",
+    "url": "https://t.me/mod_russia/70355",
+    "published_at": "2026-12-28T17:17:56+03:00",
+    "published_at_utc": "2026-12-28T14:17:56+00:00",
+    "publication_timezone": "Europe/Moscow",
+    "verification": "верифицировано вручную",
+    "verification_note": "сверено вручную с публикацией @mod_russia; опубликовано 29.12.2026, данные 27–28.12.2026"
+   }
+  }
+ ],
+ "verbatim_text": "❗️\nВооруженные Силы Российской Федерации продолжают нанесение ударов\nбеспилотными летательными аппаратами по объектам энергетической инфраструктуры Украины и морским судам, задействованным в интересах ВСУ.\n📍\nСегодня в результате ударов поражена\nэлектроподстанция 110 кВ\nв г. Староконстантинове Хмельницкой области, обеспечивающая работу предприятий военно-промышленного комплекса Украины.\n📍\nКроме того, в акватории Черного моря, юго-западнее г. Одесса, поражено\nморское судно типа\n«\nсухогруз\n», доставлявшее на Украину грузы военного и двойного назначения.\n🔹\nМинобороны России"
+}

@@ -1,4 +1,5 @@
 import copy
+import json
 import unittest
 from pathlib import Path
 
@@ -16,8 +17,8 @@ class SourceRegistryTest(unittest.TestCase):
 
     def test_registry_is_valid(self):
         self.assertEqual([], sr.validate_registry(self.data))
-        self.assertEqual(78, len(self.data["sources"]))
-        self.assertEqual(29, sum(s["role"] == "official" for s in self.data["sources"]))
+        self.assertEqual(92, len(self.data["sources"]))
+        self.assertEqual(43, sum(s["role"] == "official" for s in self.data["sources"]))
         self.assertEqual(29, sum(s["role"] == "primary" for s in self.data["sources"]))
         self.assertEqual(14, sum(s["role"] == "aggregator" for s in self.data["sources"]))
         self.assertEqual(6, sum(s["role"] == "control" for s in self.data["sources"]))
@@ -163,6 +164,51 @@ class SourceRegistryTest(unittest.TestCase):
         # MS-2b: районные и 4 official MAX включены (enabled=true), агрегаторы-контроль — нет.
         self.assertTrue(all(self.by_id[sid]["enabled"] for sid in district))
         self.assertFalse(any(self.by_id[sid]["enabled"] for sid in ("vrv_radar", "locatorru_max")))
+
+    def test_wave_maxa_13_channels_match_staging_config_and_production_fields(self):
+        staging = json.loads(
+            (ROOT / ".tooling/maxa-wave1/staging/config.json").read_text(encoding="utf-8-sig")
+        )
+        self.assertEqual(13, len(staging["channels"]))
+        candidates = mc.build_candidates()
+        for channel in staging["channels"]:
+            slug = channel["candidate_id"].split(":", 1)[1]
+            sid = "max_" + slug
+            s = self.by_id[sid]
+            self.assertEqual("max", s["network"], sid)
+            self.assertEqual("official", s["source_type"], sid)
+            self.assertEqual("official", s["role"], sid)
+            self.assertEqual(70, s["trust_score"], sid)
+            self.assertEqual(["battle"], s["layers"], sid)
+            self.assertEqual({"battle": "max_html"}, s["parser_profiles"], sid)
+            self.assertTrue(s["enabled"], sid)
+            self.assertEqual(60, s["poll_seconds"], sid)
+            self.assertEqual(channel["url"], s["url"], sid)
+            self.assertEqual(channel["name"], s["display_name"], sid)
+            self.assertEqual([channel["region_code"]], s["regions"], sid)
+            self.assertEqual(channel["source_group"], s["source_group"], sid)
+            self.assertEqual(channel["subtype"], s["subtype"], sid)
+            self.assertEqual(channel["candidate_id"], s["candidate_id"], sid)
+            expected_scope = channel.get("binding_scope") or (
+                "local" if channel.get("region_wide") is False else "region"
+            )
+            expected_context = bool(channel.get("context_only")) or channel["subtype"] == "official_informational"
+            self.assertEqual(expected_scope, s["binding_scope"], sid)
+            self.assertEqual(expected_scope != "local", s["region_wide"], sid)
+            self.assertEqual(expected_context, s["context_only"], sid)
+            self.assertEqual(not expected_context, s["auto_alerts"], sid)
+            cfg = candidates[sid]
+            self.assertEqual(channel["url"], cfg["url"], sid)
+            self.assertEqual("official", cfg["source_type"], sid)
+            self.assertEqual([channel["region_code"]], cfg["allowed_regions"], sid)
+            self.assertEqual(expected_scope, cfg["binding_scope"], sid)
+            self.assertEqual(expected_context, cfg["context_only"], sid)
+        for sid in ("max_id9403026819_gos2", "max_id9403026819_gos", "max_channel_eddsklim"):
+            self.assertEqual("local", self.by_id[sid]["binding_scope"], sid)
+            self.assertIs(False, self.by_id[sid]["region_wide"], sid)
+        self.assertIs(True, self.by_id["max_hinshtein"]["context_only"])
+        self.assertIs(False, self.by_id["max_hinshtein"]["auto_alerts"])
+        self.assertEqual("official_informational", self.by_id["max_hinshtein"]["subtype"])
 
     def test_poll_policy_and_layer_invariants(self):
         for s in self.data["sources"]:

@@ -155,7 +155,10 @@ def make_signals(events, official=None, now=None, source_roles=None):
             role = ev.get("role") or source_roles.get(ev.get("source_id"))
             if role:
                 base_roles.append(role)
-        sig = {"id": f'{c["region"]}:{c["type"]}:{int(c["first_at"].timestamp())}', "region": c["region"], "type": c["type"], "place": c["place"], "source_ids": c["sources"], "confirmations": len(c["sources"]), "confidence": "confident" if len(c["sources"]) >= 2 else "weak", "first_at": c["first_at"], "last_at": c["last_at"], "display_until": c["last_at"] + TTL_DISPLAY, "link_until": c["first_at"] + LINK_WINDOW, "status": "active", "confirmed_by": None, "confirmed_at": None, "delay_minutes": None, "corroboration": corr.corroborate(base_roles)}
+        # v0.10.45: исходные слова первого поста кластера — только для выбора живой формулировки.
+        # type/region/confidence/статистика остаются прежними.
+        source_text = next((ev.get("text", "") for ev in c["events"] if ev.get("text")), "")[:4000]
+        sig = {"id": f'{c["region"]}:{c["type"]}:{int(c["first_at"].timestamp())}', "region": c["region"], "type": c["type"], "place": c["place"], "source_ids": c["sources"], "confirmations": len(c["sources"]), "confidence": "confident" if len(c["sources"]) >= 2 else "weak", "first_at": c["first_at"], "last_at": c["last_at"], "display_until": c["last_at"] + TTL_DISPLAY, "link_until": c["first_at"] + LINK_WINDOW, "status": "active", "confirmed_by": None, "confirmed_at": None, "delay_minutes": None, "corroboration": corr.corroborate(base_roles), "source_text": source_text}
         for ce in cluster_events(events):
             if ce["kind"] == "CANCEL" and ce["key"] == c["key"] and c["first_at"] <= ce["first_at"] <= sig["display_until"]:
                 sig["status"] = "cleared_by_source"

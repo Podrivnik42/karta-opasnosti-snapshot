@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://karta-opasnosti.local/schemas/tz5/enemy_damage_report.schema.json",
+  "title": "enemy_damage_report — сводка об ударах по противнику (ТЗ-5)",
+  "description": "Каждая цель: категория, гео если прямо указано, время публикации, источник. Координаты без точного геокодирования = null. source_group отделяет официальные сводки от военкорских подтверждений; зоны удалённости РФ к целям не применяются.",
+  "type": "object", "additionalProperties": false,
+  "required": ["entity_type", "schema_version", "report_id", "source", "published_at", "published_at_utc", "publication_timezone", "display_timezone", "period", "period_basis", "context_country", "derived_target_count", "derived_note", "targets", "verbatim_text"],
+  "properties": {
+    "entity_type": {"const": "enemy_damage_report"}, "schema_version": {"const": "tz5.report.v1"}, "report_id": {"type": "string", "minLength": 1},
+    "source": {"$ref": "#/$defs/sourceRef"},
+    "published_at": {"type": "string", "pattern": "\\+03:00$"}, "published_at_utc": {"type": "string", "pattern": "(Z|\\+00:00)$"},
+    "publication_timezone": {"const": "Europe/Moscow"}, "display_timezone": {"const": "device_local"},
+    "period": {"enum": ["night", "day", "day_total", null], "description": "только если срез явно назван в тексте; иначе null"},
+    "period_basis": {"enum": ["explicit_in_source", null]}, "context_country": {"type": ["string", "null"]},
+    "derived_target_count": {"type": "integer", "minimum": 1}, "derived_note": {"type": "string"}, "targets": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/target"}},
+    "verbatim_text": {"type": "string", "minLength": 1}
+  },
+  "$defs": {
+    "sourceRef": {
+      "type": "object", "additionalProperties": false,
+      "required": ["source_id", "source_name", "source_type", "source_group", "url", "published_at", "published_at_utc", "publication_timezone", "verification", "verification_note"],
+      "properties": {
+        "source_id": {"const": "mod_russia"}, "source_name": {"type": "string"}, "source_type": {"const": "official"}, "source_group": {"type": "string"},
+        "url": {"type": "string", "format": "uri"}, "published_at": {"type": "string", "pattern": "\\+03:00$"}, "published_at_utc": {"type": "string", "pattern": "(Z|\\+00:00)$"},
+        "publication_timezone": {"const": "Europe/Moscow"}, "verification": {"type": "string"}, "verification_note": {"type": "string"}
+      }
+    },
+    "targetTime": {
+      "type": "object", "additionalProperties": false, "required": ["basis", "published_at", "published_at_utc", "display_timezone"],
+      "properties": {"basis": {"const": "publication"}, "published_at": {"type": "string", "pattern": "\\+03:00$"}, "published_at_utc": {"type": "string", "pattern": "(Z|\\+00:00)$"}, "display_timezone": {"const": "device_local"}}
+    },
+    "geography": {
+      "type": ["object", "null"], "additionalProperties": false,
+      "required": ["settlements", "regions", "water_areas", "ports", "relative_location", "coordinates", "coordinates_note"],
+      "properties": {
+        "settlements": {"type": "array", "items": {"type": "string"}}, "regions": {"type": "array", "items": {"type": "string"}},
+        "water_areas": {"type": "array", "items": {"type": "string"}}, "ports": {"type": "array", "items": {"type": "string"}},
+        "relative_location": {"type": ["string", "null"]}, "coordinates": {"type": "null"}, "coordinates_note": {"type": "string"}
+      }
+    },
+    "target": {
+      "type": "object", "additionalProperties": false,
+      "required": ["target_id", "category", "category_label", "object_type", "description", "geography", "time", "source"],
+      "properties": {
+        "target_id": {"type": "string"}, "category": {"enum": ["energy_infrastructure", "gas_infrastructure", "transport_infrastructure", "rail_infrastructure", "port_infrastructure", "maritime_target", "industrial_enterprise", "other"]},
+        "category_label": {"type": "string"}, "object_type": {"type": "string"}, "description": {"type": "string"},
+        "geography": {"$ref": "#/$defs/geography"}, "time": {"$ref": "#/$defs/targetTime"}, "source": {"$ref": "#/$defs/sourceRef"}
+      }
+    }
+  }
+}

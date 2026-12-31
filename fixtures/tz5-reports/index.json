@@ -1,0 +1,344 @@
+{
+ "schema": "tz5.fixtures.v1",
+ "verification": "верифицировано вручную",
+ "period": "27–28.12.2026 (МСК)",
+ "source": "@mod_russia, публичные посты; тексты сохранены как опубликованы (нормализованы только пробелы при разборе)",
+ "counts": {
+  "posts": 8,
+  "daily_defense_report": 4,
+  "enemy_damage_report": 4
+ },
+ "limits": [
+  "В реальных коротких сводках 27–28.12 нет срезов «за сутки», ракет, «подавлено РЭБ» и региональных чисел — эти поля пусты, ничего не додумано.",
+  "МО публикует короткие сообщения о ПВО отдельно за ночь и день; записи «сутки» нет и суммирование запрещено.",
+  "Координаты целей не указаны в источниках и оставлены null; гео — только названия из текста."
+ ],
+ "reports": [
+  {
+   "file": "daily_defense_report_70314.json",
+   "entity_type": "daily_defense_report",
+   "report_id": "daily_defense_report:mod_russia:70314",
+   "source_url": "https://t.me/mod_russia/70314",
+   "published_at_msk": "2026-12-27T08:37:10+03:00",
+   "verification": "верифицировано вручную",
+   "sha256": "b09c82ae7b1cea233c5257e89b63f00c53254feabaa32325b630d7c00269e9b7",
+   "slice": "night",
+   "destroyed": [
+    {
+     "target_type": "uav_aircraft",
+     "target_label": "БПЛА самолётного типа",
+     "count": 153,
+     "source_quotes": [
+      "⚡️ В течение прошедшей ночи дежурными силами ПВО перехвачены и уничтожены 153 украинских беспилотных летательных аппарата самолетного типа над территориями Белгородской, Брянской, Воронежской, Курской, Орловской, Ростовской, Тамбовской областей, Краснодарского края, Республики Крым и над акваторией Черного моря."
+     ]
+    }
+   ],
+   "suppressed_ew": [],
+   "mentioned_regions": [
+    "Белгородская область",
+    "Брянская область",
+    "Воронежская область",
+    "Курская область",
+    "Орловская область",
+    "Ростовская область",
+    "Тамбовская область",
+    "Краснодарский край",
+    "Республика Крым"
+   ],
+   "regional_counts": [],
+   "reconciliation": [
+    {
+     "outcome": "destroyed",
+     "target_type": "uav_aircraft",
+     "target_label": "БПЛА самолётного типа",
+     "total": 153,
+     "regional_sum": 0,
+     "without_regional_attribution": 153,
+     "unattributed_label": "без региональной привязки: 153"
+    }
+   ]
+  },
+  {
+   "file": "enemy_damage_report_70315.json",
+   "entity_type": "enemy_damage_report",
+   "report_id": "enemy_damage_report:mod_russia:70315",
+   "source_url": "https://t.me/mod_russia/70315",
+   "published_at_msk": "2026-12-27T08:48:01+03:00",
+   "verification": "верифицировано вручную",
+   "sha256": "8507f027c80d3a36df47d2fd03af9725cb7b4920f4ccf07c5edcdf84ce6b1c35",
+   "period": "night",
+   "derived_target_count": 6,
+   "target_categories": [
+    "energy_infrastructure",
+    "industrial_enterprise",
+    "maritime_target"
+   ],
+   "targets": [
+    {
+     "id": "mod_russia:70315:t01",
+     "category": "industrial_enterprise",
+     "description": "завод сверхмощных трансформаторов «Супер» в Запорожье"
+    },
+    {
+     "id": "mod_russia:70315:t02",
+     "category": "energy_infrastructure",
+     "description": "электроподстанция 330 кВ в Тернополе Тернопольской области"
+    },
+    {
+     "id": "mod_russia:70315:t03",
+     "category": "energy_infrastructure",
+     "description": "электроподстанции 110 кВ в г. Дубно Ровенской области"
+    },
+    {
+     "id": "mod_russia:70315:t04",
+     "category": "energy_infrastructure",
+     "description": "электроподстанции 110 кВ в г. Липовец Винницкой области"
+    },
+    {
+     "id": "mod_russia:70315:t05",
+     "category": "energy_infrastructure",
+     "description": "электроподстанции 110 кВ в н.п. Дунаевцы Хмельницкой области"
+    },
+    {
+     "id": "mod_russia:70315:t06",
+     "category": "maritime_target",
+     "description": "в акватории Черного моря, в 26 км. северо-восточнее г. Одесса морское судно типа «сухогруз»"
+    }
+   ]
+  },
+  {
+   "file": "enemy_damage_report_70334.json",
+   "entity_type": "enemy_damage_report",
+   "report_id": "enemy_damage_report:mod_russia:70334",
+   "source_url": "https://t.me/mod_russia/70334",
+   "published_at_msk": "2026-12-27T16:58:11+03:00",
+   "verification": "верифицировано вручную",
+   "sha256": "dc6134d3d352bf49fd9922676854b31b91f845c7bde444609ed4b0da168426bd",
+   "period": null,
+   "derived_target_count": 2,
+   "target_categories": [
+    "energy_infrastructure",
+    "maritime_target"
+   ],
+   "targets": [
+    {
+     "id": "mod_russia:70334:t01",
+     "category": "energy_infrastructure",
+     "description": "электроподстанция 330 кВ в г. Ковеле, Волынской области"
+    },
+    {
+     "id": "mod_russia:70334:t02",
+     "category": "maritime_target",
+     "description": "в акватории Черного моря юго-западнее г. Одесса морское судно типа «сухогруз»"
+    }
+   ]
+  },
+  {
+   "file": "daily_defense_report_70336.json",
+   "entity_type": "daily_defense_report",
+   "report_id": "daily_defense_report:mod_russia:70336",
+   "source_url": "https://t.me/mod_russia/70336",
+   "published_at_msk": "2026-12-27T20:31:48+03:00",
+   "verification": "верифицировано вручную",
+   "sha256": "f46f992c59c267d0e8330688de4fc586aa2c57e7047702f2f4f64cbb8cc42073",
+   "slice": "day",
+   "destroyed": [
+    {
+     "target_type": "uav_aircraft",
+     "target_label": "БПЛА самолётного типа",
+     "count": 16,
+     "source_quotes": [
+      "⚡️ В течение дня в период с 8.00 мск до 20.00 мск дежурными силами ПВО уничтожены 16 украинских беспилотных летательных аппаратов самолетного типа над территориями Белгородской, Курской областей и Краснодарского края."
+     ]
+    }
+   ],
+   "suppressed_ew": [],
+   "mentioned_regions": [
+    "Белгородская область",
+    "Курская область",
+    "Краснодарский край"
+   ],
+   "regional_counts": [],
+   "reconciliation": [
+    {
+     "outcome": "destroyed",
+     "target_type": "uav_aircraft",
+     "target_label": "БПЛА самолётного типа",
+     "total": 16,
+     "regional_sum": 0,
+     "without_regional_attribution": 16,
+     "unattributed_label": "без региональной привязки: 16"
+    }
+   ]
+  },
+  {
+   "file": "enemy_damage_report_70346.json",
+   "entity_type": "enemy_damage_report",
+   "report_id": "enemy_damage_report:mod_russia:70346",
+   "source_url": "https://t.me/mod_russia/70346",
+   "published_at_msk": "2026-12-28T08:02:25+03:00",
+   "verification": "верифицировано вручную",
+   "sha256": "020b9f05a92c6ee05f32d46c2713fc8c65b198d9dc60287cbe2edb171e4eca42",
+   "period": null,
+   "derived_target_count": 8,
+   "target_categories": [
+    "energy_infrastructure",
+    "gas_infrastructure",
+    "maritime_target",
+    "port_infrastructure",
+    "rail_infrastructure",
+    "transport_infrastructure"
+   ],
+   "targets": [
+    {
+     "id": "mod_russia:70346:t01",
+     "category": "transport_infrastructure",
+     "description": "автодорожный мост в н.п. Барвенково Харьковской области"
+    },
+    {
+     "id": "mod_russia:70346:t02",
+     "category": "energy_infrastructure",
+     "description": "электроподстанция 150 кВ «Октябрьская» в н.п. Жовтневое Николаевской области"
+    },
+    {
+     "id": "mod_russia:70346:t03",
+     "category": "energy_infrastructure",
+     "description": "электроподстанция 330 кВ «Правобережная» в г. Запорожье"
+    },
+    {
+     "id": "mod_russia:70346:t04",
+     "category": "energy_infrastructure",
+     "description": "электроподстанция110 кВ в г. Николаеве"
+    },
+    {
+     "id": "mod_russia:70346:t05",
+     "category": "gas_infrastructure",
+     "description": "газораспределительная станция в г. Запорожье"
+    },
+    {
+     "id": "mod_russia:70346:t06",
+     "category": "rail_infrastructure",
+     "description": "железнодорожный локомотив в населенном пункте Коростень Житомирской области"
+    },
+    {
+     "id": "mod_russia:70346:t07",
+     "category": "maritime_target",
+     "description": "в порту Одесса морское судно типа «сухогруз» с грузами военного назначения"
+    },
+    {
+     "id": "mod_russia:70346:t08",
+     "category": "port_infrastructure",
+     "description": "инфраструктура порта Измаил"
+    }
+   ]
+  },
+  {
+   "file": "daily_defense_report_70347.json",
+   "entity_type": "daily_defense_report",
+   "report_id": "daily_defense_report:mod_russia:70347",
+   "source_url": "https://t.me/mod_russia/70347",
+   "published_at_msk": "2026-12-28T09:18:19+03:00",
+   "verification": "верифицировано вручную",
+   "sha256": "94923888e510a998bca9a76a7f393550c707b5dabcc9150397ee7987d6024a2d",
+   "slice": "night",
+   "destroyed": [
+    {
+     "target_type": "uav_aircraft",
+     "target_label": "БПЛА самолётного типа",
+     "count": 198,
+     "source_quotes": [
+      "⚡️ В течение прошедшей ночи дежурными силами ПВО перехвачены и уничтожены 198 украинских беспилотных летательных аппаратов самолетного типа над территориями Белгородской, Брянской, Воронежской, Курской, Ростовской областей, Краснодарского края, Ставропольского края, Республики Адыгея, Республики Крым и над акваториями Черного и Азовского морей."
+     ]
+    }
+   ],
+   "suppressed_ew": [],
+   "mentioned_regions": [
+    "Белгородская область",
+    "Брянская область",
+    "Воронежская область",
+    "Курская область",
+    "Ростовская область",
+    "Краснодарский край",
+    "Ставропольский край",
+    "Республика Адыгея",
+    "Республика Крым"
+   ],
+   "regional_counts": [],
+   "reconciliation": [
+    {
+     "outcome": "destroyed",
+     "target_type": "uav_aircraft",
+     "target_label": "БПЛА самолётного типа",
+     "total": 198,
+     "regional_sum": 0,
+     "without_regional_attribution": 198,
+     "unattributed_label": "без региональной привязки: 198"
+    }
+   ]
+  },
+  {
+   "file": "enemy_damage_report_70355.json",
+   "entity_type": "enemy_damage_report",
+   "report_id": "enemy_damage_report:mod_russia:70355",
+   "source_url": "https://t.me/mod_russia/70355",
+   "published_at_msk": "2026-12-28T17:17:56+03:00",
+   "verification": "верифицировано вручную",
+   "sha256": "606d5003f3257b46fb6b2fb011134508fb17236055fed33fd637156e9e0594ea",
+   "period": null,
+   "derived_target_count": 2,
+   "target_categories": [
+    "energy_infrastructure",
+    "maritime_target"
+   ],
+   "targets": [
+    {
+     "id": "mod_russia:70355:t01",
+     "category": "energy_infrastructure",
+     "description": "электроподстанция 110 кВ в г. Староконстантинове Хмельницкой области"
+    },
+    {
+     "id": "mod_russia:70355:t02",
+     "category": "maritime_target",
+     "description": "в акватории Черного моря, юго-западнее г. Одесса морское судно типа «сухогруз»"
+    }
+   ]
+  },
+  {
+   "file": "daily_defense_report_70360.json",
+   "entity_type": "daily_defense_report",
+   "report_id": "daily_defense_report:mod_russia:70360",
+   "source_url": "https://t.me/mod_russia/70360",
+   "published_at_msk": "2026-12-28T20:06:39+03:00",
+   "verification": "верифицировано вручную",
+   "sha256": "015073f8f19d9e6b1d7f1157e1171bfddeaee3031c16f822acc1aa36173db115",
+   "slice": "day",
+   "destroyed": [
+    {
+     "target_type": "uav_aircraft",
+     "target_label": "БПЛА самолётного типа",
+     "count": 29,
+     "source_quotes": [
+      "⚡️ В течение дня в период с 8.00 мск до 20.00 мск дежурными силами ПВО уничтожены 29 украинских беспилотных летательных аппаратов самолетного типа над территориями Краснодарского края, Республики Крым и над акваторией Черного моря."
+     ]
+    }
+   ],
+   "suppressed_ew": [],
+   "mentioned_regions": [
+    "Краснодарский край",
+    "Республика Крым"
+   ],
+   "regional_counts": [],
+   "reconciliation": [
+    {
+     "outcome": "destroyed",
+     "target_type": "uav_aircraft",
+     "target_label": "БПЛА самолётного типа",
+     "total": 29,
+     "regional_sum": 0,
+     "without_regional_attribution": 29,
+     "unattributed_label": "без региональной привязки: 29"
+    }
+   ]
+  }
+ ]
+}

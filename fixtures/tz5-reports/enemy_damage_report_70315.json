@@ -1,0 +1,255 @@
+{
+ "entity_type": "enemy_damage_report",
+ "schema_version": "tz5.report.v1",
+ "report_id": "enemy_damage_report:mod_russia:70315",
+ "source": {
+  "source_id": "mod_russia",
+  "source_name": "Минобороны России",
+  "source_type": "official",
+  "source_group": "official_mod",
+  "url": "https://t.me/mod_russia/70315",
+  "published_at": "2026-12-27T08:48:01+03:00",
+  "published_at_utc": "2026-12-27T05:48:01+00:00",
+  "publication_timezone": "Europe/Moscow",
+  "verification": "верифицировано вручную",
+  "verification_note": "сверено вручную с публикацией @mod_russia; опубликовано 29.12.2026, данные 27–28.12.2026"
+ },
+ "published_at": "2026-12-27T08:48:01+03:00",
+ "published_at_utc": "2026-12-27T05:48:01+00:00",
+ "publication_timezone": "Europe/Moscow",
+ "display_timezone": "device_local",
+ "period": "night",
+ "period_basis": "explicit_in_source",
+ "context_country": "Украина",
+ "derived_target_count": 6,
+ "derived_note": "количество целей получено разбором перечня источника, не официальный итог",
+ "targets": [
+  {
+   "target_id": "mod_russia:70315:t01",
+   "category": "industrial_enterprise",
+   "category_label": "промышленное предприятие",
+   "object_type": "промышленное предприятие",
+   "description": "завод сверхмощных трансформаторов «Супер» в Запорожье",
+   "geography": {
+    "settlements": [
+     "Запорожье"
+    ],
+    "regions": [],
+    "water_areas": [],
+    "ports": [],
+    "relative_location": null,
+    "coordinates": null,
+    "coordinates_note": "координаты не выдумываются; для карты требуется отдельное точное геокодирование"
+   },
+   "time": {
+    "basis": "publication",
+    "published_at": "2026-12-27T08:48:01+03:00",
+    "published_at_utc": "2026-12-27T05:48:01+00:00",
+    "display_timezone": "device_local"
+   },
+   "source": {
+    "source_id": "mod_russia",
+    "source_name": "Минобороны России",
+    "source_type": "official",
+    "source_group": "official_mod",
+    "url": "https://t.me/mod_russia/70315",
+    "published_at": "2026-12-27T08:48:01+03:00",
+    "published_at_utc": "2026-12-27T05:48:01+00:00",
+    "publication_timezone": "Europe/Moscow",
+    "verification": "верифицировано вручную",
+    "verification_note": "сверено вручную с публикацией @mod_russia; опубликовано 29.12.2026, данные 27–28.12.2026"
+   }
+  },
+  {
+   "target_id": "mod_russia:70315:t02",
+   "category": "energy_infrastructure",
+   "category_label": "энергетическая инфраструктура",
+   "object_type": "электроподстанция",
+   "description": "электроподстанция 330 кВ в Тернополе Тернопольской области",
+   "geography": {
+    "settlements": [
+     "Тернополе"
+    ],
+    "regions": [
+     "Тернопольская область"
+    ],
+    "water_areas": [],
+    "ports": [],
+    "relative_location": null,
+    "coordinates": null,
+    "coordinates_note": "координаты не выдумываются; для карты требуется отдельное точное геокодирование"
+   },
+   "time": {
+    "basis": "publication",
+    "published_at": "2026-12-27T08:48:01+03:00",
+    "published_at_utc": "2026-12-27T05:48:01+00:00",
+    "display_timezone": "device_local"
+   },
+   "source": {
+    "source_id": "mod_russia",
+    "source_name": "Минобороны России",
+    "source_type": "official",
+    "source_group": "official_mod",
+    "url": "https://t.me/mod_russia/70315",
+    "published_at": "2026-12-27T08:48:01+03:00",
+    "published_at_utc": "2026-12-27T05:48:01+00:00",
+    "publication_timezone": "Europe/Moscow",
+    "verification": "верифицировано вручную",
+    "verification_note": "сверено вручную с публикацией @mod_russia; опубликовано 29.12.2026, данные 27–28.12.2026"
+   }
+  },
+  {
+   "target_id": "mod_russia:70315:t03",
+   "category": "energy_infrastructure",
+   "category_label": "энергетическая инфраструктура",
+   "object_type": "электроподстанция",
+   "description": "электроподстанции 110 кВ в г. Дубно Ровенской области",
+   "geography": {
+    "settlements": [
+     "Дубно"
+    ],
+    "regions": [
+     "Ровенская область"
+    ],
+    "water_areas": [],
+    "ports": [],
+    "relative_location": null,
+    "coordinates": null,
+    "coordinates_note": "координаты не выдумываются; для карты требуется отдельное точное геокодирование"
+   },
+   "time": {
+    "basis": "publication",
+    "published_at": "2026-12-27T08:48:01+03:00",
+    "published_at_utc": "2026-12-27T05:48:01+00:00",
+    "display_timezone": "device_local"
+   },
+   "source": {
+    "source_id": "mod_russia",
+    "source_name": "Минобороны России",
+    "source_type": "official",
+    "source_group": "official_mod",
+    "url": "https://t.me/mod_russia/70315",
+    "published_at": "2026-12-27T08:48:01+03:00",
+    "published_at_utc": "2026-12-27T05:48:01+00:00",
+    "publication_timezone": "Europe/Moscow",
+    "verification": "верифицировано вручную",
+    "verification_note": "сверено вручную с публикацией @mod_russia; опубликовано 29.12.2026, данные 27–28.12.2026"
+   }
+  },
+  {
+   "target_id": "mod_russia:70315:t04",
+   "category": "energy_infrastructure",
+   "category_label": "энергетическая инфраструктура",
+   "object_type": "электроподстанция",
+   "description": "электроподстанции 110 кВ в г. Липовец Винницкой области",
+   "geography": {
+    "settlements": [
+     "Липовец"
+    ],
+    "regions": [
+     "Винницкая область"
+    ],
+    "water_areas": [],
+    "ports": [],
+    "relative_location": null,
+    "coordinates": null,
+    "coordinates_note": "координаты не выдумываются; для карты требуется отдельное точное геокодирование"
+   },
+   "time": {
+    "basis": "publication",
+    "published_at": "2026-12-27T08:48:01+03:00",
+    "published_at_utc": "2026-12-27T05:48:01+00:00",
+    "display_timezone": "device_local"
+   },
+   "source": {
+    "source_id": "mod_russia",
+    "source_name": "Минобороны России",
+    "source_type": "official",
+    "source_group": "official_mod",
+    "url": "https://t.me/mod_russia/70315",
+    "published_at": "2026-12-27T08:48:01+03:00",
+    "published_at_utc": "2026-12-27T05:48:01+00:00",
+    "publication_timezone": "Europe/Moscow",
+    "verification": "верифицировано вручную",
+    "verification_note": "сверено вручную с публикацией @mod_russia; опубликовано 29.12.2026, данные 27–28.12.2026"
+   }
+  },
+  {
+   "target_id": "mod_russia:70315:t05",
+   "category": "energy_infrastructure",
+   "category_label": "энергетическая инфраструктура",
+   "object_type": "электроподстанция",
+   "description": "электроподстанции 110 кВ в н.п. Дунаевцы Хмельницкой области",
+   "geography": {
+    "settlements": [
+     "Дунаевцы"
+    ],
+    "regions": [
+     "Хмельницкая область"
+    ],
+    "water_areas": [],
+    "ports": [],
+    "relative_location": null,
+    "coordinates": null,
+    "coordinates_note": "координаты не выдумываются; для карты требуется отдельное точное геокодирование"
+   },
+   "time": {
+    "basis": "publication",
+    "published_at": "2026-12-27T08:48:01+03:00",
+    "published_at_utc": "2026-12-27T05:48:01+00:00",
+    "display_timezone": "device_local"
+   },
+   "source": {
+    "source_id": "mod_russia",
+    "source_name": "Минобороны России",
+    "source_type": "official",
+    "source_group": "official_mod",
+    "url": "https://t.me/mod_russia/70315",
+    "published_at": "2026-12-27T08:48:01+03:00",
+    "published_at_utc": "2026-12-27T05:48:01+00:00",
+    "publication_timezone": "Europe/Moscow",
+    "verification": "верифицировано вручную",
+    "verification_note": "сверено вручную с публикацией @mod_russia; опубликовано 29.12.2026, данные 27–28.12.2026"
+   }
+  },
+  {
+   "target_id": "mod_russia:70315:t06",
+   "category": "maritime_target",
+   "category_label": "морская цель",
+   "object_type": "морское судно",
+   "description": "в акватории Черного моря, в 26 км. северо-восточнее г. Одесса морское судно типа «сухогруз»",
+   "geography": {
+    "settlements": [
+     "Одесса"
+    ],
+    "regions": [],
+    "water_areas": [
+     "Черного моря"
+    ],
+    "ports": [],
+    "relative_location": "в 26 км. северо-восточнее г. Одесса",
+    "coordinates": null,
+    "coordinates_note": "координаты не выдумываются; для карты требуется отдельное точное геокодирование"
+   },
+   "time": {
+    "basis": "publication",
+    "published_at": "2026-12-27T08:48:01+03:00",
+    "published_at_utc": "2026-12-27T05:48:01+00:00",
+    "display_timezone": "device_local"
+   },
+   "source": {
+    "source_id": "mod_russia",
+    "source_name": "Минобороны России",
+    "source_type": "official",
+    "source_group": "official_mod",
+    "url": "https://t.me/mod_russia/70315",
+    "published_at": "2026-12-27T08:48:01+03:00",
+    "published_at_utc": "2026-12-27T05:48:01+00:00",
+    "publication_timezone": "Europe/Moscow",
+    "verification": "верифицировано вручную",
+    "verification_note": "сверено вручную с публикацией @mod_russia; опубликовано 29.12.2026, данные 27–28.12.2026"
+   }
+  }
+ ],
+ "verbatim_text": "❗️\nСегодня ночью\nВооруженными Силами Российской Федерации нанесены удары\nбеспилотными летательными аппаратами по объектам военной промышленности, энергетической инфраструктуры Украины и морским судам, задействованным в интересах ВСУ.\n💥\nВ результате ударов\nпоражены:\n▫️\nзавод сверхмощных трансформаторов «Супер»\nв Запорожье\n,\nвыпускающий силовые трансформаторы и электрооборудование для предприятий ВПК Украины;\n▫️\nэлектроподстанция 330 кВ\nв Тернополе Тернопольской области, обеспечивающая работу предприятий военно-промышленного комплекса в западных областях Украины;\n▫️\nэлектроподстанции 110 кВ\nв г. Дубно Ровенской области, г. Липовец Винницкой области и н.п. Дунаевцы Хмельницкой области, обеспечивающие работу предприятий военной промышленности.\n🔥\nКроме того, в акватории Черного моря, в 26 км. северо-восточнее г. Одесса,\nпоражено морское судно типа «сухогруз»,\nдоставлявшее на Украину грузы военного назначения.\n🔹\nКанал Минобороны России в MAКС – боевая работа 24/7"
+}

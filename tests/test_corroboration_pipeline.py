@@ -132,7 +132,8 @@ class CorroborationPipelineTest(unittest.TestCase):
                     mock.patch.object(es, "collect_source", return_value=([], [])), \
                     mock.patch.object(es, "build_from_store", return_value=fake_early):
                 mc.build_snapshot(channels={"max_official": {}, "max_primary": {}},
-                                  out=str(out / "snapshot.json"), report=str(out / "channels_report.json"))
+                                  out=str(out / "snapshot.json"), report=str(out / "channels_report.json"),
+                                  refresh_mod_reports=False)
             legacy = json.loads((out / "snapshot.json").read_text(encoding="utf-8"))
             v2 = json.loads((out / "snapshot_v2.json").read_text(encoding="utf-8"))
             self.assertEqual(1, len(legacy))
@@ -141,7 +142,7 @@ class CorroborationPipelineTest(unittest.TestCase):
             # Д-10: snapshot_v2.events получает добавочные border_distance_km/border_zone;
             # legacy snapshot.json остаётся прежним.
             self.assertEqual(
-                set(legacy[0]) | {"corroboration", "border_distance_km", "border_zone"},
+                set(legacy[0]) | {"corroboration", "border_distance_km", "border_zone", "source_text"},
                 set(v2["events"][0]),
             )
             self.assertIn(v2["events"][0]["border_zone"], ("0-100", "100-500", "500-1000", ">1000"))

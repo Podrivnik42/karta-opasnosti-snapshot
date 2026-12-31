@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://karta-opasnosti.local/schemas/tz5/daily_defense_report.schema.json",
+  "title": "daily_defense_report — сводка ПВО/РЭБ МО РФ (ТЗ-5)",
+  "description": "Ночь/день/сутки — только явно названный источником срез. Уничтожено и подавлено РЭБ — разные корзины. Региональные числа только из прямого числового указания; сумма ≤ итога, разница вычисляется как без региональной привязки.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["entity_type", "schema_version", "report_id", "source", "published_at", "published_at_utc", "publication_timezone", "display_timezone", "slice", "slice_label", "destroyed", "suppressed_ew", "regional_counts", "mentioned_regions", "mentioned_water_areas", "reconciliation", "verbatim_text"],
+  "properties": {
+    "entity_type": {"const": "daily_defense_report"},
+    "schema_version": {"const": "tz5.report.v1"},
+    "report_id": {"type": "string", "minLength": 1},
+    "source": {"$ref": "#/$defs/sourceRef"},
+    "published_at": {"type": "string", "pattern": "\\+03:00$", "description": "момент публикации сводки по Москве; не время события"},
+    "published_at_utc": {"type": "string", "pattern": "(Z|\\+00:00)$"},
+    "publication_timezone": {"const": "Europe/Moscow"},
+    "display_timezone": {"const": "device_local", "description": "хранить как МСК/UTC, показывать в локальной зоне устройства"},
+    "slice": {"enum": ["night", "day", "day_total"]},
+    "slice_label": {"enum": ["ночь", "день", "сутки"]},
+    "destroyed": {"type": "array", "items": {"$ref": "#/$defs/countItem"}},
+    "suppressed_ew": {"type": "array", "items": {"$ref": "#/$defs/countItem"}},
+    "regional_counts": {"type": "array", "items": {"$ref": "#/$defs/regionalCount"}},
+    "mentioned_regions": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["name", "region_code"], "properties": {"name": {"type": "string"}, "region_code": {"type": ["string", "null"]}}}},
+    "mentioned_water_areas": {"type": "array", "items": {"type": "string"}},
+    "reconciliation": {"type": "array", "items": {"$ref": "#/$defs/reconciliation"}},
+    "verbatim_text": {"type": "string", "minLength": 1}
+  },
+  "$defs": {
+    "sourceRef": {
+      "type": "object", "additionalProperties": false,
+      "required": ["source_id", "source_name", "source_type", "source_group", "url", "published_at", "published_at_utc", "publication_timezone", "verification", "verification_note"],
+      "properties": {
+        "source_id": {"const": "mod_russia"}, "source_name": {"type": "string"}, "source_type": {"const": "official"},
+        "source_group": {"type": "string", "description": "official_mod — официальный канал МО; военкорские группы не смешиваются и имеют собственные source_group"},
+        "url": {"type": "string", "format": "uri"}, "published_at": {"type": "string", "pattern": "\\+03:00$"},
+        "published_at_utc": {"type": "string", "pattern": "(Z|\\+00:00)$"}, "publication_timezone": {"const": "Europe/Moscow"},
+        "verification": {"type": "string"}, "verification_note": {"type": "string"}
+      }
+    },
+    "countItem": {
+      "type": "object", "additionalProperties": false,
+      "required": ["target_type", "target_label", "count", "source_quotes"],
+      "properties": {
+        "target_type": {"enum": ["uav_aircraft", "uav_other", "cruise_missile", "ballistic_missile", "aeroballistic_missile", "anti_ship_missile", "guided_missile", "missile_other", "mlrs_rocket", "guided_aviation_bomb", "aviation_bomb", "other"]},
+        "target_label": {"type": "string"}, "count": {"type": "integer", "minimum": 0},
+        "source_quotes": {"type": "array", "minItems": 1, "items": {"type": "string"}}
+      }
+    },
+    "regionalCount": {
+      "type": "object", "additionalProperties": false,
+      "required": ["region", "outcome", "target_type", "count", "source_quote"],
+      "properties": {
+        "region": {"type": "string"}, "region_code": {"type": ["string", "null"]},
+        "outcome": {"enum": ["destroyed", "suppressed_ew"]}, "target_type": {"type": "string"},
+        "count": {"type": "integer", "minimum": 0}, "source_quote": {"type": "string", "minLength": 1}
+      }
+    },
+    "reconciliation": {
+      "type": "object", "additionalProperties": false,
+      "required": ["outcome", "target_type", "target_label", "total", "regional_sum", "without_regional_attribution", "unattributed_label"],
+      "properties": {
+        "outcome": {"enum": ["destroyed", "suppressed_ew"]}, "target_type": {"type": "string"}, "target_label": {"type": "string"},
+        "total": {"type": "integer", "minimum": 0}, "regional_sum": {"type": "integer", "minimum": 0}, "without_regional_attribution": {"type": "integer", "minimum": 0}, "unattributed_label": {"type": "string"}
+      }
+    }
+  }
+}

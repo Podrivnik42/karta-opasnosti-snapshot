@@ -1,0 +1,62 @@
+{
+ "entity_type": "daily_defense_report",
+ "schema_version": "tz5.report.v1",
+ "report_id": "daily_defense_report:mod_russia:70336",
+ "source": {
+  "source_id": "mod_russia",
+  "source_name": "Минобороны России",
+  "source_type": "official",
+  "source_group": "official_mod",
+  "url": "https://t.me/mod_russia/70336",
+  "published_at": "2026-12-27T20:31:48+03:00",
+  "published_at_utc": "2026-12-27T17:31:48+00:00",
+  "publication_timezone": "Europe/Moscow",
+  "verification": "верифицировано вручную",
+  "verification_note": "сверено вручную с публикацией @mod_russia; опубликовано 29.12.2026, данные 27–28.12.2026"
+ },
+ "published_at": "2026-12-27T20:31:48+03:00",
+ "published_at_utc": "2026-12-27T17:31:48+00:00",
+ "publication_timezone": "Europe/Moscow",
+ "display_timezone": "device_local",
+ "slice": "day",
+ "slice_label": "день",
+ "destroyed": [
+  {
+   "target_type": "uav_aircraft",
+   "target_label": "БПЛА самолётного типа",
+   "count": 16,
+   "source_quotes": [
+    "⚡️ В течение дня в период с 8.00 мск до 20.00 мск дежурными силами ПВО уничтожены 16 украинских беспилотных летательных аппаратов самолетного типа над территориями Белгородской, Курской областей и Краснодарского края."
+   ]
+  }
+ ],
+ "suppressed_ew": [],
+ "regional_counts": [],
+ "mentioned_regions": [
+  {
+   "name": "Белгородская область",
+   "region_code": "RU-BEL"
+  },
+  {
+   "name": "Курская область",
+   "region_code": "RU-KRS"
+  },
+  {
+   "name": "Краснодарский край",
+   "region_code": "RU-KDA"
+  }
+ ],
+ "mentioned_water_areas": [],
+ "reconciliation": [
+  {
+   "outcome": "destroyed",
+   "target_type": "uav_aircraft",
+   "target_label": "БПЛА самолётного типа",
+   "total": 16,
+   "regional_sum": 0,
+   "without_regional_attribution": 16,
+   "unattributed_label": "без региональной привязки: 16"
+  }
+ ],
+ "verbatim_text": "⚡️\nВ течение дня в период с 8.00 мск до 20.00 мск дежурными силами ПВО\nуничтожены 16 украинских беспилотных летательных аппаратов самолетного типа\nнад территориями Белгородской, Курской областей и Краснодарского края.\nМинобороны России"
+}

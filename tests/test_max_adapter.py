@@ -144,17 +144,23 @@ class MaxAdapterTest(unittest.TestCase):
         registry = json.loads((ROOT / "source_registry.json").read_text(encoding="utf-8"))
         by_id = {s["id"]: s for s in registry["sources"]}
         official = ["id5027285419_gos", "id3328480152_gos", "opovspb", "id2721208619_gos2"]
+        wave_maxa = [
+            "max_operativno31", "max_mchs31", "max_mchs_bryansk", "max_gubernator_46",
+            "max_mchs36", "max_id9403026819_gos2", "max_id9403026819_gos",
+            "max_id7702835839_gos", "max_id2315158387_gos", "max_channel_eddsklim",
+            "max_gusev_36", "max_hinshtein", "max_evkovalchuk",
+        ]
         district = ["info_bpla_borisovka", "info_bpla_grayvoron", "CHUrazovo", "p_volokonovka",
                     "info_bpla_yaruga_rakitnoe", "Info_bpla_Shebekino", "info_bpla_volokonovka"]
         enabled_max = [s["id"] for s in registry["sources"] if s["network"] == "max" and s["enabled"]]
-        self.assertEqual(set(official + district), set(enabled_max))
+        self.assertEqual(set(official + wave_maxa + district), set(enabled_max))
         join_ids = [s["id"] for s in registry["sources"] if s["id"].startswith("lpralarm_")]
         self.assertEqual(10, len(join_ids))
         for sid in join_ids:
             self.assertFalse(by_id[sid]["enabled"], sid)
             self.assertNotIn(sid, mc.build_candidates())
         candidates = mc.build_candidates()
-        for sid in official:
+        for sid in official + wave_maxa:
             self.assertEqual("max", candidates[sid]["network"])
             self.assertEqual("official", candidates[sid]["source_type"])
             self.assertEqual("official", by_id[sid]["role"])
