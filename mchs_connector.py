@@ -386,6 +386,21 @@ def _build_max_official_channels():
             regions = source.get("regions") or []
             if len(regions) == 1 and regions[0] != "*":
                 cfg["region_code"] = regions[0]
+            if regions and "*" not in regions:
+                # Волна MAX-A: каждый региональный канал ограничен своими
+                # регионами, как в staging; иначе возможны чужие регионы.
+                cfg["allowed_regions"] = list(regions)
+            cfg["binding_scope"] = source.get("binding_scope") or (
+                "local" if source.get("region_wide") is False else "region"
+            )
+            cfg["region_wide"] = source.get("region_wide", True)
+            cfg["context_only"] = (
+                bool(source.get("context_only"))
+                or source.get("subtype") == "official_informational"
+            )
+            cfg["auto_alerts"] = source.get("auto_alerts", True)
+            cfg["subtype"] = source.get("subtype")
+            cfg["source_group"] = source.get("source_group")
             out[source["id"]] = cfg
     return out
 
@@ -628,15 +643,32 @@ def scan_channel(channel, cfg):
         return [], entry
     entry["posts"] = len(messages)
     events = []
+    context_only = (
+        bool(cfg.get("context_only"))
+        or cfg.get("subtype") == "official_informational"
+    )
+    binding_scope = cfg.get("binding_scope") or (
+        "local" if cfg.get("region_wide") is False else "region"
+    )
+    binding_held = 0
+    entry["context_only"] = context_only
+    entry["binding_scope"] = binding_scope
     # t.me/s отдаёт новые посты первыми. Для отбоя и актуального activated_at
     # разбираем хронологически: старые -> новые.
     messages.sort(key=lambda item: item[0].timestamp() if item[0] is not None else float("-inf"))
     for dt, text in messages:
+        if context_only:
+            continue  # context-only: пост виден в отчёте, но не создаёт алертов/бейджей
         for e in parse_post(
             text,
             default_region=cfg.get("region_code"),
             allowed_regions=cfg.get("allowed_regions"),
         ):
+            if binding_scope == "local" and not e.get("place"):
+                # П-5.2: без карты район→города region-wide для локальных
+                # ЕДДС/районных каналов не выпускаем; событие удерживается.
+                binding_held += 1
+                continue
             events.append((dt, e))
     items = consolidate(events, cfg)
     # Решение владельца RSV-OK-2312: official для всех mchsNN и gubernator_46; остальные — aggregator.
@@ -645,6 +677,7 @@ def scan_channel(channel, cfg):
         item["source_type"] = source_type
     entry["events"] = len(events)
     entry["regions"] = len(items)
+    entry["binding_held"] = binding_held
     if entry["posts"] == 0:
         entry["status"] = "empty"
     return items, entry

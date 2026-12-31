@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-27T11:45:00+07:00",
-  "notes": "Единый реестр источников TZ-MULTISRC-V3-6601 (MS-1) + волна 3 «Конвейер доверия» (27.12.2026 04:21). role: primary|official|aggregator|control; trust_score 0–100 — стартовые значения (official 70, lpr1 80, aggregators 50, marketly Radar 0; прочие community-primary 50, control 50). control/aggregator с layers=['control'] — только корроборация/контроль, самостоятельных событий не создают. runtime-проводка и суточный trust-job — последующие подшаги; волна 3а верифицирована (reports/multisrc-wave3a-report.md), волна 3б верифицирована (reports/multisrc-wave3b-report.md); в прод-пул каналы не включены (enabled=false). MS-2b: включены 4 official MAX (battle) + 7 районных MAX Белгородской (primary/early); LPRalarm join-каналы остаются enabled=false (join-заглушки без постов). Публикуемый снапшот/пуш — отдельной командой владельца.",
+  "updated_at": "2026-12-31T11:04:02+07:00",
+  "notes": "Единый реестр источников TZ-MULTISRC-V3-6601 (MS-1) + волна 3 «Конвейер доверия» (27.12.2026 04:21). role: primary|official|aggregator|control; trust_score 0–100 — стартовые значения (official 70, lpr1 80, aggregators 50, marketly Radar 0; прочие community-primary 50, control 50). control/aggregator с layers=['control'] — только корроборация/контроль, самостоятельных событий не создают. runtime-проводка и суточный trust-job — последующие подшаги; волна 3а верифицирована (reports/multisrc-wave3a-report.md), волна 3б верифицирована (reports/multisrc-wave3b-report.md); в прод-пул каналы не включены (enabled=false). MS-2b: включены 4 official MAX (battle) + 7 районных MAX Белгородской (primary/early); LPRalarm join-каналы остаются enabled=false (join-заглушки без постов). Публикуемый снапшот/пуш — отдельной командой владельца. MAX-A-1 (TZ-MAXA-ENABLE-1058, 31.12.2026): 13 региональных каналов включены в battle; ЕДДС Климово и оба РСЧС ЛНР — binding_scope=local; Хинштейн — context_only/official_informational; остальные — region. Откат — revert конфига.",
   "poll_policy_seconds": {
     "official": 60,
     "community": 120,
@@ -2133,6 +2133,475 @@
         "Локатор России (MAX)"
       ],
       "notes": "Верифицирован волна 3б: 3×GET 200, канал; постов за 72ч: 10; последний пост: 2026-12-27T01:22:53+03:00; активность: живой; только корроборация/контроль, самостоятельных событий не создаёт; включение — отдельной командой."
+    },
+    {
+      "id": "max_operativno31",
+      "display_name": "Оперштаб Белгородской области",
+      "network": "max",
+      "url": "https://max.ru/operativno31",
+      "regions": [
+        "RU-BEL"
+      ],
+      "region_name": "Белгородская область",
+      "source_type": "official",
+      "role": "official",
+      "trust_score": 70,
+      "layers": [
+        "battle"
+      ],
+      "parser_profiles": {
+        "battle": "max_html"
+      },
+      "clear_rule": "standard_cancel_lexicon",
+      "enabled": true,
+      "poll_seconds": 60,
+      "added_at": "2026-12-31T11:04:02+07:00",
+      "first_post_at": null,
+      "aliases": [],
+      "candidate_id": "max:operativno31",
+      "source_group": "opstab-belgorod",
+      "subtype": "emergency_civil_defense",
+      "audience": 57377,
+      "class": "A",
+      "binding_scope": "region",
+      "region_wide": true,
+      "context_only": false,
+      "auto_alerts": true,
+      "attachment": "region-wide: все города слоя RU-BEL",
+      "notes": "Волна MAX-A-1, включено в боевой слой по TZ-MAXA-ENABLE-1058 2026-12-31T11:04:02+07:00; staging candidate max:operativno31; subtype=emergency_civil_defense; binding_scope=region; откат — revert конфига."
+    },
+    {
+      "id": "max_mchs31",
+      "display_name": "МЧС Белгородской области",
+      "network": "max",
+      "url": "https://max.ru/mchs31",
+      "regions": [
+        "RU-BEL"
+      ],
+      "region_name": "Белгородская область",
+      "source_type": "official",
+      "role": "official",
+      "trust_score": 70,
+      "layers": [
+        "battle"
+      ],
+      "parser_profiles": {
+        "battle": "max_html"
+      },
+      "clear_rule": "standard_cancel_lexicon",
+      "enabled": true,
+      "poll_seconds": 60,
+      "added_at": "2026-12-31T11:04:02+07:00",
+      "first_post_at": null,
+      "aliases": [],
+      "candidate_id": "max:mchs31",
+      "source_group": "mchs-belgorod",
+      "subtype": "emergency_civil_defense",
+      "audience": 10700,
+      "class": "A",
+      "binding_scope": "region",
+      "region_wide": true,
+      "context_only": false,
+      "auto_alerts": true,
+      "attachment": "region-wide: все города слоя RU-BEL",
+      "notes": "Волна MAX-A-1, включено в боевой слой по TZ-MAXA-ENABLE-1058 2026-12-31T11:04:02+07:00; staging candidate max:mchs31; subtype=emergency_civil_defense; binding_scope=region; откат — revert конфига."
+    },
+    {
+      "id": "max_mchs_bryansk",
+      "display_name": "МЧС Брянской области",
+      "network": "max",
+      "url": "https://max.ru/mchs_bryansk",
+      "regions": [
+        "RU-BRY"
+      ],
+      "region_name": "Брянская область",
+      "source_type": "official",
+      "role": "official",
+      "trust_score": 70,
+      "layers": [
+        "battle"
+      ],
+      "parser_profiles": {
+        "battle": "max_html"
+      },
+      "clear_rule": "standard_cancel_lexicon",
+      "enabled": true,
+      "poll_seconds": 60,
+      "added_at": "2026-12-31T11:04:02+07:00",
+      "first_post_at": null,
+      "aliases": [],
+      "candidate_id": "max:mchs_bryansk",
+      "source_group": "mchs-bryansk",
+      "subtype": "emergency_civil_defense",
+      "audience": 32749,
+      "class": "A",
+      "binding_scope": "region",
+      "region_wide": true,
+      "context_only": false,
+      "auto_alerts": true,
+      "attachment": "region-wide: все города слоя RU-BRY",
+      "notes": "Волна MAX-A-1, включено в боевой слой по TZ-MAXA-ENABLE-1058 2026-12-31T11:04:02+07:00; staging candidate max:mchs_bryansk; subtype=emergency_civil_defense; binding_scope=region; откат — revert конфига."
+    },
+    {
+      "id": "max_gubernator_46",
+      "display_name": "Оперштаб Курской области",
+      "network": "max",
+      "url": "https://max.ru/gubernator_46",
+      "regions": [
+        "RU-KRS"
+      ],
+      "region_name": "Курская область",
+      "source_type": "official",
+      "role": "official",
+      "trust_score": 70,
+      "layers": [
+        "battle"
+      ],
+      "parser_profiles": {
+        "battle": "max_html"
+      },
+      "clear_rule": "standard_cancel_lexicon",
+      "enabled": true,
+      "poll_seconds": 60,
+      "added_at": "2026-12-31T11:04:02+07:00",
+      "first_post_at": null,
+      "aliases": [],
+      "candidate_id": "max:gubernator_46",
+      "source_group": "opstab-kursk",
+      "subtype": "emergency_civil_defense",
+      "audience": 47073,
+      "class": "A",
+      "binding_scope": "region",
+      "region_wide": true,
+      "context_only": false,
+      "auto_alerts": true,
+      "attachment": "region-wide: все города слоя RU-KRS",
+      "notes": "Волна MAX-A-1, включено в боевой слой по TZ-MAXA-ENABLE-1058 2026-12-31T11:04:02+07:00; staging candidate max:gubernator_46; subtype=emergency_civil_defense; binding_scope=region; откат — revert конфига."
+    },
+    {
+      "id": "max_mchs36",
+      "display_name": "МЧС Воронежской области",
+      "network": "max",
+      "url": "https://max.ru/mchs36",
+      "regions": [
+        "RU-VOR"
+      ],
+      "region_name": "Воронежская область",
+      "source_type": "official",
+      "role": "official",
+      "trust_score": 70,
+      "layers": [
+        "battle"
+      ],
+      "parser_profiles": {
+        "battle": "max_html"
+      },
+      "clear_rule": "standard_cancel_lexicon",
+      "enabled": true,
+      "poll_seconds": 60,
+      "added_at": "2026-12-31T11:04:02+07:00",
+      "first_post_at": null,
+      "aliases": [],
+      "candidate_id": "max:mchs36",
+      "source_group": "mchs-voronezh",
+      "subtype": "emergency_civil_defense",
+      "audience": 31952,
+      "class": "A",
+      "binding_scope": "region",
+      "region_wide": true,
+      "context_only": false,
+      "auto_alerts": true,
+      "attachment": "region-wide: все города слоя RU-VOR",
+      "notes": "Волна MAX-A-1, включено в боевой слой по TZ-MAXA-ENABLE-1058 2026-12-31T11:04:02+07:00; staging candidate max:mchs36; subtype=emergency_civil_defense; binding_scope=region; откат — revert конфига."
+    },
+    {
+      "id": "max_id9403026819_gos2",
+      "display_name": "РСЧС ЛНР | Район №2",
+      "network": "max",
+      "url": "https://max.ru/id9403026819_gos2",
+      "regions": [
+        "RU-LNR"
+      ],
+      "region_name": "Луганская Народная Республика",
+      "source_type": "official",
+      "role": "official",
+      "trust_score": 70,
+      "layers": [
+        "battle"
+      ],
+      "parser_profiles": {
+        "battle": "max_html"
+      },
+      "clear_rule": "standard_cancel_lexicon",
+      "enabled": true,
+      "poll_seconds": 60,
+      "added_at": "2026-12-31T11:04:02+07:00",
+      "first_post_at": null,
+      "aliases": [],
+      "candidate_id": "max:id9403026819_gos2",
+      "source_group": "rschs-lnr-district2",
+      "subtype": "emergency_civil_defense",
+      "audience": 14165,
+      "class": "A",
+      "binding_scope": "local",
+      "region_wide": false,
+      "context_only": false,
+      "auto_alerts": true,
+      "attachment": "local-only: Район №2, только НП после карты район→города; region-wide запрещён",
+      "notes": "Волна MAX-A-1, включено в боевой слой по TZ-MAXA-ENABLE-1058 2026-12-31T11:04:02+07:00; staging candidate max:id9403026819_gos2; subtype=emergency_civil_defense; binding_scope=local; откат — revert конфига."
+    },
+    {
+      "id": "max_id9403026819_gos",
+      "display_name": "РСЧС ЛНР | Район №1",
+      "network": "max",
+      "url": "https://max.ru/id9403026819_gos",
+      "regions": [
+        "RU-LNR"
+      ],
+      "region_name": "Луганская Народная Республика",
+      "source_type": "official",
+      "role": "official",
+      "trust_score": 70,
+      "layers": [
+        "battle"
+      ],
+      "parser_profiles": {
+        "battle": "max_html"
+      },
+      "clear_rule": "standard_cancel_lexicon",
+      "enabled": true,
+      "poll_seconds": 60,
+      "added_at": "2026-12-31T11:04:02+07:00",
+      "first_post_at": null,
+      "aliases": [],
+      "candidate_id": "max:id9403026819_gos",
+      "source_group": "rschs-lnr-district1",
+      "subtype": "emergency_civil_defense",
+      "audience": 10313,
+      "class": "A",
+      "binding_scope": "local",
+      "region_wide": false,
+      "context_only": false,
+      "auto_alerts": true,
+      "attachment": "local-only: Район №1, только НП после карты район→города; region-wide запрещён",
+      "notes": "Волна MAX-A-1, включено в боевой слой по TZ-MAXA-ENABLE-1058 2026-12-31T11:04:02+07:00; staging candidate max:id9403026819_gos; subtype=emergency_civil_defense; binding_scope=local; откат — revert конфига."
+    },
+    {
+      "id": "max_id7702835839_gos",
+      "display_name": "МЧС Севастополя",
+      "network": "max",
+      "url": "https://max.ru/id7702835839_gos",
+      "regions": [
+        "RU-SEV"
+      ],
+      "region_name": "Севастополь",
+      "source_type": "official",
+      "role": "official",
+      "trust_score": 70,
+      "layers": [
+        "battle"
+      ],
+      "parser_profiles": {
+        "battle": "max_html"
+      },
+      "clear_rule": "standard_cancel_lexicon",
+      "enabled": true,
+      "poll_seconds": 60,
+      "added_at": "2026-12-31T11:04:02+07:00",
+      "first_post_at": null,
+      "aliases": [],
+      "candidate_id": "max:id7702835839_gos",
+      "source_group": "mchs-sevastopol",
+      "subtype": "emergency_civil_defense",
+      "audience": 1500,
+      "class": "A",
+      "binding_scope": "region",
+      "region_wide": true,
+      "context_only": false,
+      "auto_alerts": true,
+      "attachment": "region-wide: все города слоя RU-SEV",
+      "notes": "Волна MAX-A-1, включено в боевой слой по TZ-MAXA-ENABLE-1058 2026-12-31T11:04:02+07:00; staging candidate max:id7702835839_gos; subtype=emergency_civil_defense; binding_scope=region; откат — revert конфига."
+    },
+    {
+      "id": "max_id2315158387_gos",
+      "display_name": "МБУ \"АПК Безопасный город-ЕДДС\"",
+      "network": "max",
+      "url": "https://max.ru/id2315158387_gos",
+      "regions": [
+        "RU-KDA"
+      ],
+      "region_name": "Краснодарский край",
+      "source_type": "official",
+      "role": "official",
+      "trust_score": 70,
+      "layers": [
+        "battle"
+      ],
+      "parser_profiles": {
+        "battle": "max_html"
+      },
+      "clear_rule": "standard_cancel_lexicon",
+      "enabled": true,
+      "poll_seconds": 60,
+      "added_at": "2026-12-31T11:04:02+07:00",
+      "first_post_at": null,
+      "aliases": [],
+      "candidate_id": "max:id2315158387_gos",
+      "source_group": "apk-safe-city-edds",
+      "subtype": "emergency_civil_defense",
+      "audience": 4300,
+      "class": "A",
+      "binding_scope": "region",
+      "region_wide": true,
+      "context_only": false,
+      "auto_alerts": true,
+      "attachment": "region-wide: все города слоя RU-KDA",
+      "notes": "Волна MAX-A-1, включено в боевой слой по TZ-MAXA-ENABLE-1058 2026-12-31T11:04:02+07:00; staging candidate max:id2315158387_gos; subtype=emergency_civil_defense; binding_scope=region; откат — revert конфига."
+    },
+    {
+      "id": "max_channel_eddsklim",
+      "display_name": "Центр ЕДДС",
+      "network": "max",
+      "url": "https://max.ru/channel_eddsklim",
+      "regions": [
+        "RU-BRY"
+      ],
+      "region_name": "Брянская область",
+      "source_type": "official",
+      "role": "official",
+      "trust_score": 70,
+      "layers": [
+        "battle"
+      ],
+      "parser_profiles": {
+        "battle": "max_html"
+      },
+      "clear_rule": "standard_cancel_lexicon",
+      "enabled": true,
+      "poll_seconds": 60,
+      "added_at": "2026-12-31T11:04:02+07:00",
+      "first_post_at": null,
+      "aliases": [],
+      "candidate_id": "max:channel_eddsklim",
+      "source_group": "edds-klimovo",
+      "subtype": "emergency_civil_defense",
+      "audience": 4798,
+      "class": "A",
+      "binding_scope": "local",
+      "region_wide": false,
+      "context_only": false,
+      "auto_alerts": true,
+      "attachment": "local-only: Климово/Климовский район, только НП после карты район→города; region-wide запрещён",
+      "notes": "Волна MAX-A-1, включено в боевой слой по TZ-MAXA-ENABLE-1058 2026-12-31T11:04:02+07:00; staging candidate max:channel_eddsklim; subtype=emergency_civil_defense; binding_scope=local; откат — revert конфига."
+    },
+    {
+      "id": "max_gusev_36",
+      "display_name": "Гусев",
+      "network": "max",
+      "url": "https://max.ru/gusev_36",
+      "regions": [
+        "RU-VOR"
+      ],
+      "region_name": "Воронежская область",
+      "source_type": "official",
+      "role": "official",
+      "trust_score": 70,
+      "layers": [
+        "battle"
+      ],
+      "parser_profiles": {
+        "battle": "max_html"
+      },
+      "clear_rule": "standard_cancel_lexicon",
+      "enabled": true,
+      "poll_seconds": 60,
+      "added_at": "2026-12-31T11:04:02+07:00",
+      "first_post_at": null,
+      "aliases": [],
+      "candidate_id": "max:gusev_36",
+      "source_group": "head-voronezh",
+      "subtype": "regional_head",
+      "audience": 119522,
+      "class": "A",
+      "binding_scope": "region",
+      "region_wide": true,
+      "context_only": false,
+      "auto_alerts": true,
+      "attachment": "region-wide: все города слоя RU-VOR",
+      "notes": "Волна MAX-A-1, включено в боевой слой по TZ-MAXA-ENABLE-1058 2026-12-31T11:04:02+07:00; staging candidate max:gusev_36; subtype=regional_head; binding_scope=region; откат — revert конфига."
+    },
+    {
+      "id": "max_hinshtein",
+      "display_name": "Александр Хинштейн",
+      "network": "max",
+      "url": "https://max.ru/Hinshtein",
+      "regions": [
+        "RU-KRS"
+      ],
+      "region_name": "Курская область",
+      "source_type": "official",
+      "role": "official",
+      "trust_score": 70,
+      "layers": [
+        "battle"
+      ],
+      "parser_profiles": {
+        "battle": "max_html"
+      },
+      "clear_rule": "standard_cancel_lexicon",
+      "enabled": true,
+      "poll_seconds": 60,
+      "added_at": "2026-12-31T11:04:02+07:00",
+      "first_post_at": null,
+      "aliases": [],
+      "candidate_id": "max:hinshtein",
+      "source_group": "head-kursk",
+      "subtype": "official_informational",
+      "audience": 83758,
+      "class": "A",
+      "binding_scope": "region",
+      "region_wide": true,
+      "context_only": true,
+      "auto_alerts": false,
+      "attachment": "context-only: вне автоалертов и бейджей подтверждения",
+      "notes": "Волна MAX-A-1, включено в боевой слой по TZ-MAXA-ENABLE-1058 2026-12-31T11:04:02+07:00; staging candidate max:hinshtein; subtype=official_informational; binding_scope=region; откат — revert конфига.",
+      "original_subtype": "regional_head"
+    },
+    {
+      "id": "max_evkovalchuk",
+      "display_name": "Егор Ковальчук",
+      "network": "max",
+      "url": "https://max.ru/evkovalchuk",
+      "regions": [
+        "RU-BRY"
+      ],
+      "region_name": "Брянская область",
+      "source_type": "official",
+      "role": "official",
+      "trust_score": 70,
+      "layers": [
+        "battle"
+      ],
+      "parser_profiles": {
+        "battle": "max_html"
+      },
+      "clear_rule": "standard_cancel_lexicon",
+      "enabled": true,
+      "poll_seconds": 60,
+      "added_at": "2026-12-31T11:04:02+07:00",
+      "first_post_at": null,
+      "aliases": [],
+      "candidate_id": "max:evkovalchuk",
+      "source_group": "head-bryansk",
+      "subtype": "regional_head",
+      "audience": 71996,
+      "class": "A",
+      "binding_scope": "region",
+      "region_wide": true,
+      "context_only": false,
+      "auto_alerts": true,
+      "attachment": "region-wide: все города слоя RU-BRY",
+      "notes": "Волна MAX-A-1, включено в боевой слой по TZ-MAXA-ENABLE-1058 2026-12-31T11:04:02+07:00; staging candidate max:evkovalchuk; subtype=regional_head; binding_scope=region; откат — revert конфига."
     }
   ]
 }
