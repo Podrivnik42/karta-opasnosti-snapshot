@@ -1,13 +1,13 @@
 {
   "schema_version": 2,
-  "generated_at": "2026-12-31T10:23:45.061696+00:00",
+  "generated_at": "2026-12-31T10:37:53.190671+00:00",
   "events": [
     {
       "region_code": "RU-BEL",
       "danger_type": "drone",
       "level": "attack",
       "status": "active",
-      "updated_at": "2026-12-31T13:23:09+03:00",
+      "updated_at": "2026-12-31T13:37:16+03:00",
       "activated_at": "2026-12-31T13:13:03+03:00",
       "place": null,
       "source": "МЧС Белгородской области",
@@ -26,7 +26,7 @@
       "danger_type": "drone",
       "level": "attack",
       "status": "active",
-      "updated_at": "2026-12-31T13:22:42+03:00",
+      "updated_at": "2026-12-31T13:36:49+03:00",
       "activated_at": "2026-12-31T13:13:05+03:00",
       "place": null,
       "source": "Оперштаб Белгородской области (@operativno31)",
@@ -45,7 +45,7 @@
       "danger_type": "drone",
       "level": "attack",
       "status": "active",
-      "updated_at": "2026-12-31T13:23:07+03:00",
+      "updated_at": "2026-12-31T13:37:14+03:00",
       "activated_at": "2026-12-31T13:13:11+03:00",
       "place": null,
       "source": "Оперштаб Белгородской области",
@@ -64,7 +64,7 @@
       "danger_type": "drone",
       "level": "attack",
       "status": "active",
-      "updated_at": "2026-12-31T13:22:51+03:00",
+      "updated_at": "2026-12-31T13:36:58+03:00",
       "activated_at": "2026-12-31T13:05:49+03:00",
       "place": null,
       "source": "Брянск тревога (@lpr1Bryansk_alarm)",
@@ -83,7 +83,7 @@
       "danger_type": "drone",
       "level": "attack",
       "status": "active",
-      "updated_at": "2026-12-31T13:22:17+03:00",
+      "updated_at": "2026-12-31T13:36:25+03:00",
       "activated_at": "2026-12-31T13:06:44+03:00",
       "place": null,
       "source": "Радар⚡️Россия (@radar_russia_monitor)",
@@ -102,7 +102,7 @@
       "danger_type": "drone",
       "level": "attack",
       "status": "active",
-      "updated_at": "2026-12-31T13:22:53+03:00",
+      "updated_at": "2026-12-31T13:37:00+03:00",
       "activated_at": "2026-12-31T12:44:02+03:00",
       "place": null,
       "source": "ЛНР/ДНР оповещения (@Lpr1LDPR_alarm)",
@@ -121,7 +121,7 @@
       "danger_type": "drone",
       "level": "attack",
       "status": "active",
-      "updated_at": "2026-12-31T13:22:17+03:00",
+      "updated_at": "2026-12-31T13:36:25+03:00",
       "activated_at": "2026-12-31T12:45:17+03:00",
       "place": null,
       "source": "Радар⚡️Россия (@radar_russia_monitor)",
@@ -140,8 +140,8 @@
       "danger_type": "drone",
       "level": "attack",
       "status": "active",
-      "updated_at": "2026-12-31T13:22:53+03:00",
-      "activated_at": "2026-12-31T13:02:55+03:00",
+      "updated_at": "2026-12-31T13:37:00+03:00",
+      "activated_at": "2026-12-31T13:31:31+03:00",
       "place": "Артёмовск",
       "source": "ЛНР/ДНР оповещения (@Lpr1LDPR_alarm)",
       "note": null,
@@ -159,8 +159,8 @@
       "danger_type": "drone",
       "level": "attack",
       "status": "active",
-      "updated_at": "2026-12-31T13:22:17+03:00",
-      "activated_at": "2026-12-31T13:06:43+03:00",
+      "updated_at": "2026-12-31T13:36:25+03:00",
+      "activated_at": "2026-12-31T13:33:09+03:00",
       "place": "Артёмовск",
       "source": "Радар⚡️Россия (@radar_russia_monitor)",
       "note": null,
@@ -178,9 +178,9 @@
       "danger_type": "drone",
       "level": "warning",
       "status": "active",
-      "updated_at": "2026-12-31T13:22:53+03:00",
-      "activated_at": "2026-12-31T11:24:55+03:00",
-      "place": "Горловка",
+      "updated_at": "2026-12-31T13:37:00+03:00",
+      "activated_at": "2026-12-31T13:25:33+03:00",
+      "place": "Донецк",
       "source": "ЛНР/ДНР оповещения (@Lpr1LDPR_alarm)",
       "note": null,
       "source_type": "aggregator",
@@ -190,35 +190,16 @@
         ],
         "strength": "none"
       },
-      "source_text": "Ясиноватая Пантелеймоновка Горловка Внимание по БПЛА ДНР",
-      "border_distance_km": 79.34,
+      "source_text": "Аэропорт Донецк И близлежащие Внимание по БПЛА ДНР",
+      "border_distance_km": 60.4,
       "border_zone": "0-100"
     },
     {
       "region_code": "RU-LNR",
       "danger_type": "drone",
-      "level": "attack",
-      "status": "active",
-      "updated_at": "2026-12-31T13:22:53+03:00",
-      "activated_at": "2026-12-31T11:30:36+03:00",
-      "place": "Горское",
-      "source": "ЛНР/ДНР оповещения (@Lpr1LDPR_alarm)",
-      "note": null,
-      "source_type": "aggregator",
-      "corroboration": {
-        "types": [
-          "primary"
-        ],
-        "strength": "none"
-      },
-      "source_text": "Горское Желобок Опасность по БПЛА ЛНР"
-    },
-    {
-      "region_code": "RU-LNR",
-      "danger_type": "drone",
       "level": "warning",
       "status": "active",
-      "updated_at": "2026-12-31T13:22:53+03:00",
+      "updated_at": "2026-12-31T13:37:00+03:00",
       "activated_at": "2026-12-31T12:16:54+03:00",
       "place": "Лисичанск",
       "source": "ЛНР/ДНР оповещения (@Lpr1LDPR_alarm)",
@@ -237,7 +218,7 @@
       "danger_type": "drone",
       "level": "warning",
       "status": "active",
-      "updated_at": "2026-12-31T13:22:17+03:00",
+      "updated_at": "2026-12-31T13:36:25+03:00",
       "activated_at": "2026-12-31T12:18:52+03:00",
       "place": "Лисичанск",
       "source": "Радар⚡️Россия (@radar_russia_monitor)",
@@ -256,7 +237,7 @@
       "danger_type": "drone",
       "level": "warning",
       "status": "active",
-      "updated_at": "2026-12-31T13:22:53+03:00",
+      "updated_at": "2026-12-31T13:37:00+03:00",
       "activated_at": "2026-12-31T12:16:54+03:00",
       "place": "Северодонецк",
       "source": "ЛНР/ДНР оповещения (@Lpr1LDPR_alarm)",
@@ -275,7 +256,7 @@
       "danger_type": "drone",
       "level": "warning",
       "status": "active",
-      "updated_at": "2026-12-31T13:22:17+03:00",
+      "updated_at": "2026-12-31T13:36:25+03:00",
       "activated_at": "2026-12-31T12:18:52+03:00",
       "place": "Северодонецк",
       "source": "Радар⚡️Россия (@radar_russia_monitor)",
@@ -294,7 +275,7 @@
       "danger_type": "drone",
       "level": "attack",
       "status": "active",
-      "updated_at": "2026-12-31T13:22:53+03:00",
+      "updated_at": "2026-12-31T13:37:00+03:00",
       "activated_at": "2026-12-31T12:46:37+03:00",
       "place": "Старобельск",
       "source": "ЛНР/ДНР оповещения (@Lpr1LDPR_alarm)",
@@ -315,7 +296,7 @@
       "danger_type": "drone",
       "level": "attack",
       "status": "active",
-      "updated_at": "2026-12-31T13:22:55+03:00",
+      "updated_at": "2026-12-31T13:37:02+03:00",
       "activated_at": "2026-12-31T11:56:15+03:00",
       "place": null,
       "source": "Херсон/Запорожье оповещения (@lpr1Kherson_alarm)",
@@ -334,7 +315,7 @@
       "danger_type": "drone",
       "level": "attack",
       "status": "active",
-      "updated_at": "2026-12-31T13:22:17+03:00",
+      "updated_at": "2026-12-31T13:36:25+03:00",
       "activated_at": "2026-12-31T11:58:22+03:00",
       "place": null,
       "source": "Радар⚡️Россия (@radar_russia_monitor)",
@@ -353,7 +334,7 @@
       "danger_type": "drone",
       "level": "attack",
       "status": "active",
-      "updated_at": "2026-12-31T13:22:55+03:00",
+      "updated_at": "2026-12-31T13:37:02+03:00",
       "activated_at": "2026-12-31T12:21:14+03:00",
       "place": "Владимировка",
       "source": "Херсон/Запорожье оповещения (@lpr1Kherson_alarm)",
@@ -372,7 +353,7 @@
       "danger_type": "drone",
       "level": "attack",
       "status": "active",
-      "updated_at": "2026-12-31T13:22:17+03:00",
+      "updated_at": "2026-12-31T13:36:25+03:00",
       "activated_at": "2026-12-31T12:21:32+03:00",
       "place": "Владимировка",
       "source": "Радар⚡️Россия (@radar_russia_monitor)",
@@ -391,7 +372,7 @@
       "danger_type": "drone",
       "level": "attack",
       "status": "active",
-      "updated_at": "2026-12-31T13:22:55+03:00",
+      "updated_at": "2026-12-31T13:37:02+03:00",
       "activated_at": "2026-12-31T12:21:14+03:00",
       "place": "Инзовка",
       "source": "Херсон/Запорожье оповещения (@lpr1Kherson_alarm)",
@@ -412,7 +393,7 @@
       "danger_type": "drone",
       "level": "attack",
       "status": "active",
-      "updated_at": "2026-12-31T13:22:17+03:00",
+      "updated_at": "2026-12-31T13:36:25+03:00",
       "activated_at": "2026-12-31T12:21:32+03:00",
       "place": "Инзовка",
       "source": "Радар⚡️Россия (@radar_russia_monitor)",
@@ -433,7 +414,7 @@
       "danger_type": "drone",
       "level": "attack",
       "status": "active",
-      "updated_at": "2026-12-31T13:22:55+03:00",
+      "updated_at": "2026-12-31T13:37:02+03:00",
       "activated_at": "2026-12-31T12:21:14+03:00",
       "place": "Приморск",
       "source": "Херсон/Запорожье оповещения (@lpr1Kherson_alarm)",
@@ -454,7 +435,7 @@
       "danger_type": "drone",
       "level": "attack",
       "status": "active",
-      "updated_at": "2026-12-31T13:22:17+03:00",
+      "updated_at": "2026-12-31T13:36:25+03:00",
       "activated_at": "2026-12-31T12:21:32+03:00",
       "place": "Приморск",
       "source": "Радар⚡️Россия (@radar_russia_monitor)",
@@ -475,7 +456,7 @@
       "danger_type": "drone",
       "level": "attack",
       "status": "active",
-      "updated_at": "2026-12-31T13:22:55+03:00",
+      "updated_at": "2026-12-31T13:37:02+03:00",
       "activated_at": "2026-12-31T11:57:46+03:00",
       "place": "Токмак",
       "source": "Херсон/Запорожье оповещения (@lpr1Kherson_alarm)",
@@ -496,7 +477,7 @@
       "danger_type": "drone",
       "level": "attack",
       "status": "active",
-      "updated_at": "2026-12-31T13:22:17+03:00",
+      "updated_at": "2026-12-31T13:36:25+03:00",
       "activated_at": "2026-12-31T11:58:23+03:00",
       "place": "Токмак",
       "source": "Радар⚡️Россия (@radar_russia_monitor)",
@@ -514,6 +495,59 @@
     }
   ],
   "r_signals": [
+    {
+      "id": "RU-DNR:drone:1798713140",
+      "region": "RU-DNR",
+      "type": "drone",
+      "place": null,
+      "source_ids": [
+        "lpr1_LDPR_alarm"
+      ],
+      "confirmations": 1,
+      "confidence": "weak",
+      "first_at": "2026-12-31T10:32:20+00:00",
+      "last_at": "2026-12-31T10:32:20+00:00",
+      "display_until": "2026-12-31T12:32:20+00:00",
+      "link_until": "2026-12-31T13:32:20+00:00",
+      "status": "confirmed_official",
+      "confirmed_by": "Радар⚡️Россия (@radar_russia_monitor)",
+      "confirmed_at": "2026-12-31T13:33:09+03:00",
+      "delay_minutes": 0.8,
+      "corroboration": {
+        "types": [
+          "primary",
+          "aggregator"
+        ],
+        "strength": "weak"
+      },
+      "source_text": "Артёмовск ДНР опасность по БПЛА Хорнет"
+    },
+    {
+      "id": "RU-BEL:fpv:1798713045",
+      "region": "RU-BEL",
+      "type": "fpv",
+      "place": null,
+      "source_ids": [
+        "BelgorodDRONE"
+      ],
+      "confirmations": 1,
+      "confidence": "weak",
+      "first_at": "2026-12-31T10:30:45+00:00",
+      "last_at": "2026-12-31T10:30:45+00:00",
+      "display_until": "2026-12-31T12:30:45+00:00",
+      "link_until": "2026-12-31T13:30:45+00:00",
+      "status": "active",
+      "confirmed_by": null,
+      "confirmed_at": null,
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      },
+      "source_text": "Внимание, Малиновка, Отрадное, Октябрьский-опасность атаки ударного Fpv-дрона на оптоволокне"
+    },
     {
       "id": "RU-BEL:drone:1798712618",
       "region": "RU-BEL",
@@ -947,7 +981,7 @@
       "last_at": "2026-12-31T08:35:33+00:00",
       "display_until": "2026-12-31T10:35:33+00:00",
       "link_until": "2026-12-31T11:35:33+00:00",
-      "status": "active",
+      "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
       "delay_minutes": null,
@@ -1036,32 +1070,6 @@
         "strength": "none"
       },
       "source_text": "Лисичанск, Северодонецк и близлежащие\nТревога по БПЛА\n\n 181 Обстановка 🟢 Чат | Обратная связь"
-    },
-    {
-      "id": "RU-DNR:recon:1798705463",
-      "region": "RU-DNR",
-      "type": "recon",
-      "place": "Горловка",
-      "source_ids": [
-        "lpr1_LDPR_alarm"
-      ],
-      "confirmations": 1,
-      "confidence": "weak",
-      "first_at": "2026-12-31T08:24:23+00:00",
-      "last_at": "2026-12-31T08:24:23+00:00",
-      "display_until": "2026-12-31T10:24:23+00:00",
-      "link_until": "2026-12-31T11:24:23+00:00",
-      "status": "active",
-      "confirmed_by": null,
-      "confirmed_at": null,
-      "delay_minutes": null,
-      "corroboration": {
-        "types": [
-          "primary"
-        ],
-        "strength": "none"
-      },
-      "source_text": "Горловка восточные районы города и близлежащие \nОпасность по БПЛА на электротяге, новые фиксации \nДНР"
     },
     {
       "id": "RU-ZAP:drone:1798704978",
@@ -1167,32 +1175,6 @@
       },
       "source_text": "Белгородская область ракетная опасность",
       "cleared_at": "2026-12-30T21:01:34+00:00"
-    },
-    {
-      "id": "RU-BEL:drone:1798663821",
-      "region": "RU-BEL",
-      "type": "drone",
-      "place": "Грайворон",
-      "source_ids": [
-        "info_bpla_grayvoron"
-      ],
-      "confirmations": 1,
-      "confidence": "weak",
-      "first_at": "2026-12-30T20:50:21+00:00",
-      "last_at": "2026-12-30T20:50:21+00:00",
-      "display_until": "2026-12-30T22:50:21+00:00",
-      "link_until": "2026-12-30T23:50:21+00:00",
-      "status": "expired_unconfirmed",
-      "confirmed_by": null,
-      "confirmed_at": null,
-      "delay_minutes": null,
-      "corroboration": {
-        "types": [
-          "primary"
-        ],
-        "strength": "none"
-      },
-      "source_text": "🚨 [Транскрипция] Внимание, город Грайворон, улица Генерала Антонова, опасность атаки…"
     },
     {
       "id": "RU-ZAP:drone:1798663588",
@@ -1538,7 +1520,7 @@
         "strength": "none"
       },
       "source_text": "ОПАСНОСТЬ АТАКИ БПЛА в Губкинском и Старооскольском ГО 21:56. Оставайтесь дома, не подходите к окнам или пройдите в укрытие.",
-      "cleared_at": "2026-12-30T20:00:02+00:00"
+      "cleared_at": "2026-12-30T19:04:56+00:00"
     },
     {
       "id": "RU-CR:recon:1798656548",
@@ -2175,10 +2157,10 @@
     "total": 63,
     "confident": 4,
     "weak": 59,
-    "confirmed_official": 11,
+    "confirmed_official": 12,
     "cleared_by_source": 10,
     "expired_unconfirmed": 32,
-    "active": 10
+    "active": 9
   },
   "rhb_report": null,
   "rhb_background": {
@@ -2189,7 +2171,7 @@
     "valid_hours": 24,
     "measured_at": "31.12.2026 09:00",
     "measured_at_iso": "2026-12-31T09:00:00+03:00",
-    "fetched_at": "2026-12-31T10:24:01+00:00",
+    "fetched_at": "2026-12-31T10:38:09+00:00",
     "normal_limit_mkr": 35.0,
     "normal_limit_usv_h": 0.3,
     "posts": [
@@ -6319,7 +6301,7 @@
   "rhb_events": [],
   "chip_slices": {
     "schedule": "06:00/18:00",
-    "generated_at": "2026-12-31T10:24:01+00:00",
+    "generated_at": "2026-12-31T10:38:09+00:00",
     "by_region": {
       "RU-AD": {
         "region_code": "RU-AD",

@@ -1,6 +1,59 @@
 {
-  "generated_at": "2026-12-31T10:23:45.061696+00:00",
+  "generated_at": "2026-12-31T10:37:53.190671+00:00",
   "r_signals": [
+    {
+      "id": "RU-DNR:drone:1798713140",
+      "region": "RU-DNR",
+      "type": "drone",
+      "place": null,
+      "source_ids": [
+        "lpr1_LDPR_alarm"
+      ],
+      "confirmations": 1,
+      "confidence": "weak",
+      "first_at": "2026-12-31T10:32:20+00:00",
+      "last_at": "2026-12-31T10:32:20+00:00",
+      "display_until": "2026-12-31T12:32:20+00:00",
+      "link_until": "2026-12-31T13:32:20+00:00",
+      "status": "confirmed_official",
+      "confirmed_by": "Радар⚡️Россия (@radar_russia_monitor)",
+      "confirmed_at": "2026-12-31T13:33:09+03:00",
+      "delay_minutes": 0.8,
+      "corroboration": {
+        "types": [
+          "primary",
+          "aggregator"
+        ],
+        "strength": "weak"
+      },
+      "source_text": "Артёмовск ДНР опасность по БПЛА Хорнет"
+    },
+    {
+      "id": "RU-BEL:fpv:1798713045",
+      "region": "RU-BEL",
+      "type": "fpv",
+      "place": null,
+      "source_ids": [
+        "BelgorodDRONE"
+      ],
+      "confirmations": 1,
+      "confidence": "weak",
+      "first_at": "2026-12-31T10:30:45+00:00",
+      "last_at": "2026-12-31T10:30:45+00:00",
+      "display_until": "2026-12-31T12:30:45+00:00",
+      "link_until": "2026-12-31T13:30:45+00:00",
+      "status": "active",
+      "confirmed_by": null,
+      "confirmed_at": null,
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      },
+      "source_text": "Внимание, Малиновка, Отрадное, Октябрьский-опасность атаки ударного Fpv-дрона на оптоволокне"
+    },
     {
       "id": "RU-BEL:drone:1798712618",
       "region": "RU-BEL",
@@ -434,7 +487,7 @@
       "last_at": "2026-12-31T08:35:33+00:00",
       "display_until": "2026-12-31T10:35:33+00:00",
       "link_until": "2026-12-31T11:35:33+00:00",
-      "status": "active",
+      "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
       "delay_minutes": null,
@@ -523,32 +576,6 @@
         "strength": "none"
       },
       "source_text": "Лисичанск, Северодонецк и близлежащие\nТревога по БПЛА\n\n 181 Обстановка 🟢 Чат | Обратная связь"
-    },
-    {
-      "id": "RU-DNR:recon:1798705463",
-      "region": "RU-DNR",
-      "type": "recon",
-      "place": "Горловка",
-      "source_ids": [
-        "lpr1_LDPR_alarm"
-      ],
-      "confirmations": 1,
-      "confidence": "weak",
-      "first_at": "2026-12-31T08:24:23+00:00",
-      "last_at": "2026-12-31T08:24:23+00:00",
-      "display_until": "2026-12-31T10:24:23+00:00",
-      "link_until": "2026-12-31T11:24:23+00:00",
-      "status": "active",
-      "confirmed_by": null,
-      "confirmed_at": null,
-      "delay_minutes": null,
-      "corroboration": {
-        "types": [
-          "primary"
-        ],
-        "strength": "none"
-      },
-      "source_text": "Горловка восточные районы города и близлежащие \nОпасность по БПЛА на электротяге, новые фиксации \nДНР"
     },
     {
       "id": "RU-ZAP:drone:1798704978",
@@ -654,32 +681,6 @@
       },
       "source_text": "Белгородская область ракетная опасность",
       "cleared_at": "2026-12-30T21:01:34+00:00"
-    },
-    {
-      "id": "RU-BEL:drone:1798663821",
-      "region": "RU-BEL",
-      "type": "drone",
-      "place": "Грайворон",
-      "source_ids": [
-        "info_bpla_grayvoron"
-      ],
-      "confirmations": 1,
-      "confidence": "weak",
-      "first_at": "2026-12-30T20:50:21+00:00",
-      "last_at": "2026-12-30T20:50:21+00:00",
-      "display_until": "2026-12-30T22:50:21+00:00",
-      "link_until": "2026-12-30T23:50:21+00:00",
-      "status": "expired_unconfirmed",
-      "confirmed_by": null,
-      "confirmed_at": null,
-      "delay_minutes": null,
-      "corroboration": {
-        "types": [
-          "primary"
-        ],
-        "strength": "none"
-      },
-      "source_text": "🚨 [Транскрипция] Внимание, город Грайворон, улица Генерала Антонова, опасность атаки…"
     },
     {
       "id": "RU-ZAP:drone:1798663588",
@@ -1025,7 +1026,7 @@
         "strength": "none"
       },
       "source_text": "ОПАСНОСТЬ АТАКИ БПЛА в Губкинском и Старооскольском ГО 21:56. Оставайтесь дома, не подходите к окнам или пройдите в укрытие.",
-      "cleared_at": "2026-12-30T20:00:02+00:00"
+      "cleared_at": "2026-12-30T19:04:56+00:00"
     },
     {
       "id": "RU-CR:recon:1798656548",
@@ -1662,9 +1663,9 @@
     "total": 63,
     "confident": 4,
     "weak": 59,
-    "confirmed_official": 11,
+    "confirmed_official": 12,
     "cleared_by_source": 10,
     "expired_unconfirmed": 32,
-    "active": 10
+    "active": 9
   }
 }
