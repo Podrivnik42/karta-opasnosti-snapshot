@@ -67,7 +67,7 @@ class NotificationIconAuditTest {
     @Test
     fun emptyFeedUsesSameFullColorBrandLogoWithDimming() {
         val source = projectFile("ui/src/main/java/ru/kartaopasnosti/ui/components/EventFeed.kt").readText()
-        val start = source.indexOf("private fun EmptyFeed()")
+        val start = source.indexOf("private fun EmptyFeed(freshness: String?)")
         assertTrue(start >= 0)
         val block = source.substring(start, minOf(source.length, start + 1800))
         assertTrue(block.contains("painterResource(R.drawable.brand_logo)"))

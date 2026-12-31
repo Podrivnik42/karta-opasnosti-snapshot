@@ -16,6 +16,7 @@ import androidx.compose.foundation.gestures.AnchoredDraggableState
 import androidx.compose.foundation.gestures.DraggableAnchors
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.anchoredDraggable
+import androidx.compose.foundation.gestures.animateTo
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -56,6 +57,7 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -92,11 +94,13 @@ import ru.kartaopasnosti.data.model.EarlySignal
 import ru.kartaopasnosti.data.model.EarlySignalStatus
 import ru.kartaopasnosti.data.model.earlyCounterShouldShow
 import ru.kartaopasnosti.data.model.EventKind
+import ru.kartaopasnosti.ui.alerts.NotificationLexicon
 import ru.kartaopasnosti.ui.theme.DangerColors
 import ru.kartaopasnosti.ui.roads.RouteThreatMatch
 import ru.kartaopasnosti.ui.R
 import ru.kartaopasnosti.ui.monitoring.formatLocalTime
 import kotlin.math.roundToInt
+import kotlinx.coroutines.launch
 
 private val CLEAR_GRAY = Color(0xFF9BA7B4)
 
@@ -138,15 +142,18 @@ fun EventFeedPanel(
     earlyEnabled: Boolean = false,
     confirmedEarlyCount: Int = 0,
     onConfirmedEarlyClick: () -> Unit = {},
-    selectedRouteRef: String? = null,
+    selectedRouteRefs: List<String> = emptyList(),
     selectedRouteAlert: Boolean = false,
     onClearSelectedRoute: () -> Unit = {},
     onSelectedRouteAlertClick: () -> Unit = {},
     cityFocus: String? = null,
     onClearCityFocus: () -> Unit = {},
+    lastSuccessAt: Long? = null,
 ) {
     val listState = rememberLazyListState()
+    val freshnessLine = feedFreshnessLine(events.firstOrNull()?.occurredAt, lastSuccessAt)
     val rowHeights = remember { mutableStateMapOf<Long, Int>() }
+    val earlyRowHeights = remember { mutableStateMapOf<String, Int>() }
     var showClearConfirm by remember { mutableStateOf(false) }
     LaunchedEffect(events.firstOrNull()?.id) {
         if (events.isNotEmpty()) listState.animateScrollToItem(0)
@@ -161,15 +168,33 @@ fun EventFeedPanel(
     // Свёрнутое состояние — те же пиксели вниз, что занимает тело под заголовком.
     var bodyContainerHeightPx by remember { mutableIntStateOf(0) }
     var headerHeightPx by remember { mutableIntStateOf(0) }
+    var earlyHeaderHeightPx by remember { mutableIntStateOf(0) }
     val density = LocalDensity.current
     val bottomInsetPx = WindowInsets.navigationBars.getBottom(density)
-    val lashRows = events.take(3)
-    val lashMeasured = lashRows.size == 3 && lashRows.all { rowHeights[it.id] != null }
+    // 0.10.44 / задача 3: максимум ТРИ строки ленты суммарно, включая ранние уведомления
+    // (раньше считались только events.take(3), поэтому четыре короткие ранние строки влезали).
+    // Стартовый предел ограничен 216 dp, затем — фактическая сумма трёх видимых строк + шапка ранних.
+    val earlyHeadRows = earlyNotifications.take(3)
+    val displayedEventRows = events.take((3 - earlyHeadRows.size).coerceAtLeast(0))
+    val displayedRowHeights = earlyHeadRows.mapNotNull { earlyRowHeights[it.id] } +
+        displayedEventRows.mapNotNull { rowHeights[it.id] }
+    val expectedDisplayedRows = earlyHeadRows.size + displayedEventRows.size
+    val earlyHeaderPx = if (earlyNotifications.isNotEmpty()) earlyHeaderHeightPx else 0
     val lashHeight = with(density) {
-        if (lashMeasured) minOf(lashRows.sumOf { rowHeights.getValue(it.id) }.toDp(), maxPanelHeight)
-        else maxPanelHeight
+        val maxPx = maxPanelHeight.roundToPx()
+        val fallbackTotalPx = 216.dp.roundToPx()
+        if (expectedDisplayedRows == 0) minOf(fallbackTotalPx, maxPx).toDp()
+        else {
+            val rowsBudgetPx = (maxPx - earlyHeaderPx).coerceAtLeast(0)
+            val rowsFallbackPx = (fallbackTotalPx - earlyHeaderPx).coerceAtLeast(0)
+            val rowsPartPx = feedLashHeightPx(
+                displayedRowHeights, rowsBudgetPx, rowsFallbackPx, expectedRows = expectedDisplayedRows,
+            )
+            (earlyHeaderPx + rowsPartPx).coerceAtMost(maxPx).toDp()
+        }
     }
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     val feedPrefs = remember(context) { FeedPanelPreferences(context) }
     val initialExpanded = remember(feedPrefs) { feedPrefs.expanded }
     val dragState = remember(density, initialExpanded) {
@@ -195,9 +220,16 @@ fun EventFeedPanel(
     LaunchedEffect(dragState.currentValue) {
         feedPrefs.expanded = dragState.currentValue == FeedPanelAnchor.Expanded
     }
+    // Задача 3: тап по всей ресничке — основной способ. Жест-протяжка ниже остаётся дополнением.
+    val toggleExpanded: () -> Unit = {
+        val target = if (feedTapTogglesExpanded(dragState.currentValue == FeedPanelAnchor.Expanded)) {
+            FeedPanelAnchor.Expanded
+        } else FeedPanelAnchor.Collapsed
+        scope.launch { dragState.animateTo(target) }
+    }
     LaunchedEffect(dragState.currentValue, bodyContainerHeightPx, bottomInsetPx, headerHeightPx) {
         if (dragState.currentValue == FeedPanelAnchor.Collapsed && bodyContainerHeightPx > 0) {
-            val rowsSumPx = lashRows.sumOf { rowHeights[it.id] ?: 0 }
+            val rowsSumPx = displayedRowHeights.sum()
             onFeedPanelLog(
                 "FEED_PANEL: collapsed=true, offsetComputedPx=${collapsedOffsetPx.roundToInt()}, " +
                     "offsetCappedPx=none, bodyContainerHeightPx=$bodyContainerHeightPx, " +
@@ -232,14 +264,20 @@ fun EventFeedPanel(
             .border(1.dp, DangerColors.BorderBright.copy(alpha = 0.55f), shape)
             .navigationBarsPadding(),
     ) {
-        // Рабочий drag-handle: тянем вниз — Collapsed, вверх — Expanded; щелчок по колокольчику не затрагивается.
+        // Рабочая ресничка: тап по чёрточке/полосе переключает состояние, протяжка — дополнение.
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(if (compact) 21.dp else 26.dp)
+                .clickable(role = Role.Button, onClick = toggleExpanded)
                 .anchoredDraggable(state = dragState, orientation = Orientation.Vertical)
                 .semantics {
-                    contentDescription = "Потяните вниз, чтобы свернуть ленту событий, или вверх, чтобы развернуть"
+                    contentDescription = if (dragState.currentValue == FeedPanelAnchor.Expanded) {
+                        "Лента событий развёрнута. Нажмите, чтобы свернуть"
+                    } else {
+                        "Лента событий свёрнута. Нажмите, чтобы развернуть"
+                    }
+                    stateDescription = if (dragState.currentValue == FeedPanelAnchor.Expanded) "Развёрнута" else "Свёрнута"
                 },
             contentAlignment = Alignment.Center,
         ) {
@@ -256,6 +294,9 @@ fun EventFeedPanel(
                 .fillMaxWidth()
                 .clipToBounds()
                 .background(Color(0xFF0F2032))
+                // Заголовок, статистика и свободная область бара тоже переключают ленту.
+                // Вложенные колокольчик/корзина/чипы с собственным onClick потребляют свой тап.
+                .clickable(role = Role.Button, onClick = toggleExpanded)
                 .onSizeChanged { headerHeightPx = it.height }
                 // Симметрия по содержимому: верхний inset меньше нижнего — надпись и иконка
                 // подняты на 3 dp к верху строки; бейдж остаётся центрирован Row.
@@ -308,9 +349,9 @@ fun EventFeedPanel(
                                 .padding(horizontal = 7.dp, vertical = 3.dp),
                         )
                     }
-                    if (!selectedRouteRef.isNullOrBlank()) {
+                    selectedRouteRefs.filter { it.isNotBlank() }.distinct().forEach { ref ->
                         SelectedRouteChip(
-                            selectedRouteRef = selectedRouteRef,
+                            selectedRouteRef = ref,
                             alert = selectedRouteAlert,
                             onClick = if (selectedRouteAlert) onSelectedRouteAlertClick else onClearSelectedRoute,
                             compact = compact,
@@ -398,16 +439,24 @@ fun EventFeedPanel(
                 .onSizeChanged { bodyContainerHeightPx = it.height },
         ) {
             if (events.isEmpty() && earlyNotifications.isEmpty()) {
-                EmptyFeed()
+                EmptyFeed(feedFreshnessLine(null, lastSuccessAt))
             } else {
-                LazyColumn(
-                    state = listState,
-                    modifier = Modifier.fillMaxWidth().heightIn(max = lashHeight).padding(horizontal = 10.dp),
+    LazyColumn(
+        state = listState,
+        modifier = Modifier.fillMaxWidth().heightIn(max = lashHeight).padding(horizontal = 10.dp),
                     contentPadding = PaddingValues(bottom = 8.dp),
                 ) {
+                    if (freshnessLine != null) {
+                        item(key = "feed-freshness") {
+                            FeedFreshnessNote(freshnessLine)
+                        }
+                    }
                     if (earlyNotifications.isNotEmpty()) {
                         item(key = "early-notifications-header") {
-                            EarlyNotificationsHeader(count = earlyNotifications.size)
+                            EarlyNotificationsHeader(
+                                count = earlyNotifications.size,
+                                onHeightMeasured = { h -> if (h != earlyHeaderHeightPx) earlyHeaderHeightPx = h },
+                            )
                         }
                         itemsIndexed(
                             items = earlyNotifications,
@@ -417,6 +466,7 @@ fun EventFeedPanel(
                                 signal = signal,
                                 onClick = { onEarlyNotificationClick(signal) },
                                 routeHit = routeHitForEarly(signal),
+                                onHeightMeasured = { h -> earlyRowHeights[signal.id] = h },
                             )
                             if (index < earlyNotifications.lastIndex || events.isNotEmpty()) {
                                 HorizontalDivider(
@@ -515,8 +565,39 @@ private fun FeedBellIcon(
     }
 }
 
+private fun formatFeedDate(epochMillis: Long): String =
+    Instant.ofEpochMilli(epochMillis).atZone(ZoneId.systemDefault())
+        .format(DateTimeFormatter.ofPattern("dd.MM.yyyy"))
+
+private fun feedFreshnessLine(lastEventAt: Long?, lastSuccessAt: Long?): String? {
+    if (lastSuccessAt == null) return null
+    val checked = formatFeedDate(lastSuccessAt)
+    if (lastEventAt == null) {
+        return "последняя запись: — · изменений не зафиксировано · проверено по состоянию на $checked"
+    }
+    val last = formatFeedDate(lastEventAt)
+    if (last == checked) return null
+    return "последняя запись: $last · изменений не зафиксировано · проверено по состоянию на $checked"
+}
+
 @Composable
-private fun EmptyFeed() {
+private fun FeedFreshnessNote(text: String) {
+    val shape = RoundedCornerShape(8.dp)
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 6.dp, vertical = 4.dp)
+            .clip(shape)
+            .background(DangerColors.PanelElevated)
+            .border(1.dp, DangerColors.Warning.copy(alpha = 0.45f), shape)
+            .padding(horizontal = 8.dp, vertical = 6.dp),
+    ) {
+        Text(text, color = DangerColors.Warning, fontSize = 10.5.sp, lineHeight = 14.sp)
+    }
+}
+
+@Composable
+private fun EmptyFeed(freshness: String?) {
     Column(
         modifier = Modifier.fillMaxWidth().padding(top = 3.dp, bottom = 20.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -547,14 +628,18 @@ private fun EmptyFeed() {
             fontSize = 11.5.sp,
             lineHeight = 15.sp,
         )
+        if (freshness != null) {
+            Spacer(Modifier.height(6.dp))
+            FeedFreshnessNote(freshness)
+        }
     }
 }
 
 @Composable
-private fun EarlyNotificationsHeader(count: Int) {
+private fun EarlyNotificationsHeader(count: Int, onHeightMeasured: (Int) -> Unit = {}) {
     val accent = earlyWarningVisualStyle().accent
     Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 5.dp, vertical = 5.dp),
+        modifier = Modifier.fillMaxWidth().onSizeChanged { onHeightMeasured(it.height) }.padding(horizontal = 5.dp, vertical = 5.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
@@ -591,6 +676,7 @@ private fun EarlyNotificationRowWithRoute(
     signal: EarlySignal,
     onClick: () -> Unit,
     routeHit: RouteThreatMatch? = null,
+    onHeightMeasured: (Int) -> Unit = {},
 ) {
     val confirmed = signal.status == EarlySignalStatus.CONFIRMED_OFFICIAL
     val accent = earlySignalAccent(signal)
@@ -601,6 +687,7 @@ private fun EarlyNotificationRowWithRoute(
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .onSizeChanged { onHeightMeasured(it.height) }
             .clip(RoundedCornerShape(11.dp))
             .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 5.dp, vertical = 8.dp),
@@ -648,6 +735,18 @@ private fun EarlyNotificationRowWithRoute(
                 lineHeight = 16.sp,
                 fontWeight = FontWeight.Bold,
                 maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            val liveBody = remember(signal.id, signal.status, signal.sourceText) {
+                NotificationLexicon.earlyFeedBody(signal)
+            }
+            Text(
+                text = liveBody,
+                color = DangerColors.TextPrimary,
+                fontSize = 10.5.sp,
+                lineHeight = 14.sp,
+                fontWeight = FontWeight.Medium,
+                maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
             val place = signal.place
@@ -702,6 +801,7 @@ private fun EarlyNotificationRowWithRoute(
         )
     }
 }
+
 
 /**
  * Название места в строке ленты в едином стиле с плашкой:
@@ -823,6 +923,20 @@ private fun EventRow(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),
+                )
+            }
+            val liveBody = remember(event.id, event.kind, event.sourceText) {
+                NotificationLexicon.battleFeedBody(event)
+            }
+            if (liveBody != null) {
+                Text(
+                    text = liveBody,
+                    color = if (isAlert) DangerColors.TextPrimary else CLEAR_GRAY,
+                    fontSize = 10.5.sp,
+                    lineHeight = 14.sp,
+                    fontWeight = FontWeight.Medium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
             Spacer(Modifier.height(2.dp))

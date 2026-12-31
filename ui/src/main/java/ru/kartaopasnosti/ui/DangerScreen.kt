@@ -70,13 +70,16 @@ import ru.kartaopasnosti.data.model.earlyYellowRegionCodes as computeEarlyYellow
 import ru.kartaopasnosti.data.model.earlyConfirmedRegionCodes
 import ru.kartaopasnosti.data.model.confirmedEarlySignals
 import ru.kartaopasnosti.data.model.newestConfirmedEarlySignal
+import ru.kartaopasnosti.ui.autozoom.alarmAutoZoomPose
 import ru.kartaopasnosti.ui.components.DangerControlColumn
 import ru.kartaopasnosti.ui.components.AlertBannerHost
 import ru.kartaopasnosti.ui.components.MapTopRightControls
 import ru.kartaopasnosti.ui.components.EventFeedPanel
+import ru.kartaopasnosti.ui.components.feedPanelMaxHeightDp
 import ru.kartaopasnosti.ui.components.RoutePickerDialog
 import ru.kartaopasnosti.ui.components.RefreshStatusPlaque
 import ru.kartaopasnosti.ui.map.DangerMapCanvas
+import ru.kartaopasnosti.ui.map.CameraPose
 import ru.kartaopasnosti.ui.map.FederalRoads
 import ru.kartaopasnosti.ui.map.FederalRoadsAssetLoader
 import ru.kartaopasnosti.ui.map.CityHotPoint
@@ -101,8 +104,33 @@ import ru.kartaopasnosti.ui.map.Rivers
 import ru.kartaopasnosti.ui.map.RiversAssetLoader
 import ru.kartaopasnosti.ui.map.RiverCardOverlay
 import ru.kartaopasnosti.ui.map.buildRiverCard
+import ru.kartaopasnosti.ui.map.RegionCardOverlay
+import ru.kartaopasnosti.ui.map.buildRegionCardData
+import ru.kartaopasnosti.ui.map.buildRegionBorderContext
 import ru.kartaopasnosti.ui.map.MapFocusTarget
 import ru.kartaopasnosti.ui.statistics.StatisticsScreen
+import ru.kartaopasnosti.ui.tz5.Tz5HomeChips
+import ru.kartaopasnosti.ui.tz5.Tz5Lexicon
+import ru.kartaopasnosti.ui.tz5.Tz5Repository
+import ru.kartaopasnosti.ui.tz5.Tz5StrikesScreen
+import ru.kartaopasnosti.ui.tz5.Tz5ThreatsScreen
+import ru.kartaopasnosti.ui.chips.ChipDemoFixture
+import ru.kartaopasnosti.ui.chips.ChipExports
+import ru.kartaopasnosti.ui.chips.ChipRefreshUi
+import ru.kartaopasnosti.ui.chips.ChipSnapshotData
+import ru.kartaopasnosti.ui.chips.RHB_CHIP_VISIBLE_WHEN_EMPTY
+import ru.kartaopasnosti.ui.chips.RhbScreen
+import ru.kartaopasnosti.ui.chips.TimeScreen
+import ru.kartaopasnosti.ui.chips.WeatherLoadOutcome
+import ru.kartaopasnosti.ui.chips.WeatherRepository
+import ru.kartaopasnosti.ui.chips.WeatherScreen
+import ru.kartaopasnosti.ui.chips.WeatherUiState
+import ru.kartaopasnosti.ui.chips.WEATHER_REFRESH_MILLIS
+import ru.kartaopasnosti.ui.chips.weatherCitiesForRegion
+import ru.kartaopasnosti.data.model.RegionCatalog
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import ru.kartaopasnosti.ui.map.MapCameraState
 import ru.kartaopasnosti.ui.map.MapIdleReturnPolicy
 import ru.kartaopasnosti.ui.map.RegionAssetLoader
@@ -115,7 +143,7 @@ import ru.kartaopasnosti.ui.theme.DangerTheme
 import ru.kartaopasnosti.ui.roads.RouteThreatPolicy
 import ru.kartaopasnosti.ui.roads.RouteThreatMatch
 import ru.kartaopasnosti.ui.roads.newestRouteAlertTarget
-import ru.kartaopasnosti.ui.roads.RouteSelectionProjection
+import ru.kartaopasnosti.ui.roads.toggleSelectedRouteRef
 import ru.kartaopasnosti.ui.monitoring.MonitoringService
 import ru.kartaopasnosti.ui.alerts.PipelineConstants
 
@@ -198,17 +226,20 @@ fun DangerRoute(viewModel: DangerViewModel) {
         onSoundToggle = viewModel::toggleSound,
         onSelectedRegionChange = viewModel::setSelectedRegionCode,
         onSelectedRegionsChange = viewModel::setSelectedRegionCodes,
-        onSelectedRouteChange = viewModel::setSelectedRouteRef,
+        onSelectedRoutesChange = viewModel::setSelectedRouteRefs,
         onBackgroundMonitoringChange = { enabled ->
             viewModel.setBackgroundMonitoringEnabled(enabled)
         },
         onTtsEnabledChange = viewModel::setTtsEnabled,
         onEarlySignalsEnabledChange = viewModel::setEarlySignalsEnabled,
         onEarlySoundEnabledChange = viewModel::setEarlySoundEnabled,
+        onRoadsLayerChange = viewModel::setRoadsLayerEnabled,
+        onRiversLayerChange = viewModel::setRiversLayerEnabled,
         onSettingsOpened = viewModel::refreshSupportConfig,
         onRefreshMap = viewModel::refreshMapNow,
         onFeedPanelLog = viewModel::logFeedPanelDiagnostic,
         onClearHistory = viewModel::clearEventHistory,
+        onRefreshChips = viewModel::refreshChipsFromSnapshot,
     )
 }
 
@@ -227,15 +258,18 @@ fun DangerScreen(
     onSoundToggle: () -> Unit,
     onSelectedRegionChange: (String?) -> Unit,
     onSelectedRegionsChange: (List<String>) -> Unit = { onSelectedRegionChange(it.firstOrNull()) },
-    onSelectedRouteChange: (String?) -> Unit = {},
+    onSelectedRoutesChange: (List<String>) -> Unit = {},
     onBackgroundMonitoringChange: (Boolean) -> Unit,
     onTtsEnabledChange: (Boolean) -> Unit,
     onEarlySignalsEnabledChange: (Boolean) -> Unit = {},
     onEarlySoundEnabledChange: (Boolean) -> Unit = {},
+    onRoadsLayerChange: (Boolean) -> Unit = {},
+    onRiversLayerChange: (Boolean) -> Unit = {},
     onSettingsOpened: () -> Unit,
     onRefreshMap: () -> Unit,
     onFeedPanelLog: (String) -> Unit,
     onClearHistory: () -> Unit = {},
+    onRefreshChips: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val assets = context.applicationContext.assets
@@ -260,12 +294,122 @@ fun DangerScreen(
     DangerTheme {
     var showSettings by rememberSaveable { mutableStateOf(false) }
     var showStatistics by rememberSaveable { mutableStateOf(false) }
+    // ТЗ-5: два независимых полноэкранных контекста. Снимок читается из ресурса
+    // только при первом открытии чипа; в idle сетевых запросов нет вообще.
+    var tz5Detail by rememberSaveable { mutableStateOf<String?>(null) }
+    val tz5Lexicon = remember { runCatching { Tz5Lexicon.load() }.getOrNull() }
+    val tz5Data = remember(tz5Detail != null) {
+        if (tz5Detail != null) runCatching { Tz5Repository.loadBundled() }.getOrNull() else null
+    }
+    // ТЗ-6: чипы МЕТЕОДАННЫЕ и РХБ + процессы (срезы 06:00/18:00, значок обновления, выгрузка).
+    val isDemoSource = state.settings.sourceMode == DataSourceMode.DEMO
+    val chipRegionCode = state.selectedRegionCode ?: state.settings.myRegionCode ?: "RU-NVS"
+    val chipRegionName = remember(chipRegionCode) { RegionCatalog.find(chipRegionCode)?.name ?: chipRegionCode }
+    val chipDemo = remember { runCatching { ChipDemoFixture.load() }.getOrDefault(ChipSnapshotData()) }
+    val chipSnapshot: ChipSnapshotData = if (isDemoSource) chipDemo else state.chips
+    var chipNow by remember { mutableStateOf(System.currentTimeMillis()) }
+    val chipSlice = remember(chipSnapshot, chipRegionCode, chipNow) { chipSnapshot.sliceFor(chipRegionCode, chipNow) }
+    val weatherRepo = remember { WeatherRepository() }
+    var weatherUi by remember { mutableStateOf(WeatherUiState()) }
+    var weatherCityId by rememberSaveable(chipRegionCode) { mutableStateOf<String?>(null) }
+    var chipRefresh by remember { mutableStateOf(ChipRefreshUi()) }
+    val chipScope = rememberCoroutineScope()
+    // Список городов региона считается только при открытом метео-чипе и вне главного потока.
+    val weatherCitiesState = produceState(
+        initialValue = emptyList<ru.kartaopasnosti.ui.chips.WeatherCity>(),
+        mapState,
+        chipRegionCode,
+        tz5Detail,
+    ) {
+        val ready = mapState as? MapLoadState.Ready
+        if (tz5Detail == "weather" && ready != null) {
+            value = withContext(Dispatchers.Default) {
+                val dir = ready.settlements
+                if (dir != null) weatherCitiesForRegion(dir.cities, chipRegionCode, ready.world) else emptyList()
+            }
+        }
+    }
+    val weatherCities = weatherCitiesState.value
+    val chipTz5Data = remember(tz5Data, chipSnapshot.rawTz5, tz5Lexicon, isDemoSource) {
+        if (isDemoSource) {
+            tz5Data
+        } else {
+            val fromSnapshot = chipSnapshot.rawTz5?.let { raw ->
+                tz5Lexicon?.let { lex -> runCatching { Tz5Repository.parse(raw, lex) }.getOrNull() }
+            }
+            fromSnapshot ?: tz5Data
+        }
+    }
+    val onSnapshotChipRefresh: () -> Unit = {
+        if (!chipRefresh.refreshing) {
+            chipRefresh = ChipRefreshUi(refreshing = true, updatedAtMillis = chipRefresh.updatedAtMillis)
+            chipScope.launch {
+                delay(200L)
+                onRefreshChips()
+                chipRefresh = ChipRefreshUi(refreshing = false, updatedAtMillis = System.currentTimeMillis())
+            }
+        }
+    }
+    val onWeatherRefresh: () -> Unit = {
+        if (!weatherUi.loading) {
+            chipScope.launch {
+                weatherUi = weatherUi.copy(loading = true, error = null)
+                weatherUi = when (val outcome = weatherRepo.load(chipRegionCode, weatherCities, allowNetwork = true)) {
+                    is WeatherLoadOutcome.Fresh -> weatherUi.copy(
+                        loading = false, cache = outcome.cache, error = null,
+                        updatedAtMillis = outcome.cache.fetchedAtMillis,
+                    )
+                    is WeatherLoadOutcome.Cached -> weatherUi.copy(
+                        loading = false, cache = outcome.cache, error = outcome.error,
+                        updatedAtMillis = outcome.cache.fetchedAtMillis,
+                    )
+                    is WeatherLoadOutcome.Failed -> weatherUi.copy(loading = false, error = outcome.error)
+                }
+                chipNow = System.currentTimeMillis()
+            }
+        }
+    }
+    val weatherLifecycleOwner = LocalLifecycleOwner.current
+    LaunchedEffect(tz5Detail, chipRegionCode, weatherCities.size) {
+        if (tz5Detail != "weather") return@LaunchedEffect
+        weatherLifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            while (true) {
+                val now = System.currentTimeMillis()
+                chipNow = now
+                val cached = weatherRepo.cached(chipRegionCode)
+                if (cached == null || now - cached.fetchedAtMillis >= WEATHER_REFRESH_MILLIS) {
+                    weatherUi = weatherUi.copy(loading = true, error = null)
+                    weatherUi = when (val outcome = weatherRepo.load(chipRegionCode, weatherCities, allowNetwork = true)) {
+                        is WeatherLoadOutcome.Fresh -> weatherUi.copy(
+                            loading = false, cache = outcome.cache, error = null,
+                            updatedAtMillis = outcome.cache.fetchedAtMillis,
+                        )
+                        is WeatherLoadOutcome.Cached -> weatherUi.copy(
+                            loading = false, cache = outcome.cache, error = outcome.error,
+                            updatedAtMillis = outcome.cache.fetchedAtMillis,
+                        )
+                        is WeatherLoadOutcome.Failed -> weatherUi.copy(loading = false, error = outcome.error)
+                    }
+                } else if (weatherUi.cache?.fetchedAtMillis != cached.fetchedAtMillis) {
+                    weatherUi = weatherUi.copy(
+                        loading = false, cache = cached, error = null,
+                        updatedAtMillis = cached.fetchedAtMillis,
+                    )
+                }
+                delay(60_000L)
+            }
+        }
+    }
     var routePickerRef by rememberSaveable { mutableStateOf<String?>(null) }
-    // Временная подсветка маршрута: только память процесса, не DataStore и не rememberSaveable.
-    var transientRouteRef by remember { mutableStateOf<String?>(null) }
+    // Последняя трасса, выбранная из списка: только для немедленного fit-pose рендера
+    // до прихода анимации камеры. Тап по линии на карте сюда не пишет и камеру не двигает.
+    var routeFocusRef by remember { mutableStateOf<String?>(null) }
     var citySearchOpen by remember { mutableStateOf(false) }
+        var highlightedCityId by remember { mutableStateOf<String?>(null) }
+        var highlightedCityUntil by remember { mutableStateOf(0L) }
         var cityCardTarget by remember { mutableStateOf<CityTapTarget?>(null) }
         var riverCardName by remember { mutableStateOf<String?>(null) }
+        var regionCardCode by remember { mutableStateOf<String?>(null) }
         var feedCityFilter by remember { mutableStateOf<String?>(null) }
         val borderContour: UkraineBorder? = remember(assets) {
             runCatching { UkraineBorderAssetLoader.load(assets) }.getOrNull()
@@ -329,8 +473,9 @@ fun DangerScreen(
                 if (feedTopPx > 0) add(LabelRect(0f, feedTopPx.toFloat(), width, height))
             }
         }
-        // В landscape нижняя панель не выше 40% экрана; в portrait ограничение не меняет текущий вид.
-        val feedMaxPanelHeight = if (isLandscape) windowHeightDp * 0.40f else windowHeightDp
+        // Задача 3 v0.10.44: потолок достаточен для реснички + до трёх строк, но не fullscreen.
+        // Тело ленты дополнительно ограничено фактической суммой трёх строк (EventFeedPanel).
+        val feedMaxPanelHeight = feedPanelMaxHeightDp(windowWidthDp.value, windowHeightDp.value).dp
         val navBottomDp = with(density) { navigationBottom.toDp() }
         val overlaysBottomPadding = if (isLandscape) {
             (feedMaxPanelHeight - navBottomDp + 8.dp).coerceAtLeast(8.dp)
@@ -365,12 +510,34 @@ fun DangerScreen(
         val settlements = (mapState as? MapLoadState.Ready)?.settlements
         val boundaries = (mapState as? MapLoadState.Ready)?.boundaries
         val rivers = (mapState as? MapLoadState.Ready)?.rivers
-        val selectedRoute = roads?.find(state.selectedRouteRef)
-        val changeSelectedRoute: (String?) -> Unit = { ref ->
-            transientRouteRef = null
-            onSelectedRouteChange(ref)
+        val selectedRoutes = state.selectedRouteRefs.mapNotNull { ref -> roads?.find(ref) }
+        val focusRoute: (String?) -> Unit = { ref ->
+            if (!ref.isNullOrBlank()) {
+                val bounds = roads?.find(ref)?.worldBounds()
+                val model = camera.model
+                if (bounds != null && model != null) {
+                    // A-2 v0.10.40: выбор трассы — зум до маршрута, без автовозврата.
+                    onUserCameraAction()
+                    mapReturnArmed = false
+                    mapIdleSince = null
+                    scope.launch { camera.animateTo(model.fitRegion(bounds), durationMillis = 800) }
+                }
+            }
         }
-        val routeSelection = RouteSelectionProjection(state.selectedRouteRef, transientRouteRef)
+        val changeSelectedRoutes: (List<String>, String?) -> Unit = { refs, focusRef ->
+            routeFocusRef = focusRef?.takeIf { it in refs }
+            onSelectedRoutesChange(refs)
+            focusRoute(focusRef)
+        }
+        val updateSelectedRoutesFromList: (List<String>) -> Unit = { next ->
+            val added = next.firstOrNull { it !in state.selectedRouteRefs }
+            changeSelectedRoutes(next, added)
+        }
+        // C2: тап по видимой линии — переключатель мультивыбора без зума камеры.
+        val toggleRouteOnMap: (String) -> Unit = { ref ->
+            routeFocusRef = null
+            onSelectedRoutesChange(toggleSelectedRouteRef(state.selectedRouteRefs, ref, roads))
+        }
         val earlyNotifications = remember(state.earlySignals, state.settings.earlySignalsEnabled) {
             earlyVisibleNotifications(
                 signals = state.earlySignals,
@@ -380,31 +547,31 @@ fun DangerScreen(
         }
         val confirmedEarly = remember(state.earlySignals) { confirmedEarlySignals(state.earlySignals) }
         val routeHitByEvent: Map<Long, RouteThreatMatch?> = remember(
-            state.events, state.selectedRouteRef, cityDirectory, roads,
+            state.events, state.selectedRouteRefs, cityDirectory, roads,
         ) {
             state.events.associate { event ->
-                event.id to RouteThreatPolicy.match(event.place, event.regionCode, cityDirectory, selectedRoute)
+                event.id to RouteThreatPolicy.matchAny(event.place, event.regionCode, cityDirectory, selectedRoutes)
             }
         }
         val routeHitByEarly: Map<String, RouteThreatMatch?> = remember(
-            earlyNotifications, state.selectedRouteRef, cityDirectory, roads,
+            earlyNotifications, state.selectedRouteRefs, cityDirectory, roads,
         ) {
             earlyNotifications.associate { signal ->
-                signal.id to RouteThreatPolicy.match(signal, cityDirectory, selectedRoute)
+                signal.id to RouteThreatPolicy.matchAny(signal, cityDirectory, selectedRoutes)
             }
         }
-        val activeRouteBattle = remember(state.active, state.selectedRouteRef, cityDirectory, roads) {
-            if (selectedRoute == null) emptyList()
+        val activeRouteBattle = remember(state.active, state.selectedRouteRefs, cityDirectory, roads) {
+            if (selectedRoutes.isEmpty()) emptyList()
             else state.active.filter {
-                RouteThreatPolicy.match(it.place, it.regionCode, cityDirectory, selectedRoute) != null
+                RouteThreatPolicy.matchAny(it.place, it.regionCode, cityDirectory, selectedRoutes) != null
             }
         }
         val activeRouteEarly = remember(earlyNotifications, routeHitByEarly) {
             earlyNotifications.filter { routeHitByEarly[it.id] != null }
         }
         val selectedRouteAlert = activeRouteBattle.isNotEmpty() || activeRouteEarly.isNotEmpty()
-        val newestRouteAlert = remember(activeRouteBattle, activeRouteEarly, selectedRoute) {
-            newestRouteAlertTarget(activeRouteBattle, activeRouteEarly, cityDirectory, selectedRoute)
+        val newestRouteAlert = remember(activeRouteBattle, activeRouteEarly, selectedRoutes) {
+            newestRouteAlertTarget(activeRouteBattle, activeRouteEarly, cityDirectory, selectedRoutes)
         }
         val earlyLinkMinutes = remember(state.events, state.earlySignals) {
             val now = System.currentTimeMillis()
@@ -434,6 +601,7 @@ fun DangerScreen(
                 active = state.active, hotPoints = cityDirectory?.all ?: emptyList(),
                 boundaries = boundaries,
                 rivers = rivers,
+                cityId = target.id,
             )
         }
         val riverCardData = riverCardName?.let { buildRiverCard(it, rivers, settlements, world) }
@@ -447,6 +615,26 @@ fun DangerScreen(
         }
         val bannerCityName = state.bannerEvent?.let(cityNameForEvent)
         val earlyMapNow = System.currentTimeMillis()
+        val regionBorderContext = remember(regionCardCode, world, settlements, borderContour) {
+            val region = regionCardCode?.let { code -> world?.region(code) }
+            if (region != null && settlements != null && borderContour != null) {
+                buildRegionBorderContext(
+                    region, settlements, borderContour, hotPoints = cityDirectory?.all.orEmpty(),
+                )
+            } else null
+        }
+        val regionCardData = regionCardCode?.let { code ->
+            world?.region(code)?.let { region ->
+                buildRegionCardData(
+                    code = code,
+                    name = region.name,
+                    events = state.events.filter { it.regionCode == code },
+                    earlySignals = state.earlySignals.filter { it.regionCode == code },
+                    now = earlyMapNow,
+                    borderContext = regionBorderContext,
+                )
+            }
+        }
         val earlyYellowRegionCodes = remember(
             state.earlySignals, state.settings.earlySignalsEnabled, state.active, earlyMapNow,
         ) {
@@ -487,7 +675,7 @@ fun DangerScreen(
             val targetCode = state.autoZoom.targetRegionCode
             if (targetCode != null && world != null) {
                 val region = world.region(targetCode) ?: return@LaunchedEffect
-                camera.animateTo(currentModel.fitRegion(region.bounds), durationMillis = 1_300)
+                camera.animateTo(alarmAutoZoomPose(currentModel.fitRegion(region.bounds)), durationMillis = 1_300)
             } else if (state.autoZoom.returnToOverview) {
                 camera.animateTo(currentModel.overview, durationMillis = 1_200)
             }
@@ -523,6 +711,13 @@ fun DangerScreen(
                 mapIdleSince = SystemClock.uptimeMillis()
                 scope.launch { camera.animateTo(pose, durationMillis = 800) }
             }
+        }
+        // A-2 v0.10.40: явный поиск/выбор города или трассы — остаёмся на цели, без автовозврата.
+        val focusPoseNoReturn: (CameraPose) -> Unit = { pose ->
+            onUserCameraAction()
+            mapReturnArmed = false
+            mapIdleSince = null
+            scope.launch { camera.animateTo(pose, durationMillis = 800) }
         }
         LaunchedEffect(viewportSize) {
             // Поворот/смена размеров сбрасывает старый таймер: новый Z0 уже пересчитан камерой.
@@ -589,12 +784,13 @@ fun DangerScreen(
                 onCitySearchToggle = { citySearchOpen = !citySearchOpen },
                 onCitySearchDismiss = { citySearchOpen = false },
                 onCitySelected = { city, _ ->
-                    focusMapTarget(
-                        MapFocusTarget.City(
-                            point = AlbersRussia.project(city.lon, city.lat),
-                            logZoom = citySearchZoomForTier(city.tier),
-                        ),
+                    highlightedCityId = city.id
+                    highlightedCityUntil = SystemClock.uptimeMillis() + 45_000L
+                    val target = MapFocusTarget.City(
+                        point = AlbersRussia.project(city.lon, city.lat),
+                        logZoom = citySearchZoomForTier(city.tier),
                     )
+                    camera.model?.let { model -> focusPoseNoReturn(model.poseForFocus(target)) }
                 },
             )
         }
@@ -629,24 +825,31 @@ fun DangerScreen(
                 settlements = settlements,
                 cityBoundaries = boundaries,
                 rivers = rivers,
-                onCityTap = { cityCardTarget = it; riverCardName = null },
+                onCityTap = { cityCardTarget = it; riverCardName = null; regionCardCode = null },
                 onRiverTap = { name ->
-                    if (riverCardName != null || cityCardTarget != null) {
+                    if (riverCardName != null || cityCardTarget != null || regionCardCode != null) {
                         riverCardName = null
                         cityCardTarget = null
+                        regionCardCode = null
                     } else riverCardName = name
                 },
+                onRegionTap = { code -> riverCardName = null; cityCardTarget = null; regionCardCode = code },
+                regionCardHighlightCode = regionCardCode,
                     uiExclusionRects = uiExclusionRects,
-                    selectedRouteRef = routeSelection.settingsRef,
-                    transientRouteRef = routeSelection.transientRef,
+                    selectedRouteRefs = state.selectedRouteRefs,
+                    routeFocusRef = routeFocusRef,
                     onRoadTap = { ref -> routePickerRef = ref },
-                    onRoadLineTap = { ref -> transientRouteRef = ref },
+                    onRoadLineTap = toggleRouteOnMap,
                     onMapEmptyTap = {
-                        transientRouteRef = null
                         citySearchOpen = false
                         cityCardTarget = null
                         riverCardName = null
+                        regionCardCode = null
                     },
+                    roadsLayerEnabled = state.settings.roadsLayerEnabled,
+                    riversLayerEnabled = state.settings.riversLayerEnabled,
+                    highlightedCityId = highlightedCityId,
+                    highlightedCityUntilElapsed = highlightedCityUntil,
                 )
             } else {
                 Box(Modifier.fillMaxSize())
@@ -670,6 +873,25 @@ fun DangerScreen(
             }
             // Слой 2: компактная непрозрачная колонка поверх карты слева.
             controls()
+            // ТЗ-5: оба чипа — сразу справа от брендированного чипа, в одном верхнем ряду.
+            Tz5HomeChips(
+                threatsTitle = tz5Lexicon?.title("chip_threats") ?: "УНИЧТОЖЕННЫЕ УГРОЗЫ",
+                strikesTitle = tz5Lexicon?.title("chip_strikes") ?: "УДАРЫ ПО ПРОТИВНИКУ",
+                compact = screenProfile.compact,
+                onThreatsClick = { tz5Detail = "threats" },
+                onStrikesClick = { tz5Detail = "strikes" },
+                weatherTitle = "МЕТЕОДАННЫЕ",
+                rhbTitle = "РХБ ОБСТАНОВКА",
+                onWeatherClick = { tz5Detail = "weather" },
+                onRhbClick = { tz5Detail = "rhb" },
+                onTimeClick = { tz5Detail = "time" },
+                showWeather = true,
+                showRhb = RHB_CHIP_VISIBLE_WHEN_EMPTY,
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .statusBarsPadding()
+                    .padding(top = 6.dp, start = (screenProfile.chipWidthDp + 4f).dp),
+            )
             // DEMO/REMOTE-бейдж и шестерёнка возвращены в правый верхний угол, как в v0.10.17.
             MapTopRightControls(
                 sourceMode = state.settings.sourceMode,
@@ -678,7 +900,9 @@ fun DangerScreen(
                 modifier = Modifier
                     .align(Alignment.TopEnd)
                     .statusBarsPadding()
-                    .padding(top = 8.dp, end = 14.dp),
+                    // На телефоне ряд ТЗ-5 занимает место справа от логотипа; правый
+                    // служебный блок опускается ниже, чтобы не перекрывать новые чипы.
+                    .padding(top = if (screenProfile.compact) 62.dp else 8.dp, end = 14.dp),
             )
             if (world != null) {
                 RefreshStatusPlaque(
@@ -724,6 +948,7 @@ fun DangerScreen(
                     routeHitForEvent = { event -> routeHitByEvent[event.id] },
                     routeHitForEarly = { signal -> routeHitByEarly[signal.id] },
                     onClearHistory = onClearHistory,
+                    lastSuccessAt = state.lastSuccessAt,
                     activeCount = state.active.size,
                     earlyCount = earlyNotifications.size,
                     earlyEnabled = state.settings.earlySignalsEnabled,
@@ -735,9 +960,9 @@ fun DangerScreen(
                             }
                         }
                     },
-                    selectedRouteRef = routeSelection.chipRef,
+                    selectedRouteRefs = state.selectedRouteRefs,
                     selectedRouteAlert = selectedRouteAlert,
-                    onClearSelectedRoute = { changeSelectedRoute(null) },
+                    onClearSelectedRoute = { changeSelectedRoutes(emptyList(), null) },
                     onSelectedRouteAlertClick = {
                         if (world != null && cityDirectory != null) {
                             newestRouteAlert?.let { target ->
@@ -770,6 +995,69 @@ fun DangerScreen(
                     RiverCardOverlay(data = riverCardData, onClose = { riverCardName = null })
                 }
             }
+            if (regionCardData != null) {
+                androidx.compose.foundation.layout.Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    RegionCardOverlay(data = regionCardData, onClose = { regionCardCode = null })
+                }
+            }
+            val detail = tz5Detail
+            if (detail == "weather") {
+                WeatherScreen(
+                    regionCode = chipRegionCode,
+                    regionName = chipRegionName,
+                    cities = weatherCities,
+                    cache = weatherUi.cache,
+                    selectedCityId = weatherCityId ?: weatherCities.firstOrNull()?.id,
+                    loading = weatherUi.loading,
+                    error = weatherUi.error,
+                    slice = chipSlice,
+                    nowMillis = chipNow,
+                    refresh = if (weatherUi.loading) ChipRefreshUi(refreshing = true)
+                    else ChipRefreshUi(updatedAtMillis = weatherUi.cache?.fetchedAtMillis),
+                    onRefresh = onWeatherRefresh,
+                    onSelectCity = { id -> weatherCityId = id },
+                    onBack = { tz5Detail = null },
+                )
+            }
+            if (detail == "rhb") {
+                RhbScreen(
+                    report = chipSnapshot.rhb,
+                    slice = chipSlice,
+                    regionCode = chipRegionCode,
+                    refresh = chipRefresh,
+                    onRefresh = onSnapshotChipRefresh,
+                    onBack = { tz5Detail = null },
+                )
+            }
+            if (detail == "time") {
+                TimeScreen(onBack = { tz5Detail = null })
+            }
+            if (detail != null && tz5Lexicon != null && chipTz5Data != null) {
+                if (detail == "strikes") {
+                    Tz5StrikesScreen(
+                        data = chipTz5Data,
+                        lex = tz5Lexicon,
+                        onBack = { tz5Detail = null },
+                        refresh = chipRefresh,
+                        onRefresh = onSnapshotChipRefresh,
+                        sliceText = chipSlice.stateLabel,
+                        exportText = ChipExports.strikes(chipTz5Data, chipSlice, chipRegionCode),
+                    )
+                } else if (detail == "threats") {
+                    Tz5ThreatsScreen(
+                        data = chipTz5Data,
+                        lex = tz5Lexicon,
+                        onBack = { tz5Detail = null },
+                        refresh = chipRefresh,
+                        onRefresh = onSnapshotChipRefresh,
+                        sliceText = chipSlice.stateLabel,
+                        exportText = ChipExports.defense(chipTz5Data, chipSlice, chipRegionCode),
+                    )
+                }
+            }
         }
 
         if (showSettings) {
@@ -788,9 +1076,11 @@ fun DangerScreen(
                 onTtsEnabledChange = onTtsEnabledChange,
                 onEarlySignalsEnabledChange = onEarlySignalsEnabledChange,
                 onEarlySoundEnabledChange = onEarlySoundEnabledChange,
+                onRoadsLayerChange = onRoadsLayerChange,
+                onRiversLayerChange = onRiversLayerChange,
                 roads = roads,
-                onSelectedRouteChange = changeSelectedRoute,
-                selectedRouteRef = routeSelection.settingsRef,
+                onSelectedRoutesChange = updateSelectedRoutesFromList,
+                selectedRouteRefs = state.selectedRouteRefs,
                 onOpenStatistics = {
                     showSettings = false
                     showStatistics = true
@@ -801,7 +1091,7 @@ fun DangerScreen(
             StatisticsScreen(
                 earlySignals = state.earlySignals,
                 selectedRegionCodes = state.selectedRegionCodes,
-                selectedRouteRef = routeSelection.settingsRef,
+                selectedRouteRefs = state.selectedRouteRefs,
                 roads = roads,
                 cities = cityDirectory,
                 world = world,
@@ -827,11 +1117,8 @@ fun DangerScreen(
             RoutePickerDialog(
                 roads = roads,
                 initialRef = routePickerRef,
-                selectedRef = routeSelection.settingsRef,
-                onSelect = { ref ->
-                    changeSelectedRoute(ref)
-                    routePickerRef = null
-                },
+                selectedRefs = state.selectedRouteRefs,
+                onToggle = toggleRouteOnMap,
                 onDismiss = { routePickerRef = null },
             )
         }
