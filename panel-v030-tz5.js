@@ -19,6 +19,39 @@
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(String(iso || ''));
     return m ? (m[3] + '.' + m[2] + '.' + m[1] + ' · ' + m[4] + ':' + m[5] + ' МСК') : String(iso || '');
   }
+  function fmtDate(value) {
+    var s = String(value || '');
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s);
+    if (m) return m[3] + '.' + m[2] + '.' + m[1];
+    if (/^\d{2}\.\d{2}\.\d{4}/.test(s)) return s.slice(0, 10);
+    return '—';
+  }
+  function dateMs(value) {
+    var n = Date.parse(String(value || ''));
+    return isFinite(n) ? n : 0;
+  }
+  function lastPublished(list) {
+    var max = null;
+    (list || []).forEach(function (item) {
+      var p = item && item.published_at;
+      if (p && (max === null || dateMs(p) > dateMs(max))) max = p;
+    });
+    return max;
+  }
+  function sortByPublishedDesc(list) {
+    return (list || []).slice().sort(function (a, b) {
+      return dateMs(b && b.published_at) - dateMs(a && a.published_at);
+    });
+  }
+  function sourceDate(d) {
+    return (d && d.generated_for) || lastPublished(d && d.daily_defense_reports) ||
+      lastPublished(d && d.enemy_damage_reports) || null;
+  }
+  function emptyLine(last, checked) {
+    var tpl = (TZ.lex && TZ.lex.templates && TZ.lex.templates.no_changes_as_of) ||
+      'последняя запись: {last} · изменений не зафиксировано · проверено по состоянию на {checked}';
+    return render(tpl, { last: fmtDate(last), checked: fmtDate(checked) });
+  }
   function sliceLabel(s) { return TZ.lex.slice_labels[s] || s; }
   function targetLabel(t) { return TZ.lex.target_labels[t] || t; }
   function categoryLabel(c) { return TZ.lex.category_labels[c] || c; }
@@ -90,14 +123,18 @@
 
   function renderThreats(d) {
     var L = TZ.lex, out = [];
+    var checked = sourceDate(d);
+    var daily = sortByPublishedDesc(d.daily_defense_reports);
+    var lastDaily = lastPublished(daily);
     out.push(note(L.notes.only_mo));
     out.push(note(L.notes.slices_no_sum));
     out.push(note(L.notes.ew_separate + ' ' + L.notes.feed_tts_label + '.', 'note-warn'));
+    if (lastDaily && checked && dateMs(lastDaily) < dateMs(checked)) out.push(note(emptyLine(lastDaily, checked), 'note-warn'));
     out.push(section(L.notes.section_slices));
     ['night', 'day', 'day_total'].forEach(function (slice) {
-      var rows = (d.daily_defense_reports || []).filter(function (r) { return r.slice === slice; });
+      var rows = daily.filter(function (r) { return r.slice === slice; });
       var inner = '<h3 class="tz5-slice-title">' + esc(L.slice_headings[slice]) + '</h3>';
-      if (!rows.length) inner += note(L.notes.no_day_total, 'note-warn');
+      if (!rows.length) inner += note(emptyLine(lastDaily, checked), 'note-warn');
       rows.forEach(function (r, index) {
         if (index > 0) inner += '<div class="tz5-muted">— — —</div>';
         inner += '<div class="tz5-record" data-report="' + esc(r.report_id) + '">';
@@ -139,6 +176,7 @@
       horizonLines(h).forEach(function (line) { inner += '<div class="tz5-main' + (!h.reports_count ? ' empty' : '') + '">' + esc(line) + '</div>'; });
       if (h.key !== 'day') inner += '<div class="tz5-accent">' + esc(L.notes.accumulated_from) + '</div>';
       if (h.key === 'day' && !h.reports_count) inner += '<div class="tz5-muted">' + esc(L.notes.no_day_total) + '</div>';
+      if (!h.reports_count) inner += note(emptyLine(lastDaily, checked), 'note-warn');
       inner += '<div class="tz5-source muted">' + esc(render(L.templates.source_line, { source: h.source_name + ' · ' + h.period })) + '</div>';
       out.push(card(inner, ' data-horizon="' + esc(h.key) + '"'));
     });
@@ -146,14 +184,22 @@
     out.push(card(
       '<div class="tz5-main"><b>' + esc(L.templates.cumulative_label) + '</b></div>' +
       '<div class="tz5-warn">' + esc(L.notes.no_cumulative) + '</div>' +
-      '<div class="tz5-source muted">' + esc(render(L.templates.source_line, { source: d.source_name + ' · проверенные сводки 27–28.12.2026' })) + '</div>'
+      '<div class="tz5-source muted">' + esc(render(L.templates.source_line, { source: d.source_name + ' · проверенные сводки по ' + fmtDate(checked) })) + '</div>'
     ));
     return out.join('');
   }
 
   function renderStrikes(d) {
     var L = TZ.lex, ctx = d.enemy_context || {}, out = [];
+    var checked = sourceDate(d);
+    var enemy = sortByPublishedDesc(d.enemy_damage_reports);
+    var lastEnemy = lastPublished(enemy);
+    var liberated = sortByPublishedDesc(ctx.liberated_settlements || []);
+    var lastLib = lastPublished(liberated);
     out.push(note(L.notes.only_mo));
+    if (!enemy.length || (lastEnemy && checked && dateMs(lastEnemy) < dateMs(checked))) {
+      out.push(note(emptyLine(lastEnemy, checked), 'note-warn'));
+    }
     out.push(section(L.notes.section_scale));
     var scale = '<div class="tz5-scale"><span class="tz5-sub">' + esc(L.templates.scale_label) + '</span>';
     if (ctx.scale_districts != null) {
@@ -162,18 +208,19 @@
       scale += '<div class="tz5-warn">' + esc(L.notes.no_scale) + '</div>';
     }
     scale += '</div>';
-    scale += '<div class="tz5-sub"><b>' + esc((d.enemy_damage_reports || []).length + ' сводки МО · ' + (d.enemy_damage_reports || []).reduce(function (n, r) { return n + (r.targets || []).length; }, 0) + ' целей в перечне') + '</b></div>';
+    scale += '<div class="tz5-sub"><b>' + esc(enemy.length + ' сводки МО · ' + enemy.reduce(function (n, r) { return n + (r.targets || []).length; }, 0) + ' целей в перечне') + '</b></div>';
     scale += '<div class="tz5-muted">' + esc(L.notes.targets_derived) + '</div>';
-    scale += '<div class="tz5-source muted">' + esc(render(L.templates.source_line, { source: d.source_name + ' · 27–28.12.2026' })) + '</div>';
+    scale += '<div class="tz5-source muted">' + esc(render(L.templates.source_line, { source: d.source_name + ' · ' + fmtDate(checked) })) + '</div>';
     out.push(card(scale));
     out.push(section(L.notes.section_cumulative_losses));
-    out.push(card('<div class="tz5-warn">' + esc(L.notes.no_cumulative_losses) + '</div><div class="tz5-source muted">' + esc(render(L.templates.source_line, { source: d.source_name + ' · проверенные сводки 27–28.12.2026' })) + '</div>'));
+    out.push(card('<div class="tz5-warn">' + esc(L.notes.no_cumulative_losses) + '</div><div class="tz5-source muted">' + esc(render(L.templates.source_line, { source: d.source_name + ' · проверенные сводки по ' + fmtDate(checked) })) + '</div>'));
     out.push(section(L.notes.section_group_losses));
-    out.push(card('<div class="tz5-warn">' + esc(L.notes.no_group_losses) + '</div><div class="tz5-source muted">' + esc(render(L.templates.source_line, { source: d.source_name + ' · проверенные сводки 27–28.12.2026' })) + '</div>'));
+    out.push(card('<div class="tz5-warn">' + esc(L.notes.no_group_losses) + '</div><div class="tz5-source muted">' + esc(render(L.templates.source_line, { source: d.source_name + ' · проверенные сводки по ' + fmtDate(checked) })) + '</div>'));
     out.push(section(L.notes.section_liberated));
-    var liberated = (ctx.liberated_settlements || []);
     var libInner = '';
-    if (!liberated.length) libInner += '<div class="tz5-warn">' + esc(L.notes.no_liberated) + '</div>';
+    if (!liberated.length || (lastLib && checked && dateMs(lastLib) < dateMs(checked))) {
+      libInner += note(emptyLine(lastLib, checked), 'note-warn');
+    }
     liberated.forEach(function (item) {
       libInner += '<div class="tz5-liberated"><div class="tz5-main"><b>' + esc(item.name + ' · ' + item.region + (item.group ? ' · группировка «' + item.group + '»' : '')) + '</b></div>';
       libInner += '<div class="tz5-source">' + esc(render(L.templates.source_line, { source: item.source_name + ' · ' + fmtMsk(item.published_at) + ' · ' + String(item.source_url).replace(/^https:\/\//, '') })) + '</div></div>';
@@ -182,7 +229,7 @@
     out.push(section(L.notes.section_targets));
     out.push(note(L.notes.geography_source_only));
     out.push(note(L.notes.targets_list_only, 'accent'));
-    (d.enemy_damage_reports || []).forEach(function (r) {
+    enemy.forEach(function (r) {
       var inner = '<div class="tz5-mini"><b>' + esc('СВОДКА МО · ' + fmtMsk(r.published_at) + ' · ' + (r.period ? sliceLabel(r.period) : 'период не указан')) + '</b></div>';
       (r.targets || []).forEach(function (t) {
         inner += '<div class="tz5-target">';
@@ -208,22 +255,82 @@
   TZ.renderThreats = renderThreats;
   TZ.renderStrikes = renderStrikes;
 
-  function ensureLoaded() {
-    if (TZ.ready) return Promise.resolve(TZ);
-    if (loading) return loading;
+  function renderTz5() {
+    if (!TZ.data || !TZ.lex) return;
+    var t = get('tz5ThreatsBody'), s = get('tz5StrikesBody');
+    if (t) t.innerHTML = renderThreats(TZ.data);
+    if (s) s.innerHTML = renderStrikes(TZ.data);
+  }
+  function ensureLoaded(force) {
+    if (TZ.ready && !force) return Promise.resolve(TZ);
+    if (loading && !force) return loading;
+    if (force) { TZ.ready = false; TZ.data = null; loading = null; }
     TZ.fetches += 1;
     loading = Promise.all([
-      fetch('tz5_reports.json', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('tz5_reports ' + r.status); return r.json(); }),
+      fetch('snapshot_v2.json', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('snapshot_v2 ' + r.status); return r.json(); }),
       fetch('tz5_lexicon.json', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('tz5_lexicon ' + r.status); return r.json(); })
     ]).then(function (pair) {
-      TZ.data = pair[0]; TZ.lex = pair[1];
-      var t = get('tz5ThreatsBody'), s = get('tz5StrikesBody');
-      if (t) t.innerHTML = renderThreats(TZ.data);
-      if (s) s.innerHTML = renderStrikes(TZ.data);
-      TZ.ready = true;
+      var snap = pair[0];
+      if (!snap || !snap.tz5_reports) throw new Error('snapshot_v2.tz5_reports отсутствует');
+      TZ.data = snap.tz5_reports; TZ.lex = pair[1];
+      renderTz5();
+      TZ.ready = true; loading = null;
       return TZ;
-    });
+    }).catch(function (err) { loading = null; TZ.error = String(err && err.message || err); throw err; });
     return loading;
+  }
+  function refreshTz5(name) {
+    return ensureLoaded(true).then(function () { renderTz5(); return TZ; });
+  }
+  function counterLine(items) {
+    var map = {};
+    (items || []).forEach(function (it) { map[it.target_type] = (map[it.target_type] || 0) + (Number(it.count) || 0); });
+    var keys = Object.keys(map).sort();
+    return keys.length ? keys.map(function (k) { return k + ' — ' + map[k]; }).join('; ') : '0';
+  }
+  function defenseExportText(d) {
+    var lines = ['УНИЧТОЖЕННЫЕ УГРОЗЫ', 'ПЕРИОД: ' + (d.feature_start || '—') + '–' + (d.generated_for || '—'), 'СЧЁТЧИКИ:'];
+    var daily = d.daily_defense_reports || [];
+    lines.push('- сводок daily_defense_report: ' + daily.length);
+    ['night', 'day', 'day_total'].forEach(function (slice) {
+      var rows = daily.filter(function (r) { return r.slice === slice; });
+      lines.push('- ' + sliceLabel(slice) + ': сводок ' + rows.length + '; уничтожено: ' + counterLine(rows.flatMap(function (r) { return r.destroyed || []; })) + '; подавлено РЭБ: ' + counterLine(rows.flatMap(function (r) { return r.suppressed_ew || []; })));
+    });
+    lines.push('- горизонтов: ' + (d.horizons || []).length);
+    lines.push('ИСТОЧНИК: ' + (d.source_name || 'Минобороны России'));
+    return lines.join('\n');
+  }
+  function strikesExportText(d) {
+    var ctx = d.enemy_context || {};
+    var enemy = d.enemy_damage_reports || [];
+    var lib = ctx.liberated_settlements || [];
+    var lines = ['УДАРЫ ПО ПРОТИВНИКУ', 'ПЕРИОД: ' + (d.feature_start || '—') + '–' + (d.generated_for || '—'), 'СЧЁТЧИКИ:'];
+    lines.push('- сводок enemy_damage_report: ' + enemy.length);
+    lines.push('- целей в перечне: ' + enemy.reduce(function (n, r) { return n + (r.targets || []).length; }, 0));
+    lines.push('- освобождённых населённых пунктов: ' + lib.length);
+    lines.push('- группировок с потерями: ' + (ctx.group_losses || []).length);
+    lines.push('- масштаб (районов): ' + (ctx.scale_districts != null ? ctx.scale_districts : 'нет данных'));
+    lines.push('ИСТОЧНИК: ' + (d.source_name || 'Минобороны России'));
+    return lines.join('\n');
+  }
+  function exportText(name) {
+    if (!TZ.data) return '';
+    return name === 'strikes' ? strikesExportText(TZ.data) : defenseExportText(TZ.data);
+  }
+  function exportFile(name) {
+    return ensureLoaded().then(function () {
+      var text = exportText(name);
+      var stamp = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+      var filename = 'karta-opasnosti_' + (name === 'strikes' ? 'strikes' : 'threats') + '_' + stamp + '.txt';
+      if (window.downloadTextFile) window.downloadTextFile(filename, text);
+      return text;
+    });
+  }
+  function withBusy(btn, promise) {
+    if (btn) { btn.disabled = true; btn.classList.add('spin'); }
+    return promise.finally(function () {
+      if (btn) { btn.disabled = false; btn.classList.remove('spin'); }
+    });
   }
   function close() {
     ['tz5ThreatsScreen', 'tz5StrikesScreen'].forEach(function (id) { var e = get(id); if (e) e.classList.add('hidden'); });
@@ -233,6 +340,9 @@
   function open(name) {
     return ensureLoaded().then(function () {
       close();
+      try { window.__rhb && window.__rhb.close && window.__rhb.close(); } catch (_) {}
+      try { window.__weather && window.__weather.close && window.__weather.close(); } catch (_) {}
+      try { window.__time && window.__time.close && window.__time.close(); } catch (_) {}
       var id = name === 'strikes' ? 'tz5StrikesScreen' : 'tz5ThreatsScreen';
       var e = get(id); if (!e) return;
       e.classList.remove('hidden'); e.scrollTop = 0;
@@ -240,7 +350,9 @@
       document.body.classList.add('tz5-open');
     });
   }
-  TZ.open = open; TZ.close = close;
+  TZ.open = open; TZ.close = close; TZ.ensureLoaded = ensureLoaded;
+  TZ.refresh = refreshTz5; TZ.exportText = exportText; TZ.exportFile = exportFile;
+  TZ.emptyLine = emptyLine; TZ.fmtDate = fmtDate;
 
   function init() {
     var tc = get('tz5ThreatsChip'), sc = get('tz5StrikesChip');
@@ -249,6 +361,19 @@
     var tb = get('tz5ThreatsBack'), sb = get('tz5StrikesBack');
     if (tb) tb.addEventListener('click', close);
     if (sb) sb.addEventListener('click', close);
+    function bind(id, fn) { var el = get(id); if (el) el.addEventListener('click', fn); }
+    bind('tz5ThreatsRefresh', function () {
+      withBusy(get('tz5ThreatsRefresh'), refreshTz5('threats')).catch(function (err) { TZ.error = String(err && err.message || err); });
+    });
+    bind('tz5StrikesRefresh', function () {
+      withBusy(get('tz5StrikesRefresh'), refreshTz5('strikes')).catch(function (err) { TZ.error = String(err && err.message || err); });
+    });
+    bind('tz5ThreatsExport', function () {
+      withBusy(get('tz5ThreatsExport'), exportFile('threats')).catch(function (err) { TZ.error = String(err && err.message || err); });
+    });
+    bind('tz5StrikesExport', function () {
+      withBusy(get('tz5StrikesExport'), exportFile('strikes')).catch(function (err) { TZ.error = String(err && err.message || err); });
+    });
     document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && TZ.activeScreen) close(); });
     ensureLoaded().catch(function (err) {
       TZ.error = String(err && err.message || err);

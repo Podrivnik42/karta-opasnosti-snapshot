@@ -24,7 +24,7 @@ import re
 import time
 import urllib.request
 
-from defense_reports import MSK, parse_mod_post
+from defense_reports import MSK, parse_mod_post, published_times
 
 ROOT = Path(__file__).resolve().parent
 FEED_URL = "https://t.me/s/mod_russia"
@@ -243,6 +243,107 @@ def mark_auto_verified(report: dict) -> None:
         mark(target.get("source"))
 
 
+# Освобождённые/перешедшие под контроль НП: формулировка в quote остаётся
+# ровно как в источнике; region нормализуется в именительный падеж для UI.
+LIBERATED_REGION_TAIL = (
+    r"((?:[А-ЯЁ][А-Яа-яЁё\-]+\s+){1,3}"
+    r"(?:области|область|края|край|Республики|Республике))"
+)
+LIBERATED_PATTERNS = (
+    (re.compile(r"освобождением\s+населенного\s+пункта\s+(.+?)\s+" + LIBERATED_REGION_TAIL + r"\.", re.I), False),
+    (re.compile(r"освободили\s+населенные\s+пункты\s+(.+?)\s+в\s+" + LIBERATED_REGION_TAIL + r"\.", re.I), True),
+    (re.compile(r"освободили\s+населенный\s+пункт\s+(.+?)\s+в\s+" + LIBERATED_REGION_TAIL + r"\.", re.I), False),
+    (re.compile(r"установили\s+контроль\s+над\s+населенным\s+пунктом\s+(.+?)\s+в\s+" + LIBERATED_REGION_TAIL + r"\.", re.I), False),
+    (re.compile(r"взяли\s+под\s+контроль\s+населенный\s+пункт\s+(.+?)\s+в\s+" + LIBERATED_REGION_TAIL + r"\.", re.I), False),
+)
+LIBERATED_GROUP_RE = re.compile(r"группировки(?:\s+войск)?\s+«([^»]+)»", re.I)
+
+
+def _normalize_region(region: str) -> str:
+    words = region.strip().split()
+    if not words:
+        return region
+    out = []
+    for word in words[:-1]:
+        if word.endswith("ой"):
+            word = word[:-2] + "ая"
+        elif word.endswith("ого"):
+            word = word[:-3] + "ий"
+        elif word.endswith("ей"):
+            word = word[:-2] + "яя"
+        out.append(word)
+    last = words[-1]
+    if last == "области":
+        last = "область"
+    elif last in ("Республики", "Республике"):
+        last = "Республика"
+    elif last == "края":
+        last = "край"
+    out.append(last)
+    return " ".join(out)
+
+
+def extract_liberated_settlements(posts: list[dict] | None) -> list[dict]:
+    """Извлечь liberated/control НП из постов, не привязываясь к id постов."""
+    found: list[dict] = []
+    seen: set[tuple[str, str]] = set()
+    ordered = sorted(posts or [], key=lambda p: int(p.get("id") or 0))
+    for post in ordered:
+        text = re.sub(r"\s+", " ", str(post.get("text") or "")).strip()
+        if not text or not post.get("datetime"):
+            continue
+        group_match = LIBERATED_GROUP_RE.search(text)
+        group = group_match.group(1).strip() if group_match else None
+        try:
+            published_at, _ = published_times(post["datetime"])
+        except Exception:
+            continue
+        for pattern, multiple in LIBERATED_PATTERNS:
+            match = pattern.search(text)
+            if not match:
+                continue
+            names_raw = match.group(1).strip()
+            names = (
+                [x.strip() for x in re.split(r"\s*,\s*|\s+и\s+", names_raw) if x.strip()]
+                if multiple else [names_raw]
+            )
+            region = _normalize_region(match.group(2).strip())
+            quote = match.group(0)
+            for name in names:
+                key = (name, region)
+                if key in seen:
+                    continue
+                seen.add(key)
+                found.append({
+                    "name": name,
+                    "region": region,
+                    "group": group,
+                    "published_at": published_at,
+                    "source_name": "Минобороны России",
+                    "source_url": f"https://t.me/mod_russia/{post.get('id')}",
+                    "quote": quote,
+                })
+    return found
+
+
+def merge_liberated(existing: list[dict], incoming: list[dict]) -> list[dict]:
+    """Дополнить liberated без дублей по (name, region); файл — ASC."""
+    merged: list[dict] = []
+    seen: set[tuple[str, str]] = set()
+    for item in list(existing) + list(incoming):
+        name = str(item.get("name") or "").strip()
+        region = str(item.get("region") or "").strip()
+        if not name or not region:
+            continue
+        key = (name, region)
+        if key in seen:
+            continue
+        seen.add(key)
+        merged.append(item)
+    merged.sort(key=lambda x: str(x.get("published_at") or ""))
+    return merged
+
+
 def _fmt_date(day: date) -> str:
     return day.strftime("%d.%m.%Y")
 
@@ -413,6 +514,7 @@ def refresh_tz5_reports(
         elif data.get("entity_type") == "enemy_damage_report":
             incoming_enemy.append(data)
 
+    incoming_liberated = extract_liberated_settlements(posts)
     daily, added_daily, duplicates_daily = merge_reports(
         payload.get("daily_defense_reports") or [], incoming_daily
     )
@@ -421,6 +523,16 @@ def refresh_tz5_reports(
     )
     payload["daily_defense_reports"] = daily
     payload["enemy_damage_reports"] = enemy
+    context = payload.get("enemy_context")
+    if not isinstance(context, dict):
+        context = {}
+        payload["enemy_context"] = context
+    context.setdefault("scale_districts", None)
+    context.setdefault("cumulative_losses", None)
+    context.setdefault("group_losses", [])
+    existing_liberated = list(context.get("liberated_settlements") or [])
+    context["liberated_settlements"] = merge_liberated(existing_liberated, incoming_liberated)
+    added_liberated = len(context["liberated_settlements"]) - len(existing_liberated)
     payload.setdefault("schema", SCHEMA)
     payload.setdefault("source_name", "Минобороны России")
     payload.setdefault("feature_start", _latest_material_date(payload) or moment.astimezone(MSK).date().isoformat())
@@ -462,6 +574,8 @@ def refresh_tz5_reports(
         "added_daily": added_daily,
         "added_enemy": added_enemy,
         "duplicates": duplicates_daily + duplicates_enemy,
+        "liberated": len(context["liberated_settlements"]),
+        "added_liberated": added_liberated,
         "parse_errors": parse_errors,
         "partial": partial,
         "generated_for": payload.get("generated_for"),
@@ -476,5 +590,6 @@ def refresh_tz5_reports(
 __all__ = [
     "FEED_URL", "FEED_CHANNEL", "MAX_AGE_HOURS", "ModFeedUnavailable",
     "parse_feed_html", "fetch_mod_russia_posts", "report_post_id",
-    "merge_reports", "mark_auto_verified", "build_horizons", "refresh_tz5_reports",
+    "merge_reports", "mark_auto_verified", "extract_liberated_settlements",
+    "merge_liberated", "build_horizons", "refresh_tz5_reports",
 ]

@@ -112,9 +112,21 @@
     if (!byId('weatherScreen')) {
       var sec = document.createElement('section');
       sec.id = 'weatherScreen'; sec.className = 'tz5-screen weather-screen hidden'; sec.setAttribute('aria-label', 'Метео');
-      sec.innerHTML = '<div class="tz5-inner"><header class="tz5-head"><button type="button" class="tz5-back" id="weatherBack">← Назад</button><h2>МЕТЕОДАННЫЕ</h2></header><div id="weatherBody"></div></div>';
+      sec.innerHTML = '<div class="tz5-inner"><header class="tz5-head"><button type="button" class="tz5-back" id="weatherBack">← Назад</button><h2>МЕТЕОДАННЫЕ</h2><div class="tz5-head-actions"><button type="button" class="tz5-action tz5-refresh" id="weatherRefresh" aria-label="Обновить погоду" title="Обновить погоду">↻</button><button type="button" class="tz5-action" id="weatherExport">ВЫГРУЗИТЬ СТАТИСТИКУ</button></div></header><div id="weatherBody"></div></div>';
       document.body.appendChild(sec);
       byId('weatherBack').addEventListener('click', close);
+      var rb = byId('weatherRefresh');
+      if (rb) rb.addEventListener('click', function () {
+        if (rb.disabled) return;
+        rb.disabled = true; rb.classList.add('spin');
+        manualRefresh().catch(function () {}).finally(function () { rb.disabled = false; rb.classList.remove('spin'); });
+      });
+      var eb = byId('weatherExport');
+      if (eb) eb.addEventListener('click', function () {
+        var text = exportText();
+        var stamp = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+        if (window.downloadTextFile) window.downloadTextFile('karta-opasnosti_weather_' + stamp + '.txt', text);
+      });
       byId('weatherBody').addEventListener('click', function (ev) {
         var row = ev.target.closest && ev.target.closest('[data-weather-city]');
         if (row) { pick(W.region, row.getAttribute('data-weather-city')); return; }
@@ -144,7 +156,7 @@
       out += '<div class="tz5-source">' + (W.offline ? 'данные от ' : 'Обновлено: ') + esc(localHHMM(cache.fetched_at, cache.timezone)) + '</div>';
       out += '<div class="tz5-source muted">Источник: Open-Meteo · высота ' + esc(wx.elevation != null ? Math.round(Number(wx.elevation)) + ' м' : '—') + '</div></div>';
     }
-    out += '<div class="tz5-section weather-list-head"><span>ГОРОДА РЕГИОНА · ' + cities.length + '</span><button type="button" class="weather-refresh" data-weather-refresh="1" aria-label="Обновить погоду">↻</button></div>';
+    out += '<div class="tz5-section weather-list-head"><span>ГОРОДА РЕГИОНА · ' + cities.length + '</span></div>';
     out += '<div class="weather-city-list">';
     cities.forEach(function (x) {
       var q = cityWeather(cache, x), active = city && x.id === city.id;
@@ -177,6 +189,7 @@
     ensureButton(); W._open = true; W.offline = false;
     var s = byId('weatherScreen'); if (s) s.classList.remove('hidden');
     if (window.__tz5) try { window.__tz5.close(); } catch (_) {}
+    if (window.__time) try { window.__time.close(); } catch (_) {}
     sync(true);
   }
   function close() { W._open = false; var s = byId('weatherScreen'); if (s) s.classList.add('hidden'); }
@@ -184,9 +197,36 @@
   function manualRefresh() {
     var now = Date.now(); if (now - W.lastManualAt < MANUAL_MS) return Promise.resolve(null);
     W.lastManualAt = now; var code = W.region || region(); var cities = citiesFor(code);
-    return fetchBatch(code, cities, true).then(function (fresh) { sync(false); return fresh; });
+    W.refreshing = true; sync(false);
+    return fetchBatch(code, cities, true).then(function (fresh) { W.refreshing = false; sync(false); return fresh; }).catch(function (err) { W.refreshing = false; sync(false); throw err; });
+  }
+  function exportText() {
+    var code = W.region || region();
+    var cities = citiesFor(code), cache = loadCache(code);
+    var id = selectedId(code, cities), city = cities.find(function (c) { return c.id === id; }) || cities[0];
+    var wx = cityWeather(cache, city);
+    var d = data(), center = d && d.centers && d.centers[code] ? d.centers[code].n : code;
+    var lines = ['МЕТЕОДАННЫЕ', 'Регион: ' + center + ' (' + code + ')', 'СЧЁТЧИКИ:'];
+    lines.push('- городов в запросе: ' + cities.length);
+    if (!city || !wx || !wx.current) {
+      lines.push('- данные: 0');
+      lines.push('Данные погоды недоступны');
+      lines.push('ИСТОЧНИК: Open-Meteo');
+      return lines.join('\n');
+    }
+    var c = wx.current;
+    lines.push('- выбранный город: ' + city.n);
+    lines.push('- температура: ' + fmtTemp(c.temperature_2m) + ' (ощущается ' + fmtTemp(c.apparent_temperature) + ')');
+    lines.push('- влажность: ' + Math.round(Number(c.relative_humidity_2m)) + '%');
+    lines.push('- ветер: ' + fmtWind(c.wind_speed_10m) + ', ' + windDir(c.wind_direction_10m));
+    lines.push('- осадки: ' + fmtPrecip(c.precipitation));
+    lines.push('- явление: ' + wcode(c.weather_code));
+    lines.push('ИСТОЧНИК: Open-Meteo');
+    lines.push('Время запроса: ' + (cache && cache.fetched_at ? cache.fetched_at : '—'));
+    return lines.join('\n');
   }
   W.regionOf = region; W.citiesFor = citiesFor; W.loadCache = loadCache; W.open = open; W.close = close; W.toggle = toggle; W.sync = sync; W.refresh = manualRefresh; W.isOpen = function () { return !!W._open; };
+  W.exportText = exportText;
   W.chipText = chipText; W.wmo = wcode; W.windDir = windDir;
   function init() {
     if (!ensureButton()) return;

@@ -1,0 +1,27 @@
+.tz5-head{flex-wrap:wrap}
+.tz5-head h2{flex:1;min-width:0}
+.tz5-head-actions{display:flex;align-items:center;gap:6px;margin-left:auto;flex-wrap:wrap;justify-content:flex-end}
+.tz5-action{appearance:none;border:1px solid rgba(110,216,255,.55);border-radius:10px;background:rgba(11,23,37,.92);color:#dcecff;font-size:9.5px;font-weight:800;padding:6px 9px;cursor:pointer;white-space:nowrap}
+.tz5-action:hover{background:#122d45;border-color:#6ed8ff}
+.tz5-action:disabled{opacity:.45;cursor:default}
+.tz5-refresh{font-size:18px;line-height:1;padding:4px 9px}
+.tz5-refresh.spin{animation:tz5spin 1s linear infinite}
+@keyframes tz5spin{to{transform:rotate(360deg)}}
+.feed-freshness{padding:6px 8px;margin:0 0 6px;border:1px solid rgba(255,180,92,.45);border-radius:8px;background:rgba(58,46,25,.55);color:#ffe0a1;font-size:10px;line-height:1.35}
+.time-screen .tz5-head h2{color:#6ed8ff}
+.time-card{display:flex;flex-direction:column;gap:8px}
+.time-line{display:flex;align-items:baseline;gap:8px;width:100%;padding:12px 14px;border:1px solid rgba(110,216,255,.45);border-radius:12px;background:rgba(11,23,37,.92);color:#f4f8fd;font-family:var(--mono,monospace);font-size:18px;font-weight:800;text-align:left}
+.time-line-button{cursor:pointer}
+.time-line-button:hover{border-color:#6ed8ff;background:#122d45}
+.time-date-inline{color:#b9d3e8}
+.time-date-above{display:none;color:#b9d3e8}
+.time-clock{font-variant-numeric:tabular-nums}
+.time-label{color:#6ed8ff;font-family:var(--sans,sans-serif);font-size:12px;font-weight:900;letter-spacing:.4px}
+.time-zone-picker{margin-top:4px;padding:10px;border:1px solid #29465e;border-radius:12px;background:rgba(7,19,33,.88)}
+.time-select-label{display:flex;flex-direction:column;gap:4px;margin:8px 0;font-size:11px;color:#b9d3e8}
+.time-select-label select{background:#071321;color:#f4f8fd;border:1px solid #365872;border-radius:8px;padding:7px 8px;font-size:12px}
+@media (max-height:520px){
+  .time-line{flex-wrap:wrap;font-size:16px}
+  .time-date-inline{display:none}
+  .time-date-above{display:block;flex-basis:100%;font-size:11px;line-height:1.2}
+}
