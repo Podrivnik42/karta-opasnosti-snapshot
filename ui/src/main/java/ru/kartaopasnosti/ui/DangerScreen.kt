@@ -519,7 +519,10 @@ fun DangerScreen(
         val topRowHeightDp = if (topRightSize.height > 0) {
             with(density) { topRightSize.height.toDp() }
         } else 30.dp
-        val columnTopPaddingDp = 62.dp + topRowHeightDp + 6.dp
+        // W7-6: в телефонной горизонтали правая строка «ОНЛАЙН»+шестерёнка
+        // стартует на том же statusBars + 6 dp, что и левая карточка; колонка
+        // начинается сразу под этой строкой, без прежнего 62-dp отступа.
+        val columnTopPaddingDp = topRowHeightDp + 6.dp
         val columnMaxHeightDp = if (feedTopPx > 0) {
             (with(density) { feedTopPx.toDp() } - with(density) { statusTop.toDp() } -
                 columnTopPaddingDp - 6.dp).coerceAtLeast(34.dp)
@@ -985,12 +988,21 @@ fun DangerScreen(
                 sourceMode = state.settings.sourceMode,
                 connection = state.connection,
                 onSettingsClick = { onSettingsOpened(); showSettings = true },
+                topAlign = chipLayoutMode == ChipLayoutMode.RIGHT_COLUMN,
                 modifier = Modifier
                     .align(Alignment.TopEnd)
                     .statusBarsPadding()
-                    // На телефоне ряд ТЗ-5 занимает место справа от логотипа; правый
-                    // служебный блок опускается ниже, чтобы не перекрывать новые чипы.
-                    .padding(top = if (screenProfile.compact) 62.dp else 8.dp, end = 14.dp)
+                    // W7-6: в телефонной горизонтали строка «ОНЛАЙН»+шестерёнка
+                    // выровнена по верху с карточкой «ИНФОРМ БЮРО» (statusBars + 6 dp).
+                    // В портрете и планшетном ряду поведение прежнее.
+                    .padding(
+                        top = when {
+                            chipLayoutMode == ChipLayoutMode.RIGHT_COLUMN -> 6.dp
+                            screenProfile.compact -> 62.dp
+                            else -> 8.dp
+                        },
+                        end = 14.dp,
+                    )
                     .onSizeChanged { topRightSize = it },
             )
             if (world != null) {

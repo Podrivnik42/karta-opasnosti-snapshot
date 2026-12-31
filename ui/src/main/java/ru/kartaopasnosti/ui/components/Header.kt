@@ -145,8 +145,12 @@ fun MapTopRightControls(
     connection: ConnectionStatus,
     onSettingsClick: () -> Unit,
     modifier: Modifier = Modifier,
+    topAlign: Boolean = false,
 ) {
-    Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
+    Row(
+        modifier = modifier,
+        verticalAlignment = if (topAlign) Alignment.Top else Alignment.CenterVertically,
+    ) {
         SourceStatusChip(sourceMode = sourceMode, connection = connection)
         Spacer(Modifier.width(7.dp))
         SettingsButton(onClick = onSettingsClick)
