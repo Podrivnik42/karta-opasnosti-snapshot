@@ -133,7 +133,7 @@ REGION_MAP = [
 _PLACE_PATTERNS = [
     # Белгородская область — только Шебекино и Новая Таволжанка (решение владельца).
     ("RU-BEL", "Шебекино", r"шебекин\w*"),
-    ("RU-BEL", "Новая Таволжанка", r"нов\w*\s+таволжанк\w*"),
+    ("RU-BEL", "Новая Таволжанка", r"(?:нов\w*\s+)?таволжанк\w*"),
     # Ростовская область: Донецк Ростовский не должен становиться ДНР-городом.
     ("RU-ROS", "Донецк Ростовский", r"донецк\s+ростовск\w*"),
     # Донецкая Народная Республика.
@@ -530,6 +530,8 @@ def parse_post(text, default_region=None, allowed_regions=None):
                         "time": time_str,
                         "regions_raw": note,
                         "place": place,
+                        # v0.10.45: только для слоя формулировок; классификация выше не меняется.
+                        "_source_text": text[:4000],
                     }
                     marker = (iso, danger_type, level, event["status"], place, time_str)
                     if marker not in seen_events:
@@ -601,11 +603,12 @@ def consolidate(events, cfg, now=None):
             continue  # событие без региона не попадает в снапшот
         if dt is not None and (now_utc - dt.astimezone(timezone.utc)).total_seconds() > TTL_MIN * 60:
             continue  # сигнал истёк: активный пост старше TTL, отбоя не дождались
-        level = e["level"] or "attack"  # missile/aviation: канона уровней нет -> максимальный
+        level = normalize_event_level(e)  # missile/aviation: канона уровней нет -> максимальный
         out.append({"region_code": rc, "danger_type": e["danger_type"], "level": level,
                     "status": "active", "updated_at": now.isoformat(timespec="seconds"),
                     "activated_at": _canonical_activated_at(dt, e["time"], now),
-                    "place": place, "source": cfg["source"], "note": e["regions_raw"]})
+                    "place": place, "source": cfg["source"], "note": e["regions_raw"],
+                    "_source_text": e.get("_source_text")})
     return out
 
 
@@ -661,13 +664,60 @@ DANGER_ORDER = {"drone": 0, "missile": 1, "air": 2, "aviation": 3}
 def source_priority(source):
     """Чем меньше число — тем выше доверие источника при дедупликации."""
     s = source.lower()
-    if "мчс" in s:
+    if "мчс" in s or "mchs" in s:
         return 0  # официальный канал ГУ МЧС
-    if any(k in s for k in ("оперштаб", "губернатор", "тревога", "область")):
+    if any(k in s for k in (
+        "оперштаб", "губернатор", "тревога", "область",
+        "opstab", "gubernator", "head-",
+    )):
         return 1  # официальные/полуофициальные региональные
-    if "радар" in s:
+    if "радар" in s or "radar" in s:
         return 2  # мониторинговая сеть «Радар»
     return 3      # прочие агрегаторы
+
+
+def normalize_event_level(event):
+    """Единое правило уровня для сырых событий и consolidate: None -> attack.
+
+    Для missile/aviation канонического warning-уровня нет; это правило уже
+    применялось в consolidate(). Здесь оно вынесено для staging/дедупа без
+    изменения сырого parse_post-контракта.
+    """
+    return event.get("level") or "attack"
+
+
+def dedup_event_stream(events):
+    """Дедуп сырого потока событий, включая off/cancel, без изменения входа.
+
+    Ключ: регион, тип, нормализованный уровень, статус, place, время события.
+    При совпадении остаётся источник с более высоким приоритетом (МЧС выше
+    главы/агрегатора); при равном приоритете — первое событие в порядке входа.
+    Это дополняет dedup() активного снапшота, который не видит отмены.
+    """
+    best = {}
+    order = []
+    for index, event in enumerate(events):
+        normalized = dict(event)
+        normalized["level"] = normalize_event_level(normalized)
+        source = " ".join(
+            str(normalized.get(key) or "")
+            for key in ("source", "source_group", "channel_id")
+        )
+        key = (
+            normalized.get("region_code"),
+            normalized.get("danger_type"),
+            normalized.get("level"),
+            normalized.get("status"),
+            normalized.get("place"),
+            normalized.get("occurred_at") or normalized.get("activated_at"),
+        )
+        priority = source_priority(source)
+        if key not in best:
+            best[key] = (priority, index, normalized)
+            order.append(key)
+        elif priority < best[key][0]:
+            best[key] = (priority, index, normalized)
+    return [best[key][2] for key in order]
 
 
 def dedup(items, role_lookup=None):
@@ -713,7 +763,7 @@ def dedup(items, role_lookup=None):
     )
 
 
-def build_snapshot(channels=None, out="snapshot.json", report=None):
+def build_snapshot(channels=None, out="snapshot.json", report=None, refresh_mod_reports=True):
     channels = channels or build_candidates()
     role_lookup = {}
     try:
@@ -739,7 +789,7 @@ def build_snapshot(channels=None, out="snapshot.json", report=None):
     items = [it for it in items if it.get("region_code") in ALLOWED_REGIONS]
     dedup_items = dedup(items, role_lookup=role_lookup)
     # snapshot.json — legacy-контракт без corroboration; snapshot_v2.events — с ним.
-    legacy_items = [{k: v for k, v in it.items() if k != "corroboration"} for it in dedup_items]
+    legacy_items = [{k: v for k, v in it.items() if k not in ("corroboration", "_source_text")} for it in dedup_items]
     with open(out, "w", encoding="utf-8") as f:
         json.dump(legacy_items, f, ensure_ascii=False, indent=2)
     print(f"[OK] {out}: активных сигналов {len(dedup_items)} после дедупликации "
@@ -765,8 +815,46 @@ def build_snapshot(channels=None, out="snapshot.json", report=None):
         finally:
             shutil.rmtree(store_dir, ignore_errors=True)
         (out_dir / "r_signals.json").write_text(json.dumps(early, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        enriched = {"schema_version": 2, "generated_at": early["generated_at"], "events": dedup_items,
+        # v0.10.45: source_text — исходные слова источника для живой лексики (только v2).
+        for it in dedup_items:
+            text = it.pop("_source_text", None)
+            it["source_text"] = text.strip()[:4000] if isinstance(text, str) and text.strip() else None
+        # Д-10: добавочные border_distance_km/border_zone только в snapshot_v2.events[].
+        # legacy snapshot.json (выше) остаётся прежним; r_signals не участвуют.
+        try:
+            from border_distance import enrich_events_with_border
+            v2_events = enrich_events_with_border(dedup_items)
+        except Exception as border_ex:
+            print(f"[BORDER] слой расстояний не рассчитан: {type(border_ex).__name__}: {border_ex}")
+            v2_events = dedup_items
+        enriched = {"schema_version": 2, "generated_at": early["generated_at"], "events": v2_events,
                     "r_signals": early["r_signals"], "stats": early["stats"]}
+        # ТЗ-6 B3: суточные срезы 06:00/18:00 по времени региона (чипы) + сущности чипов.
+        try:
+            from astronomical_slices import attach_chip_entities
+            tz5_payload = None
+            tz5_path = root / "tz5_reports.json"
+            # ТЗ-MO-REFRESH: сводки МО обновляются при каждом запуске коннектора.
+            # Сбой канала не роняет снапшот: refresh_tz5_reports сам пишет одну
+            # строку в лог и оставляет прежний tz5_reports.json нетронутым.
+            if refresh_mod_reports:
+                try:
+                    from mod_reports_refresh import refresh_tz5_reports
+                    refresh_tz5_reports(tz5_path)
+                except Exception as refresh_ex:
+                    print(f"[TZ5] refresh не выполнен: {type(refresh_ex).__name__}: {refresh_ex}")
+            if tz5_path.is_file():
+                tz5_payload = json.loads(tz5_path.read_text(encoding="utf-8"))
+            else:
+                # Первый запуск при недоступном канале: не оставляем чип без
+                # прежних проверенных сводок, но и не подменяем их пустотой.
+                fallback_tz5 = root / "ui/src/main/resources/tz5_reports.json"
+                if fallback_tz5.is_file():
+                    tz5_payload = json.loads(fallback_tz5.read_text(encoding="utf-8"))
+            attach_chip_entities(enriched, tz5_reports=tz5_payload)
+        except Exception as chips_ex:
+            print(f"[CHIPS] сущности чипов не добавлены: {type(chips_ex).__name__}: {chips_ex}")
+            enriched.setdefault("rhb_report", None)
         (out_dir / "snapshot_v2.json").write_text(json.dumps(enriched, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         print(f"[EARLY] r_signals={len(early['r_signals'])}; snapshot_v2.json + r_signals.json")
     except Exception as ex:
