@@ -1,6 +1,6 @@
 # ОТЧЁТ №1 · v0.10.39 · Д-19 — единый скроллируемый компонент
 
-Дата: 27.12.2026. versionCode **69** / versionName **0.10.39**. Сборка APK не запускалась — **ОЖИДАНИЕ ОДОБРЕНИЯ: сборка APK v0.10.39**.
+Дата: 27.12.2026. versionCode **69** / versionName **0.10.39**. APK собран и установлен после отдельного одобрения владельца; публикация не выполнялась.
 
 ## Компонент
 
@@ -34,4 +34,4 @@
 
 `D17CardsAndUiLayerTest` обновлён под `ScrollableSheet`/`ScrollableBody` (фиксированная шапка, скролл тела, X/Back/изоляция). `D17Test.entireStatisticsScreenScrolls…` проверяет `ScrollableBody` и отсутствие `LazyColumn`. `D20CacheTest.reusableScrollableSheetIsUsedByCardsAndStatisticsBody`. Полный прогон: **395 тестов (81 data + 314 UI), 0 failures/errors** (`.tooling/v01039-tests-final.log`).
 
-**APK не собирался.**
+**APK v0.10.39 собран и установлен; публикация не выполнялась.**
