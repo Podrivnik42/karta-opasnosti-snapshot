@@ -39,13 +39,14 @@ class ScreenProfileTest {
         assertEquals(ChipLayoutMode.TOP_ROW, chipLayoutModeFor(screenProfileFor(900f, 600f), false))
     }
 
-    @Test fun w76RightColumnHasNoExtraTopOffsetInPhoneLandscape() {
+    @Test fun w76W77PhoneModesHaveNoExtraTopOffsetAndTabletKeepsRow() {
         val screen = src("ui/src/main/java/ru/kartaopasnosti/ui/DangerScreen.kt")
         assertTrue(screen.contains("val columnTopPaddingDp = topRowHeightDp + 6.dp"))
-        assertTrue(screen.contains("chipLayoutMode == ChipLayoutMode.RIGHT_COLUMN -> 6.dp"))
+        assertTrue(screen.contains("chipLayoutMode == ChipLayoutMode.TOP_ROW -> 8.dp"))
+        assertTrue(screen.contains("else -> 6.dp"))
         assertFalse(screen.contains("62.dp + topRowHeightDp"))
         assertTrue(screen.contains("statusBarsPadding()"))
-        assertTrue(screen.contains("topAlign = chipLayoutMode == ChipLayoutMode.RIGHT_COLUMN"))
+        assertTrue(screen.contains("topAlign = chipLayoutMode != ChipLayoutMode.TOP_ROW"))
         val header = src("ui/src/main/java/ru/kartaopasnosti/ui/components/Header.kt")
         assertTrue(header.contains("topAlign: Boolean = false"))
         assertTrue(header.contains("if (topAlign) Alignment.Top else Alignment.CenterVertically"))

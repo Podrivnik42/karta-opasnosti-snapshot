@@ -988,18 +988,19 @@ fun DangerScreen(
                 sourceMode = state.settings.sourceMode,
                 connection = state.connection,
                 onSettingsClick = { onSettingsOpened(); showSettings = true },
-                topAlign = chipLayoutMode == ChipLayoutMode.RIGHT_COLUMN,
+                // W7-7: телефонный портрет, как и landscape, ставит «ОНЛАЙН»
+                // на верх строки; планшетный ряд сохраняет CenterVertically.
+                topAlign = chipLayoutMode != ChipLayoutMode.TOP_ROW,
                 modifier = Modifier
                     .align(Alignment.TopEnd)
                     .statusBarsPadding()
-                    // W7-6: в телефонной горизонтали строка «ОНЛАЙН»+шестерёнка
-                    // выровнена по верху с карточкой «ИНФОРМ БЮРО» (statusBars + 6 dp).
-                    // В портрете и планшетном ряду поведение прежнее.
+                    // W7-6/W7-7: телефонные режимы (portrait и landscape) ставят
+                    // строку «ОНЛАЙН»+шестерёнка на statusBars + 6 dp — на один
+                    // уровень с карточкой «ИНФОРМ БЮРО». Планшетный ряд — 8 dp.
                     .padding(
                         top = when {
-                            chipLayoutMode == ChipLayoutMode.RIGHT_COLUMN -> 6.dp
-                            screenProfile.compact -> 62.dp
-                            else -> 8.dp
+                            chipLayoutMode == ChipLayoutMode.TOP_ROW -> 8.dp
+                            else -> 6.dp
                         },
                         end = 14.dp,
                     )
