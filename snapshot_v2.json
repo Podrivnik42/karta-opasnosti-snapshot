@@ -1,8 +1,75 @@
 {
   "schema_version": 2,
-  "generated_at": "2027-01-01T02:18:14.433277+00:00",
-  "events": [],
+  "generated_at": "2027-01-01T03:12:51.168229+00:00",
+  "events": [
+    {
+      "region_code": "RU-LNR",
+      "danger_type": "drone",
+      "level": "attack",
+      "status": "active",
+      "updated_at": "2027-01-01T06:11:58+03:00",
+      "activated_at": "2027-01-01T06:00:06+03:00",
+      "place": "Новоайдар",
+      "source": "ЛНР/ДНР оповещения (@Lpr1LDPR_alarm)",
+      "note": null,
+      "source_type": "aggregator",
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      },
+      "source_text": "Северодонецк Новоайдар и близлежащие Опасность по БПЛА ЛНР",
+      "border_distance_km": 49.12,
+      "border_zone": "0-100"
+    },
+    {
+      "region_code": "RU-LNR",
+      "danger_type": "drone",
+      "level": "attack",
+      "status": "active",
+      "updated_at": "2027-01-01T06:11:58+03:00",
+      "activated_at": "2027-01-01T06:00:06+03:00",
+      "place": "Северодонецк",
+      "source": "ЛНР/ДНР оповещения (@Lpr1LDPR_alarm)",
+      "note": null,
+      "source_type": "aggregator",
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      },
+      "source_text": "Северодонецк Новоайдар и близлежащие Опасность по БПЛА ЛНР"
+    }
+  ],
   "r_signals": [
+    {
+      "id": "RU-LNR:recon:1798772500",
+      "region": "RU-LNR",
+      "type": "recon",
+      "place": "Новоайдар",
+      "source_ids": [
+        "lpr1_LDPR_alarm"
+      ],
+      "confirmations": 1,
+      "confidence": "weak",
+      "first_at": "2027-01-01T03:01:40+00:00",
+      "last_at": "2027-01-01T03:01:40+00:00",
+      "display_until": "2027-01-01T05:01:40+00:00",
+      "link_until": "2027-01-01T06:01:40+00:00",
+      "status": "active",
+      "confirmed_by": null,
+      "confirmed_at": null,
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      },
+      "source_text": "Северодонецк в направлении Смоляниново, Новоайдар и близлежащие\nФиксации БПЛА\nЛНР"
+    },
     {
       "id": "RU-BEL:fpv:1798764297",
       "region": "RU-BEL",
@@ -686,58 +753,6 @@
       "source_text": "Шебекино\nТревога по Бпла повторно\nБелгородская область"
     },
     {
-      "id": "RU-LNR:fpv:1798733949",
-      "region": "RU-LNR",
-      "type": "fpv",
-      "place": "Кременная",
-      "source_ids": [
-        "lpr1_LDPR_alarm"
-      ],
-      "confirmations": 1,
-      "confidence": "weak",
-      "first_at": "2026-12-31T16:19:09+00:00",
-      "last_at": "2026-12-31T16:19:09+00:00",
-      "display_until": "2026-12-31T18:19:09+00:00",
-      "link_until": "2026-12-31T19:19:09+00:00",
-      "status": "expired_unconfirmed",
-      "confirmed_by": null,
-      "confirmed_at": null,
-      "delay_minutes": null,
-      "corroboration": {
-        "types": [
-          "primary"
-        ],
-        "strength": "none"
-      },
-      "source_text": "Кременная\nКременской МО\nТревога по ФПВ"
-    },
-    {
-      "id": "RU-LNR:recon:1798733713",
-      "region": "RU-LNR",
-      "type": "recon",
-      "place": "Беловодск",
-      "source_ids": [
-        "lpr1_LDPR_alarm"
-      ],
-      "confirmations": 1,
-      "confidence": "weak",
-      "first_at": "2026-12-31T16:15:13+00:00",
-      "last_at": "2026-12-31T16:15:13+00:00",
-      "display_until": "2026-12-31T18:15:13+00:00",
-      "link_until": "2026-12-31T19:15:13+00:00",
-      "status": "expired_unconfirmed",
-      "confirmed_by": null,
-      "confirmed_at": null,
-      "delay_minutes": null,
-      "corroboration": {
-        "types": [
-          "primary"
-        ],
-        "strength": "none"
-      },
-      "source_text": "Белолуцк, Новопсков, Старобельск, Беловодск и близлежащие\nОпасность по БПЛА сохраняется\nОсобое внимание прилегающие трассы\nВысокая активность\n\n 181 Обстановка 🟢 Чат | Обратная связь"
-    },
-    {
       "id": "RU-BEL:fpv:1798733467",
       "region": "RU-BEL",
       "type": "fpv",
@@ -1344,13 +1359,13 @@
     }
   ],
   "stats": {
-    "total": 51,
+    "total": 50,
     "confident": 5,
-    "weak": 46,
+    "weak": 45,
     "confirmed_official": 2,
     "cleared_by_source": 6,
-    "expired_unconfirmed": 43,
-    "active": 0
+    "expired_unconfirmed": 41,
+    "active": 1
   },
   "rhb_report": null,
   "rhb_background": {
@@ -1359,9 +1374,9 @@
     "source_url": "https://feerc.ru/RadiationMonitoring/",
     "unit": "мкР/ч",
     "valid_hours": 24,
-    "measured_at": "01.01.2027 00:00",
-    "measured_at_iso": "2027-01-01T00:00:00+03:00",
-    "fetched_at": "2027-01-01T02:18:33+00:00",
+    "measured_at": "01.01.2027 02:50",
+    "measured_at_iso": "2027-01-01T02:50:00+03:00",
+    "fetched_at": "2027-01-01T03:13:09+00:00",
     "normal_limit_mkr": 35.0,
     "normal_limit_usv_h": 0.3,
     "posts": [
@@ -2230,9 +2245,9 @@
         "lon": 133.733,
         "value_mkr_h": 11.0,
         "value_usv_h": 0.11,
-        "date": "31.12.2026",
-        "time": "23:50",
-        "measured_at": "2026-12-31T23:50:00+03:00"
+        "date": "01.01.2027",
+        "time": "02:50",
+        "measured_at": "2027-01-01T02:50:00+03:00"
       },
       {
         "id": "34267",
@@ -2717,17 +2732,6 @@
         "date": "31.12.2026",
         "time": "06:00",
         "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "31946",
-        "name": "Кавалерово",
-        "lat": 44.25,
-        "lon": 135.05,
-        "value_mkr_h": 12.0,
-        "value_usv_h": 0.12,
-        "date": "31.12.2026",
-        "time": "03:00",
-        "measured_at": "2026-12-31T03:00:00+03:00"
       },
       {
         "id": "34344",
@@ -3421,17 +3425,6 @@
         "date": "31.12.2026",
         "time": "06:00",
         "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "31875",
-        "name": "Лесозаводск",
-        "lat": 45.467,
-        "lon": 133.383,
-        "value_mkr_h": 12.0,
-        "value_usv_h": 0.12,
-        "date": "31.12.2026",
-        "time": "03:00",
-        "measured_at": "2026-12-31T03:00:00+03:00"
       },
       {
         "id": "34887",
@@ -4347,17 +4340,6 @@
         "measured_at": "2026-12-31T06:00:00+03:00"
       },
       {
-        "id": "32069",
-        "name": "Пильво",
-        "lat": 50.05,
-        "lon": 142.167,
-        "value_mkr_h": 9.0,
-        "value_usv_h": 0.09,
-        "date": "31.12.2026",
-        "time": "03:00",
-        "measured_at": "2026-12-31T03:00:00+03:00"
-      },
-      {
         "id": "26607",
         "name": "Пионерский",
         "lat": 54.95,
@@ -4419,9 +4401,9 @@
         "lon": 130.8,
         "value_mkr_h": 11.0,
         "value_usv_h": 0.11,
-        "date": "31.12.2026",
-        "time": "23:50",
-        "measured_at": "2026-12-31T23:50:00+03:00"
+        "date": "01.01.2027",
+        "time": "02:50",
+        "measured_at": "2027-01-01T02:50:00+03:00"
       },
       {
         "id": "26784",
@@ -4868,11 +4850,11 @@
         "name": "Сосуново",
         "lat": 46.533,
         "lon": 138.333,
-        "value_mkr_h": 11.0,
-        "value_usv_h": 0.11,
-        "date": "31.12.2026",
-        "time": "23:50",
-        "measured_at": "2026-12-31T23:50:00+03:00"
+        "value_mkr_h": 10.0,
+        "value_usv_h": 0.1,
+        "date": "01.01.2027",
+        "time": "02:50",
+        "measured_at": "2027-01-01T02:50:00+03:00"
       },
       {
         "id": "37099",
@@ -5090,9 +5072,9 @@
         "lon": 136.6,
         "value_mkr_h": 12.0,
         "value_usv_h": 0.12,
-        "date": "31.12.2026",
-        "time": "23:50",
-        "measured_at": "2026-12-31T23:50:00+03:00"
+        "date": "01.01.2027",
+        "time": "02:50",
+        "measured_at": "2027-01-01T02:50:00+03:00"
       },
       {
         "id": "27697",
@@ -5524,17 +5506,6 @@
         "measured_at": "2026-12-31T06:00:00+03:00"
       },
       {
-        "id": "31924",
-        "name": "Хороль",
-        "lat": 44.433,
-        "lon": 132.067,
-        "value_mkr_h": 14.0,
-        "value_usv_h": 0.14,
-        "date": "31.12.2026",
-        "time": "03:00",
-        "measured_at": "2026-12-31T03:00:00+03:00"
-      },
-      {
         "id": "37369",
         "name": "Хунзах",
         "lat": 42.567,
@@ -5855,7 +5826,7 @@
       }
     ],
     "stats": {
-      "count": 408,
+      "count": 404,
       "min_mkr": 5.0,
       "max_mkr": 19.0,
       "median_mkr": 12.0,
@@ -5865,14 +5836,14 @@
   "rhb_events": [],
   "chip_slices": {
     "schedule": "06:00/18:00",
-    "generated_at": "2027-01-01T02:18:33+00:00",
+    "generated_at": "2027-01-01T03:13:09+00:00",
     "by_region": {
       "RU-AD": {
         "region_code": "RU-AD",
         "tz": "Europe/Moscow",
         "schedule": "06:00/18:00",
-        "slice_at": "2026-12-31T18:00:00+03:00",
-        "label": "18:00"
+        "slice_at": "2027-01-01T06:00:00+03:00",
+        "label": "06:00"
       },
       "RU-AL": {
         "region_code": "RU-AL",
@@ -5899,8 +5870,8 @@
         "region_code": "RU-ARK",
         "tz": "Europe/Moscow",
         "schedule": "06:00/18:00",
-        "slice_at": "2026-12-31T18:00:00+03:00",
-        "label": "18:00"
+        "slice_at": "2027-01-01T06:00:00+03:00",
+        "label": "06:00"
       },
       "RU-AST": {
         "region_code": "RU-AST",
@@ -5920,15 +5891,15 @@
         "region_code": "RU-BEL",
         "tz": "Europe/Moscow",
         "schedule": "06:00/18:00",
-        "slice_at": "2026-12-31T18:00:00+03:00",
-        "label": "18:00"
+        "slice_at": "2027-01-01T06:00:00+03:00",
+        "label": "06:00"
       },
       "RU-BRY": {
         "region_code": "RU-BRY",
         "tz": "Europe/Moscow",
         "schedule": "06:00/18:00",
-        "slice_at": "2026-12-31T18:00:00+03:00",
-        "label": "18:00"
+        "slice_at": "2027-01-01T06:00:00+03:00",
+        "label": "06:00"
       },
       "RU-BU": {
         "region_code": "RU-BU",
@@ -5941,8 +5912,8 @@
         "region_code": "RU-CE",
         "tz": "Europe/Moscow",
         "schedule": "06:00/18:00",
-        "slice_at": "2026-12-31T18:00:00+03:00",
-        "label": "18:00"
+        "slice_at": "2027-01-01T06:00:00+03:00",
+        "label": "06:00"
       },
       "RU-CHE": {
         "region_code": "RU-CHE",
@@ -5962,36 +5933,36 @@
         "region_code": "RU-CR",
         "tz": "Europe/Moscow",
         "schedule": "06:00/18:00",
-        "slice_at": "2026-12-31T18:00:00+03:00",
-        "label": "18:00"
+        "slice_at": "2027-01-01T06:00:00+03:00",
+        "label": "06:00"
       },
       "RU-CU": {
         "region_code": "RU-CU",
         "tz": "Europe/Moscow",
         "schedule": "06:00/18:00",
-        "slice_at": "2026-12-31T18:00:00+03:00",
-        "label": "18:00"
+        "slice_at": "2027-01-01T06:00:00+03:00",
+        "label": "06:00"
       },
       "RU-DA": {
         "region_code": "RU-DA",
         "tz": "Europe/Moscow",
         "schedule": "06:00/18:00",
-        "slice_at": "2026-12-31T18:00:00+03:00",
-        "label": "18:00"
+        "slice_at": "2027-01-01T06:00:00+03:00",
+        "label": "06:00"
       },
       "RU-DNR": {
         "region_code": "RU-DNR",
         "tz": "Europe/Moscow",
         "schedule": "06:00/18:00",
-        "slice_at": "2026-12-31T18:00:00+03:00",
-        "label": "18:00"
+        "slice_at": "2027-01-01T06:00:00+03:00",
+        "label": "06:00"
       },
       "RU-IN": {
         "region_code": "RU-IN",
         "tz": "Europe/Moscow",
         "schedule": "06:00/18:00",
-        "slice_at": "2026-12-31T18:00:00+03:00",
-        "label": "18:00"
+        "slice_at": "2027-01-01T06:00:00+03:00",
+        "label": "06:00"
       },
       "RU-IRK": {
         "region_code": "RU-IRK",
@@ -6004,8 +5975,8 @@
         "region_code": "RU-IVA",
         "tz": "Europe/Moscow",
         "schedule": "06:00/18:00",
-        "slice_at": "2026-12-31T18:00:00+03:00",
-        "label": "18:00"
+        "slice_at": "2027-01-01T06:00:00+03:00",
+        "label": "06:00"
       },
       "RU-KAM": {
         "region_code": "RU-KAM",
@@ -6018,22 +5989,22 @@
         "region_code": "RU-KB",
         "tz": "Europe/Moscow",
         "schedule": "06:00/18:00",
-        "slice_at": "2026-12-31T18:00:00+03:00",
-        "label": "18:00"
+        "slice_at": "2027-01-01T06:00:00+03:00",
+        "label": "06:00"
       },
       "RU-KC": {
         "region_code": "RU-KC",
         "tz": "Europe/Moscow",
         "schedule": "06:00/18:00",
-        "slice_at": "2026-12-31T18:00:00+03:00",
-        "label": "18:00"
+        "slice_at": "2027-01-01T06:00:00+03:00",
+        "label": "06:00"
       },
       "RU-KDA": {
         "region_code": "RU-KDA",
         "tz": "Europe/Moscow",
         "schedule": "06:00/18:00",
-        "slice_at": "2026-12-31T18:00:00+03:00",
-        "label": "18:00"
+        "slice_at": "2027-01-01T06:00:00+03:00",
+        "label": "06:00"
       },
       "RU-KEM": {
         "region_code": "RU-KEM",
@@ -6067,8 +6038,8 @@
         "region_code": "RU-KHER",
         "tz": "Europe/Moscow",
         "schedule": "06:00/18:00",
-        "slice_at": "2026-12-31T18:00:00+03:00",
-        "label": "18:00"
+        "slice_at": "2027-01-01T06:00:00+03:00",
+        "label": "06:00"
       },
       "RU-KHM": {
         "region_code": "RU-KHM",
@@ -6081,8 +6052,8 @@
         "region_code": "RU-KIR",
         "tz": "Europe/Moscow",
         "schedule": "06:00/18:00",
-        "slice_at": "2026-12-31T18:00:00+03:00",
-        "label": "18:00"
+        "slice_at": "2027-01-01T06:00:00+03:00",
+        "label": "06:00"
       },
       "RU-KK": {
         "region_code": "RU-KK",
@@ -6095,43 +6066,43 @@
         "region_code": "RU-KL",
         "tz": "Europe/Moscow",
         "schedule": "06:00/18:00",
-        "slice_at": "2026-12-31T18:00:00+03:00",
-        "label": "18:00"
+        "slice_at": "2027-01-01T06:00:00+03:00",
+        "label": "06:00"
       },
       "RU-KLU": {
         "region_code": "RU-KLU",
         "tz": "Europe/Moscow",
         "schedule": "06:00/18:00",
-        "slice_at": "2026-12-31T18:00:00+03:00",
-        "label": "18:00"
+        "slice_at": "2027-01-01T06:00:00+03:00",
+        "label": "06:00"
       },
       "RU-KO": {
         "region_code": "RU-KO",
         "tz": "Europe/Moscow",
         "schedule": "06:00/18:00",
-        "slice_at": "2026-12-31T18:00:00+03:00",
-        "label": "18:00"
+        "slice_at": "2027-01-01T06:00:00+03:00",
+        "label": "06:00"
       },
       "RU-KOS": {
         "region_code": "RU-KOS",
         "tz": "Europe/Moscow",
         "schedule": "06:00/18:00",
-        "slice_at": "2026-12-31T18:00:00+03:00",
-        "label": "18:00"
+        "slice_at": "2027-01-01T06:00:00+03:00",
+        "label": "06:00"
       },
       "RU-KR": {
         "region_code": "RU-KR",
         "tz": "Europe/Moscow",
         "schedule": "06:00/18:00",
-        "slice_at": "2026-12-31T18:00:00+03:00",
-        "label": "18:00"
+        "slice_at": "2027-01-01T06:00:00+03:00",
+        "label": "06:00"
       },
       "RU-KRS": {
         "region_code": "RU-KRS",
         "tz": "Europe/Moscow",
         "schedule": "06:00/18:00",
-        "slice_at": "2026-12-31T18:00:00+03:00",
-        "label": "18:00"
+        "slice_at": "2027-01-01T06:00:00+03:00",
+        "label": "06:00"
       },
       "RU-KYA": {
         "region_code": "RU-KYA",
@@ -6144,22 +6115,22 @@
         "region_code": "RU-LEN",
         "tz": "Europe/Moscow",
         "schedule": "06:00/18:00",
-        "slice_at": "2026-12-31T18:00:00+03:00",
-        "label": "18:00"
+        "slice_at": "2027-01-01T06:00:00+03:00",
+        "label": "06:00"
       },
       "RU-LIP": {
         "region_code": "RU-LIP",
         "tz": "Europe/Moscow",
         "schedule": "06:00/18:00",
-        "slice_at": "2026-12-31T18:00:00+03:00",
-        "label": "18:00"
+        "slice_at": "2027-01-01T06:00:00+03:00",
+        "label": "06:00"
       },
       "RU-LNR": {
         "region_code": "RU-LNR",
         "tz": "Europe/Moscow",
         "schedule": "06:00/18:00",
-        "slice_at": "2026-12-31T18:00:00+03:00",
-        "label": "18:00"
+        "slice_at": "2027-01-01T06:00:00+03:00",
+        "label": "06:00"
       },
       "RU-MAG": {
         "region_code": "RU-MAG",
@@ -6172,57 +6143,57 @@
         "region_code": "RU-ME",
         "tz": "Europe/Moscow",
         "schedule": "06:00/18:00",
-        "slice_at": "2026-12-31T18:00:00+03:00",
-        "label": "18:00"
+        "slice_at": "2027-01-01T06:00:00+03:00",
+        "label": "06:00"
       },
       "RU-MO": {
         "region_code": "RU-MO",
         "tz": "Europe/Moscow",
         "schedule": "06:00/18:00",
-        "slice_at": "2026-12-31T18:00:00+03:00",
-        "label": "18:00"
+        "slice_at": "2027-01-01T06:00:00+03:00",
+        "label": "06:00"
       },
       "RU-MOS": {
         "region_code": "RU-MOS",
         "tz": "Europe/Moscow",
         "schedule": "06:00/18:00",
-        "slice_at": "2026-12-31T18:00:00+03:00",
-        "label": "18:00"
+        "slice_at": "2027-01-01T06:00:00+03:00",
+        "label": "06:00"
       },
       "RU-MOW": {
         "region_code": "RU-MOW",
         "tz": "Europe/Moscow",
         "schedule": "06:00/18:00",
-        "slice_at": "2026-12-31T18:00:00+03:00",
-        "label": "18:00"
+        "slice_at": "2027-01-01T06:00:00+03:00",
+        "label": "06:00"
       },
       "RU-MUR": {
         "region_code": "RU-MUR",
         "tz": "Europe/Moscow",
         "schedule": "06:00/18:00",
-        "slice_at": "2026-12-31T18:00:00+03:00",
-        "label": "18:00"
+        "slice_at": "2027-01-01T06:00:00+03:00",
+        "label": "06:00"
       },
       "RU-NEN": {
         "region_code": "RU-NEN",
         "tz": "Europe/Moscow",
         "schedule": "06:00/18:00",
-        "slice_at": "2026-12-31T18:00:00+03:00",
-        "label": "18:00"
+        "slice_at": "2027-01-01T06:00:00+03:00",
+        "label": "06:00"
       },
       "RU-NGR": {
         "region_code": "RU-NGR",
         "tz": "Europe/Moscow",
         "schedule": "06:00/18:00",
-        "slice_at": "2026-12-31T18:00:00+03:00",
-        "label": "18:00"
+        "slice_at": "2027-01-01T06:00:00+03:00",
+        "label": "06:00"
       },
       "RU-NIZ": {
         "region_code": "RU-NIZ",
         "tz": "Europe/Moscow",
         "schedule": "06:00/18:00",
-        "slice_at": "2026-12-31T18:00:00+03:00",
-        "label": "18:00"
+        "slice_at": "2027-01-01T06:00:00+03:00",
+        "label": "06:00"
       },
       "RU-NVS": {
         "region_code": "RU-NVS",
@@ -6249,8 +6220,8 @@
         "region_code": "RU-ORL",
         "tz": "Europe/Moscow",
         "schedule": "06:00/18:00",
-        "slice_at": "2026-12-31T18:00:00+03:00",
-        "label": "18:00"
+        "slice_at": "2027-01-01T06:00:00+03:00",
+        "label": "06:00"
       },
       "RU-PER": {
         "region_code": "RU-PER",
@@ -6263,8 +6234,8 @@
         "region_code": "RU-PNZ",
         "tz": "Europe/Moscow",
         "schedule": "06:00/18:00",
-        "slice_at": "2026-12-31T18:00:00+03:00",
-        "label": "18:00"
+        "slice_at": "2027-01-01T06:00:00+03:00",
+        "label": "06:00"
       },
       "RU-PRI": {
         "region_code": "RU-PRI",
@@ -6277,22 +6248,22 @@
         "region_code": "RU-PSK",
         "tz": "Europe/Moscow",
         "schedule": "06:00/18:00",
-        "slice_at": "2026-12-31T18:00:00+03:00",
-        "label": "18:00"
+        "slice_at": "2027-01-01T06:00:00+03:00",
+        "label": "06:00"
       },
       "RU-ROS": {
         "region_code": "RU-ROS",
         "tz": "Europe/Moscow",
         "schedule": "06:00/18:00",
-        "slice_at": "2026-12-31T18:00:00+03:00",
-        "label": "18:00"
+        "slice_at": "2027-01-01T06:00:00+03:00",
+        "label": "06:00"
       },
       "RU-RYA": {
         "region_code": "RU-RYA",
         "tz": "Europe/Moscow",
         "schedule": "06:00/18:00",
-        "slice_at": "2026-12-31T18:00:00+03:00",
-        "label": "18:00"
+        "slice_at": "2027-01-01T06:00:00+03:00",
+        "label": "06:00"
       },
       "RU-SA": {
         "region_code": "RU-SA",
@@ -6326,36 +6297,36 @@
         "region_code": "RU-SE",
         "tz": "Europe/Moscow",
         "schedule": "06:00/18:00",
-        "slice_at": "2026-12-31T18:00:00+03:00",
-        "label": "18:00"
+        "slice_at": "2027-01-01T06:00:00+03:00",
+        "label": "06:00"
       },
       "RU-SEV": {
         "region_code": "RU-SEV",
         "tz": "Europe/Moscow",
         "schedule": "06:00/18:00",
-        "slice_at": "2026-12-31T18:00:00+03:00",
-        "label": "18:00"
+        "slice_at": "2027-01-01T06:00:00+03:00",
+        "label": "06:00"
       },
       "RU-SMO": {
         "region_code": "RU-SMO",
         "tz": "Europe/Moscow",
         "schedule": "06:00/18:00",
-        "slice_at": "2026-12-31T18:00:00+03:00",
-        "label": "18:00"
+        "slice_at": "2027-01-01T06:00:00+03:00",
+        "label": "06:00"
       },
       "RU-SPE": {
         "region_code": "RU-SPE",
         "tz": "Europe/Moscow",
         "schedule": "06:00/18:00",
-        "slice_at": "2026-12-31T18:00:00+03:00",
-        "label": "18:00"
+        "slice_at": "2027-01-01T06:00:00+03:00",
+        "label": "06:00"
       },
       "RU-STA": {
         "region_code": "RU-STA",
         "tz": "Europe/Moscow",
         "schedule": "06:00/18:00",
-        "slice_at": "2026-12-31T18:00:00+03:00",
-        "label": "18:00"
+        "slice_at": "2027-01-01T06:00:00+03:00",
+        "label": "06:00"
       },
       "RU-SVE": {
         "region_code": "RU-SVE",
@@ -6368,15 +6339,15 @@
         "region_code": "RU-TA",
         "tz": "Europe/Moscow",
         "schedule": "06:00/18:00",
-        "slice_at": "2026-12-31T18:00:00+03:00",
-        "label": "18:00"
+        "slice_at": "2027-01-01T06:00:00+03:00",
+        "label": "06:00"
       },
       "RU-TAM": {
         "region_code": "RU-TAM",
         "tz": "Europe/Moscow",
         "schedule": "06:00/18:00",
-        "slice_at": "2026-12-31T18:00:00+03:00",
-        "label": "18:00"
+        "slice_at": "2027-01-01T06:00:00+03:00",
+        "label": "06:00"
       },
       "RU-TOM": {
         "region_code": "RU-TOM",
@@ -6389,15 +6360,15 @@
         "region_code": "RU-TUL",
         "tz": "Europe/Moscow",
         "schedule": "06:00/18:00",
-        "slice_at": "2026-12-31T18:00:00+03:00",
-        "label": "18:00"
+        "slice_at": "2027-01-01T06:00:00+03:00",
+        "label": "06:00"
       },
       "RU-TVE": {
         "region_code": "RU-TVE",
         "tz": "Europe/Moscow",
         "schedule": "06:00/18:00",
-        "slice_at": "2026-12-31T18:00:00+03:00",
-        "label": "18:00"
+        "slice_at": "2027-01-01T06:00:00+03:00",
+        "label": "06:00"
       },
       "RU-TY": {
         "region_code": "RU-TY",
@@ -6431,29 +6402,29 @@
         "region_code": "RU-VGG",
         "tz": "Europe/Moscow",
         "schedule": "06:00/18:00",
-        "slice_at": "2026-12-31T18:00:00+03:00",
-        "label": "18:00"
+        "slice_at": "2027-01-01T06:00:00+03:00",
+        "label": "06:00"
       },
       "RU-VLA": {
         "region_code": "RU-VLA",
         "tz": "Europe/Moscow",
         "schedule": "06:00/18:00",
-        "slice_at": "2026-12-31T18:00:00+03:00",
-        "label": "18:00"
+        "slice_at": "2027-01-01T06:00:00+03:00",
+        "label": "06:00"
       },
       "RU-VLG": {
         "region_code": "RU-VLG",
         "tz": "Europe/Moscow",
         "schedule": "06:00/18:00",
-        "slice_at": "2026-12-31T18:00:00+03:00",
-        "label": "18:00"
+        "slice_at": "2027-01-01T06:00:00+03:00",
+        "label": "06:00"
       },
       "RU-VOR": {
         "region_code": "RU-VOR",
         "tz": "Europe/Moscow",
         "schedule": "06:00/18:00",
-        "slice_at": "2026-12-31T18:00:00+03:00",
-        "label": "18:00"
+        "slice_at": "2027-01-01T06:00:00+03:00",
+        "label": "06:00"
       },
       "RU-YAN": {
         "region_code": "RU-YAN",
@@ -6466,8 +6437,8 @@
         "region_code": "RU-YAR",
         "tz": "Europe/Moscow",
         "schedule": "06:00/18:00",
-        "slice_at": "2026-12-31T18:00:00+03:00",
-        "label": "18:00"
+        "slice_at": "2027-01-01T06:00:00+03:00",
+        "label": "06:00"
       },
       "RU-YEV": {
         "region_code": "RU-YEV",
@@ -6487,8 +6458,8 @@
         "region_code": "RU-ZAP",
         "tz": "Europe/Moscow",
         "schedule": "06:00/18:00",
-        "slice_at": "2026-12-31T18:00:00+03:00",
-        "label": "18:00"
+        "slice_at": "2027-01-01T06:00:00+03:00",
+        "label": "06:00"
       }
     }
   },

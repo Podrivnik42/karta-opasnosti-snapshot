@@ -1,6 +1,32 @@
 {
-  "generated_at": "2027-01-01T02:18:14.433277+00:00",
+  "generated_at": "2027-01-01T03:12:51.168229+00:00",
   "r_signals": [
+    {
+      "id": "RU-LNR:recon:1798772500",
+      "region": "RU-LNR",
+      "type": "recon",
+      "place": "Новоайдар",
+      "source_ids": [
+        "lpr1_LDPR_alarm"
+      ],
+      "confirmations": 1,
+      "confidence": "weak",
+      "first_at": "2027-01-01T03:01:40+00:00",
+      "last_at": "2027-01-01T03:01:40+00:00",
+      "display_until": "2027-01-01T05:01:40+00:00",
+      "link_until": "2027-01-01T06:01:40+00:00",
+      "status": "active",
+      "confirmed_by": null,
+      "confirmed_at": null,
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      },
+      "source_text": "Северодонецк в направлении Смоляниново, Новоайдар и близлежащие\nФиксации БПЛА\nЛНР"
+    },
     {
       "id": "RU-BEL:fpv:1798764297",
       "region": "RU-BEL",
@@ -684,58 +710,6 @@
       "source_text": "Шебекино\nТревога по Бпла повторно\nБелгородская область"
     },
     {
-      "id": "RU-LNR:fpv:1798733949",
-      "region": "RU-LNR",
-      "type": "fpv",
-      "place": "Кременная",
-      "source_ids": [
-        "lpr1_LDPR_alarm"
-      ],
-      "confirmations": 1,
-      "confidence": "weak",
-      "first_at": "2026-12-31T16:19:09+00:00",
-      "last_at": "2026-12-31T16:19:09+00:00",
-      "display_until": "2026-12-31T18:19:09+00:00",
-      "link_until": "2026-12-31T19:19:09+00:00",
-      "status": "expired_unconfirmed",
-      "confirmed_by": null,
-      "confirmed_at": null,
-      "delay_minutes": null,
-      "corroboration": {
-        "types": [
-          "primary"
-        ],
-        "strength": "none"
-      },
-      "source_text": "Кременная\nКременской МО\nТревога по ФПВ"
-    },
-    {
-      "id": "RU-LNR:recon:1798733713",
-      "region": "RU-LNR",
-      "type": "recon",
-      "place": "Беловодск",
-      "source_ids": [
-        "lpr1_LDPR_alarm"
-      ],
-      "confirmations": 1,
-      "confidence": "weak",
-      "first_at": "2026-12-31T16:15:13+00:00",
-      "last_at": "2026-12-31T16:15:13+00:00",
-      "display_until": "2026-12-31T18:15:13+00:00",
-      "link_until": "2026-12-31T19:15:13+00:00",
-      "status": "expired_unconfirmed",
-      "confirmed_by": null,
-      "confirmed_at": null,
-      "delay_minutes": null,
-      "corroboration": {
-        "types": [
-          "primary"
-        ],
-        "strength": "none"
-      },
-      "source_text": "Белолуцк, Новопсков, Старобельск, Беловодск и близлежащие\nОпасность по БПЛА сохраняется\nОсобое внимание прилегающие трассы\nВысокая активность\n\n 181 Обстановка 🟢 Чат | Обратная связь"
-    },
-    {
       "id": "RU-BEL:fpv:1798733467",
       "region": "RU-BEL",
       "type": "fpv",
@@ -1342,12 +1316,12 @@
     }
   ],
   "stats": {
-    "total": 51,
+    "total": 50,
     "confident": 5,
-    "weak": 46,
+    "weak": 45,
     "confirmed_official": 2,
     "cleared_by_source": 6,
-    "expired_unconfirmed": 43,
-    "active": 0
+    "expired_unconfirmed": 41,
+    "active": 1
   }
 }
