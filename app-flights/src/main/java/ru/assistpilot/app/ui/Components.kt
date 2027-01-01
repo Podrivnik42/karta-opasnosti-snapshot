@@ -381,12 +381,12 @@ fun ModeCard(
                 Text(
                     text = title,
                     color = if (selected) AssistColors.TextPrimary else AssistColors.TextSecondary,
-                    fontSize = 14.sp,
-                    lineHeight = 18.sp,
+                    fontSize = 13.sp,
+                    lineHeight = 17.sp,
                     fontWeight = FontWeight.Bold,
                     letterSpacing = 0.4.sp,
                     modifier = Modifier.weight(1f),
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
                 RadioIndicator(selected = selected)
