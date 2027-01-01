@@ -2,7 +2,12 @@ package ru.assistpilot.app.ui
 
 import android.Manifest
 import android.content.Context
+import android.net.ConnectivityManager
+import android.net.Network
+import android.net.NetworkCapabilities
 import android.net.Uri
+import android.os.Handler
+import android.os.Looper
 import android.provider.OpenableColumns
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -12,6 +17,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -34,6 +40,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -59,17 +66,21 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import ru.assistpilot.app.data.AppRepository
+import ru.assistpilot.app.data.FlightRegion
 import ru.assistpilot.app.geo.LatLon
 import ru.assistpilot.app.geo.Sk42Converter
 import ru.assistpilot.app.gps.GpsTracker
 import ru.assistpilot.app.layers.LayerFormat
 import ru.assistpilot.app.offline.OfflineDownloadCoordinator
 import ru.assistpilot.app.offline.OfflinePolicy
+import ru.assistpilot.app.offline.OfflineRegionRecord
+import ru.assistpilot.app.offline.OfflineStatus
 import ru.assistpilot.app.security.PinState
 import ru.assistpilot.app.ui.theme.AssistColors
 import kotlin.math.roundToInt
@@ -94,12 +105,44 @@ fun FlightsApp(repo: AppRepository) {
     var highlightedChip by remember { mutableStateOf<String?>(null) }
     var hangarExpanded by remember { mutableStateOf(false) }
     var selectedRegionCode by remember { mutableStateOf(repo.prefs.selectedRegionCode) }
+    var demoOfferRegion by remember { mutableStateOf<FlightRegion?>(null) }
+    var regionPromptShown by remember { mutableStateOf(false) }
+    var isOnline by remember { mutableStateOf(isNetworkConnected(context)) }
+    var mapTimedOut by remember { mutableStateOf(false) }
     val offlineRegions by repo.offlineRegions.collectAsState()
     val layers by repo.layers.collectAsState()
     val controller = remember { FlightsMapController() }
     val coordinator = remember { OfflineDownloadCoordinator(context, repo) }
     val gpsTracker = remember { GpsTracker(context) }
     val regionName = repo.regions.firstOrNull { it.code == selectedRegionCode }?.name
+    val regionSelected = selectedRegionCode != null
+
+    // Первый запуск: выбор региона в первичных настройках (одиночная привязка).
+    LaunchedEffect(Unit) {
+        if (selectedRegionCode == null && !regionPromptShown) {
+            regionPromptShown = true
+            regionOpen = true
+        }
+    }
+
+    // Монитор сети: без сети — честное состояние вместо вечного ожидания карты.
+    DisposableEffect(Unit) {
+        val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
+        val mainHandler = Handler(Looper.getMainLooper())
+        val callback = object : ConnectivityManager.NetworkCallback() {
+            override fun onAvailable(network: Network) {
+                mainHandler.post { isOnline = true }
+            }
+            override fun onLost(network: Network) {
+                mainHandler.post { isOnline = isNetworkConnected(context) }
+            }
+            override fun onCapabilitiesChanged(network: Network, caps: NetworkCapabilities) {
+                mainHandler.post { isOnline = caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) }
+            }
+        }
+        try { cm?.registerDefaultNetworkCallback(callback) } catch (_: Throwable) {}
+        onDispose { try { cm?.unregisterNetworkCallback(callback) } catch (_: Throwable) {} }
+    }
 
     LaunchedEffect(message) {
         if (message != null) {
@@ -193,9 +236,26 @@ fun FlightsApp(repo: AppRepository) {
     DisposableEffect(Unit) {
         onDispose { gpsTracker.stop() }
     }
-    LaunchedEffect(elevationQuery) {
-        val p = elevationQuery
-        elevation = withContext(Dispatchers.IO) { repo.elevationAt(p.lat, p.lon) }
+    LaunchedEffect(controller.ready, isOnline) {
+        if (controller.ready) {
+            mapTimedOut = false
+        } else if (!isOnline) {
+            mapTimedOut = true
+        } else {
+            mapTimedOut = false
+            delay(14_000)
+            if (!controller.ready) mapTimedOut = true
+        }
+    }
+    val demVersion = offlineRegions.joinToString("|") { "${it.id}:${it.status}:${it.demTiles}" } +
+        "#" + layers.joinToString("|") { "${it.id}:${it.visible}:${it.format}:${it.addedAt}" }
+    LaunchedEffect(elevationQuery, regionSelected, demVersion) {
+        if (!regionSelected) {
+            elevation = null
+        } else {
+            val p = elevationQuery
+            elevation = withContext(Dispatchers.IO) { repo.elevationAt(p.lat, p.lon) }
+        }
     }
 
     fun toggleGps() {
@@ -224,7 +284,7 @@ fun FlightsApp(repo: AppRepository) {
                 val logoMax = (maxWidth - 10.dp - 10.dp - 134.dp - 8.dp).coerceIn(70.dp, 190.dp)
 
                 FlightsMapView(controller, basePoint.lat, basePoint.lon, zoom, Modifier.fillMaxSize())
-                MapOverlays(controller, layers, repo, Modifier.fillMaxSize())
+                MapOverlays(controller, layers, repo, Modifier.fillMaxSize(), showZones = regionSelected)
 
                 Reticle(Modifier.align(Alignment.Center))
 
@@ -302,6 +362,7 @@ fun FlightsApp(repo: AppRepository) {
                 CoordinatesPanel(
                     point = basePoint,
                     elevation = elevation,
+                    regionSelected = regionSelected,
                     modifier = Modifier
                         .align(Alignment.BottomEnd)
                         .navigationBarsPadding()
@@ -315,7 +376,34 @@ fun FlightsApp(repo: AppRepository) {
                 )
 
                 if (!controller.ready) {
-                    LoadingBadge(Modifier.align(Alignment.Center).padding(top = 90.dp))
+                    val badgeModifier = Modifier.align(Alignment.Center).padding(top = 90.dp)
+                    when {
+                        !isOnline -> ConnectionBadge("НЕТ ПОДКЛЮЧЕНИЯ · ОФЛАЙН", AssistColors.Warning, badgeModifier)
+                        mapTimedOut -> ConnectionBadge("КАРТА НЕ ЗАГРУЖЕНА · НЕТ ОТВЕТА СЕТИ", AssistColors.DangerSoft, badgeModifier)
+                        else -> LoadingBadge(badgeModifier)
+                    }
+                }
+
+                val offlineReadyCount = offlineRegions.count { it.isReady }
+                val mapStatusBanner: String? = when {
+                    !isOnline -> buildString {
+                        append("НЕТ ПОДКЛЮЧЕНИЯ")
+                        if (offlineReadyCount > 0) append(" · офлайн-участков: $offlineReadyCount")
+                        else append(" · офлайн-контент не загружен")
+                        if (!regionSelected) append(" · регион не выбран")
+                    }
+                    !controller.ready && mapTimedOut -> "КАРТА НЕ ЗАГРУЖЕНА · нет ответа сети — повторите позже"
+                    else -> null
+                }
+                mapStatusBanner?.let { text ->
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.TopCenter)
+                            .statusBarsPadding()
+                            .padding(top = 58.dp, start = 16.dp, end = 16.dp),
+                    ) {
+                        MessageBanner(text, borderColor = AssistColors.Warning.copy(alpha = 0.6f))
+                    }
                 }
 
                 message?.let { text ->
@@ -378,10 +466,108 @@ fun FlightsApp(repo: AppRepository) {
                         repo.prefs.selectedRegionCode = region.code
                         selectedRegionCode = region.code
                         regionOpen = false
+                        basePoint = LatLon(region.lat, region.lon)
+                        controller.moveTo(region.lat, region.lon, maxOf(controller.currentZoom(), 8.0), animate = true)
                         message = "Регион выбран: ${region.name}"
+                        demoOfferRegion = region
                     },
                     onDismiss = { regionOpen = false },
                 )
+            }
+            demoOfferRegion?.let { region ->
+                DemoOfferDialog(
+                    region = region,
+                    canDownload = coordinator.canDownloadNow(),
+                    onLater = { demoOfferRegion = null },
+                    onAccept = {
+                        val now = System.currentTimeMillis()
+                        val policy = repo.calibration.offlineArea
+                        val radiusKm = 10.0
+                        val record = OfflineRegionRecord(
+                            id = java.util.UUID.randomUUID().toString(),
+                            name = "Демо-участок: ${region.name} (${OfflinePolicy.formatKm(radiusKm)} км)",
+                            centerLat = region.lat,
+                            centerLon = region.lon,
+                            radiusKm = radiusKm,
+                            minZoom = policy.zoomMin,
+                            maxZoom = policy.zoomMax,
+                            estimatedBytes = OfflinePolicy.estimateTotalBytes(region.lat, radiusKm, policy),
+                            demTilesTotal = OfflinePolicy.demTileCount(region.lat, radiusKm),
+                            demIncluded = true,
+                            status = OfflineStatus.PENDING,
+                            createdAt = now,
+                            updatedAt = now,
+                        )
+                        repo.addRegion(record)
+                        coordinator.startDownload(record)
+                        demoOfferRegion = null
+                        message = if (coordinator.canDownloadNow()) {
+                            "Демо-участок загружается (карта + DEM)"
+                        } else {
+                            "Демо-участок создан и ожидает Wi-Fi — повторите в ОФЛАЙН-КАРТЫ"
+                        }
+                    },
+                )
+            }
+        }
+    }
+}
+
+private fun isNetworkConnected(context: Context): Boolean {
+    return try {
+        val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
+        val network = cm?.activeNetwork ?: return false
+        val caps = cm.getNetworkCapabilities(network) ?: return false
+        caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+    } catch (_: Throwable) {
+        false
+    }
+}
+
+@Composable
+private fun DemoOfferDialog(
+    region: FlightRegion,
+    canDownload: Boolean,
+    onLater: () -> Unit,
+    onAccept: () -> Unit,
+) {
+    Dialog(onDismissRequest = onLater) {
+        Surface(
+            shape = RoundedCornerShape(22.dp),
+            color = AssistColors.Panel,
+            border = BorderStroke(1.dp, AssistColors.BorderBright.copy(alpha = 0.7f)),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Column(Modifier.padding(16.dp)) {
+                SectionLabel("РЕГИОН ВЫБРАН")
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    text = "Регион «${region.name}» привязан (одиночная привязка).",
+                    color = AssistColors.TextPrimary,
+                    fontSize = 14.sp,
+                    lineHeight = 19.sp,
+                    fontWeight = FontWeight.Bold,
+                )
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    text = "Загрузить демо-участок вокруг выбранного центра? Центр: ${region.center} " +
+                        "(${"%.4f".format(region.lat)}, ${"%.4f".format(region.lon)}), радиус 10 км, зумы 5–16, " +
+                        "вектор + DEM (DEM обязателен). Скачивание только по Wi-Fi.",
+                    color = AssistColors.TextSecondary,
+                    fontSize = 12.sp,
+                    lineHeight = 17.sp,
+                )
+                Spacer(Modifier.height(8.dp))
+                InfoCallout(
+                    if (canDownload) "Wi-Fi подключён — демо-участок можно загрузить сейчас."
+                    else "Wi-Fi сейчас нет: демо-участок будет создан в статусе «ожидает Wi-Fi» и загрузится после подключения (кнопка «Повторить»).",
+                    color = if (canDownload) AssistColors.Safe else AssistColors.Warning,
+                )
+                Spacer(Modifier.height(12.dp))
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    ActionButton(text = "ПОЗЖЕ", onClick = onLater, modifier = Modifier.weight(1f), selected = false)
+                    ActionButton(text = "ЗАГРУЗИТЬ ДЕМО-УЧАСТОК", onClick = onAccept, modifier = Modifier.weight(1.6f))
+                }
             }
         }
     }
@@ -450,7 +636,12 @@ private fun CoordWindow(label: String, value: String, note: String) {
 }
 
 @Composable
-private fun CoordinatesPanel(point: LatLon, elevation: Double?, modifier: Modifier = Modifier) {
+private fun CoordinatesPanel(
+    point: LatLon,
+    elevation: Double?,
+    regionSelected: Boolean,
+    modifier: Modifier = Modifier,
+) {
     val sk = remember(point) { Sk42Converter.toSk42(point) }
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         CoordWindow(label = "WGS-84", value = point.formatWgs84(), note = "широта, долгота · 6 знаков")
@@ -467,13 +658,34 @@ private fun CoordinatesPanel(point: LatLon, elevation: Double?, modifier: Modifi
                 .padding(horizontal = 10.dp, vertical = 5.dp),
         ) {
             Text(
-                text = if (elevation != null) "ВЫСОТА (DEM): ${elevation.roundToInt()} м" else "ВЫСОТА (DEM): нет данных",
-                color = if (elevation != null) AssistColors.Safe else AssistColors.TextMuted,
+                text = when {
+                    !regionSelected -> "ВЫСОТА (DEM): нет данных — регион не выбран"
+                    elevation != null -> "ВЫСОТА (DEM): ${elevation.roundToInt()} м"
+                    else -> "ВЫСОТА (DEM): нет данных"
+                },
+                color = if (regionSelected && elevation != null) AssistColors.Safe else AssistColors.TextMuted,
                 fontSize = 10.sp,
                 lineHeight = 13.sp,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = 0.6.sp,
             )
+        }
+        if (!regionSelected) {
+            Box(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(AssistColors.Panel.copy(alpha = 0.88f))
+                    .border(1.dp, AssistColors.Warning.copy(alpha = 0.45f), RoundedCornerShape(12.dp))
+                    .padding(horizontal = 10.dp, vertical = 5.dp),
+            ) {
+                Text(
+                    text = "РЕГИОН НЕ ВЫБРАН · высоты и зоны не отрисовываются",
+                    color = AssistColors.Warning,
+                    fontSize = 9.sp,
+                    lineHeight = 12.sp,
+                    fontWeight = FontWeight.SemiBold,
+                )
+            }
         }
     }
 }
@@ -539,12 +751,16 @@ private fun HangarBar(
 }
 
 @Composable
-private fun MessageBanner(text: String, modifier: Modifier = Modifier) {
+private fun MessageBanner(
+    text: String,
+    modifier: Modifier = Modifier,
+    borderColor: Color = AssistColors.Accent.copy(alpha = 0.45f),
+) {
     Box(
         modifier = modifier
             .clip(RoundedCornerShape(16.dp))
             .background(AssistColors.PanelElevated.copy(alpha = 0.96f))
-            .border(1.dp, AssistColors.Accent.copy(alpha = 0.45f), RoundedCornerShape(16.dp))
+            .border(1.dp, borderColor, RoundedCornerShape(16.dp))
             .padding(horizontal = 14.dp, vertical = 10.dp),
     ) {
         Text(
@@ -554,6 +770,26 @@ private fun MessageBanner(text: String, modifier: Modifier = Modifier) {
             lineHeight = 16.sp,
             fontWeight = FontWeight.SemiBold,
             textAlign = TextAlign.Center,
+        )
+    }
+}
+
+@Composable
+private fun ConnectionBadge(text: String, color: Color, modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier
+            .clip(RoundedCornerShape(50))
+            .background(AssistColors.Panel.copy(alpha = 0.92f))
+            .border(1.dp, color.copy(alpha = 0.6f), RoundedCornerShape(50))
+            .padding(horizontal = 14.dp, vertical = 9.dp),
+    ) {
+        Text(
+            text = text,
+            color = color,
+            fontSize = 10.5.sp,
+            lineHeight = 14.sp,
+            fontWeight = FontWeight.Bold,
+            letterSpacing = 0.9.sp,
         )
     }
 }

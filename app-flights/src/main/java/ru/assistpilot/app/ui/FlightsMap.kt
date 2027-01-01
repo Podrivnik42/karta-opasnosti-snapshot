@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import ru.assistpilot.app.logging.AppLog
 import org.maplibre.android.camera.CameraPosition
 import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.geometry.LatLng
@@ -108,7 +109,18 @@ fun FlightsMapView(
             MapView(ctx).also { mv ->
                 mapView = mv
                 mv.onCreate(null)
+                try {
+                    mv.addOnDidFailLoadingMapListener { msg ->
+                        AppLog.e("MAP", "didFailLoadingMap: $msg")
+                    }
+                    mv.addOnDidFinishLoadingStyleListener {
+                        AppLog.i("MAP", "didFinishLoadingStyle")
+                    }
+                } catch (t: Throwable) {
+                    AppLog.w("MAP", "listener registration failed: ${t.message}")
+                }
                 mv.getMapAsync { map ->
+                    AppLog.i("MAP", "onMapReady callback")
                     controller.attach(map)
                     map.uiSettings.isRotateGesturesEnabled = false
                     map.uiSettings.isTiltGesturesEnabled = false
@@ -121,9 +133,11 @@ fun FlightsMapView(
                     map.addOnCameraIdleListener { controller.notifyIdle(map.cameraPosition) }
                     try {
                         map.setStyle(Style.Builder().fromUri(OfflinePolicy.STYLE_URL)) {
+                            AppLog.i("MAP", "style loaded: ${OfflinePolicy.STYLE_URL}")
                             controller.markReady()
                         }
                     } catch (t: Throwable) {
+                        AppLog.e("MAP", "setStyle failed", t)
                         controller.onStyleError?.invoke(t.message ?: "ошибка стиля карты")
                     }
                 }
@@ -132,6 +146,12 @@ fun FlightsMapView(
     )
     DisposableEffect(lifecycleOwner, mapView) {
         val mv = mapView
+        if (mv != null) {
+            // Если activity уже в STARTED/RESUMED к моменту подписки, догоняем жизненный цикл MapView.
+            val state = lifecycleOwner.lifecycle.currentState
+            if (state.isAtLeast(Lifecycle.State.STARTED)) mv.onStart()
+            if (state.isAtLeast(Lifecycle.State.RESUMED)) mv.onResume()
+        }
         val observer = LifecycleEventObserver { _, event ->
             when (event) {
                 Lifecycle.Event.ON_START -> mv?.onStart()
@@ -144,9 +164,16 @@ fun FlightsMapView(
         }
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose {
+            // Промежуточный перезапуск эффекта (смена ключа) не должен уничтожать MapView:
+            // иначе повторный запуск получит destroyed=true. Уничтожение — по ON_DESTROY activity.
             lifecycleOwner.lifecycle.removeObserver(observer)
-            try { mv?.onStop() } catch (_: Throwable) {}
-            try { mv?.onDestroy() } catch (_: Throwable) {}
+        }
+    }
+    // Реальное покидание композиции (например, экран блокировки) — корректно освобождаем MapView.
+    DisposableEffect(Unit) {
+        onDispose {
+            try { mapView?.onStop() } catch (_: Throwable) {}
+            try { mapView?.onDestroy() } catch (_: Throwable) {}
         }
     }
 }
@@ -158,9 +185,12 @@ fun MapOverlays(
     layers: List<ImportedLayer>,
     repo: AppRepository,
     modifier: Modifier = Modifier,
+    showZones: Boolean = true,
 ) {
-    val zoneKey = layers.filter { it.type == LayerType.ZONES && it.visible }.joinToString("|") { "${it.id}:${it.path}" }
+    val zoneKey = if (!showZones) "" else layers.filter { it.type == LayerType.ZONES && it.visible }
+        .joinToString("|") { "${it.id}:${it.path}" }
     val zoneGeometry: ZoneGeometry = remember(zoneKey) {
+        if (!showZones) return@remember ZoneGeometry()
         val list = layers.filter { it.type == LayerType.ZONES && it.visible }
         val polygons = mutableListOf<List<List<LatLon>>>()
         val lines = mutableListOf<List<LatLon>>()
