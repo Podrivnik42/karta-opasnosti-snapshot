@@ -38,6 +38,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -65,11 +66,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import kotlinx.coroutines.Dispatchers
@@ -332,7 +336,6 @@ fun FlightsApp(repo: AppRepository) {
                 // Правая колонка — 4 кругляша (181dp); брендинг-чип: отступы 64dp (8+8+38+10)
                 // + зазор 8dp. Ширина текста подбирается так, чтобы чипы не перекрывались.
                 val logoMax = (maxWidth - 10.dp - 10.dp - 181.dp - 64.dp - 8.dp).coerceIn(40.dp, 190.dp)
-                val coordsRowWidth = (maxWidth - 10.dp).coerceAtMost(380.dp)
 
                 FlightsMapView(controller, basePoint.lat, basePoint.lon, zoom, Modifier.fillMaxSize())
                 MapOverlays(controller, layers, repo, Modifier.fillMaxSize(), showZones = regionSelected, gpsPoint = gpsPoint)
@@ -432,7 +435,6 @@ fun FlightsApp(repo: AppRepository) {
                     demSample = demSample,
                     regionSelected = regionSelected,
                     gpsPoint = gpsPoint,
-                    rowWidth = coordsRowWidth,
                     modifier = Modifier
                         .align(Alignment.BottomEnd)
                         .navigationBarsPadding()
@@ -863,9 +865,14 @@ private fun Reticle(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun CoordWindow(label: String, value: String, note: String) {
+private fun CoordWindow(
+    label: String,
+    value: String,
+    note: String,
+    modifier: Modifier = Modifier,
+) {
     Column(
-        modifier = Modifier
+        modifier = modifier
             .assistChip()
             .padding(horizontal = 10.dp, vertical = 6.dp),
     ) {
@@ -888,17 +895,27 @@ private fun CoordinatesPanel(
     demSample: DemSample,
     regionSelected: Boolean,
     gpsPoint: LatLon?,
-    rowWidth: Dp,
     modifier: Modifier = Modifier,
 ) {
     val sk = remember(point) { Sk42Converter.toSk42(point) }
-    val heightValue = when {
-        !regionSelected -> "нет данных — регион не выбран"
-        demSample is DemSample.Height -> "${demSample.meters.roundToInt()} м"
-        else -> "нет данных — ${(demSample as? DemSample.NoData)?.reason ?: "вне кэша DEM"}"
+    val density = LocalDensity.current
+    var skSize by remember { mutableStateOf<IntSize?>(null) }
+    val heightChipText = if (demSample is DemSample.Height && regionSelected) {
+        "ВЫСОТА (DEM): ${demSample.meters.roundToInt()} м"
+    } else {
+        "ВЫСОТА (DEM): нет данных"
     }
     val heightColor = if (regionSelected && demSample is DemSample.Height) AssistColors.Safe else AssistColors.TextSecondary
-    val halfWidth = ((rowWidth - 4.dp) / 2f).coerceAtLeast(80.dp)
+    val noDataDetail: String? = when {
+        !regionSelected -> "Причина: регион не выбран"
+        demSample is DemSample.NoData -> {
+            val reason = demSample.reason
+            if (reason.contains("доступен офлайн")) reason else "Причина: $reason"
+        }
+        else -> null
+    }
+    val skRowWidth = skSize?.let { with(density) { it.width.toDp() } }
+    val skRowHeight = skSize?.let { with(density) { it.height.toDp() } }
     Column(
         modifier = modifier,
         horizontalAlignment = Alignment.End,
@@ -909,32 +926,41 @@ private fun CoordinatesPanel(
             label = "СК-42 · ЗОНА ${sk.zone}",
             value = "X ${formatMeters(sk.xMeters)} м · Y ${formatMeters(sk.yMeters)} м",
             note = "зональная СК-42, метры",
+            modifier = Modifier.onGloballyPositioned { skSize = it.size },
         )
-        // «ВЫСОТА (DEM)» и «УДАЛЕНИЕ» — в одном горизонтальном ряду, одинаковая высота,
-        // шапка сверху / значение снизу, как у соседних чипов WGS-84/СК-42.
-        Row(
-            modifier = Modifier.height(IntrinsicSize.Min),
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-            verticalAlignment = Alignment.Top,
-        ) {
-            ValueCoordChip(
-                label = "ВЫСОТА (DEM)",
-                value = heightValue,
-                valueColor = heightColor,
-                modifier = Modifier.width(halfWidth).fillMaxHeight(),
-            )
+        // «ВЫСОТА (DEM)» и «УДАЛЕНИЕ» — в одном горизонтальном ряду:
+        // суммарная ширина = ширине чипа СК-42 над ними, высота = высоте чипа СК-42.
+        if (skRowWidth != null && skRowHeight != null) {
             if (gpsPoint != null) {
                 val km = haversineKm(point, gpsPoint)
                 val distanceText = if (km < 1.0) {
                     "${(km * 1000.0).roundToInt()} м"
                 } else {
-                    String.format(Locale.US, "%.1f", km) + " км"
+                    String.format(Locale.US, "%.1f", km).replace('.', ',') + " км"
                 }
-                ValueCoordChip(
-                    label = "УДАЛЕНИЕ",
-                    value = distanceText,
-                    valueColor = AssistColors.Accent,
-                    modifier = Modifier.width(halfWidth).fillMaxHeight(),
+                Row(
+                    modifier = Modifier.width(skRowWidth).height(IntrinsicSize.Min),
+                    horizontalArrangement = Arrangement.spacedBy(3.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    SingleLineCoordChip(
+                        text = heightChipText,
+                        textColor = heightColor,
+                        modifier = Modifier.weight(1f).fillMaxHeight(),
+                    )
+                    SingleLineCoordChip(
+                        text = "УДАЛЕНИЕ: $distanceText",
+                        textColor = AssistColors.Accent,
+                        modifier = Modifier.weight(1f).fillMaxHeight(),
+                    )
+                }
+            } else {
+                // GPS выключен: «УДАЛЕНИЕ» исчезает, «ВЫСОТА» остаётся естественной ширины
+                // (с ограничением не шире СК-42), ряд не растягивается.
+                SingleLineCoordChip(
+                    text = heightChipText,
+                    textColor = heightColor,
+                    modifier = Modifier.widthIn(max = skRowWidth),
                 )
             }
         }
@@ -953,36 +979,46 @@ private fun CoordinatesPanel(
                 )
             }
         }
+        if (noDataDetail != null && skRowWidth != null) {
+            Box(
+                modifier = Modifier
+                    .widthIn(max = skRowWidth)
+                    .assistChip()
+                    .padding(horizontal = 8.dp, vertical = 5.dp),
+            ) {
+                Text(
+                    text = noDataDetail,
+                    color = AssistColors.TextSecondary,
+                    fontSize = 9.5.sp,
+                    lineHeight = 13.sp,
+                )
+            }
+        }
     }
 }
 
 @Composable
-private fun ValueCoordChip(
-    label: String,
-    value: String,
-    valueColor: Color,
+private fun SingleLineCoordChip(
+    text: String,
+    textColor: Color,
     modifier: Modifier = Modifier,
 ) {
-    Column(
+    Box(
         modifier = modifier
             .assistChip()
-            .padding(horizontal = 10.dp, vertical = 6.dp),
+            .padding(horizontal = 7.dp, vertical = 6.dp),
+        contentAlignment = Alignment.Center,
     ) {
         Text(
-            text = label,
-            color = AssistColors.Accent,
-            fontSize = 9.sp,
+            text = text,
+            color = textColor,
+            fontSize = 9.5.sp,
             lineHeight = 12.sp,
-            fontWeight = FontWeight.Bold,
-            letterSpacing = 1.1.sp,
-        )
-        Text(
-            text = value,
-            color = valueColor,
-            fontSize = 11.5.sp,
-            lineHeight = 15.sp,
             fontFamily = FontFamily.Monospace,
             fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }
