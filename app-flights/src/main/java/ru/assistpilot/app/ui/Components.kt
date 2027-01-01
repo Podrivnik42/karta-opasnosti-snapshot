@@ -50,6 +50,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -398,50 +399,51 @@ fun RadioIndicator(selected: Boolean, modifier: Modifier = Modifier) {
 @Composable
 fun ModeCard(
     title: String,
-    monogram: String,
     subtitle: String,
     selected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     SettingsCard(modifier = modifier, selected = selected, onClick = onClick) {
-        Column {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Box(Modifier.fillMaxWidth()) {
+                // Тот же брендированный шлем 38dp, что в бренд-чипе верхнего левого угла.
+                Image(
+                    painter = painterResource(R.drawable.brand_logo),
+                    contentDescription = "Знак Ассистента пилота",
+                    contentScale = ContentScale.Crop,
                     modifier = Modifier
-                        .size(29.dp)
-                        .clip(RoundedCornerShape(9.dp))
-                        .background(if (selected) AssistColors.Accent.copy(alpha = 0.17f) else AssistColors.PanelSoft),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        text = monogram,
-                        color = if (selected) AssistColors.Accent else AssistColors.TextMuted,
-                        fontFamily = FontFamily.Monospace,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold,
-                    )
-                }
-                Spacer(Modifier.width(8.dp))
-                Text(
-                    text = title,
-                    color = if (selected) AssistColors.TextPrimary else AssistColors.TextSecondary,
-                    fontSize = 13.sp,
-                    lineHeight = 17.sp,
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = 0.4.sp,
-                    modifier = Modifier.weight(1f),
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
+                        .size(38.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .border(1.dp, Color.White.copy(alpha = 0.22f), RoundedCornerShape(12.dp))
+                        .align(Alignment.Center),
                 )
-                RadioIndicator(selected = selected)
+                RadioIndicator(selected = selected, modifier = Modifier.align(Alignment.TopEnd))
             }
-            Spacer(Modifier.height(9.dp))
+            Spacer(Modifier.height(6.dp))
+            Text(
+                text = title,
+                color = if (selected) AssistColors.TextPrimary else AssistColors.TextSecondary,
+                fontSize = 13.sp,
+                lineHeight = 17.sp,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = 0.4.sp,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth(),
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Spacer(Modifier.height(4.dp))
             Text(
                 text = subtitle,
                 color = if (selected) AssistColors.TextSecondary else AssistColors.TextMuted,
                 fontSize = 11.sp,
                 lineHeight = 15.sp,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth(),
             )
         }
     }

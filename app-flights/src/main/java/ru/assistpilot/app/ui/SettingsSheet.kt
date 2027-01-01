@@ -1,5 +1,9 @@
 package ru.assistpilot.app.ui
 
+import android.content.Intent
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -25,6 +29,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -38,6 +43,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -49,9 +55,12 @@ import ru.assistpilot.app.BuildConfig
 import ru.assistpilot.app.data.AppRepository
 import ru.assistpilot.app.data.FlightRegion
 import ru.assistpilot.app.data.boundsOrNull
+import ru.assistpilot.app.logging.AppLog
+import ru.assistpilot.app.logging.LogExport
 import ru.assistpilot.app.offline.OfflinePolicy
 import ru.assistpilot.app.offline.OfflineStatus
 import ru.assistpilot.app.offline.RegionDemRecord
+import ru.assistpilot.app.settings.ContactDeveloper
 import ru.assistpilot.app.ui.theme.AssistColors
 
 const val AP_STUB_DIALOG =
@@ -62,6 +71,10 @@ const val AP_STUB_DIALOG =
 const val IB_BRIDGE_STUB =
     "Мост к «Информ Бюро» появится в обновлениях. " +
         "Внутри приложения «Ассистент пилота» раздел «Информ Бюро» не запускается."
+
+const val SUPPORT_STUB_TEXT =
+    "Раздел готовится — реквизиты поддержки появятся в ближайшем обновлении. " +
+        "Развитие проекта продолжается и без поддержки."
 
 @Composable
 fun SheetDragHandle() {
@@ -160,8 +173,11 @@ fun AssistSettingsSheet(
     onMessage: (String) -> Unit,
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val context = LocalContext.current
     var calculatorsExpanded by remember { mutableStateOf(false) }
     var settingsNotice by remember { mutableStateOf<String?>(null) }
+    var supportStubOpen by remember { mutableStateOf(false) }
+    var pendingLogExport by remember { mutableStateOf<LogExport.Payload?>(null) }
     LaunchedEffect(settingsNotice) {
         if (settingsNotice != null) {
             delay(4500)
@@ -172,6 +188,30 @@ fun AssistSettingsSheet(
         settingsNotice = msg
         onMessage(msg)
     }
+
+    fun handleLogExportResult(uri: Uri?) {
+        val payload = pendingLogExport
+        pendingLogExport = null
+        if (payload == null) return
+        if (uri == null) {
+            notify("Сохранение отменено — лог не выгружен")
+            return
+        }
+        if (!LogExport.writeToUri(context, uri, payload)) {
+            notify("Не удалось записать лог в выбранное место")
+            return
+        }
+        val sharedFile = LogExport.saveForShare(context, payload)
+        notify("Лог выгружен: ${payload.fileName}")
+        if (sharedFile != null) LogExport.share(context, sharedFile, payload)
+    }
+
+    val logTextLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("text/plain"),
+    ) { uri -> handleLogExportResult(uri) }
+    val logZipLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/zip"),
+    ) { uri -> handleLogExportResult(uri) }
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
@@ -201,7 +241,6 @@ fun AssistSettingsSheet(
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 ModeCard(
                     title = "ИНФОРМ БЮРО",
-                    monogram = "ИБ",
                     subtitle = "Мониторинг регионов",
                     selected = false,
                     onClick = {
@@ -211,7 +250,6 @@ fun AssistSettingsSheet(
                 )
                 ModeCard(
                     title = "АССИСТЕНТ ПИЛОТА",
-                    monogram = "АП",
                     subtitle = "Полёты и карта",
                     selected = true,
                     onClick = {
@@ -299,14 +337,81 @@ fun AssistSettingsSheet(
                     subtitle = "Пин-код на приложение: " + (if (pinEnabled) "включён" else "отключён") + " · по умолчанию отключён",
                     onClick = { onDismiss(); onOpenSecurity() },
                 )
+                SettingRow(
+                    title = "СВЯЗАТЬСЯ С РАЗРАБОТЧИКОМ",
+                    subtitle = "Открывается ваша почтовая программа",
+                    onClick = {
+                        val spec = ContactDeveloper.intentSpec(BuildConfig.VERSION_NAME)
+                        val intent = Intent(Intent.ACTION_SENDTO, Uri.parse(spec.mailtoUri)).apply {
+                            putExtra(Intent.EXTRA_SUBJECT, spec.subject)
+                        }
+                        try {
+                            AppLog.i("CONTACT", "email intent to ${ContactDeveloper.maskEmail()} subject=${spec.subject}")
+                            context.startActivity(intent)
+                        } catch (t: Throwable) {
+                            AppLog.w("CONTACT", "email intent failed: ${t.javaClass.simpleName}")
+                            notify("Почтовая программа не найдена — напишите на ${ContactDeveloper.EMAIL}")
+                        }
+                    },
+                )
+                SettingRow(
+                    title = "ВЫГРУЗИТЬ ЛОГ",
+                    subtitle = "Логи хранятся только на вашем устройстве",
+                    onClick = {
+                        val payload = LogExport.fromContext(context)
+                        if (payload == null) {
+                            notify("Логов пока нет — выгружать нечего")
+                        } else {
+                            pendingLogExport = payload
+                            try {
+                                if (payload.zipped) logZipLauncher.launch(payload.fileName)
+                                else logTextLauncher.launch(payload.fileName)
+                            } catch (t: Throwable) {
+                                pendingLogExport = null
+                                AppLog.w("LOGEXPORT", "SAF launch failed: ${t.javaClass.simpleName}")
+                                notify("Не удалось открыть системный выбор файла")
+                            }
+                        }
+                    },
+                )
+                SettingRow(
+                    title = "ПОДДЕРЖАТЬ ПРОЕКТ",
+                    subtitle = "Реквизиты поддержки появятся в ближайшем обновлении",
+                    onClick = { supportStubOpen = true },
+                )
             }
 
             Spacer(Modifier.height(16.dp))
             InfoCallout(
-                "АССИСТЕНТ ПИЛОТА · v${BuildConfig.VERSION_NAME} (code ${BuildConfig.VERSION_CODE}) · волна В1. " +
+                "АССИСТЕНТ ПИЛОТА · v${BuildConfig.VERSION_NAME} (code ${BuildConfig.VERSION_CODE}) · волна В2. " +
                     "Карта: OpenFreeMap / MapLibre Native. Внутренний контур — публикации запрещены.",
                 color = AssistColors.TextMuted,
             )
+        }
+    }
+    if (supportStubOpen) {
+        Dialog(onDismissRequest = { supportStubOpen = false }) {
+            Surface(
+                shape = RoundedCornerShape(22.dp),
+                color = AssistColors.Panel,
+                border = BorderStroke(1.dp, AssistColors.BorderBright.copy(alpha = 0.7f)),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(Modifier.padding(18.dp)) {
+                    SectionLabel("ПОДДЕРЖАТЬ ПРОЕКТ")
+                    Spacer(Modifier.height(10.dp))
+                    Text(
+                        text = SUPPORT_STUB_TEXT,
+                        color = AssistColors.TextPrimary,
+                        fontSize = 13.sp,
+                        lineHeight = 19.sp,
+                    )
+                    Spacer(Modifier.height(14.dp))
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                        ActionButton(text = "ПОНЯТНО", onClick = { supportStubOpen = false }, selected = false)
+                    }
+                }
+            }
         }
     }
 }
