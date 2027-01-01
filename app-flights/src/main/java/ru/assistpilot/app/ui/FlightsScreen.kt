@@ -525,7 +525,9 @@ fun FlightsApp(repo: AppRepository) {
                             .padding(
                                 start = 16.dp,
                                 end = 16.dp,
-                                bottom = if (hangarExpanded) 330.dp else 60.dp,
+                                // Сообщение не должно ложиться поверх раскрытой шторки Ангара
+                                // (шторка до 340dp + нижний бар).
+                                bottom = if (hangarExpanded) 430.dp else 60.dp,
                             ),
                     ) {
                         MessageBanner(text)
