@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "generated_at": "2027-01-01T01:09:51.193434+00:00",
+  "generated_at": "2027-01-01T02:18:14.433277+00:00",
   "events": [],
   "r_signals": [
     {
@@ -44,7 +44,7 @@
       "last_at": "2027-01-01T00:08:37+00:00",
       "display_until": "2027-01-01T02:08:37+00:00",
       "link_until": "2027-01-01T03:08:37+00:00",
-      "status": "active",
+      "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
       "delay_minutes": null,
@@ -1349,8 +1349,8 @@
     "weak": 46,
     "confirmed_official": 2,
     "cleared_by_source": 6,
-    "expired_unconfirmed": 42,
-    "active": 1
+    "expired_unconfirmed": 43,
+    "active": 0
   },
   "rhb_report": null,
   "rhb_background": {
@@ -1361,7 +1361,7 @@
     "valid_hours": 24,
     "measured_at": "01.01.2027 00:00",
     "measured_at_iso": "2027-01-01T00:00:00+03:00",
-    "fetched_at": "2027-01-01T01:10:11+00:00",
+    "fetched_at": "2027-01-01T02:18:33+00:00",
     "normal_limit_mkr": 35.0,
     "normal_limit_usv_h": 0.3,
     "posts": [
@@ -5865,7 +5865,7 @@
   "rhb_events": [],
   "chip_slices": {
     "schedule": "06:00/18:00",
-    "generated_at": "2027-01-01T01:10:11+00:00",
+    "generated_at": "2027-01-01T02:18:33+00:00",
     "by_region": {
       "RU-AD": {
         "region_code": "RU-AD",
@@ -5906,8 +5906,8 @@
         "region_code": "RU-AST",
         "tz": "Europe/Astrakhan",
         "schedule": "06:00/18:00",
-        "slice_at": "2026-12-31T18:00:00+04:00",
-        "label": "18:00"
+        "slice_at": "2027-01-01T06:00:00+04:00",
+        "label": "06:00"
       },
       "RU-BA": {
         "region_code": "RU-BA",
@@ -6312,15 +6312,15 @@
         "region_code": "RU-SAM",
         "tz": "Europe/Samara",
         "schedule": "06:00/18:00",
-        "slice_at": "2026-12-31T18:00:00+04:00",
-        "label": "18:00"
+        "slice_at": "2027-01-01T06:00:00+04:00",
+        "label": "06:00"
       },
       "RU-SAR": {
         "region_code": "RU-SAR",
         "tz": "Europe/Saratov",
         "schedule": "06:00/18:00",
-        "slice_at": "2026-12-31T18:00:00+04:00",
-        "label": "18:00"
+        "slice_at": "2027-01-01T06:00:00+04:00",
+        "label": "06:00"
       },
       "RU-SE": {
         "region_code": "RU-SE",
@@ -6417,15 +6417,15 @@
         "region_code": "RU-UD",
         "tz": "Europe/Samara",
         "schedule": "06:00/18:00",
-        "slice_at": "2026-12-31T18:00:00+04:00",
-        "label": "18:00"
+        "slice_at": "2027-01-01T06:00:00+04:00",
+        "label": "06:00"
       },
       "RU-ULY": {
         "region_code": "RU-ULY",
         "tz": "Europe/Ulyanovsk",
         "schedule": "06:00/18:00",
-        "slice_at": "2026-12-31T18:00:00+04:00",
-        "label": "18:00"
+        "slice_at": "2027-01-01T06:00:00+04:00",
+        "label": "06:00"
       },
       "RU-VGG": {
         "region_code": "RU-VGG",
