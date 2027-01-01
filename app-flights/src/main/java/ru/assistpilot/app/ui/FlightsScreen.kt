@@ -457,21 +457,34 @@ fun FlightsApp(repo: AppRepository) {
                         .padding(end = 10.dp, bottom = 56.dp),
                 )
 
-                HangarBar(
-                    expanded = hangarExpanded,
-                    onToggle = { hangarExpanded = !hangarExpanded },
-                    cabinet = cabinetData,
-                    onSelectConfig = { droneId, configId ->
-                        cabinetRepo.setActiveConfiguration(droneId, configId)
-                        val d = cabinetData.drones.firstOrNull { it.id == droneId }
-                        val c = d?.configurations?.firstOrNull { it.id == configId }
-                        message = "Активна конфигурация: ${d?.name?.ifBlank { "дрон" } ?: "дрон"} · ${c?.name?.ifBlank { "без имени" } ?: "конфигурация"}"
-                        hangarExpanded = false
-                    },
-                    onQuickEdit = { droneId, configId -> quickEdit = droneId to configId },
-                    onOpenCabinet = { hangarExpanded = false; cabinetOpen = true },
-                    modifier = Modifier.align(Alignment.BottomCenter),
-                )
+                // Модальные слои не наслаиваются: при открытой быстрой правке шторка Ангара
+                // убирается из композиции, но её состояние (hangarExpanded) сохраняется для возврата.
+                if (quickEdit == null) {
+                    if (hangarExpanded) {
+                        // Затемняющий scrim поверх карты и всех чипов; сама шторка Ангара — ниже него.
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .background(Color.Black.copy(alpha = 0.58f))
+                                .clickable { hangarExpanded = false },
+                        )
+                    }
+                    HangarBar(
+                        expanded = hangarExpanded,
+                        onToggle = { hangarExpanded = !hangarExpanded },
+                        cabinet = cabinetData,
+                        onSelectConfig = { droneId, configId ->
+                            cabinetRepo.setActiveConfiguration(droneId, configId)
+                            val d = cabinetData.drones.firstOrNull { it.id == droneId }
+                            val c = d?.configurations?.firstOrNull { it.id == configId }
+                            message = "Активна конфигурация: ${d?.name?.ifBlank { "дрон" } ?: "дрон"} · ${c?.name?.ifBlank { "без имени" } ?: "конфигурация"}"
+                            hangarExpanded = false
+                        },
+                        onQuickEdit = { droneId, configId -> quickEdit = droneId to configId },
+                        onOpenCabinet = { hangarExpanded = false; cabinetOpen = true },
+                        modifier = Modifier.align(Alignment.BottomCenter),
+                    )
+                }
 
                 if (!controller.ready) {
                     val badgeModifier = Modifier.align(Alignment.Center).padding(top = 90.dp)
@@ -532,8 +545,8 @@ fun FlightsApp(repo: AppRepository) {
                     onOpenSecurity = { securityOpen = true },
                     onOpenRegion = { regionOpen = true },
                     onOpenRegionDem = { settingsOpen = false; regionDemOpen = true },
-                    onOpenCabinet = { cabinetOpen = true },
-                    onOpenAdmin = { adminOpen = true },
+                    onOpenCabinet = { settingsOpen = false; cabinetOpen = true },
+                    onOpenAdmin = { settingsOpen = false; adminOpen = true },
                     onMessage = { message = it },
                 )
             }
@@ -674,20 +687,30 @@ fun FlightsApp(repo: AppRepository) {
             quickEdit?.let { pair ->
                 val droneId = pair.first
                 val configId = pair.second
-                ConfigurationEditorScreen(
-                    repo = cabinetRepo,
-                    data = cabinetData,
-                    equipmentCatalog = equipmentCatalog,
-                    droneId = droneId,
-                    configId = configId,
-                    quickMode = true,
-                    onExit = { quickEdit = null },
-                    onMessage = { message = it },
-                    onQuickSave = { draft ->
-                        pendingQuickDraft = draft
-                        pendingQuickDroneId = droneId
-                    },
-                )
+                // Единственная модальная поверхность: сплошной фон на весь экран, без карты
+                // и без шторки Ангара под ним. Закрытие вернёт раскрытый Ангар (состояние сохранено).
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(AssistColors.Night)
+                        .navigationBarsPadding()
+                        .clickable(onClick = {}),
+                ) {
+                    ConfigurationEditorScreen(
+                        repo = cabinetRepo,
+                        data = cabinetData,
+                        equipmentCatalog = equipmentCatalog,
+                        droneId = droneId,
+                        configId = configId,
+                        quickMode = true,
+                        onExit = { quickEdit = null },
+                        onMessage = { message = it },
+                        onQuickSave = { draft ->
+                            pendingQuickDraft = draft
+                            pendingQuickDroneId = droneId
+                        },
+                    )
+                }
             }
             pendingQuickDraft?.let { draft ->
                 val quickDroneId = pendingQuickDroneId
@@ -1147,7 +1170,10 @@ private fun HangarBar(
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(max = 340.dp)
-                    .assistChip(topRounded)
+                    .shadow(10.dp, topRounded, clip = false)
+                    .clip(topRounded)
+                    .background(AssistColors.Panel)
+                    .border(1.dp, AssistColors.Border, topRounded)
                     .verticalScroll(rememberScrollState())
                     .padding(16.dp),
             ) {
@@ -1242,7 +1268,17 @@ private fun HangarBar(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .assistChip(topRounded)
+                .then(
+                    if (expanded) {
+                        // В раскрытом виде бар — часть единой сплошной шторки (без просвечивания карты).
+                        Modifier
+                            .background(AssistColors.Panel)
+                            .border(1.dp, AssistColors.Border)
+                    } else {
+                        // В свёрнутом виде «АНГАР» — инструмент поверх карты, полупрозрачный.
+                        Modifier.assistChip(topRounded)
+                    },
+                )
                 .clickable(onClick = onToggle),
         ) {
             // Фон бара растянут под системную полосу жестов (edge-to-edge), белого разрыва нет.

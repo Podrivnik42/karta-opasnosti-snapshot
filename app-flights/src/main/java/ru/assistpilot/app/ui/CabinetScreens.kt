@@ -85,7 +85,7 @@ fun CabinetScreen(repo: CabinetRepository, catalog: DjiCatalog, onClose: () -> U
             message = null
         }
     }
-    Box(Modifier.fillMaxSize().background(AssistColors.Night)) {
+    Box(Modifier.fillMaxSize().background(AssistColors.Night).clickable(onClick = {})) {
         Column(Modifier.fillMaxSize().navigationBarsPadding()) {
             when (val r = route) {
                 CabinetRoute.Home -> CabinetHome(
