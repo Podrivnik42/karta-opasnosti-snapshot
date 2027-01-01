@@ -1,13 +1,34 @@
 {
   "schema_version": 2,
-  "generated_at": "2027-01-01T03:12:51.168229+00:00",
+  "generated_at": "2027-01-01T04:14:52.061689+00:00",
   "events": [
+    {
+      "region_code": "RU-LNR",
+      "danger_type": "drone",
+      "level": "warning",
+      "status": "active",
+      "updated_at": "2027-01-01T07:13:58+03:00",
+      "activated_at": "2027-01-01T06:38:16+03:00",
+      "place": "Красный Луч",
+      "source": "ЛНР/ДНР оповещения (@Lpr1LDPR_alarm)",
+      "note": null,
+      "source_type": "aggregator",
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      },
+      "source_text": "Красный Луч и близлежащие Внимание по БПЛА ЛНР",
+      "border_distance_km": 28.91,
+      "border_zone": "0-100"
+    },
     {
       "region_code": "RU-LNR",
       "danger_type": "drone",
       "level": "attack",
       "status": "active",
-      "updated_at": "2027-01-01T06:11:58+03:00",
+      "updated_at": "2027-01-01T07:13:58+03:00",
       "activated_at": "2027-01-01T06:00:06+03:00",
       "place": "Новоайдар",
       "source": "ЛНР/ДНР оповещения (@Lpr1LDPR_alarm)",
@@ -28,7 +49,7 @@
       "danger_type": "drone",
       "level": "attack",
       "status": "active",
-      "updated_at": "2027-01-01T06:11:58+03:00",
+      "updated_at": "2027-01-01T07:13:58+03:00",
       "activated_at": "2027-01-01T06:00:06+03:00",
       "place": "Северодонецк",
       "source": "ЛНР/ДНР оповещения (@Lpr1LDPR_alarm)",
@@ -41,9 +62,305 @@
         "strength": "none"
       },
       "source_text": "Северодонецк Новоайдар и близлежащие Опасность по БПЛА ЛНР"
+    },
+    {
+      "region_code": "RU-ZAP",
+      "danger_type": "drone",
+      "level": "attack",
+      "status": "active",
+      "updated_at": "2027-01-01T07:14:00+03:00",
+      "activated_at": "2027-01-01T07:09:06+03:00",
+      "place": "Акимовка",
+      "source": "Херсон/Запорожье оповещения (@lpr1Kherson_alarm)",
+      "note": null,
+      "source_type": "aggregator",
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      },
+      "source_text": "Опасность по БПЛА и ФПВ на участке трассы Р-280 Акимовка- Мелитополь, Мелитополь-Владимировка, Владимировка-Приморск, Приморск-Бердянск, Бердянск-Червоное Поле . Запорожская область РФ",
+      "border_distance_km": 58.13,
+      "border_zone": "0-100"
+    },
+    {
+      "region_code": "RU-ZAP",
+      "danger_type": "drone",
+      "level": "attack",
+      "status": "active",
+      "updated_at": "2027-01-01T07:13:24+03:00",
+      "activated_at": "2027-01-01T07:10:13+03:00",
+      "place": "Акимовка",
+      "source": "Радар⚡️Россия (@radar_russia_monitor)",
+      "note": null,
+      "source_type": "aggregator",
+      "corroboration": {
+        "types": [
+          "aggregator"
+        ],
+        "strength": "none"
+      },
+      "source_text": "Опасность по БПЛА и ФПВ на участке трассы Р-280 Акимовка- Мелитополь, Мелитополь-Владимировка, Владимировка-Приморск, Приморск-Бердянск, Бердянск-Червоное Поле . Запорожская область РФ 🔎 Радар ⚡️ Россия",
+      "border_distance_km": 58.13,
+      "border_zone": "0-100"
+    },
+    {
+      "region_code": "RU-ZAP",
+      "danger_type": "drone",
+      "level": "attack",
+      "status": "active",
+      "updated_at": "2027-01-01T07:14:00+03:00",
+      "activated_at": "2027-01-01T07:09:06+03:00",
+      "place": "Бердянск",
+      "source": "Херсон/Запорожье оповещения (@lpr1Kherson_alarm)",
+      "note": null,
+      "source_type": "aggregator",
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      },
+      "source_text": "Опасность по БПЛА и ФПВ на участке трассы Р-280 Акимовка- Мелитополь, Мелитополь-Владимировка, Владимировка-Приморск, Приморск-Бердянск, Бердянск-Червоное Поле . Запорожская область РФ",
+      "border_distance_km": 22.15,
+      "border_zone": "0-100"
+    },
+    {
+      "region_code": "RU-ZAP",
+      "danger_type": "drone",
+      "level": "attack",
+      "status": "active",
+      "updated_at": "2027-01-01T07:13:24+03:00",
+      "activated_at": "2027-01-01T07:10:13+03:00",
+      "place": "Бердянск",
+      "source": "Радар⚡️Россия (@radar_russia_monitor)",
+      "note": null,
+      "source_type": "aggregator",
+      "corroboration": {
+        "types": [
+          "aggregator"
+        ],
+        "strength": "none"
+      },
+      "source_text": "Опасность по БПЛА и ФПВ на участке трассы Р-280 Акимовка- Мелитополь, Мелитополь-Владимировка, Владимировка-Приморск, Приморск-Бердянск, Бердянск-Червоное Поле . Запорожская область РФ 🔎 Радар ⚡️ Россия",
+      "border_distance_km": 22.15,
+      "border_zone": "0-100"
+    },
+    {
+      "region_code": "RU-ZAP",
+      "danger_type": "drone",
+      "level": "attack",
+      "status": "active",
+      "updated_at": "2027-01-01T07:14:00+03:00",
+      "activated_at": "2027-01-01T07:09:06+03:00",
+      "place": "Владимировка",
+      "source": "Херсон/Запорожье оповещения (@lpr1Kherson_alarm)",
+      "note": null,
+      "source_type": "aggregator",
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      },
+      "source_text": "Опасность по БПЛА и ФПВ на участке трассы Р-280 Акимовка- Мелитополь, Мелитополь-Владимировка, Владимировка-Приморск, Приморск-Бердянск, Бердянск-Червоное Поле . Запорожская область РФ"
+    },
+    {
+      "region_code": "RU-ZAP",
+      "danger_type": "drone",
+      "level": "attack",
+      "status": "active",
+      "updated_at": "2027-01-01T07:13:24+03:00",
+      "activated_at": "2027-01-01T07:10:13+03:00",
+      "place": "Владимировка",
+      "source": "Радар⚡️Россия (@radar_russia_monitor)",
+      "note": null,
+      "source_type": "aggregator",
+      "corroboration": {
+        "types": [
+          "aggregator"
+        ],
+        "strength": "none"
+      },
+      "source_text": "Опасность по БПЛА и ФПВ на участке трассы Р-280 Акимовка- Мелитополь, Мелитополь-Владимировка, Владимировка-Приморск, Приморск-Бердянск, Бердянск-Червоное Поле . Запорожская область РФ 🔎 Радар ⚡️ Россия"
+    },
+    {
+      "region_code": "RU-ZAP",
+      "danger_type": "drone",
+      "level": "attack",
+      "status": "active",
+      "updated_at": "2027-01-01T07:14:00+03:00",
+      "activated_at": "2027-01-01T07:09:06+03:00",
+      "place": "Мелитополь",
+      "source": "Херсон/Запорожье оповещения (@lpr1Kherson_alarm)",
+      "note": null,
+      "source_type": "aggregator",
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      },
+      "source_text": "Опасность по БПЛА и ФПВ на участке трассы Р-280 Акимовка- Мелитополь, Мелитополь-Владимировка, Владимировка-Приморск, Приморск-Бердянск, Бердянск-Червоное Поле . Запорожская область РФ",
+      "border_distance_km": 60.01,
+      "border_zone": "0-100"
+    },
+    {
+      "region_code": "RU-ZAP",
+      "danger_type": "drone",
+      "level": "attack",
+      "status": "active",
+      "updated_at": "2027-01-01T07:13:24+03:00",
+      "activated_at": "2027-01-01T07:10:13+03:00",
+      "place": "Мелитополь",
+      "source": "Радар⚡️Россия (@radar_russia_monitor)",
+      "note": null,
+      "source_type": "aggregator",
+      "corroboration": {
+        "types": [
+          "aggregator"
+        ],
+        "strength": "none"
+      },
+      "source_text": "Опасность по БПЛА и ФПВ на участке трассы Р-280 Акимовка- Мелитополь, Мелитополь-Владимировка, Владимировка-Приморск, Приморск-Бердянск, Бердянск-Червоное Поле . Запорожская область РФ 🔎 Радар ⚡️ Россия",
+      "border_distance_km": 60.01,
+      "border_zone": "0-100"
+    },
+    {
+      "region_code": "RU-ZAP",
+      "danger_type": "drone",
+      "level": "attack",
+      "status": "active",
+      "updated_at": "2027-01-01T07:14:00+03:00",
+      "activated_at": "2027-01-01T07:09:06+03:00",
+      "place": "Приморск",
+      "source": "Херсон/Запорожье оповещения (@lpr1Kherson_alarm)",
+      "note": null,
+      "source_type": "aggregator",
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      },
+      "source_text": "Опасность по БПЛА и ФПВ на участке трассы Р-280 Акимовка- Мелитополь, Мелитополь-Владимировка, Владимировка-Приморск, Приморск-Бердянск, Бердянск-Червоное Поле . Запорожская область РФ",
+      "border_distance_km": 25.68,
+      "border_zone": "0-100"
+    },
+    {
+      "region_code": "RU-ZAP",
+      "danger_type": "drone",
+      "level": "attack",
+      "status": "active",
+      "updated_at": "2027-01-01T07:13:24+03:00",
+      "activated_at": "2027-01-01T07:10:13+03:00",
+      "place": "Приморск",
+      "source": "Радар⚡️Россия (@radar_russia_monitor)",
+      "note": null,
+      "source_type": "aggregator",
+      "corroboration": {
+        "types": [
+          "aggregator"
+        ],
+        "strength": "none"
+      },
+      "source_text": "Опасность по БПЛА и ФПВ на участке трассы Р-280 Акимовка- Мелитополь, Мелитополь-Владимировка, Владимировка-Приморск, Приморск-Бердянск, Бердянск-Червоное Поле . Запорожская область РФ 🔎 Радар ⚡️ Россия",
+      "border_distance_km": 25.68,
+      "border_zone": "0-100"
+    },
+    {
+      "region_code": "RU-ZAP",
+      "danger_type": "drone",
+      "level": "attack",
+      "status": "active",
+      "updated_at": "2027-01-01T07:14:00+03:00",
+      "activated_at": "2027-01-01T07:09:06+03:00",
+      "place": "Червоное Поле",
+      "source": "Херсон/Запорожье оповещения (@lpr1Kherson_alarm)",
+      "note": null,
+      "source_type": "aggregator",
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      },
+      "source_text": "Опасность по БПЛА и ФПВ на участке трассы Р-280 Акимовка- Мелитополь, Мелитополь-Владимировка, Владимировка-Приморск, Приморск-Бердянск, Бердянск-Червоное Поле . Запорожская область РФ"
+    },
+    {
+      "region_code": "RU-ZAP",
+      "danger_type": "drone",
+      "level": "attack",
+      "status": "active",
+      "updated_at": "2027-01-01T07:13:24+03:00",
+      "activated_at": "2027-01-01T07:10:13+03:00",
+      "place": "Червоное Поле",
+      "source": "Радар⚡️Россия (@radar_russia_monitor)",
+      "note": null,
+      "source_type": "aggregator",
+      "corroboration": {
+        "types": [
+          "aggregator"
+        ],
+        "strength": "none"
+      },
+      "source_text": "Опасность по БПЛА и ФПВ на участке трассы Р-280 Акимовка- Мелитополь, Мелитополь-Владимировка, Владимировка-Приморск, Приморск-Бердянск, Бердянск-Червоное Поле . Запорожская область РФ 🔎 Радар ⚡️ Россия"
     }
   ],
   "r_signals": [
+    {
+      "id": "RU-LNR:drone:1798776649",
+      "region": "RU-LNR",
+      "type": "drone",
+      "place": "Петровское",
+      "source_ids": [
+        "lpr1_LDPR_alarm"
+      ],
+      "confirmations": 1,
+      "confidence": "weak",
+      "first_at": "2027-01-01T04:10:49+00:00",
+      "last_at": "2027-01-01T04:10:49+00:00",
+      "display_until": "2027-01-01T06:10:49+00:00",
+      "link_until": "2027-01-01T07:10:49+00:00",
+      "status": "active",
+      "confirmed_by": null,
+      "confirmed_at": null,
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      },
+      "source_text": "Петровское, Ивановка и близлежащие\nОпасность по БПЛА сохраняется\nЛНР"
+    },
+    {
+      "id": "RU-LNR:drone:1798774649",
+      "region": "RU-LNR",
+      "type": "drone",
+      "place": "Петровское",
+      "source_ids": [
+        "lpr1_LDPR_alarm"
+      ],
+      "confirmations": 1,
+      "confidence": "weak",
+      "first_at": "2027-01-01T03:37:29+00:00",
+      "last_at": "2027-01-01T03:37:29+00:00",
+      "display_until": "2027-01-01T05:37:29+00:00",
+      "link_until": "2027-01-01T06:37:29+00:00",
+      "status": "confirmed_official",
+      "confirmed_by": "ЛНР/ДНР оповещения (@Lpr1LDPR_alarm)",
+      "confirmed_at": "2027-01-01T06:38:16+03:00",
+      "delay_minutes": 0.8,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      },
+      "source_text": "Петровское в направлении Ивановка, Красный Луч БПЛА на электротяге\nЛНР"
+    },
     {
       "id": "RU-LNR:recon:1798772500",
       "region": "RU-LNR",
@@ -675,58 +992,6 @@
       "source_text": "Днепрорудное, Весёлое, Мелитополь трасса и близлежащие населенные пункты \n\nОпасность по БПЛА \nЗапорожская область РФ"
     },
     {
-      "id": "RU-LNR:recon:1798734678",
-      "region": "RU-LNR",
-      "type": "recon",
-      "place": "Новопсков",
-      "source_ids": [
-        "lpr1_LDPR_alarm"
-      ],
-      "confirmations": 1,
-      "confidence": "weak",
-      "first_at": "2026-12-31T16:31:18+00:00",
-      "last_at": "2026-12-31T16:31:18+00:00",
-      "display_until": "2026-12-31T18:31:18+00:00",
-      "link_until": "2026-12-31T19:31:18+00:00",
-      "status": "expired_unconfirmed",
-      "confirmed_by": null,
-      "confirmed_at": null,
-      "delay_minutes": null,
-      "corroboration": {
-        "types": [
-          "primary"
-        ],
-        "strength": "none"
-      },
-      "source_text": "Белолуцк, Новопсков, Заайдаровка, Рогово и близлежащие\nТревога по БПЛА сохраняется\nЕще фиксация\n\n 181 Обстановка 🟢 Чат | Обратная связь"
-    },
-    {
-      "id": "RU-LNR:fpv:1798734212",
-      "region": "RU-LNR",
-      "type": "fpv",
-      "place": "Сватово",
-      "source_ids": [
-        "lpr1_LDPR_alarm"
-      ],
-      "confirmations": 1,
-      "confidence": "weak",
-      "first_at": "2026-12-31T16:23:32+00:00",
-      "last_at": "2026-12-31T16:23:32+00:00",
-      "display_until": "2026-12-31T18:23:32+00:00",
-      "link_until": "2026-12-31T19:23:32+00:00",
-      "status": "expired_unconfirmed",
-      "confirmed_by": null,
-      "confirmed_at": null,
-      "delay_minutes": null,
-      "corroboration": {
-        "types": [
-          "primary"
-        ],
-        "strength": "none"
-      },
-      "source_text": "Сватово\nСватовский район\nТревога по ФПВ сохраняется"
-    },
-    {
       "id": "RU-BEL:drone:1798734074",
       "region": "RU-BEL",
       "type": "drone",
@@ -1306,7 +1571,7 @@
       "source_text": "Трасса Приазовское - Приморск из района Инзовка тревога по МРШ со сбросами БПЛА и ФПВ \nЗапорожская область РФ"
     },
     {
-      "id": "RU-ZAP:fpv:1798707449",
+      "id": "RU-ZAP:fpv:1798707681",
       "region": "RU-ZAP",
       "type": "fpv",
       "place": null,
@@ -1315,10 +1580,10 @@
       ],
       "confirmations": 1,
       "confidence": "weak",
-      "first_at": "2026-12-31T08:57:29+00:00",
+      "first_at": "2026-12-31T09:01:21+00:00",
       "last_at": "2026-12-31T09:01:21+00:00",
       "display_until": "2026-12-31T11:01:21+00:00",
-      "link_until": "2026-12-31T11:57:29+00:00",
+      "link_until": "2026-12-31T12:01:21+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
@@ -1329,7 +1594,7 @@
         ],
         "strength": "none"
       },
-      "source_text": "Трасса Р280\nОпасность по МВШ со сбросами ФПВ и БПЛА Хорнет\nЕсть фиксации \nЗапорожская область РФ"
+      "source_text": "Токмакский район и далее в направлении Бердянского, Приморского, Приазовского районов опасность по МРШ со сбросами БПЛА и ФПВ \n\nЗапорожская область РФ"
     },
     {
       "id": "RU-CR:drone:1798703140",
@@ -1362,10 +1627,10 @@
     "total": 50,
     "confident": 5,
     "weak": 45,
-    "confirmed_official": 2,
+    "confirmed_official": 3,
     "cleared_by_source": 6,
-    "expired_unconfirmed": 41,
-    "active": 1
+    "expired_unconfirmed": 39,
+    "active": 2
   },
   "rhb_report": null,
   "rhb_background": {
@@ -1374,9 +1639,9 @@
     "source_url": "https://feerc.ru/RadiationMonitoring/",
     "unit": "мкР/ч",
     "valid_hours": 24,
-    "measured_at": "01.01.2027 02:50",
-    "measured_at_iso": "2027-01-01T02:50:00+03:00",
-    "fetched_at": "2027-01-01T03:13:09+00:00",
+    "measured_at": "01.01.2027 03:00",
+    "measured_at_iso": "2027-01-01T03:00:00+03:00",
+    "fetched_at": "2027-01-01T04:15:09+00:00",
     "normal_limit_mkr": 35.0,
     "normal_limit_usv_h": 0.3,
     "posts": [
@@ -2474,11 +2739,11 @@
         "name": "Екатеринбург",
         "lat": 56.833,
         "lon": 60.633,
-        "value_mkr_h": 11.0,
-        "value_usv_h": 0.11,
-        "date": "31.12.2026",
-        "time": "23:50",
-        "measured_at": "2026-12-31T23:50:00+03:00"
+        "value_mkr_h": 10.0,
+        "value_usv_h": 0.1,
+        "date": "01.01.2027",
+        "time": "02:50",
+        "measured_at": "2027-01-01T02:50:00+03:00"
       },
       {
         "id": "31707",
@@ -4292,8 +4557,8 @@
         "value_mkr_h": 15.0,
         "value_usv_h": 0.15,
         "date": "01.01.2027",
-        "time": "00:00",
-        "measured_at": "2027-01-01T00:00:00+03:00"
+        "time": "03:00",
+        "measured_at": "2027-01-01T03:00:00+03:00"
       },
       {
         "id": "29348",
@@ -5292,9 +5557,9 @@
         "lon": 48.333,
         "value_mkr_h": 12.0,
         "value_usv_h": 0.12,
-        "date": "31.12.2026",
-        "time": "23:50",
-        "measured_at": "2026-12-31T23:50:00+03:00"
+        "date": "01.01.2027",
+        "time": "02:50",
+        "measured_at": "2027-01-01T02:50:00+03:00"
       },
       {
         "id": "22541",
@@ -5836,7 +6101,7 @@
   "rhb_events": [],
   "chip_slices": {
     "schedule": "06:00/18:00",
-    "generated_at": "2027-01-01T03:13:09+00:00",
+    "generated_at": "2027-01-01T04:15:09+00:00",
     "by_region": {
       "RU-AD": {
         "region_code": "RU-AD",
@@ -6017,8 +6282,8 @@
         "region_code": "RU-KGD",
         "tz": "Europe/Kaliningrad",
         "schedule": "06:00/18:00",
-        "slice_at": "2026-12-31T18:00:00+02:00",
-        "label": "18:00"
+        "slice_at": "2027-01-01T06:00:00+02:00",
+        "label": "06:00"
       },
       "RU-KGN": {
         "region_code": "RU-KGN",

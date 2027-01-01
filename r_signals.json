@@ -1,6 +1,58 @@
 {
-  "generated_at": "2027-01-01T03:12:51.168229+00:00",
+  "generated_at": "2027-01-01T04:14:52.061689+00:00",
   "r_signals": [
+    {
+      "id": "RU-LNR:drone:1798776649",
+      "region": "RU-LNR",
+      "type": "drone",
+      "place": "Петровское",
+      "source_ids": [
+        "lpr1_LDPR_alarm"
+      ],
+      "confirmations": 1,
+      "confidence": "weak",
+      "first_at": "2027-01-01T04:10:49+00:00",
+      "last_at": "2027-01-01T04:10:49+00:00",
+      "display_until": "2027-01-01T06:10:49+00:00",
+      "link_until": "2027-01-01T07:10:49+00:00",
+      "status": "active",
+      "confirmed_by": null,
+      "confirmed_at": null,
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      },
+      "source_text": "Петровское, Ивановка и близлежащие\nОпасность по БПЛА сохраняется\nЛНР"
+    },
+    {
+      "id": "RU-LNR:drone:1798774649",
+      "region": "RU-LNR",
+      "type": "drone",
+      "place": "Петровское",
+      "source_ids": [
+        "lpr1_LDPR_alarm"
+      ],
+      "confirmations": 1,
+      "confidence": "weak",
+      "first_at": "2027-01-01T03:37:29+00:00",
+      "last_at": "2027-01-01T03:37:29+00:00",
+      "display_until": "2027-01-01T05:37:29+00:00",
+      "link_until": "2027-01-01T06:37:29+00:00",
+      "status": "confirmed_official",
+      "confirmed_by": "ЛНР/ДНР оповещения (@Lpr1LDPR_alarm)",
+      "confirmed_at": "2027-01-01T06:38:16+03:00",
+      "delay_minutes": 0.8,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      },
+      "source_text": "Петровское в направлении Ивановка, Красный Луч БПЛА на электротяге\nЛНР"
+    },
     {
       "id": "RU-LNR:recon:1798772500",
       "region": "RU-LNR",
@@ -632,58 +684,6 @@
       "source_text": "Днепрорудное, Весёлое, Мелитополь трасса и близлежащие населенные пункты \n\nОпасность по БПЛА \nЗапорожская область РФ"
     },
     {
-      "id": "RU-LNR:recon:1798734678",
-      "region": "RU-LNR",
-      "type": "recon",
-      "place": "Новопсков",
-      "source_ids": [
-        "lpr1_LDPR_alarm"
-      ],
-      "confirmations": 1,
-      "confidence": "weak",
-      "first_at": "2026-12-31T16:31:18+00:00",
-      "last_at": "2026-12-31T16:31:18+00:00",
-      "display_until": "2026-12-31T18:31:18+00:00",
-      "link_until": "2026-12-31T19:31:18+00:00",
-      "status": "expired_unconfirmed",
-      "confirmed_by": null,
-      "confirmed_at": null,
-      "delay_minutes": null,
-      "corroboration": {
-        "types": [
-          "primary"
-        ],
-        "strength": "none"
-      },
-      "source_text": "Белолуцк, Новопсков, Заайдаровка, Рогово и близлежащие\nТревога по БПЛА сохраняется\nЕще фиксация\n\n 181 Обстановка 🟢 Чат | Обратная связь"
-    },
-    {
-      "id": "RU-LNR:fpv:1798734212",
-      "region": "RU-LNR",
-      "type": "fpv",
-      "place": "Сватово",
-      "source_ids": [
-        "lpr1_LDPR_alarm"
-      ],
-      "confirmations": 1,
-      "confidence": "weak",
-      "first_at": "2026-12-31T16:23:32+00:00",
-      "last_at": "2026-12-31T16:23:32+00:00",
-      "display_until": "2026-12-31T18:23:32+00:00",
-      "link_until": "2026-12-31T19:23:32+00:00",
-      "status": "expired_unconfirmed",
-      "confirmed_by": null,
-      "confirmed_at": null,
-      "delay_minutes": null,
-      "corroboration": {
-        "types": [
-          "primary"
-        ],
-        "strength": "none"
-      },
-      "source_text": "Сватово\nСватовский район\nТревога по ФПВ сохраняется"
-    },
-    {
       "id": "RU-BEL:drone:1798734074",
       "region": "RU-BEL",
       "type": "drone",
@@ -1263,7 +1263,7 @@
       "source_text": "Трасса Приазовское - Приморск из района Инзовка тревога по МРШ со сбросами БПЛА и ФПВ \nЗапорожская область РФ"
     },
     {
-      "id": "RU-ZAP:fpv:1798707449",
+      "id": "RU-ZAP:fpv:1798707681",
       "region": "RU-ZAP",
       "type": "fpv",
       "place": null,
@@ -1272,10 +1272,10 @@
       ],
       "confirmations": 1,
       "confidence": "weak",
-      "first_at": "2026-12-31T08:57:29+00:00",
+      "first_at": "2026-12-31T09:01:21+00:00",
       "last_at": "2026-12-31T09:01:21+00:00",
       "display_until": "2026-12-31T11:01:21+00:00",
-      "link_until": "2026-12-31T11:57:29+00:00",
+      "link_until": "2026-12-31T12:01:21+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
@@ -1286,7 +1286,7 @@
         ],
         "strength": "none"
       },
-      "source_text": "Трасса Р280\nОпасность по МВШ со сбросами ФПВ и БПЛА Хорнет\nЕсть фиксации \nЗапорожская область РФ"
+      "source_text": "Токмакский район и далее в направлении Бердянского, Приморского, Приазовского районов опасность по МРШ со сбросами БПЛА и ФПВ \n\nЗапорожская область РФ"
     },
     {
       "id": "RU-CR:drone:1798703140",
@@ -1319,9 +1319,9 @@
     "total": 50,
     "confident": 5,
     "weak": 45,
-    "confirmed_official": 2,
+    "confirmed_official": 3,
     "cleared_by_source": 6,
-    "expired_unconfirmed": 41,
-    "active": 1
+    "expired_unconfirmed": 39,
+    "active": 2
   }
 }
