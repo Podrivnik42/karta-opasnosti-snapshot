@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://assistpilot.local/schemas/region.v1.schema.json",
+  "title": "RegionContract v1",
+  "type": "object",
+  "required": ["contractVersion", "code", "name", "lat", "lon"],
+  "properties": {
+    "contractVersion": { "const": 1 },
+    "code": { "type": "string" },
+    "name": { "type": "string" },
+    "center": { "type": "string" },
+    "lat": { "type": "number", "minimum": -90, "maximum": 90 },
+    "lon": { "type": "number", "minimum": -180, "maximum": 180 },
+    "south": { "type": ["number", "null"] },
+    "west": { "type": ["number", "null"] },
+    "north": { "type": ["number", "null"] },
+    "east": { "type": ["number", "null"] },
+    "snapshotAvailable": { "type": "boolean" }
+  }
+}

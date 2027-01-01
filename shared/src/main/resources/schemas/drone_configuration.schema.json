@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://assistpilot.local/schemas/drone_configuration.v1.schema.json",
+  "title": "DroneConfigurationContract v1",
+  "type": "object",
+  "required": ["contractVersion", "drone", "configuration"],
+  "properties": {
+    "contractVersion": { "const": 1 },
+    "drone": {
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "type": { "enum": ["quadcopter", "wing"] },
+        "serial": { "type": "string" },
+        "motorCount": { "type": "string" },
+        "motorType": { "type": "string" },
+        "sizeInches": { "type": "string" },
+        "registrationStatus": { "enum": ["not_registered", "registered", "deregistered"] }
+      }
+    },
+    "configuration": {
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "radio": {
+          "type": "object",
+          "properties": {
+            "branch": { "enum": ["analog", "digital"] },
+            "controlChannels": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "protocol": { "type": "string" },
+                  "frequencyMhz": { "type": "string" },
+                  "powerMw": { "type": "string" }
+                }
+              }
+            },
+            "receiver": {
+              "type": "object",
+              "properties": {
+                "protocol": { "type": "string" },
+                "frequencyMhz": { "type": "string" },
+                "powerMw": { "type": "string" },
+                "antennas": { "type": "string" }
+              }
+            },
+            "video": {
+              "type": "object",
+              "properties": {
+                "watchWhere": { "enum": ["helmet", "monitor"] },
+                "videoReceiverFrequencyMhz": { "type": "string" },
+                "vtxPowerMw": { "type": "string" },
+                "antennas": { "type": "string" }
+              }
+            }
+          }
+        },
+        "energy": {
+          "type": "object",
+          "properties": {
+            "battery": {
+              "type": "object",
+              "properties": {
+                "chemistry": { "enum": ["LiPo", "Li-ion 18650", "Li-ion 21700", "LiHV", "LiFePO4"] },
+                "cellsS": { "type": "string" },
+                "capacityMah": { "type": "string" },
+                "cRating": { "type": "string" },
+                "ageCycles": { "type": "string" },
+                "condition": { "type": "string" }
+              }
+            },
+            "droneMassG": { "type": "string" },
+            "batteryMassG": { "type": "string" },
+            "payloadMassG": { "type": "string" }
+          }
+        },
+        "wing": {
+          "type": "object",
+          "properties": {
+            "areaDm2": { "type": "string" },
+            "airfoil": { "type": "string" }
+          }
+        }
+      }
+    }
+  }
+}

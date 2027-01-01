@@ -1,0 +1,45 @@
+{
+  "meta": {
+    "version": 1,
+    "date": "2027-01-01",
+    "note": "Каркас генератора бланков административного раздела. Шаблон = данные; новые бланки добавляются сюда, не кодом. В2: эталон — постановка на учёт БВС (физлицо); остальные 9 — заглушки."
+  },
+  "templates": [
+    {
+      "id": "bvs_registration_individual",
+      "title": "Постановка на учёт БВС · физлицо",
+      "subtitle": "Эталонный бланк В2. Незаполненные поля — прочерк «внести от руки»; генерация при любом наборе данных.",
+      "implemented": true,
+      "applicantStatus": "individual",
+      "note": "Сроки и порядок подачи — отдельная справка (контент В3+).",
+      "fields": [
+        { "key": "applicant.fullName", "label": "ФИО заявителя" },
+        { "key": "applicant.birthDate", "label": "Дата рождения" },
+        { "key": "applicant.birthPlace", "label": "Место рождения" },
+        { "key": "applicant.snils", "label": "СНИЛС" },
+        { "key": "applicant.passportSeries", "label": "Серия паспорта" },
+        { "key": "applicant.passportNumber", "label": "Номер паспорта" },
+        { "key": "applicant.passportIssuedBy", "label": "Кем выдан паспорт" },
+        { "key": "applicant.passportIssuedDate", "label": "Дата выдачи паспорта" },
+        { "key": "applicant.address", "label": "Адрес регистрации" },
+        { "key": "applicant.phone", "label": "Телефон" },
+        { "key": "applicant.email", "label": "Email" },
+        { "key": "drone.type", "label": "Тип БВС" },
+        { "key": "drone.serial", "label": "Серийный номер БВС" },
+        { "key": "drone.motorType", "label": "Вид двигателей" },
+        { "key": "drone.motorCount", "label": "Количество двигателей" },
+        { "key": "drone.maxTakeoffMassG", "label": "Максимальная взлётная масса, г" },
+        { "key": "drone.photo", "label": "Фото БВС (приложение к бланку)" }
+      ]
+    },
+    { "id": "bvs_deregistration", "title": "Снятие с учёта БВС", "subtitle": "Бланк-заглушка: генерация появится в В3+.", "implemented": false, "applicantStatus": "", "note": "", "fields": [] },
+    { "id": "bvs_changes", "title": "Изменения в учётной записи", "subtitle": "Бланк-заглушка: генерация появится в В3+.", "implemented": false, "applicantStatus": "", "note": "", "fields": [] },
+    { "id": "bvs_id_mark", "title": "Опознавательный знак", "subtitle": "Бланк-заглушка: генерация появится в В3+.", "implemented": false, "applicantStatus": "", "note": "", "fields": [] },
+    { "id": "flight_plan_shr", "title": "План полёта SHR", "subtitle": "Бланк-заглушка: генерация появится в В3+.", "implemented": false, "applicantStatus": "", "note": "", "fields": [] },
+    { "id": "local_regime_presentation", "title": "Представление на установление местного режима", "subtitle": "Бланк-заглушка: генерация появится в В3+.", "implemented": false, "applicantStatus": "", "note": "", "fields": [] },
+    { "id": "omsu_application", "title": "Заявление ОМСУ", "subtitle": "Бланк-заглушка: генерация появится в В3+.", "implemented": false, "applicantStatus": "", "note": "", "fields": [] },
+    { "id": "operator_certificate", "title": "Свидетельство эксплуатанта", "subtitle": "Бланк-заглушка: генерация появится в В3+.", "implemented": false, "applicantStatus": "", "note": "", "fields": [] },
+    { "id": "restore_registration_number", "title": "Восстановление учётного номера", "subtitle": "Бланк-заглушка: генерация появится в В3+.", "implemented": false, "applicantStatus": "", "note": "", "fields": [] },
+    { "id": "identification_index", "title": "Опознавательный индекс", "subtitle": "Бланк-заглушка: генерация появится в В3+.", "implemented": false, "applicantStatus": "", "note": "", "fields": [] }
+  ]
+}

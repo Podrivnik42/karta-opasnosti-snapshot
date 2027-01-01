@@ -155,6 +155,8 @@ fun AssistSettingsSheet(
     onOpenSecurity: () -> Unit,
     onOpenRegion: () -> Unit,
     onOpenRegionDem: () -> Unit = {},
+    onOpenCabinet: () -> Unit = {},
+    onOpenAdmin: () -> Unit = {},
     onMessage: (String) -> Unit,
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -261,8 +263,8 @@ fun AssistSettingsSheet(
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 SettingRow(
                     title = "ЛИЧНЫЙ КАБИНЕТ",
-                    subtitle = "Дроны, конфигурации, документы · волна В2",
-                    onClick = { notify("РАЗДЕЛ В РАЗРАБОТКЕ · Личный кабинет пилота появится в В2") },
+                    subtitle = "Дроны, конфигурации, заявитель, ЭРА-ГЛОНАСС, контакты",
+                    onClick = { onDismiss(); onOpenCabinet() },
                 )
                 SettingRow(
                     title = "БИБЛИОТЕКА",
@@ -271,8 +273,8 @@ fun AssistSettingsSheet(
                 )
                 SettingRow(
                     title = "АДМИНИСТРАТИВНЫЙ РАЗДЕЛ",
-                    subtitle = "Бланки и документы · каркас в В2",
-                    onClick = { notify("РАЗДЕЛ В РАЗРАБОТКЕ · Административный раздел — волна В2") },
+                    subtitle = "10 бланков · эталон В2 «Постановка на учёт БВС · физлицо»",
+                    onClick = { onDismiss(); onOpenAdmin() },
                 )
                 SettingRow(
                     title = "КАЛЬКУЛЯТОРЫ",

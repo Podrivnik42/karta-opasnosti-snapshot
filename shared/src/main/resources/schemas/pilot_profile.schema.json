@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://assistpilot.local/schemas/pilot_profile.v1.schema.json",
+  "title": "PilotProfileContract v1",
+  "type": "object",
+  "required": ["contractVersion", "applicant", "externalPilot", "eraGlonass", "notificationContacts"],
+  "properties": {
+    "contractVersion": { "const": 1 },
+    "applicant": {
+      "type": "object",
+      "properties": {
+        "status": { "enum": ["individual", "ip", "legal"] },
+        "fullName": { "type": "string" },
+        "birthDate": { "type": "string" },
+        "birthPlace": { "type": "string" },
+        "snils": { "type": "string" },
+        "passportSeries": { "type": "string" },
+        "passportNumber": { "type": "string" },
+        "passportIssuedBy": { "type": "string" },
+        "passportIssuedDate": { "type": "string" },
+        "address": { "type": "string" },
+        "phone": { "type": "string" },
+        "email": { "type": "string" },
+        "ogrnip": { "type": "string" },
+        "inn": { "type": "string" },
+        "orgName": { "type": "string" },
+        "ogrn": { "type": "string" },
+        "legalAddress": { "type": "string" },
+        "actualAddress": { "type": "string" },
+        "signatoryPosition": { "type": "string" },
+        "signatoryName": { "type": "string" },
+        "signatoryBasis": { "type": "string" }
+      }
+    },
+    "externalPilot": {
+      "type": "object",
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "certificateType": { "type": "string" },
+        "number": { "type": "string" },
+        "validUntil": { "type": "string" },
+        "note": { "type": "string" }
+      }
+    },
+    "eraGlonass": {
+      "type": "object",
+      "properties": {
+        "confirmed": { "type": "boolean" },
+        "date": { "type": "string" }
+      }
+    },
+    "notificationContacts": {
+      "type": "object",
+      "properties": {
+        "phone": { "type": "string" },
+        "email": { "type": "string" }
+      }
+    }
+  }
+}

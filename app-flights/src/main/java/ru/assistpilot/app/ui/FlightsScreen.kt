@@ -83,6 +83,13 @@ import kotlinx.coroutines.withContext
 import ru.assistpilot.app.data.AppRepository
 import ru.assistpilot.app.data.FlightRegion
 import ru.assistpilot.app.data.boundsOrNull
+import ru.assistpilot.app.cabinet.CabinetData
+import ru.assistpilot.app.cabinet.CabinetReadiness
+import ru.assistpilot.app.cabinet.CabinetRepository
+import ru.assistpilot.app.cabinet.DjiCatalog
+import ru.assistpilot.app.cabinet.DroneConfiguration
+import ru.assistpilot.app.cabinet.DroneType
+import ru.assistpilot.app.cabinet.EquipmentCatalog
 import ru.assistpilot.app.geo.LatLon
 import ru.assistpilot.app.geo.Sk42Converter
 import ru.assistpilot.app.geo.haversineKm
@@ -134,6 +141,15 @@ fun FlightsApp(repo: AppRepository) {
     val controller = remember { FlightsMapController() }
     val coordinator = remember { OfflineDownloadCoordinator(context, repo) }
     val gpsTracker = remember { GpsTracker(context) }
+    val cabinetRepo = remember { CabinetRepository(context) }
+    val catalog = remember { DjiCatalog(context) }
+    val equipmentCatalog = remember { EquipmentCatalog(context) }
+    val cabinetData by cabinetRepo.data.collectAsState()
+    var cabinetOpen by remember { mutableStateOf(false) }
+    var adminOpen by remember { mutableStateOf(false) }
+    var quickEdit by remember { mutableStateOf<Pair<String, String>?>(null) }
+    var pendingQuickDraft by remember { mutableStateOf<DroneConfiguration?>(null) }
+    var pendingQuickDroneId by remember { mutableStateOf<String?>(null) }
     val currentRegion = repo.regions.firstOrNull { it.code == selectedRegionCode }
     val regionName = currentRegion?.name
     val regionDem = regionDemRecords.firstOrNull { it.regionCode == selectedRegionCode }
@@ -444,6 +460,16 @@ fun FlightsApp(repo: AppRepository) {
                 HangarBar(
                     expanded = hangarExpanded,
                     onToggle = { hangarExpanded = !hangarExpanded },
+                    cabinet = cabinetData,
+                    onSelectConfig = { droneId, configId ->
+                        cabinetRepo.setActiveConfiguration(droneId, configId)
+                        val d = cabinetData.drones.firstOrNull { it.id == droneId }
+                        val c = d?.configurations?.firstOrNull { it.id == configId }
+                        message = "Активна конфигурация: ${d?.name?.ifBlank { "дрон" } ?: "дрон"} · ${c?.name?.ifBlank { "без имени" } ?: "конфигурация"}"
+                        hangarExpanded = false
+                    },
+                    onQuickEdit = { droneId, configId -> quickEdit = droneId to configId },
+                    onOpenCabinet = { hangarExpanded = false; cabinetOpen = true },
                     modifier = Modifier.align(Alignment.BottomCenter),
                 )
 
@@ -506,6 +532,8 @@ fun FlightsApp(repo: AppRepository) {
                     onOpenSecurity = { securityOpen = true },
                     onOpenRegion = { regionOpen = true },
                     onOpenRegionDem = { settingsOpen = false; regionDemOpen = true },
+                    onOpenCabinet = { cabinetOpen = true },
+                    onOpenAdmin = { adminOpen = true },
                     onMessage = { message = it },
                 )
             }
@@ -636,6 +664,74 @@ fun FlightsApp(repo: AppRepository) {
                         regionDemOpen = false
                     },
                 )
+            }
+            if (cabinetOpen) {
+                CabinetScreen(repo = cabinetRepo, catalog = catalog, onClose = { cabinetOpen = false })
+            }
+            if (adminOpen) {
+                AdminBlanksScreen(repo = cabinetRepo, onClose = { adminOpen = false })
+            }
+            quickEdit?.let { pair ->
+                val droneId = pair.first
+                val configId = pair.second
+                ConfigurationEditorScreen(
+                    repo = cabinetRepo,
+                    data = cabinetData,
+                    equipmentCatalog = equipmentCatalog,
+                    droneId = droneId,
+                    configId = configId,
+                    quickMode = true,
+                    onExit = { quickEdit = null },
+                    onMessage = { message = it },
+                    onQuickSave = { draft ->
+                        pendingQuickDraft = draft
+                        pendingQuickDroneId = droneId
+                    },
+                )
+            }
+            pendingQuickDraft?.let { draft ->
+                val quickDroneId = pendingQuickDroneId
+                Dialog(onDismissRequest = { pendingQuickDraft = null; pendingQuickDroneId = null }) {
+                    Surface(
+                        shape = RoundedCornerShape(22.dp),
+                        color = AssistColors.Panel,
+                        border = BorderStroke(1.dp, AssistColors.BorderBright.copy(alpha = 0.7f)),
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Column(Modifier.padding(16.dp)) {
+                            SectionLabel("СОХРАНИТЬ В ЛИЧНОМ КАБИНЕТЕ?")
+                            Spacer(Modifier.height(8.dp))
+                            Text(
+                                text = "Правка будет сохранена как ДОПОЛНИТЕЛЬНАЯ конфигурация (не перезапись). Один дрон — несколько конфигураций; управление — в кабинете.",
+                                color = AssistColors.TextSecondary,
+                                fontSize = 12.sp,
+                                lineHeight = 17.sp,
+                            )
+                            Spacer(Modifier.height(12.dp))
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                ActionButton(
+                                    text = "НЕ СОХРАНЯТЬ",
+                                    onClick = { pendingQuickDraft = null; pendingQuickDroneId = null; quickEdit = null },
+                                    modifier = Modifier.weight(1f),
+                                    selected = false,
+                                )
+                                ActionButton(
+                                    text = "СОХРАНИТЬ В ЛИЧНОМ КАБИНЕТЕ",
+                                    onClick = {
+                                        if (quickDroneId != null) {
+                                            val clone = cabinetRepo.quickSaveAsAdditional(quickDroneId, draft)
+                                            message = "Сохранено как дополнительная конфигурация: ${clone.name}"
+                                            quickEdit = null
+                                        }
+                                        pendingQuickDraft = null
+                                        pendingQuickDroneId = null
+                                    },
+                                    modifier = Modifier.weight(1.4f),
+                                )
+                            }
+                        }
+                    }
+                }
             }
         }
     }
@@ -1027,9 +1123,20 @@ private fun SingleLineCoordChip(
 private fun HangarBar(
     expanded: Boolean,
     onToggle: () -> Unit,
+    cabinet: CabinetData,
+    onSelectConfig: (String, String) -> Unit,
+    onQuickEdit: (String, String) -> Unit,
+    onOpenCabinet: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val topRounded = RoundedCornerShape(topStart = 17.dp, topEnd = 17.dp)
+    val activeDrone = cabinet.drones.firstOrNull { it.id == cabinet.activeDroneId }
+        ?: cabinet.drones.firstOrNull { it.priority }
+        ?: cabinet.drones.firstOrNull()
+    val activeConfig = activeDrone?.configurations?.firstOrNull { it.id == cabinet.activeConfigurationId }
+        ?: activeDrone?.configurations?.firstOrNull()
+    var expandedDroneId by remember { mutableStateOf<String?>(null) }
+    var visibleDrones by remember { mutableStateOf(5) }
     Column(modifier = modifier.fillMaxWidth()) {
         AnimatedVisibility(
             visible = expanded,
@@ -1039,7 +1146,7 @@ private fun HangarBar(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(max = 300.dp)
+                    .heightIn(max = 340.dp)
                     .assistChip(topRounded)
                     .verticalScroll(rememberScrollState())
                     .padding(16.dp),
@@ -1049,16 +1156,87 @@ private fun HangarBar(
                     Text(text = "СВЕРНУТЬ ▾", color = AssistColors.Accent, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                 }
                 Spacer(Modifier.height(8.dp))
-                Text(text = "Личный кабинет: дроны и конфигурации", color = AssistColors.TextPrimary, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-                Spacer(Modifier.height(6.dp))
-                Text(
-                    text = "Раздел в разработке. Волна В2: список дронов из личного кабинета; тап по дрону подтянет его конфигурацию на главный экран как активную.",
-                    color = AssistColors.TextSecondary,
-                    fontSize = 12.sp,
-                    lineHeight = 17.sp,
-                )
-                Spacer(Modifier.height(10.dp))
-                InfoCallout("Пока в ангаре пусто. Активная конфигурация появится после В2.")
+                if (cabinet.drones.isEmpty()) {
+                    Text(
+                        text = "В ангаре пока пусто. Добавьте дрон в личном кабинете — он появится здесь, и его конфигурацию можно будет сделать активной.",
+                        color = AssistColors.TextSecondary,
+                        fontSize = 12.sp,
+                        lineHeight = 17.sp,
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    ActionButton(text = "ОТКРЫТЬ ЛИЧНЫЙ КАБИНЕТ", onClick = onOpenCabinet, modifier = Modifier.fillMaxWidth())
+                } else {
+                    if (activeDrone != null && activeConfig != null) {
+                        Text(text = "АКТИВНАЯ КОНФИГУРАЦИЯ", color = AssistColors.TextMuted, fontSize = 9.5.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.8.sp)
+                        Spacer(Modifier.height(2.dp))
+                        Text(
+                            text = "${activeDrone.name.ifBlank { "Дрон" }} · ${activeConfig.name.ifBlank { "без имени" }}",
+                            color = AssistColors.TextPrimary,
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Bold,
+                        )
+                        Spacer(Modifier.height(4.dp))
+                        CabinetReadinessView(CabinetReadiness.evaluate(activeConfig, activeDrone.type))
+                        Spacer(Modifier.height(8.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            ActionButton(text = "БЫСТРАЯ ПРАВКА", onClick = { onQuickEdit(activeDrone.id, activeConfig.id) }, modifier = Modifier.weight(1f))
+                            ActionButton(text = "В КАБИНЕТ", onClick = onOpenCabinet, modifier = Modifier.weight(1f), selected = false)
+                        }
+                    } else if (activeDrone != null) {
+                        InfoCallout("У дрона «${activeDrone.name.ifBlank { "Дрон" }}» нет конфигураций. Откройте личный кабинет и добавьте конфигурацию.", color = AssistColors.Warning)
+                    }
+                    Spacer(Modifier.height(10.dp))
+                    SectionLabel("ДРОНЫ")
+                    Spacer(Modifier.height(6.dp))
+                    for (d in cabinet.drones.take(visibleDrones)) {
+                        SettingsCard(
+                            modifier = Modifier.fillMaxWidth(),
+                            onClick = {
+                                if (d.configurations.size == 1) {
+                                    onSelectConfig(d.id, d.configurations.first().id)
+                                } else {
+                                    expandedDroneId = if (expandedDroneId == d.id) null else d.id
+                                }
+                            },
+                        ) {
+                            Column(Modifier.fillMaxWidth()) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Column(Modifier.weight(1f)) {
+                                        Text(text = d.name.ifBlank { "Дрон без названия" }, color = AssistColors.TextPrimary, fontSize = 12.5.sp, fontWeight = FontWeight.Bold)
+                                        Text(
+                                            text = "${DroneType.label(d.type)} · конфигураций: ${d.configurations.size}" + (if (d.priority) " · приоритетный" else ""),
+                                            color = AssistColors.TextMuted,
+                                            fontSize = 10.sp,
+                                        )
+                                    }
+                                    Text(text = if (expandedDroneId == d.id) "▾" else "›", color = AssistColors.Accent, fontSize = 16.sp)
+                                }
+                                if (expandedDroneId == d.id) {
+                                    Spacer(Modifier.height(5.dp))
+                                    if (d.configurations.isEmpty()) {
+                                        Text(text = "Конфигураций нет — добавьте в личном кабинете.", color = AssistColors.Warning, fontSize = 10.5.sp)
+                                    }
+                                    for (cfg in d.configurations) {
+                                        SettingsCard(modifier = Modifier.fillMaxWidth(), onClick = { onSelectConfig(d.id, cfg.id) }) {
+                                            Column(Modifier.fillMaxWidth()) {
+                                                Text(text = cfg.name.ifBlank { "Конфигурация" }, color = AssistColors.TextPrimary, fontSize = 11.5.sp, fontWeight = FontWeight.Bold)
+                                                Spacer(Modifier.height(2.dp))
+                                                CabinetReadinessView(CabinetReadiness.evaluate(cfg, d.type))
+                                            }
+                                        }
+                                        Spacer(Modifier.height(4.dp))
+                                    }
+                                }
+                            }
+                        }
+                        Spacer(Modifier.height(6.dp))
+                    }
+                    if (cabinet.drones.size > visibleDrones) {
+                        ActionButton(text = "ПОКАЗАТЬ ЕЩЁ 5", onClick = { visibleDrones += 5 }, modifier = Modifier.fillMaxWidth(), selected = false)
+                        Spacer(Modifier.height(6.dp))
+                    }
+                    ActionButton(text = "ОТКРЫТЬ ЛИЧНЫЙ КАБИНЕТ", onClick = onOpenCabinet, modifier = Modifier.fillMaxWidth(), selected = false)
+                }
             }
         }
         Box(
@@ -1080,7 +1258,7 @@ private fun HangarBar(
                 Spacer(Modifier.width(8.dp))
                 Text(text = "АНГАР", color = AssistColors.TextPrimary, fontSize = 12.5.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 2.sp)
                 Spacer(Modifier.width(8.dp))
-                Text(text = "личный кабинет · В2", color = AssistColors.TextMuted, fontSize = 10.sp)
+                Text(text = "дроны и конфигурации", color = AssistColors.TextMuted, fontSize = 10.sp)
             }
         }
     }
