@@ -1,70 +1,13 @@
 {
   "schema_version": 2,
-  "generated_at": "2027-01-01T12:04:41.300826+00:00",
+  "generated_at": "2027-01-01T12:58:25.659196+00:00",
   "events": [
-    {
-      "region_code": "RU-BEL",
-      "danger_type": "drone",
-      "level": "attack",
-      "status": "active",
-      "updated_at": "2027-01-01T15:03:56+03:00",
-      "activated_at": "2027-01-01T14:20:14+03:00",
-      "place": null,
-      "source": "МЧС Белгородской области",
-      "note": "Белгородском МО",
-      "source_type": "official",
-      "corroboration": {
-        "types": [
-          "official"
-        ],
-        "strength": "none"
-      },
-      "source_text": "❗❗❗ УГРОЗА ПОВТОРНОЙ АТАКИ БПЛА в Белгородском МО 14:20. Оставайтесь…"
-    },
-    {
-      "region_code": "RU-BEL",
-      "danger_type": "drone",
-      "level": "attack",
-      "status": "active",
-      "updated_at": "2027-01-01T15:03:24+03:00",
-      "activated_at": "2027-01-01T14:20:16+03:00",
-      "place": null,
-      "source": "Оперштаб Белгородской области (@operativno31)",
-      "note": "Белгородском МО",
-      "source_type": "aggregator",
-      "corroboration": {
-        "types": [
-          "official"
-        ],
-        "strength": "none"
-      },
-      "source_text": "УГРОЗА ПОВТОРНОЙ АТАКИ БПЛА в Белгородском МО 14:20. Оставайтесь дома, не подходите к окнам или пройдите в укрытие."
-    },
-    {
-      "region_code": "RU-BEL",
-      "danger_type": "drone",
-      "level": "attack",
-      "status": "active",
-      "updated_at": "2027-01-01T15:03:54+03:00",
-      "activated_at": "2027-01-01T14:20:24+03:00",
-      "place": null,
-      "source": "Оперштаб Белгородской области",
-      "note": "Белгородском МО",
-      "source_type": "official",
-      "corroboration": {
-        "types": [
-          "official"
-        ],
-        "strength": "none"
-      },
-      "source_text": "УГРОЗА ПОВТОРНОЙ АТАКИ БПЛА в Белгородском МО 14:20. Оставайтесь дома,…"
-    },
     {
       "region_code": "RU-BEL",
       "danger_type": "drone",
       "level": "warning",
       "status": "active",
-      "updated_at": "2027-01-01T15:02:57+03:00",
+      "updated_at": "2027-01-01T15:56:49+03:00",
       "activated_at": "2027-01-01T14:31:01+03:00",
       "place": null,
       "source": "Радар⚡️Россия (@radar_russia_monitor)",
@@ -79,13 +22,91 @@
       "source_text": "В направлении Таврово фиксации БПЛА Белгородская область Дубовое Соломино внимание по БПЛА. 🔎 Радар ⚡️ Россия"
     },
     {
+      "region_code": "RU-BEL",
+      "danger_type": "drone",
+      "level": "attack",
+      "status": "active",
+      "updated_at": "2027-01-01T15:57:45+03:00",
+      "activated_at": "2027-01-01T15:23:18+03:00",
+      "place": null,
+      "source": "МЧС Белгородской области",
+      "note": "Белгородском МО",
+      "source_type": "official",
+      "corroboration": {
+        "types": [
+          "official"
+        ],
+        "strength": "none"
+      },
+      "source_text": "❗❗❗ УГРОЗА ПОВТОРНОЙ АТАКИ БПЛА в Белгородском МО 15:23. Оставайтесь…"
+    },
+    {
+      "region_code": "RU-BEL",
+      "danger_type": "drone",
+      "level": "attack",
+      "status": "active",
+      "updated_at": "2027-01-01T15:57:16+03:00",
+      "activated_at": "2027-01-01T15:23:20+03:00",
+      "place": null,
+      "source": "Оперштаб Белгородской области (@operativno31)",
+      "note": "Белгородском МО",
+      "source_type": "aggregator",
+      "corroboration": {
+        "types": [
+          "official"
+        ],
+        "strength": "none"
+      },
+      "source_text": "УГРОЗА ПОВТОРНОЙ АТАКИ БПЛА в Белгородском МО 15:23. Оставайтесь дома, не подходите к окнам или пройдите в укрытие."
+    },
+    {
+      "region_code": "RU-BEL",
+      "danger_type": "drone",
+      "level": "attack",
+      "status": "active",
+      "updated_at": "2027-01-01T15:57:43+03:00",
+      "activated_at": "2027-01-01T15:23:25+03:00",
+      "place": null,
+      "source": "Оперштаб Белгородской области",
+      "note": "Белгородском МО",
+      "source_type": "official",
+      "corroboration": {
+        "types": [
+          "official"
+        ],
+        "strength": "none"
+      },
+      "source_text": "УГРОЗА ПОВТОРНОЙ АТАКИ БПЛА в Белгородском МО 15:23. Оставайтесь дома,…"
+    },
+    {
+      "region_code": "RU-BEL",
+      "danger_type": "drone",
+      "level": "attack",
+      "status": "active",
+      "updated_at": "2027-01-01T15:56:49+03:00",
+      "activated_at": "2027-01-01T15:37:28+03:00",
+      "place": "Шебекино",
+      "source": "Радар⚡️Россия (@radar_russia_monitor)",
+      "note": null,
+      "source_type": "aggregator",
+      "corroboration": {
+        "types": [
+          "aggregator"
+        ],
+        "strength": "none"
+      },
+      "source_text": "Шебекино и близлежащие Тревога по БПЛА Белгородская область 🔎 Радар ⚡️ Россия",
+      "border_distance_km": 7.14,
+      "border_zone": "0-100"
+    },
+    {
       "region_code": "RU-DNR",
       "danger_type": "drone",
       "level": "attack",
       "status": "active",
-      "updated_at": "2027-01-01T15:03:37+03:00",
-      "activated_at": "2027-01-01T13:38:06+03:00",
-      "place": "Дебальцево",
+      "updated_at": "2027-01-01T15:57:28+03:00",
+      "activated_at": "2027-01-01T15:16:02+03:00",
+      "place": "Волноваха",
       "source": "ЛНР/ДНР оповещения (@Lpr1LDPR_alarm)",
       "note": null,
       "source_type": "aggregator",
@@ -95,39 +116,39 @@
         ],
         "strength": "none"
       },
-      "source_text": "Дебальцево и близлежащие Опасность по БПЛА в том числе на электротяге ДНР",
-      "border_distance_km": 62.16,
+      "source_text": "Волноваха и близлежащие Особое внимание трасса на Мариуполь Тревога по БПЛА ДНР",
+      "border_distance_km": 59.72,
       "border_zone": "0-100"
     },
     {
       "region_code": "RU-DNR",
       "danger_type": "drone",
-      "level": "warning",
+      "level": "attack",
       "status": "active",
-      "updated_at": "2027-01-01T15:03:37+03:00",
-      "activated_at": "2027-01-01T13:29:36+03:00",
-      "place": "Макеевка",
-      "source": "ЛНР/ДНР оповещения (@Lpr1LDPR_alarm)",
+      "updated_at": "2027-01-01T15:56:49+03:00",
+      "activated_at": "2027-01-01T15:16:25+03:00",
+      "place": "Волноваха",
+      "source": "Радар⚡️Россия (@radar_russia_monitor)",
       "note": null,
       "source_type": "aggregator",
       "corroboration": {
         "types": [
-          "primary"
+          "aggregator"
         ],
         "strength": "none"
       },
-      "source_text": "Макеевка Харцызск и близлежащие Внимание по БПЛА ДНР",
-      "border_distance_km": 55.71,
+      "source_text": "Волноваха и близлежащие Особое внимание трасса на Мариуполь Тревога по БПЛА ДНР 🔎 Радар ⚡️ Россия",
+      "border_distance_km": 59.72,
       "border_zone": "0-100"
     },
     {
       "region_code": "RU-DNR",
       "danger_type": "drone",
-      "level": "warning",
+      "level": "attack",
       "status": "active",
-      "updated_at": "2027-01-01T15:03:37+03:00",
-      "activated_at": "2027-01-01T13:29:36+03:00",
-      "place": "Харцызск",
+      "updated_at": "2027-01-01T15:57:28+03:00",
+      "activated_at": "2027-01-01T15:16:02+03:00",
+      "place": "Мариуполь",
       "source": "ЛНР/ДНР оповещения (@Lpr1LDPR_alarm)",
       "note": null,
       "source_type": "aggregator",
@@ -137,8 +158,29 @@
         ],
         "strength": "none"
       },
-      "source_text": "Макеевка Харцызск и близлежащие Внимание по БПЛА ДНР",
-      "border_distance_km": 48.78,
+      "source_text": "Волноваха и близлежащие Особое внимание трасса на Мариуполь Тревога по БПЛА ДНР",
+      "border_distance_km": 30.04,
+      "border_zone": "0-100"
+    },
+    {
+      "region_code": "RU-DNR",
+      "danger_type": "drone",
+      "level": "attack",
+      "status": "active",
+      "updated_at": "2027-01-01T15:56:49+03:00",
+      "activated_at": "2027-01-01T15:16:25+03:00",
+      "place": "Мариуполь",
+      "source": "Радар⚡️Россия (@radar_russia_monitor)",
+      "note": null,
+      "source_type": "aggregator",
+      "corroboration": {
+        "types": [
+          "aggregator"
+        ],
+        "strength": "none"
+      },
+      "source_text": "Волноваха и близлежащие Особое внимание трасса на Мариуполь Тревога по БПЛА ДНР 🔎 Радар ⚡️ Россия",
+      "border_distance_km": 30.04,
       "border_zone": "0-100"
     },
     {
@@ -146,7 +188,7 @@
       "danger_type": "drone",
       "level": "attack",
       "status": "active",
-      "updated_at": "2027-01-01T15:03:39+03:00",
+      "updated_at": "2027-01-01T15:57:30+03:00",
       "activated_at": "2027-01-01T14:26:55+03:00",
       "place": "Чкалово",
       "source": "Херсон/Запорожье оповещения (@lpr1Kherson_alarm)",
@@ -165,7 +207,7 @@
       "danger_type": "drone",
       "level": "attack",
       "status": "active",
-      "updated_at": "2027-01-01T15:02:57+03:00",
+      "updated_at": "2027-01-01T15:56:49+03:00",
       "activated_at": "2027-01-01T14:28:04+03:00",
       "place": "Чкалово",
       "source": "Радар⚡️Россия (@radar_russia_monitor)",
@@ -184,7 +226,7 @@
       "danger_type": "drone",
       "level": "attack",
       "status": "active",
-      "updated_at": "2027-01-01T15:02:57+03:00",
+      "updated_at": "2027-01-01T15:56:49+03:00",
       "activated_at": "2027-01-01T14:18:50+03:00",
       "place": null,
       "source": "Радар⚡️Россия (@radar_russia_monitor)",
@@ -203,7 +245,7 @@
       "danger_type": "drone",
       "level": "attack",
       "status": "active",
-      "updated_at": "2027-01-01T15:03:37+03:00",
+      "updated_at": "2027-01-01T15:57:28+03:00",
       "activated_at": "2027-01-01T14:18:59+03:00",
       "place": null,
       "source": "ЛНР/ДНР оповещения (@Lpr1LDPR_alarm)",
@@ -222,7 +264,7 @@
       "danger_type": "drone",
       "level": "attack",
       "status": "active",
-      "updated_at": "2027-01-01T15:03:37+03:00",
+      "updated_at": "2027-01-01T15:57:28+03:00",
       "activated_at": "2027-01-01T14:13:18+03:00",
       "place": "Алчевск",
       "source": "ЛНР/ДНР оповещения (@Lpr1LDPR_alarm)",
@@ -243,7 +285,7 @@
       "danger_type": "drone",
       "level": "attack",
       "status": "active",
-      "updated_at": "2027-01-01T15:02:57+03:00",
+      "updated_at": "2027-01-01T15:56:49+03:00",
       "activated_at": "2027-01-01T14:16:28+03:00",
       "place": "Алчевск",
       "source": "Радар⚡️Россия (@radar_russia_monitor)",
@@ -264,26 +306,7 @@
       "danger_type": "drone",
       "level": "attack",
       "status": "active",
-      "updated_at": "2027-01-01T15:03:37+03:00",
-      "activated_at": "2027-01-01T13:20:45+03:00",
-      "place": "Горское",
-      "source": "ЛНР/ДНР оповещения (@Lpr1LDPR_alarm)",
-      "note": null,
-      "source_type": "aggregator",
-      "corroboration": {
-        "types": [
-          "primary"
-        ],
-        "strength": "none"
-      },
-      "source_text": "Врубовка Горское и близлежащие Опасность по БПЛА ЛНР"
-    },
-    {
-      "region_code": "RU-LNR",
-      "danger_type": "drone",
-      "level": "attack",
-      "status": "active",
-      "updated_at": "2027-01-01T15:03:37+03:00",
+      "updated_at": "2027-01-01T15:57:28+03:00",
       "activated_at": "2027-01-01T14:12:49+03:00",
       "place": "Зоринск",
       "source": "ЛНР/ДНР оповещения (@Lpr1LDPR_alarm)",
@@ -304,7 +327,7 @@
       "danger_type": "drone",
       "level": "attack",
       "status": "active",
-      "updated_at": "2027-01-01T15:03:37+03:00",
+      "updated_at": "2027-01-01T15:57:28+03:00",
       "activated_at": "2027-01-01T14:23:10+03:00",
       "place": "Кировск",
       "source": "ЛНР/ДНР оповещения (@Lpr1LDPR_alarm)",
@@ -325,7 +348,7 @@
       "danger_type": "drone",
       "level": "attack",
       "status": "active",
-      "updated_at": "2027-01-01T15:03:37+03:00",
+      "updated_at": "2027-01-01T15:57:28+03:00",
       "activated_at": "2027-01-01T14:13:18+03:00",
       "place": "Красный Луч",
       "source": "ЛНР/ДНР оповещения (@Lpr1LDPR_alarm)",
@@ -346,7 +369,7 @@
       "danger_type": "drone",
       "level": "attack",
       "status": "active",
-      "updated_at": "2027-01-01T15:02:57+03:00",
+      "updated_at": "2027-01-01T15:56:49+03:00",
       "activated_at": "2027-01-01T14:16:28+03:00",
       "place": "Красный Луч",
       "source": "Радар⚡️Россия (@radar_russia_monitor)",
@@ -367,7 +390,7 @@
       "danger_type": "drone",
       "level": "attack",
       "status": "active",
-      "updated_at": "2027-01-01T15:03:37+03:00",
+      "updated_at": "2027-01-01T15:57:28+03:00",
       "activated_at": "2027-01-01T14:17:13+03:00",
       "place": "Кременная",
       "source": "ЛНР/ДНР оповещения (@Lpr1LDPR_alarm)",
@@ -388,7 +411,7 @@
       "danger_type": "drone",
       "level": "attack",
       "status": "active",
-      "updated_at": "2027-01-01T15:03:37+03:00",
+      "updated_at": "2027-01-01T15:57:28+03:00",
       "activated_at": "2027-01-01T14:31:18+03:00",
       "place": "Первомайск",
       "source": "ЛНР/ДНР оповещения (@Lpr1LDPR_alarm)",
@@ -409,7 +432,7 @@
       "danger_type": "drone",
       "level": "attack",
       "status": "active",
-      "updated_at": "2027-01-01T15:03:37+03:00",
+      "updated_at": "2027-01-01T15:57:28+03:00",
       "activated_at": "2027-01-01T14:13:18+03:00",
       "place": "Ровеньки",
       "source": "ЛНР/ДНР оповещения (@Lpr1LDPR_alarm)",
@@ -430,7 +453,7 @@
       "danger_type": "drone",
       "level": "attack",
       "status": "active",
-      "updated_at": "2027-01-01T15:02:57+03:00",
+      "updated_at": "2027-01-01T15:56:49+03:00",
       "activated_at": "2027-01-01T14:16:28+03:00",
       "place": "Ровеньки",
       "source": "Радар⚡️Россия (@radar_russia_monitor)",
@@ -447,32 +470,11 @@
       "border_zone": "0-100"
     },
     {
-      "region_code": "RU-LNR",
-      "danger_type": "drone",
-      "level": "attack",
-      "status": "active",
-      "updated_at": "2027-01-01T15:03:37+03:00",
-      "activated_at": "2027-01-01T13:49:12+03:00",
-      "place": "Стаханов",
-      "source": "ЛНР/ДНР оповещения (@Lpr1LDPR_alarm)",
-      "note": null,
-      "source_type": "aggregator",
-      "corroboration": {
-        "types": [
-          "primary"
-        ],
-        "strength": "none"
-      },
-      "source_text": "Стаханов Опасность по БПЛА от Ирмино ЛНР",
-      "border_distance_km": 74.57,
-      "border_zone": "0-100"
-    },
-    {
       "region_code": "RU-ZAP",
       "danger_type": "drone",
       "level": "attack",
       "status": "active",
-      "updated_at": "2027-01-01T15:03:39+03:00",
+      "updated_at": "2027-01-01T15:57:30+03:00",
       "activated_at": "2027-01-01T14:52:31+03:00",
       "place": null,
       "source": "Херсон/Запорожье оповещения (@lpr1Kherson_alarm)",
@@ -491,7 +493,7 @@
       "danger_type": "drone",
       "level": "attack",
       "status": "active",
-      "updated_at": "2027-01-01T15:02:57+03:00",
+      "updated_at": "2027-01-01T15:56:49+03:00",
       "activated_at": "2027-01-01T14:54:16+03:00",
       "place": null,
       "source": "Радар⚡️Россия (@radar_russia_monitor)",
@@ -510,8 +512,8 @@
       "danger_type": "drone",
       "level": "attack",
       "status": "active",
-      "updated_at": "2027-01-01T15:03:39+03:00",
-      "activated_at": "2027-01-01T13:31:59+03:00",
+      "updated_at": "2027-01-01T15:57:30+03:00",
+      "activated_at": "2027-01-01T15:27:25+03:00",
       "place": "Акимовка",
       "source": "Херсон/Запорожье оповещения (@lpr1Kherson_alarm)",
       "note": null,
@@ -531,8 +533,8 @@
       "danger_type": "drone",
       "level": "attack",
       "status": "active",
-      "updated_at": "2027-01-01T15:02:57+03:00",
-      "activated_at": "2027-01-01T13:37:12+03:00",
+      "updated_at": "2027-01-01T15:56:49+03:00",
+      "activated_at": "2027-01-01T15:27:32+03:00",
       "place": "Акимовка",
       "source": "Радар⚡️Россия (@radar_russia_monitor)",
       "note": null,
@@ -552,8 +554,8 @@
       "danger_type": "drone",
       "level": "attack",
       "status": "active",
-      "updated_at": "2027-01-01T15:03:39+03:00",
-      "activated_at": "2027-01-01T13:31:59+03:00",
+      "updated_at": "2027-01-01T15:57:30+03:00",
+      "activated_at": "2027-01-01T15:27:25+03:00",
       "place": "Бердянск",
       "source": "Херсон/Запорожье оповещения (@lpr1Kherson_alarm)",
       "note": null,
@@ -573,8 +575,8 @@
       "danger_type": "drone",
       "level": "attack",
       "status": "active",
-      "updated_at": "2027-01-01T15:02:57+03:00",
-      "activated_at": "2027-01-01T13:37:12+03:00",
+      "updated_at": "2027-01-01T15:56:49+03:00",
+      "activated_at": "2027-01-01T15:27:32+03:00",
       "place": "Бердянск",
       "source": "Радар⚡️Россия (@radar_russia_monitor)",
       "note": null,
@@ -594,8 +596,8 @@
       "danger_type": "drone",
       "level": "attack",
       "status": "active",
-      "updated_at": "2027-01-01T15:03:39+03:00",
-      "activated_at": "2027-01-01T13:31:59+03:00",
+      "updated_at": "2027-01-01T15:57:30+03:00",
+      "activated_at": "2027-01-01T15:27:25+03:00",
       "place": "Владимировка",
       "source": "Херсон/Запорожье оповещения (@lpr1Kherson_alarm)",
       "note": null,
@@ -613,8 +615,8 @@
       "danger_type": "drone",
       "level": "attack",
       "status": "active",
-      "updated_at": "2027-01-01T15:02:57+03:00",
-      "activated_at": "2027-01-01T13:37:12+03:00",
+      "updated_at": "2027-01-01T15:56:49+03:00",
+      "activated_at": "2027-01-01T15:27:32+03:00",
       "place": "Владимировка",
       "source": "Радар⚡️Россия (@radar_russia_monitor)",
       "note": null,
@@ -632,8 +634,8 @@
       "danger_type": "drone",
       "level": "attack",
       "status": "active",
-      "updated_at": "2027-01-01T15:03:39+03:00",
-      "activated_at": "2027-01-01T13:31:59+03:00",
+      "updated_at": "2027-01-01T15:57:30+03:00",
+      "activated_at": "2027-01-01T15:27:25+03:00",
       "place": "Мелитополь",
       "source": "Херсон/Запорожье оповещения (@lpr1Kherson_alarm)",
       "note": null,
@@ -653,8 +655,8 @@
       "danger_type": "drone",
       "level": "attack",
       "status": "active",
-      "updated_at": "2027-01-01T15:02:57+03:00",
-      "activated_at": "2027-01-01T13:37:12+03:00",
+      "updated_at": "2027-01-01T15:56:49+03:00",
+      "activated_at": "2027-01-01T15:27:32+03:00",
       "place": "Мелитополь",
       "source": "Радар⚡️Россия (@radar_russia_monitor)",
       "note": null,
@@ -674,8 +676,8 @@
       "danger_type": "drone",
       "level": "attack",
       "status": "active",
-      "updated_at": "2027-01-01T15:03:39+03:00",
-      "activated_at": "2027-01-01T13:31:59+03:00",
+      "updated_at": "2027-01-01T15:57:30+03:00",
+      "activated_at": "2027-01-01T15:27:25+03:00",
       "place": "Приморск",
       "source": "Херсон/Запорожье оповещения (@lpr1Kherson_alarm)",
       "note": null,
@@ -695,8 +697,8 @@
       "danger_type": "drone",
       "level": "attack",
       "status": "active",
-      "updated_at": "2027-01-01T15:02:57+03:00",
-      "activated_at": "2027-01-01T13:37:12+03:00",
+      "updated_at": "2027-01-01T15:56:49+03:00",
+      "activated_at": "2027-01-01T15:27:32+03:00",
       "place": "Приморск",
       "source": "Радар⚡️Россия (@radar_russia_monitor)",
       "note": null,
@@ -716,8 +718,8 @@
       "danger_type": "drone",
       "level": "attack",
       "status": "active",
-      "updated_at": "2027-01-01T15:03:39+03:00",
-      "activated_at": "2027-01-01T13:31:59+03:00",
+      "updated_at": "2027-01-01T15:57:30+03:00",
+      "activated_at": "2027-01-01T15:27:25+03:00",
       "place": "Червоное Поле",
       "source": "Херсон/Запорожье оповещения (@lpr1Kherson_alarm)",
       "note": null,
@@ -735,8 +737,8 @@
       "danger_type": "drone",
       "level": "attack",
       "status": "active",
-      "updated_at": "2027-01-01T15:02:57+03:00",
-      "activated_at": "2027-01-01T13:37:12+03:00",
+      "updated_at": "2027-01-01T15:56:49+03:00",
+      "activated_at": "2027-01-01T15:27:32+03:00",
       "place": "Червоное Поле",
       "source": "Радар⚡️Россия (@radar_russia_monitor)",
       "note": null,
@@ -752,19 +754,19 @@
   ],
   "r_signals": [
     {
-      "id": "RU-BEL:drone:1798804926",
-      "region": "RU-BEL",
+      "id": "RU-KUR:drone:1798807801",
+      "region": "RU-KUR",
       "type": "drone",
-      "place": null,
+      "place": "Курск",
       "source_ids": [
-        "Info_bpla_Shebekino"
+        "lpr1_Kursk_alarm"
       ],
       "confirmations": 1,
       "confidence": "weak",
-      "first_at": "2027-01-01T12:02:06+00:00",
-      "last_at": "2027-01-01T12:02:17+00:00",
-      "display_until": "2027-01-01T14:02:17+00:00",
-      "link_until": "2027-01-01T15:02:06+00:00",
+      "first_at": "2027-01-01T12:50:01+00:00",
+      "last_at": "2027-01-01T12:50:01+00:00",
+      "display_until": "2027-01-01T14:50:01+00:00",
+      "link_until": "2027-01-01T15:50:01+00:00",
       "status": "active",
       "confirmed_by": null,
       "confirmed_at": null,
@@ -775,7 +777,193 @@
         ],
         "strength": "none"
       },
-      "source_text": "Внимание. Со стороны МАП в сторону города летит ударное крыло.…"
+      "source_text": "Курск\nОпасность по БПЛА\nКурская область"
+    },
+    {
+      "id": "RU-LNR:drone:1798807255",
+      "region": "RU-LNR",
+      "type": "drone",
+      "place": "Зоринск",
+      "source_ids": [
+        "lpr1_LDPR_alarm"
+      ],
+      "confirmations": 1,
+      "confidence": "weak",
+      "first_at": "2027-01-01T12:40:55+00:00",
+      "last_at": "2027-01-01T12:40:55+00:00",
+      "display_until": "2027-01-01T14:40:55+00:00",
+      "link_until": "2027-01-01T15:40:55+00:00",
+      "status": "active",
+      "confirmed_by": null,
+      "confirmed_at": null,
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      },
+      "source_text": "Брянка, Зоринск, Артёмовск и близлежащие\nТревога по БПЛА\nЛНР"
+    },
+    {
+      "id": "RU-BEL:drone:1798806981",
+      "region": "RU-BEL",
+      "type": "drone",
+      "place": "Красная Яруга",
+      "source_ids": [
+        "lpr1_Belgorod_alarm"
+      ],
+      "confirmations": 1,
+      "confidence": "weak",
+      "first_at": "2027-01-01T12:36:21+00:00",
+      "last_at": "2027-01-01T12:36:21+00:00",
+      "display_until": "2027-01-01T14:36:21+00:00",
+      "link_until": "2027-01-01T15:36:21+00:00",
+      "status": "confirmed_official",
+      "confirmed_by": "Радар⚡️Россия (@radar_russia_monitor)",
+      "confirmed_at": "2027-01-01T15:37:28+03:00",
+      "delay_minutes": 1.1,
+      "corroboration": {
+        "types": [
+          "primary",
+          "aggregator"
+        ],
+        "strength": "weak"
+      },
+      "source_text": "Красная Яруга\nОпасность по БПЛА Дартс\nБелгородская область"
+    },
+    {
+      "id": "RU-BEL:fpv:1798806956",
+      "region": "RU-BEL",
+      "type": "fpv",
+      "place": "Шебекино",
+      "source_ids": [
+        "lpr1_Belgorod_alarm"
+      ],
+      "confirmations": 1,
+      "confidence": "weak",
+      "first_at": "2027-01-01T12:35:56+00:00",
+      "last_at": "2027-01-01T12:35:56+00:00",
+      "display_until": "2027-01-01T14:35:56+00:00",
+      "link_until": "2027-01-01T15:35:56+00:00",
+      "status": "active",
+      "confirmed_by": null,
+      "confirmed_at": null,
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      },
+      "source_text": "Шебекино\nТревога по БПЛА и ФПВ сохраняется\nВысокая активность\nБелгородская область"
+    },
+    {
+      "id": "RU-BEL:drone:1798806200",
+      "region": "RU-BEL",
+      "type": "drone",
+      "place": "Белгород",
+      "source_ids": [
+        "operativno31"
+      ],
+      "confirmations": 1,
+      "confidence": "weak",
+      "first_at": "2027-01-01T12:23:20+00:00",
+      "last_at": "2027-01-01T12:23:20+00:00",
+      "display_until": "2027-01-01T14:23:20+00:00",
+      "link_until": "2027-01-01T15:23:20+00:00",
+      "status": "confirmed_official",
+      "confirmed_by": "Оперштаб Белгородской области (@operativno31)",
+      "confirmed_at": "2027-01-01T15:23:20+03:00",
+      "delay_minutes": 0.0,
+      "corroboration": {
+        "types": [
+          "official",
+          "primary"
+        ],
+        "strength": "strong"
+      },
+      "source_text": "УГРОЗА ПОВТОРНОЙ АТАКИ БПЛА в Белгородском МО 15:23. Оставайтесь дома, не подходите к окнам или пройдите в укрытие."
+    },
+    {
+      "id": "RU-DNR:drone:1798805835",
+      "region": "RU-DNR",
+      "type": "drone",
+      "place": "Волноваха",
+      "source_ids": [
+        "lpr1_LDPR_alarm"
+      ],
+      "confirmations": 1,
+      "confidence": "weak",
+      "first_at": "2027-01-01T12:17:15+00:00",
+      "last_at": "2027-01-01T12:17:15+00:00",
+      "display_until": "2027-01-01T14:17:15+00:00",
+      "link_until": "2027-01-01T15:17:15+00:00",
+      "status": "active",
+      "confirmed_by": null,
+      "confirmed_at": null,
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      },
+      "source_text": "Волноваха - Мариуполь ДНР\nОпасность по БПЛА"
+    },
+    {
+      "id": "RU-BEL:drone:1798805347",
+      "region": "RU-BEL",
+      "type": "drone",
+      "place": null,
+      "source_ids": [
+        "CHUrazovo"
+      ],
+      "confirmations": 1,
+      "confidence": "weak",
+      "first_at": "2027-01-01T12:09:07+00:00",
+      "last_at": "2027-01-01T12:09:07+00:00",
+      "display_until": "2027-01-01T14:09:07+00:00",
+      "link_until": "2027-01-01T15:09:07+00:00",
+      "status": "confirmed_official",
+      "confirmed_by": "МЧС Белгородской области",
+      "confirmed_at": "2027-01-01T15:23:18+03:00",
+      "delay_minutes": 14.2,
+      "corroboration": {
+        "types": [
+          "official",
+          "primary"
+        ],
+        "strength": "strong"
+      },
+      "source_text": "Долгое - Кукуевка повторная опасность по ударному БПЛА типа Дартс…"
+    },
+    {
+      "id": "RU-BEL:fpv:1798804722",
+      "region": "RU-BEL",
+      "type": "fpv",
+      "place": null,
+      "source_ids": [
+        "CHUrazovo"
+      ],
+      "confirmations": 1,
+      "confidence": "weak",
+      "first_at": "2027-01-01T11:58:42+00:00",
+      "last_at": "2027-01-01T11:58:42+00:00",
+      "display_until": "2027-01-01T13:58:42+00:00",
+      "link_until": "2027-01-01T14:58:42+00:00",
+      "status": "cleared_by_source",
+      "confirmed_by": null,
+      "confirmed_at": null,
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      },
+      "source_text": "Борки Опасность по FPV",
+      "cleared_at": "2027-01-01T12:41:23+00:00"
     },
     {
       "id": "RU-ZAP:drone:1798804313",
@@ -802,34 +990,6 @@
         "strength": "none"
       },
       "source_text": "Ивановка, Анновка, Воскресенка\nОпасность по БПЛА\nЗапорожская область РФ"
-    },
-    {
-      "id": "RU-BEL:fpv:1798804206",
-      "region": "RU-BEL",
-      "type": "fpv",
-      "place": null,
-      "source_ids": [
-        "info_bpla_yaruga_rakitnoe",
-        "CHUrazovo"
-      ],
-      "confirmations": 2,
-      "confidence": "confident",
-      "first_at": "2027-01-01T11:50:06+00:00",
-      "last_at": "2027-01-01T12:03:17+00:00",
-      "display_until": "2027-01-01T14:03:17+00:00",
-      "link_until": "2027-01-01T14:50:06+00:00",
-      "status": "cleared_by_source",
-      "confirmed_by": null,
-      "confirmed_at": null,
-      "delay_minutes": null,
-      "corroboration": {
-        "types": [
-          "primary"
-        ],
-        "strength": "none"
-      },
-      "source_text": "Внимание Архипов. Опасность атаки FPV",
-      "cleared_at": "2027-01-01T11:56:39+00:00"
     },
     {
       "id": "RU-BEL:fpv:1798804049",
@@ -871,10 +1031,10 @@
       "last_at": "2027-01-01T11:41:29+00:00",
       "display_until": "2027-01-01T13:41:29+00:00",
       "link_until": "2027-01-01T14:41:29+00:00",
-      "status": "active",
-      "confirmed_by": null,
-      "confirmed_at": null,
-      "delay_minutes": null,
+      "status": "confirmed_official",
+      "confirmed_by": "ЛНР/ДНР оповещения (@Lpr1LDPR_alarm)",
+      "confirmed_at": "2027-01-01T15:16:02+03:00",
+      "delay_minutes": 34.5,
       "corroboration": {
         "types": [
           "primary"
@@ -934,8 +1094,7 @@
         ],
         "strength": "weak"
       },
-      "source_text": "Валуйский район\nОпасность по БПЛА\nБелгородская область",
-      "cleared_at": "2027-01-01T11:34:44+00:00"
+      "source_text": "Валуйский район\nОпасность по БПЛА\nБелгородская область"
     },
     {
       "id": "RU-BEL:fpv:1798802890",
@@ -1084,15 +1243,15 @@
       "display_until": "2027-01-01T13:20:16+00:00",
       "link_until": "2027-01-01T14:18:13+00:00",
       "status": "confirmed_official",
-      "confirmed_by": "МЧС Белгородской области",
-      "confirmed_at": "2027-01-01T14:20:14+03:00",
-      "delay_minutes": 2.0,
+      "confirmed_by": "Радар⚡️Россия (@radar_russia_monitor)",
+      "confirmed_at": "2027-01-01T14:31:01+03:00",
+      "delay_minutes": 12.8,
       "corroboration": {
         "types": [
-          "official",
-          "primary"
+          "primary",
+          "aggregator"
         ],
-        "strength": "strong"
+        "strength": "weak"
       },
       "source_text": "Маслова Пристань, Крутой Лог\nТревога по Бпла\nШебекинский /Белгородский районы \nБелгородская область"
     },
@@ -1112,15 +1271,15 @@
       "display_until": "2027-01-01T13:21:24+00:00",
       "link_until": "2027-01-01T14:17:15+00:00",
       "status": "confirmed_official",
-      "confirmed_by": "МЧС Белгородской области",
-      "confirmed_at": "2027-01-01T14:20:14+03:00",
-      "delay_minutes": 3.0,
+      "confirmed_by": "Радар⚡️Россия (@radar_russia_monitor)",
+      "confirmed_at": "2027-01-01T14:31:01+03:00",
+      "delay_minutes": 13.8,
       "corroboration": {
         "types": [
-          "official",
-          "primary"
+          "primary",
+          "aggregator"
         ],
-        "strength": "strong"
+        "strength": "weak"
       },
       "source_text": "Внимание. От Масловой пристани в сторону крутого лога летит ударный БПЛА. Займите укрытие. Ограничьте передвижение.",
       "cleared_at": "2027-01-01T11:31:18+00:00"
@@ -1271,8 +1430,8 @@
       "link_until": "2027-01-01T13:49:04+00:00",
       "status": "confirmed_official",
       "confirmed_by": "ЛНР/ДНР оповещения (@Lpr1LDPR_alarm)",
-      "confirmed_at": "2027-01-01T13:49:12+03:00",
-      "delay_minutes": 0.1,
+      "confirmed_at": "2027-01-01T14:12:49+03:00",
+      "delay_minutes": 23.8,
       "corroboration": {
         "types": [
           "primary"
@@ -1297,8 +1456,8 @@
       "link_until": "2027-01-01T13:37:30+00:00",
       "status": "confirmed_official",
       "confirmed_by": "ЛНР/ДНР оповещения (@Lpr1LDPR_alarm)",
-      "confirmed_at": "2027-01-01T13:38:06+03:00",
-      "delay_minutes": 0.6,
+      "confirmed_at": "2027-01-01T15:16:02+03:00",
+      "delay_minutes": 98.5,
       "corroboration": {
         "types": [
           "primary"
@@ -1323,8 +1482,8 @@
       "link_until": "2027-01-01T13:37:04+00:00",
       "status": "confirmed_official",
       "confirmed_by": "ЛНР/ДНР оповещения (@Lpr1LDPR_alarm)",
-      "confirmed_at": "2027-01-01T13:38:06+03:00",
-      "delay_minutes": 1.0,
+      "confirmed_at": "2027-01-01T15:16:02+03:00",
+      "delay_minutes": 99.0,
       "corroboration": {
         "types": [
           "primary"
@@ -1349,8 +1508,8 @@
       "link_until": "2027-01-01T13:28:57+00:00",
       "status": "confirmed_official",
       "confirmed_by": "ЛНР/ДНР оповещения (@Lpr1LDPR_alarm)",
-      "confirmed_at": "2027-01-01T13:29:36+03:00",
-      "delay_minutes": 0.7,
+      "confirmed_at": "2027-01-01T15:16:02+03:00",
+      "delay_minutes": 107.1,
       "corroboration": {
         "types": [
           "primary"
@@ -1358,58 +1517,6 @@
         "strength": "none"
       },
       "source_text": "Макеевка тревога по БПЛА Хорнет. В вашем направлении \nДНР"
-    },
-    {
-      "id": "RU-DNR:drone:1798799292",
-      "region": "RU-DNR",
-      "type": "drone",
-      "place": "Селидово",
-      "source_ids": [
-        "lpr1_LDPR_alarm"
-      ],
-      "confirmations": 1,
-      "confidence": "weak",
-      "first_at": "2027-01-01T10:28:12+00:00",
-      "last_at": "2027-01-01T10:28:12+00:00",
-      "display_until": "2027-01-01T12:28:12+00:00",
-      "link_until": "2027-01-01T13:28:12+00:00",
-      "status": "confirmed_official",
-      "confirmed_by": "ЛНР/ДНР оповещения (@Lpr1LDPR_alarm)",
-      "confirmed_at": "2027-01-01T13:29:36+03:00",
-      "delay_minutes": 1.4,
-      "corroboration": {
-        "types": [
-          "primary"
-        ],
-        "strength": "none"
-      },
-      "source_text": "Вишнёвое, Селидово и близлежащие \nОпасность по БПЛА \nДНР"
-    },
-    {
-      "id": "RU-LNR:drone:1798798811",
-      "region": "RU-LNR",
-      "type": "drone",
-      "place": null,
-      "source_ids": [
-        "lpr1_LDPR_alarm"
-      ],
-      "confirmations": 1,
-      "confidence": "weak",
-      "first_at": "2027-01-01T10:20:11+00:00",
-      "last_at": "2027-01-01T10:20:11+00:00",
-      "display_until": "2027-01-01T12:20:11+00:00",
-      "link_until": "2027-01-01T13:20:11+00:00",
-      "status": "confirmed_official",
-      "confirmed_by": "ЛНР/ДНР оповещения (@Lpr1LDPR_alarm)",
-      "confirmed_at": "2027-01-01T13:20:45+03:00",
-      "delay_minutes": 0.6,
-      "corroboration": {
-        "types": [
-          "primary"
-        ],
-        "strength": "none"
-      },
-      "source_text": "Камышеваха - Врубовка - Горское\nТревога по БПЛА\nЛНР"
     },
     {
       "id": "RU-BEL:drone:1798798583",
@@ -1426,15 +1533,15 @@
       "display_until": "2027-01-01T12:16:23+00:00",
       "link_until": "2027-01-01T13:16:23+00:00",
       "status": "confirmed_official",
-      "confirmed_by": "МЧС Белгородской области",
-      "confirmed_at": "2027-01-01T14:20:14+03:00",
-      "delay_minutes": 63.9,
+      "confirmed_by": "Радар⚡️Россия (@radar_russia_monitor)",
+      "confirmed_at": "2027-01-01T14:31:01+03:00",
+      "delay_minutes": 74.6,
       "corroboration": {
         "types": [
-          "official",
-          "primary"
+          "primary",
+          "aggregator"
         ],
-        "strength": "strong"
+        "strength": "weak"
       },
       "source_text": "🚨 [Транскрипция] Внимание, Горьковский , опасность сброса с БПЛА.",
       "cleared_at": "2027-01-01T11:31:18+00:00"
@@ -1481,15 +1588,15 @@
       "display_until": "2027-01-01T11:54:46+00:00",
       "link_until": "2027-01-01T12:54:46+00:00",
       "status": "confirmed_official",
-      "confirmed_by": "МЧС Белгородской области",
-      "confirmed_at": "2027-01-01T14:20:14+03:00",
-      "delay_minutes": 85.5,
+      "confirmed_by": "Радар⚡️Россия (@radar_russia_monitor)",
+      "confirmed_at": "2027-01-01T14:31:01+03:00",
+      "delay_minutes": 96.2,
       "corroboration": {
         "types": [
-          "official",
-          "primary"
+          "primary",
+          "aggregator"
         ],
-        "strength": "strong"
+        "strength": "weak"
       },
       "source_text": "Шебекино\nТревога по Бпла повторно\nБелгородская область"
     },
@@ -1508,44 +1615,18 @@
       "display_until": "2027-01-01T11:44:54+00:00",
       "link_until": "2027-01-01T12:44:54+00:00",
       "status": "confirmed_official",
-      "confirmed_by": "МЧС Белгородской области",
-      "confirmed_at": "2027-01-01T14:20:14+03:00",
-      "delay_minutes": 95.3,
+      "confirmed_by": "Радар⚡️Россия (@radar_russia_monitor)",
+      "confirmed_at": "2027-01-01T14:31:01+03:00",
+      "delay_minutes": 106.1,
       "corroboration": {
         "types": [
-          "official",
-          "primary"
+          "primary",
+          "aggregator"
         ],
-        "strength": "strong"
+        "strength": "weak"
       },
       "source_text": "Внимание. С масловой пристани в направлении 26-го километра. Всем стоп. Движение.",
       "cleared_at": "2027-01-01T11:31:18+00:00"
-    },
-    {
-      "id": "RU-DNR:drone:1798796526",
-      "region": "RU-DNR",
-      "type": "drone",
-      "place": null,
-      "source_ids": [
-        "lpr1_LDPR_alarm"
-      ],
-      "confirmations": 1,
-      "confidence": "weak",
-      "first_at": "2027-01-01T09:42:06+00:00",
-      "last_at": "2027-01-01T09:56:59+00:00",
-      "display_until": "2027-01-01T11:56:59+00:00",
-      "link_until": "2027-01-01T12:42:06+00:00",
-      "status": "confirmed_official",
-      "confirmed_by": "ЛНР/ДНР оповещения (@Lpr1LDPR_alarm)",
-      "confirmed_at": "2027-01-01T13:29:36+03:00",
-      "delay_minutes": 47.5,
-      "corroboration": {
-        "types": [
-          "primary"
-        ],
-        "strength": "none"
-      },
-      "source_text": "Красноармейск и близлежащие \nТревога по БПЛА Хорнет \nДНР"
     },
     {
       "id": "RU-BEL:fpv:1798795729",
@@ -1590,15 +1671,15 @@
       "display_until": "2027-01-01T11:34:29+00:00",
       "link_until": "2027-01-01T12:19:55+00:00",
       "status": "confirmed_official",
-      "confirmed_by": "МЧС Белгородской области",
-      "confirmed_at": "2027-01-01T14:20:14+03:00",
-      "delay_minutes": 120.3,
+      "confirmed_by": "Радар⚡️Россия (@radar_russia_monitor)",
+      "confirmed_at": "2027-01-01T14:31:01+03:00",
+      "delay_minutes": 131.1,
       "corroboration": {
         "types": [
-          "official",
-          "primary"
+          "primary",
+          "aggregator"
         ],
-        "strength": "strong"
+        "strength": "weak"
       },
       "source_text": "Вознесеновка, Хутор Бык, Маломихайловка. Всем в укрытие. Летит ударный БПЛА.\nШебекинский район\nБелгородской области"
     },
@@ -1671,15 +1752,15 @@
       "display_until": "2027-01-01T10:35:04+00:00",
       "link_until": "2027-01-01T11:34:36+00:00",
       "status": "confirmed_official",
-      "confirmed_by": "МЧС Белгородской области",
-      "confirmed_at": "2027-01-01T14:20:14+03:00",
-      "delay_minutes": 165.6,
+      "confirmed_by": "Радар⚡️Россия (@radar_russia_monitor)",
+      "confirmed_at": "2027-01-01T14:31:01+03:00",
+      "delay_minutes": 176.4,
       "corroboration": {
         "types": [
-          "official",
-          "primary"
+          "primary",
+          "aggregator"
         ],
-        "strength": "strong"
+        "strength": "weak"
       },
       "source_text": "УГРОЗА ПОВТОРНОЙ АТАКИ БПЛА в Валуйском МО 11:34. Оставайтесь дома, не подходите к окнам или пройдите в укрытие."
     },
@@ -1762,20 +1843,20 @@
       "source_text": "Шебекино\nТревога по ФПВ\nБелгородская область"
     },
     {
-      "id": "RU-BEL:drone:1798782244",
+      "id": "RU-BEL:drone:1798782646",
       "region": "RU-BEL",
       "type": "drone",
       "place": "Белгород",
       "source_ids": [
-        "lpr1_Belgorod_alarm",
-        "operativno31"
+        "operativno31",
+        "lpr1_Belgorod_alarm"
       ],
       "confirmations": 2,
       "confidence": "confident",
-      "first_at": "2027-01-01T05:44:04+00:00",
+      "first_at": "2027-01-01T05:50:46+00:00",
       "last_at": "2027-01-01T05:57:56+00:00",
       "display_until": "2027-01-01T07:57:56+00:00",
-      "link_until": "2027-01-01T08:44:04+00:00",
+      "link_until": "2027-01-01T08:50:46+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
@@ -1786,7 +1867,7 @@
         ],
         "strength": "none"
       },
-      "source_text": "Валуйский район\nБелгородской области\nОпасность по БПЛА"
+      "source_text": "ОПАСНОСТЬ АТАКИ БПЛА в Белгородском МО 08:50. Оставайтесь дома, не подходите к окнам или пройдите в укрытие."
     },
     {
       "id": "RU-BEL:drone:1798782223",
@@ -1794,14 +1875,13 @@
       "type": "drone",
       "place": "Валуйки",
       "source_ids": [
-        "operativno31",
-        "lpr1_Belgorod_alarm"
+        "operativno31"
       ],
-      "confirmations": 2,
-      "confidence": "confident",
+      "confirmations": 1,
+      "confidence": "weak",
       "first_at": "2027-01-01T05:43:43+00:00",
-      "last_at": "2027-01-01T05:47:22+00:00",
-      "display_until": "2027-01-01T07:47:22+00:00",
+      "last_at": "2027-01-01T05:43:43+00:00",
+      "display_until": "2027-01-01T07:43:43+00:00",
       "link_until": "2027-01-01T08:43:43+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -2260,69 +2340,16 @@
         "strength": "none"
       },
       "source_text": "ОПАСНОСТЬ АТАКИ БПЛА в Грайворонском МО 16:15. Оставайтесь дома, не подходите к окнам или пройдите в укрытие."
-    },
-    {
-      "id": "RU-BEL:drone:1798720398",
-      "region": "RU-BEL",
-      "type": "drone",
-      "place": "Красная Яруга",
-      "source_ids": [
-        "operativno31"
-      ],
-      "confirmations": 1,
-      "confidence": "weak",
-      "first_at": "2026-12-31T12:33:18+00:00",
-      "last_at": "2026-12-31T12:33:18+00:00",
-      "display_until": "2026-12-31T14:33:18+00:00",
-      "link_until": "2026-12-31T15:33:18+00:00",
-      "status": "expired_unconfirmed",
-      "confirmed_by": null,
-      "confirmed_at": null,
-      "delay_minutes": null,
-      "corroboration": {
-        "types": [
-          "primary"
-        ],
-        "strength": "none"
-      },
-      "source_text": "ОПАСНОСТЬ АТАКИ БПЛА в Ракитянском и Краснояружском МО 15:33. Оставайтесь дома, не подходите к окнам или пройдите в укрытие."
-    },
-    {
-      "id": "RU-KUR:drone:1798719175",
-      "region": "RU-KUR",
-      "type": "drone",
-      "place": "Коренево",
-      "source_ids": [
-        "lpr1_Kursk_alarm"
-      ],
-      "confirmations": 1,
-      "confidence": "weak",
-      "first_at": "2026-12-31T12:12:55+00:00",
-      "last_at": "2026-12-31T12:12:55+00:00",
-      "display_until": "2026-12-31T14:12:55+00:00",
-      "link_until": "2026-12-31T15:12:55+00:00",
-      "status": "confirmed_official",
-      "confirmed_by": "gubernator_46",
-      "confirmed_at": "2026-12-31T12:50:03+00:00",
-      "delay_minutes": 37.1,
-      "corroboration": {
-        "types": [
-          "official",
-          "primary"
-        ],
-        "strength": "strong"
-      },
-      "source_text": "Коренево, Курчатов, Льгов, Рыльск и близлежащие опасность по БПЛА"
     }
   ],
   "stats": {
-    "total": 59,
-    "confident": 7,
-    "weak": 52,
+    "total": 60,
+    "confident": 5,
+    "weak": 55,
     "confirmed_official": 23,
     "cleared_by_source": 8,
-    "expired_unconfirmed": 20,
-    "active": 8
+    "expired_unconfirmed": 19,
+    "active": 10
   },
   "rhb_report": null,
   "rhb_background": {
@@ -2331,9 +2358,9 @@
     "source_url": "https://feerc.ru/RadiationMonitoring/",
     "unit": "мкР/ч",
     "valid_hours": 24,
-    "measured_at": "01.01.2027 09:00",
-    "measured_at_iso": "2027-01-01T09:00:00+03:00",
-    "fetched_at": "2027-01-01T12:05:01+00:00",
+    "measured_at": "01.01.2027 12:00",
+    "measured_at_iso": "2027-01-01T12:00:00+03:00",
+    "fetched_at": "2027-01-01T12:58:45+00:00",
     "normal_limit_mkr": 35.0,
     "normal_limit_usv_h": 0.3,
     "posts": [
@@ -2448,6 +2475,17 @@
         "measured_at": "2027-01-01T06:00:00+03:00"
       },
       {
+        "id": "27653",
+        "name": "Арзамас",
+        "lat": 55.367,
+        "lon": 43.783,
+        "value_mkr_h": 14.0,
+        "value_usv_h": 0.14,
+        "date": "01.01.2027",
+        "time": "06:00",
+        "measured_at": "2027-01-01T06:00:00+03:00"
+      },
+      {
         "id": "34964",
         "name": "Арзгир",
         "lat": 45.4,
@@ -2540,6 +2578,17 @@
         "name": "Баимка",
         "lat": 66.533,
         "lon": 164.283,
+        "value_mkr_h": 12.0,
+        "value_usv_h": 0.12,
+        "date": "01.01.2027",
+        "time": "06:00",
+        "measured_at": "2027-01-01T06:00:00+03:00"
+      },
+      {
+        "id": "34086",
+        "name": "Балаково",
+        "lat": 52.05,
+        "lon": 47.833,
         "value_mkr_h": 12.0,
         "value_usv_h": 0.12,
         "date": "01.01.2027",
@@ -2899,6 +2948,17 @@
         "measured_at": "2027-01-01T06:00:00+03:00"
       },
       {
+        "id": "27453",
+        "name": "Волжская Гмо",
+        "lat": 56.683,
+        "lon": 43.433,
+        "value_mkr_h": 8.0,
+        "value_usv_h": 0.08,
+        "date": "01.01.2027",
+        "time": "06:00",
+        "measured_at": "2027-01-01T06:00:00+03:00"
+      },
+      {
         "id": "34615",
         "name": "Волноваха",
         "lat": 47.617,
@@ -2938,6 +2998,28 @@
         "lon": 39.217,
         "value_mkr_h": 7.0,
         "value_usv_h": 0.07,
+        "date": "01.01.2027",
+        "time": "06:00",
+        "measured_at": "2027-01-01T06:00:00+03:00"
+      },
+      {
+        "id": "27463",
+        "name": "Воскресенское",
+        "lat": 56.817,
+        "lon": 45.433,
+        "value_mkr_h": 11.0,
+        "value_usv_h": 0.11,
+        "date": "01.01.2027",
+        "time": "06:00",
+        "measured_at": "2027-01-01T06:00:00+03:00"
+      },
+      {
+        "id": "27643",
+        "name": "Выкса",
+        "lat": 55.333,
+        "lon": 42.117,
+        "value_mkr_h": 10.0,
+        "value_usv_h": 0.1,
         "date": "01.01.2027",
         "time": "06:00",
         "measured_at": "2027-01-01T06:00:00+03:00"
@@ -3031,6 +3113,17 @@
         "measured_at": "2027-01-01T06:00:00+03:00"
       },
       {
+        "id": "28214",
+        "name": "Глазов",
+        "lat": 58.133,
+        "lon": 52.583,
+        "value_mkr_h": 12.0,
+        "value_usv_h": 0.12,
+        "date": "01.01.2027",
+        "time": "06:00",
+        "measured_at": "2027-01-01T06:00:00+03:00"
+      },
+      {
         "id": "31489",
         "name": "Горин",
         "lat": 51.2,
@@ -3108,6 +3201,17 @@
         "measured_at": "2027-01-01T06:00:00+03:00"
       },
       {
+        "id": "27565",
+        "name": "Дальн. Константиново",
+        "lat": 55.8,
+        "lon": 44.083,
+        "value_mkr_h": 10.0,
+        "value_usv_h": 0.1,
+        "date": "01.01.2027",
+        "time": "06:00",
+        "measured_at": "2027-01-01T06:00:00+03:00"
+      },
+      {
         "id": "31873",
         "name": "Дальнереченск",
         "lat": 45.867,
@@ -3115,8 +3219,8 @@
         "value_mkr_h": 11.0,
         "value_usv_h": 0.11,
         "date": "01.01.2027",
-        "time": "08:50",
-        "measured_at": "2027-01-01T08:50:00+03:00"
+        "time": "11:50",
+        "measured_at": "2027-01-01T11:50:00+03:00"
       },
       {
         "id": "34267",
@@ -3158,6 +3262,17 @@
         "lon": 38.433,
         "value_mkr_h": 13.0,
         "value_usv_h": 0.13,
+        "date": "01.01.2027",
+        "time": "06:00",
+        "measured_at": "2027-01-01T06:00:00+03:00"
+      },
+      {
+        "id": "28312",
+        "name": "Дебессы",
+        "lat": 57.633,
+        "lon": 53.767,
+        "value_mkr_h": 10.0,
+        "value_usv_h": 0.1,
         "date": "01.01.2027",
         "time": "06:00",
         "measured_at": "2027-01-01T06:00:00+03:00"
@@ -3207,6 +3322,17 @@
         "measured_at": "2027-01-01T06:00:00+03:00"
       },
       {
+        "id": "27458",
+        "name": "Дзержинск",
+        "lat": 56.233,
+        "lon": 43.433,
+        "value_mkr_h": 12.0,
+        "value_usv_h": 0.12,
+        "date": "01.01.2027",
+        "time": "06:00",
+        "measured_at": "2027-01-01T06:00:00+03:00"
+      },
+      {
         "id": "29481",
         "name": "Дзержинское",
         "lat": 56.85,
@@ -3224,6 +3350,17 @@
         "lon": 43.35,
         "value_mkr_h": 15.0,
         "value_usv_h": 0.15,
+        "date": "01.01.2027",
+        "time": "06:00",
+        "measured_at": "2027-01-01T06:00:00+03:00"
+      },
+      {
+        "id": "27799",
+        "name": "Димитровград",
+        "lat": 54.233,
+        "lon": 49.6,
+        "value_mkr_h": 11.0,
+        "value_usv_h": 0.11,
         "date": "01.01.2027",
         "time": "06:00",
         "measured_at": "2027-01-01T06:00:00+03:00"
@@ -3310,11 +3447,11 @@
         "name": "Екатеринбург",
         "lat": 56.833,
         "lon": 60.633,
-        "value_mkr_h": 11.0,
-        "value_usv_h": 0.11,
+        "value_mkr_h": 10.0,
+        "value_usv_h": 0.1,
         "date": "01.01.2027",
-        "time": "08:50",
-        "measured_at": "2027-01-01T08:50:00+03:00"
+        "time": "11:50",
+        "measured_at": "2027-01-01T11:50:00+03:00"
       },
       {
         "id": "31707",
@@ -3367,6 +3504,17 @@
         "lon": 44.5,
         "value_mkr_h": 12.0,
         "value_usv_h": 0.12,
+        "date": "01.01.2027",
+        "time": "06:00",
+        "measured_at": "2027-01-01T06:00:00+03:00"
+      },
+      {
+        "id": "34186",
+        "name": "Ершов",
+        "lat": 51.367,
+        "lon": 48.3,
+        "value_mkr_h": 16.0,
+        "value_usv_h": 0.16,
         "date": "01.01.2027",
         "time": "06:00",
         "measured_at": "2027-01-01T06:00:00+03:00"
@@ -3686,6 +3834,17 @@
         "lon": 38.967,
         "value_mkr_h": 16.0,
         "value_usv_h": 0.16,
+        "date": "01.01.2027",
+        "time": "06:00",
+        "measured_at": "2027-01-01T06:00:00+03:00"
+      },
+      {
+        "id": "34072",
+        "name": "Карабулак",
+        "lat": 52.333,
+        "lon": 46.367,
+        "value_mkr_h": 12.0,
+        "value_usv_h": 0.12,
         "date": "01.01.2027",
         "time": "06:00",
         "measured_at": "2027-01-01T06:00:00+03:00"
@@ -4032,6 +4191,28 @@
         "measured_at": "2027-01-01T06:00:00+03:00"
       },
       {
+        "id": "27756",
+        "name": "Краснослободск",
+        "lat": 54.433,
+        "lon": 43.767,
+        "value_mkr_h": 9.0,
+        "value_usv_h": 0.09,
+        "date": "01.01.2027",
+        "time": "06:00",
+        "measured_at": "2027-01-01T06:00:00+03:00"
+      },
+      {
+        "id": "27369",
+        "name": "Красные Баки",
+        "lat": 57.133,
+        "lon": 45.167,
+        "value_mkr_h": 12.0,
+        "value_usv_h": 0.12,
+        "date": "01.01.2027",
+        "time": "06:00",
+        "measured_at": "2027-01-01T06:00:00+03:00"
+      },
+      {
         "id": "27215",
         "name": "Красный Холм",
         "lat": 58.067,
@@ -4285,6 +4466,28 @@
         "measured_at": "2027-01-01T06:00:00+03:00"
       },
       {
+        "id": "27665",
+        "name": "Лукоянов",
+        "lat": 55.033,
+        "lon": 44.5,
+        "value_mkr_h": 12.0,
+        "value_usv_h": 0.12,
+        "date": "01.01.2027",
+        "time": "06:00",
+        "measured_at": "2027-01-01T06:00:00+03:00"
+      },
+      {
+        "id": "27563",
+        "name": "Лысково",
+        "lat": 56.017,
+        "lon": 45.033,
+        "value_mkr_h": 10.0,
+        "value_usv_h": 0.1,
+        "date": "01.01.2027",
+        "time": "06:00",
+        "measured_at": "2027-01-01T06:00:00+03:00"
+      },
+      {
         "id": "25913",
         "name": "Магадан",
         "lat": 59.55,
@@ -4388,6 +4591,17 @@
         "name": "Мариуполь",
         "lat": 47.033,
         "lon": 37.5,
+        "value_mkr_h": 13.0,
+        "value_usv_h": 0.13,
+        "date": "01.01.2027",
+        "time": "06:00",
+        "measured_at": "2027-01-01T06:00:00+03:00"
+      },
+      {
+        "id": "34173",
+        "name": "Маркс",
+        "lat": 51.7,
+        "lon": 46.733,
         "value_mkr_h": 13.0,
         "value_usv_h": 0.13,
         "date": "01.01.2027",
@@ -4692,6 +4906,28 @@
         "measured_at": "2027-01-01T06:00:00+03:00"
       },
       {
+        "id": "27459",
+        "name": "Нижний Новгород",
+        "lat": 56.267,
+        "lon": 44.0,
+        "value_mkr_h": 13.0,
+        "value_usv_h": 0.13,
+        "date": "01.01.2027",
+        "time": "06:00",
+        "measured_at": "2027-01-01T06:00:00+03:00"
+      },
+      {
+        "id": "27553",
+        "name": "Нижний Новгород",
+        "lat": 56.217,
+        "lon": 43.817,
+        "value_mkr_h": 13.0,
+        "value_usv_h": 0.13,
+        "date": "01.01.2027",
+        "time": "06:00",
+        "measured_at": "2027-01-01T06:00:00+03:00"
+      },
+      {
         "id": "34555",
         "name": "Нижний Чир",
         "lat": 48.333,
@@ -4769,6 +5005,17 @@
         "measured_at": "2027-01-01T06:00:00+03:00"
       },
       {
+        "id": "27894",
+        "name": "Новодевичье",
+        "lat": 53.6,
+        "lon": 48.833,
+        "value_mkr_h": 12.0,
+        "value_usv_h": 0.12,
+        "date": "01.01.2027",
+        "time": "06:00",
+        "measured_at": "2027-01-01T06:00:00+03:00"
+      },
+      {
         "id": "34329",
         "name": "Новопсков",
         "lat": 49.533,
@@ -4841,6 +5088,17 @@
         "lon": 29.0,
         "value_mkr_h": 14.0,
         "value_usv_h": 0.14,
+        "date": "01.01.2027",
+        "time": "06:00",
+        "measured_at": "2027-01-01T06:00:00+03:00"
+      },
+      {
+        "id": "34163",
+        "name": "Октябрьский Городок",
+        "lat": 51.633,
+        "lon": 45.45,
+        "value_mkr_h": 15.0,
+        "value_usv_h": 0.15,
         "date": "01.01.2027",
         "time": "06:00",
         "measured_at": "2027-01-01T06:00:00+03:00"
@@ -5000,6 +5258,17 @@
         "measured_at": "2027-01-01T06:00:00+03:00"
       },
       {
+        "id": "27555",
+        "name": "Павлово",
+        "lat": 55.95,
+        "lon": 43.033,
+        "value_mkr_h": 16.0,
+        "value_usv_h": 0.16,
+        "date": "01.01.2027",
+        "time": "06:00",
+        "measured_at": "2027-01-01T06:00:00+03:00"
+      },
+      {
         "id": "25907",
         "name": "Палатка",
         "lat": 60.1,
@@ -5029,8 +5298,8 @@
         "value_mkr_h": 15.0,
         "value_usv_h": 0.15,
         "date": "01.01.2027",
-        "time": "09:00",
-        "measured_at": "2027-01-01T09:00:00+03:00"
+        "time": "12:00",
+        "measured_at": "2027-01-01T12:00:00+03:00"
       },
       {
         "id": "29348",
@@ -5050,6 +5319,17 @@
         "lon": 31.66,
         "value_mkr_h": 9.0,
         "value_usv_h": 0.09,
+        "date": "01.01.2027",
+        "time": "06:00",
+        "measured_at": "2027-01-01T06:00:00+03:00"
+      },
+      {
+        "id": "34063",
+        "name": "Петровск",
+        "lat": 52.283,
+        "lon": 45.4,
+        "value_mkr_h": 15.0,
+        "value_usv_h": 0.15,
         "date": "01.01.2027",
         "time": "06:00",
         "measured_at": "2027-01-01T06:00:00+03:00"
@@ -5139,8 +5419,8 @@
         "value_mkr_h": 11.0,
         "value_usv_h": 0.11,
         "date": "01.01.2027",
-        "time": "08:50",
-        "measured_at": "2027-01-01T08:50:00+03:00"
+        "time": "11:50",
+        "measured_at": "2027-01-01T11:50:00+03:00"
       },
       {
         "id": "26784",
@@ -5220,6 +5500,17 @@
         "measured_at": "2027-01-01T06:00:00+03:00"
       },
       {
+        "id": "34098",
+        "name": "Пугачев",
+        "lat": 52.033,
+        "lon": 48.833,
+        "value_mkr_h": 14.0,
+        "value_usv_h": 0.14,
+        "date": "01.01.2027",
+        "time": "06:00",
+        "measured_at": "2027-01-01T06:00:00+03:00"
+      },
+      {
         "id": "33922",
         "name": "Раздольное",
         "lat": 45.783,
@@ -5237,6 +5528,17 @@
         "lon": 43.667,
         "value_mkr_h": 16.0,
         "value_usv_h": 0.16,
+        "date": "01.01.2027",
+        "time": "06:00",
+        "measured_at": "2027-01-01T06:00:00+03:00"
+      },
+      {
+        "id": "27561",
+        "name": "Ройка",
+        "lat": 56.217,
+        "lon": 44.033,
+        "value_mkr_h": 9.0,
+        "value_usv_h": 0.09,
         "date": "01.01.2027",
         "time": "06:00",
         "measured_at": "2027-01-01T06:00:00+03:00"
@@ -5297,12 +5599,34 @@
         "measured_at": "2027-01-01T06:00:00+03:00"
       },
       {
+        "id": "28900",
+        "name": "Самара (ОГМС)",
+        "lat": 53.25,
+        "lon": 50.45,
+        "value_mkr_h": 10.0,
+        "value_usv_h": 0.1,
+        "date": "01.01.2027",
+        "time": "06:00",
+        "measured_at": "2027-01-01T06:00:00+03:00"
+      },
+      {
         "id": "26063",
         "name": "Санкт-Петербург Ицп",
         "lat": 59.967,
         "lon": 30.3,
         "value_mkr_h": 11.0,
         "value_usv_h": 0.11,
+        "date": "01.01.2027",
+        "time": "06:00",
+        "measured_at": "2027-01-01T06:00:00+03:00"
+      },
+      {
+        "id": "34178",
+        "name": "Саратов Юв",
+        "lat": 51.567,
+        "lon": 45.983,
+        "value_mkr_h": 15.0,
+        "value_usv_h": 0.15,
         "date": "01.01.2027",
         "time": "06:00",
         "measured_at": "2027-01-01T06:00:00+03:00"
@@ -5407,10 +5731,43 @@
         "measured_at": "2027-01-01T06:00:00+03:00"
       },
       {
+        "id": "28309",
+        "name": "Селты",
+        "lat": 57.283,
+        "lon": 52.233,
+        "value_mkr_h": 11.0,
+        "value_usv_h": 0.11,
+        "date": "01.01.2027",
+        "time": "06:00",
+        "measured_at": "2027-01-01T06:00:00+03:00"
+      },
+      {
+        "id": "27462",
+        "name": "Семенов",
+        "lat": 56.733,
+        "lon": 44.517,
+        "value_mkr_h": 10.0,
+        "value_usv_h": 0.1,
+        "date": "01.01.2027",
+        "time": "06:00",
+        "measured_at": "2027-01-01T06:00:00+03:00"
+      },
+      {
         "id": "34636",
         "name": "Семикаракорск",
         "lat": 47.517,
         "lon": 40.767,
+        "value_mkr_h": 13.0,
+        "value_usv_h": 0.13,
+        "date": "01.01.2027",
+        "time": "06:00",
+        "measured_at": "2027-01-01T06:00:00+03:00"
+      },
+      {
+        "id": "27891",
+        "name": "Сенгилей",
+        "lat": 53.967,
+        "lon": 48.8,
         "value_mkr_h": 13.0,
         "value_usv_h": 0.13,
         "date": "01.01.2027",
@@ -5524,8 +5881,8 @@
         "value_mkr_h": 10.0,
         "value_usv_h": 0.1,
         "date": "01.01.2027",
-        "time": "08:50",
-        "measured_at": "2027-01-01T08:50:00+03:00"
+        "time": "11:50",
+        "measured_at": "2027-01-01T11:50:00+03:00"
       },
       {
         "id": "37099",
@@ -5715,6 +6072,17 @@
         "measured_at": "2027-01-01T06:00:00+03:00"
       },
       {
+        "id": "27752",
+        "name": "Темников",
+        "lat": 54.633,
+        "lon": 43.233,
+        "value_mkr_h": 11.0,
+        "value_usv_h": 0.11,
+        "date": "01.01.2027",
+        "time": "06:00",
+        "measured_at": "2027-01-01T06:00:00+03:00"
+      },
+      {
         "id": "37079",
         "name": "Терекли-Мектеб",
         "lat": 44.133,
@@ -5733,8 +6101,8 @@
         "value_mkr_h": 12.0,
         "value_usv_h": 0.12,
         "date": "01.01.2027",
-        "time": "08:50",
-        "measured_at": "2027-01-01T08:50:00+03:00"
+        "time": "11:50",
+        "measured_at": "2027-01-01T11:50:00+03:00"
       },
       {
         "id": "27697",
@@ -5776,6 +6144,17 @@
         "lon": 40.083,
         "value_mkr_h": 15.0,
         "value_usv_h": 0.15,
+        "date": "01.01.2027",
+        "time": "06:00",
+        "measured_at": "2027-01-01T06:00:00+03:00"
+      },
+      {
+        "id": "27890",
+        "name": "Тольяттинская",
+        "lat": 53.467,
+        "lon": 49.467,
+        "value_mkr_h": 11.0,
+        "value_usv_h": 0.11,
         "date": "01.01.2027",
         "time": "06:00",
         "measured_at": "2027-01-01T06:00:00+03:00"
@@ -5942,8 +6321,8 @@
         "value_mkr_h": 12.0,
         "value_usv_h": 0.12,
         "date": "01.01.2027",
-        "time": "08:50",
-        "measured_at": "2027-01-01T08:50:00+03:00"
+        "time": "11:50",
+        "measured_at": "2027-01-01T11:50:00+03:00"
       },
       {
         "id": "22541",
@@ -6045,6 +6424,17 @@
         "measured_at": "2027-01-01T06:00:00+03:00"
       },
       {
+        "id": "28202",
+        "name": "Фаленки",
+        "lat": 58.35,
+        "lon": 51.567,
+        "value_mkr_h": 11.0,
+        "value_usv_h": 0.11,
+        "date": "01.01.2027",
+        "time": "06:00",
+        "measured_at": "2027-01-01T06:00:00+03:00"
+      },
+      {
         "id": "34005",
         "name": "Фатеж",
         "lat": 52.1,
@@ -6106,6 +6496,17 @@
         "lon": 46.583,
         "value_mkr_h": 10.0,
         "value_usv_h": 0.1,
+        "date": "01.01.2027",
+        "time": "06:00",
+        "measured_at": "2027-01-01T06:00:00+03:00"
+      },
+      {
+        "id": "34083",
+        "name": "Хвалынск",
+        "lat": 52.5,
+        "lon": 48.083,
+        "value_mkr_h": 13.0,
+        "value_usv_h": 0.13,
         "date": "01.01.2027",
         "time": "06:00",
         "measured_at": "2027-01-01T06:00:00+03:00"
@@ -6183,6 +6584,17 @@
         "lon": 132.95,
         "value_mkr_h": 22.0,
         "value_usv_h": 0.22,
+        "date": "01.01.2027",
+        "time": "06:00",
+        "measured_at": "2027-01-01T06:00:00+03:00"
+      },
+      {
+        "id": "28705",
+        "name": "Челно-Вершины",
+        "lat": 54.417,
+        "lon": 51.1,
+        "value_mkr_h": 10.0,
+        "value_usv_h": 0.1,
         "date": "01.01.2027",
         "time": "06:00",
         "measured_at": "2027-01-01T06:00:00+03:00"
@@ -6453,7 +6865,7 @@
       }
     ],
     "stats": {
-      "count": 374,
+      "count": 409,
       "min_mkr": 5.0,
       "max_mkr": 22.0,
       "median_mkr": 12.0,
@@ -6463,7 +6875,7 @@
   "rhb_events": [],
   "chip_slices": {
     "schedule": "06:00/18:00",
-    "generated_at": "2027-01-01T12:05:01+00:00",
+    "generated_at": "2027-01-01T12:58:45+00:00",
     "by_region": {
       "RU-AD": {
         "region_code": "RU-AD",
