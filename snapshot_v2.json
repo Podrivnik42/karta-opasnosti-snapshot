@@ -1,14 +1,14 @@
 {
   "schema_version": 2,
-  "generated_at": "2027-01-01T17:57:25.552940+00:00",
+  "generated_at": "2027-01-01T18:44:26.852869+00:00",
   "events": [
     {
-      "region_code": "RU-KRS",
+      "region_code": "RU-BEL",
       "danger_type": "drone",
-      "level": "warning",
+      "level": "attack",
       "status": "active",
-      "updated_at": "2027-01-01T20:55:39+03:00",
-      "activated_at": "2027-01-01T19:31:42+03:00",
+      "updated_at": "2027-01-01T21:42:46+03:00",
+      "activated_at": "2027-01-01T21:30:10+03:00",
       "place": null,
       "source": "Радар⚡️Россия (@radar_russia_monitor)",
       "note": null,
@@ -19,7 +19,26 @@
         ],
         "strength": "none"
       },
-      "source_text": "Лукашевка Курчатов Прямицыно внимание по БПЛА от Большое Солдатское Курская область 🔎 Радар ⚡️ Россия"
+      "source_text": "Ивня, Новенькое, Нижние Пены и близлежащие Белгородская область Пены, Боброва, Рыбинские Буды и близлежащие Тревога по БПЛА лвозможно, разведчик) Курская область 🔎 Радар ⚡️ Россия"
+    },
+    {
+      "region_code": "RU-KRS",
+      "danger_type": "drone",
+      "level": "attack",
+      "status": "active",
+      "updated_at": "2027-01-01T21:42:46+03:00",
+      "activated_at": "2027-01-01T21:30:10+03:00",
+      "place": null,
+      "source": "Радар⚡️Россия (@radar_russia_monitor)",
+      "note": null,
+      "source_type": "aggregator",
+      "corroboration": {
+        "types": [
+          "aggregator"
+        ],
+        "strength": "none"
+      },
+      "source_text": "Ивня, Новенькое, Нижние Пены и близлежащие Белгородская область Пены, Боброва, Рыбинские Буды и близлежащие Тревога по БПЛА лвозможно, разведчик) Курская область 🔎 Радар ⚡️ Россия"
     }
   ],
   "r_signals": [
@@ -37,7 +56,7 @@
       "last_at": "2027-01-01T17:49:56+00:00",
       "display_until": "2027-01-01T19:49:56+00:00",
       "link_until": "2027-01-01T20:49:56+00:00",
-      "status": "active",
+      "status": "cleared_by_source",
       "confirmed_by": null,
       "confirmed_at": null,
       "delay_minutes": null,
@@ -47,7 +66,8 @@
         ],
         "strength": "none"
       },
-      "source_text": "Внимание. Добрено Илек кошары. Опасность атаки FPV"
+      "source_text": "Внимание. Добрено Илек кошары. Опасность атаки FPV",
+      "cleared_at": "2027-01-01T18:02:38+00:00"
     },
     {
       "id": "RU-BEL:fpv:1798824676",
@@ -90,15 +110,16 @@
       "last_at": "2027-01-01T17:14:08+00:00",
       "display_until": "2027-01-01T19:14:08+00:00",
       "link_until": "2027-01-01T20:14:08+00:00",
-      "status": "active",
-      "confirmed_by": null,
-      "confirmed_at": null,
-      "delay_minutes": null,
+      "status": "confirmed_official",
+      "confirmed_by": "Радар⚡️Россия (@radar_russia_monitor)",
+      "confirmed_at": "2027-01-01T21:30:10+03:00",
+      "delay_minutes": 76.0,
       "corroboration": {
         "types": [
-          "primary"
+          "primary",
+          "aggregator"
         ],
-        "strength": "none"
+        "strength": "weak"
       },
       "source_text": "Объездная, спутник Южная Иьина Харьковская. Займите укрытие. Летит оптоволокно."
     },
@@ -143,7 +164,7 @@
       "last_at": "2027-01-01T16:32:55+00:00",
       "display_until": "2027-01-01T18:32:55+00:00",
       "link_until": "2027-01-01T19:32:55+00:00",
-      "status": "active",
+      "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
       "delay_minutes": null,
@@ -1368,10 +1389,10 @@
     "total": 51,
     "confident": 4,
     "weak": 47,
-    "confirmed_official": 0,
-    "cleared_by_source": 10,
-    "expired_unconfirmed": 38,
-    "active": 3
+    "confirmed_official": 1,
+    "cleared_by_source": 11,
+    "expired_unconfirmed": 39,
+    "active": 0
   },
   "rhb_report": null,
   "rhb_background": {
@@ -1380,9 +1401,9 @@
     "source_url": "https://feerc.ru/RadiationMonitoring/",
     "unit": "мкР/ч",
     "valid_hours": 24,
-    "measured_at": "01.01.2027 15:00",
-    "measured_at_iso": "2027-01-01T15:00:00+03:00",
-    "fetched_at": "2027-01-01T17:57:47+00:00",
+    "measured_at": "01.01.2027 18:00",
+    "measured_at_iso": "2027-01-01T18:00:00+03:00",
+    "fetched_at": "2027-01-01T18:44:46+00:00",
     "normal_limit_mkr": 35.0,
     "normal_limit_usv_h": 0.3,
     "posts": [
@@ -2241,8 +2262,8 @@
         "value_mkr_h": 11.0,
         "value_usv_h": 0.11,
         "date": "01.01.2027",
-        "time": "14:50",
-        "measured_at": "2027-01-01T14:50:00+03:00"
+        "time": "17:50",
+        "measured_at": "2027-01-01T17:50:00+03:00"
       },
       {
         "id": "34267",
@@ -2472,8 +2493,8 @@
         "value_mkr_h": 10.0,
         "value_usv_h": 0.1,
         "date": "01.01.2027",
-        "time": "14:50",
-        "measured_at": "2027-01-01T14:50:00+03:00"
+        "time": "17:50",
+        "measured_at": "2027-01-01T17:50:00+03:00"
       },
       {
         "id": "31707",
@@ -4320,8 +4341,8 @@
         "value_mkr_h": 15.0,
         "value_usv_h": 0.15,
         "date": "01.01.2027",
-        "time": "15:00",
-        "measured_at": "2027-01-01T15:00:00+03:00"
+        "time": "18:00",
+        "measured_at": "2027-01-01T18:00:00+03:00"
       },
       {
         "id": "29348",
@@ -4441,8 +4462,8 @@
         "value_mkr_h": 11.0,
         "value_usv_h": 0.11,
         "date": "01.01.2027",
-        "time": "14:50",
-        "measured_at": "2027-01-01T14:50:00+03:00"
+        "time": "17:50",
+        "measured_at": "2027-01-01T17:50:00+03:00"
       },
       {
         "id": "26784",
@@ -4903,8 +4924,8 @@
         "value_mkr_h": 11.0,
         "value_usv_h": 0.11,
         "date": "01.01.2027",
-        "time": "14:50",
-        "measured_at": "2027-01-01T14:50:00+03:00"
+        "time": "17:50",
+        "measured_at": "2027-01-01T17:50:00+03:00"
       },
       {
         "id": "37099",
@@ -5123,8 +5144,8 @@
         "value_mkr_h": 12.0,
         "value_usv_h": 0.12,
         "date": "01.01.2027",
-        "time": "14:50",
-        "measured_at": "2027-01-01T14:50:00+03:00"
+        "time": "17:50",
+        "measured_at": "2027-01-01T17:50:00+03:00"
       },
       {
         "id": "27697",
@@ -5343,8 +5364,8 @@
         "value_mkr_h": 12.0,
         "value_usv_h": 0.12,
         "date": "01.01.2027",
-        "time": "14:50",
-        "measured_at": "2027-01-01T14:50:00+03:00"
+        "time": "17:50",
+        "measured_at": "2027-01-01T17:50:00+03:00"
       },
       {
         "id": "22541",
@@ -5897,7 +5918,7 @@
   "rhb_events": [],
   "chip_slices": {
     "schedule": "06:00/18:00",
-    "generated_at": "2027-01-01T17:57:47+00:00",
+    "generated_at": "2027-01-01T18:44:46+00:00",
     "by_region": {
       "RU-AD": {
         "region_code": "RU-AD",
@@ -5987,8 +6008,8 @@
         "region_code": "RU-CHU",
         "tz": "Asia/Anadyr",
         "schedule": "06:00/18:00",
-        "slice_at": "2027-01-01T18:00:00+12:00",
-        "label": "18:00"
+        "slice_at": "2027-01-02T06:00:00+12:00",
+        "label": "06:00"
       },
       "RU-CR": {
         "region_code": "RU-CR",
@@ -6043,8 +6064,8 @@
         "region_code": "RU-KAM",
         "tz": "Asia/Kamchatka",
         "schedule": "06:00/18:00",
-        "slice_at": "2027-01-01T18:00:00+12:00",
-        "label": "18:00"
+        "slice_at": "2027-01-02T06:00:00+12:00",
+        "label": "06:00"
       },
       "RU-KB": {
         "region_code": "RU-KB",
