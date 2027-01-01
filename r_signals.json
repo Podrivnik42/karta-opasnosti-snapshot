@@ -1,8 +1,8 @@
 {
-  "generated_at": "2027-01-01T00:04:41.285566+00:00",
+  "generated_at": "2027-01-01T01:09:51.193434+00:00",
   "r_signals": [
     {
-      "id": "RU-BEL:fpv:1798761174",
+      "id": "RU-BEL:fpv:1798764297",
       "region": "RU-BEL",
       "type": "fpv",
       "place": null,
@@ -11,10 +11,10 @@
       ],
       "confirmations": 1,
       "confidence": "weak",
-      "first_at": "2026-12-31T23:52:54+00:00",
-      "last_at": "2026-12-31T23:56:39+00:00",
-      "display_until": "2027-01-01T01:56:39+00:00",
-      "link_until": "2027-01-01T02:52:54+00:00",
+      "first_at": "2027-01-01T00:44:57+00:00",
+      "last_at": "2027-01-01T00:48:25+00:00",
+      "display_until": "2027-01-01T02:48:25+00:00",
+      "link_until": "2027-01-01T03:44:57+00:00",
       "status": "cleared_by_source",
       "confirmed_by": null,
       "confirmed_at": null,
@@ -25,8 +25,34 @@
         ],
         "strength": "none"
       },
-      "source_text": "🚨 [Транскрипция] Внимание, Глотово, улица Полевая, опасность атаки FPV.",
-      "cleared_at": "2027-01-01T00:00:35+00:00"
+      "source_text": "🚨 [Транскрипция] Внимание, Козинка, МАП, опасность атаки FPV.",
+      "cleared_at": "2027-01-01T00:49:37+00:00"
+    },
+    {
+      "id": "RU-DNR:drone:1798762117",
+      "region": "RU-DNR",
+      "type": "drone",
+      "place": null,
+      "source_ids": [
+        "lpr1_LDPR_alarm"
+      ],
+      "confirmations": 1,
+      "confidence": "weak",
+      "first_at": "2027-01-01T00:08:37+00:00",
+      "last_at": "2027-01-01T00:08:37+00:00",
+      "display_until": "2027-01-01T02:08:37+00:00",
+      "link_until": "2027-01-01T03:08:37+00:00",
+      "status": "active",
+      "confirmed_by": null,
+      "confirmed_at": null,
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      },
+      "source_text": "Доброполье и близлежащие \nОпасность по БПЛА Баба Яга \nДНР"
     },
     {
       "id": "RU-LNR:drone:1798758112",
@@ -42,16 +68,15 @@
       "last_at": "2026-12-31T23:01:52+00:00",
       "display_until": "2027-01-01T01:01:52+00:00",
       "link_until": "2027-01-01T02:01:52+00:00",
-      "status": "confirmed_official",
-      "confirmed_by": "Радар⚡️Россия (@radar_russia_monitor)",
-      "confirmed_at": "2027-01-01T02:03:57+03:00",
-      "delay_minutes": 2.1,
+      "status": "expired_unconfirmed",
+      "confirmed_by": null,
+      "confirmed_at": null,
+      "delay_minutes": null,
       "corroboration": {
         "types": [
-          "primary",
-          "aggregator"
+          "primary"
         ],
-        "strength": "weak"
+        "strength": "none"
       },
       "source_text": "Белолуцк и близлежащие\nТревога по БПЛА с юго-запада\nЛНР"
     },
@@ -69,7 +94,7 @@
       "last_at": "2026-12-31T22:35:04+00:00",
       "display_until": "2027-01-01T00:35:04+00:00",
       "link_until": "2027-01-01T01:35:04+00:00",
-      "status": "active",
+      "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
       "delay_minutes": null,
@@ -95,7 +120,7 @@
       "last_at": "2026-12-31T22:22:32+00:00",
       "display_until": "2027-01-01T00:22:32+00:00",
       "link_until": "2027-01-01T01:22:32+00:00",
-      "status": "active",
+      "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
       "delay_minutes": null,
@@ -121,7 +146,7 @@
       "last_at": "2026-12-31T22:11:06+00:00",
       "display_until": "2027-01-01T00:11:06+00:00",
       "link_until": "2027-01-01T01:11:06+00:00",
-      "status": "active",
+      "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
       "delay_minutes": null,
@@ -201,10 +226,10 @@
       "last_at": "2026-12-31T21:07:15+00:00",
       "display_until": "2026-12-31T23:07:15+00:00",
       "link_until": "2027-01-01T00:07:15+00:00",
-      "status": "confirmed_official",
-      "confirmed_by": "ЛНР/ДНР оповещения (@Lpr1LDPR_alarm)",
-      "confirmed_at": "2027-01-01T02:01:35+03:00",
-      "delay_minutes": 114.3,
+      "status": "expired_unconfirmed",
+      "confirmed_by": null,
+      "confirmed_at": null,
+      "delay_minutes": null,
       "corroboration": {
         "types": [
           "primary"
@@ -358,10 +383,10 @@
       "last_at": "2026-12-31T20:02:18+00:00",
       "display_until": "2026-12-31T22:02:18+00:00",
       "link_until": "2026-12-31T23:02:18+00:00",
-      "status": "confirmed_official",
-      "confirmed_by": "ЛНР/ДНР оповещения (@Lpr1LDPR_alarm)",
-      "confirmed_at": "2027-01-01T02:01:35+03:00",
-      "delay_minutes": 179.3,
+      "status": "expired_unconfirmed",
+      "confirmed_by": null,
+      "confirmed_at": null,
+      "delay_minutes": null,
       "corroboration": {
         "types": [
           "primary"
@@ -685,7 +710,7 @@
       "source_text": "Кременная\nКременской МО\nТревога по ФПВ"
     },
     {
-      "id": "RU-LNR:recon:1798733657",
+      "id": "RU-LNR:recon:1798733713",
       "region": "RU-LNR",
       "type": "recon",
       "place": "Беловодск",
@@ -694,10 +719,10 @@
       ],
       "confirmations": 1,
       "confidence": "weak",
-      "first_at": "2026-12-31T16:14:17+00:00",
+      "first_at": "2026-12-31T16:15:13+00:00",
       "last_at": "2026-12-31T16:15:13+00:00",
       "display_until": "2026-12-31T18:15:13+00:00",
-      "link_until": "2026-12-31T19:14:17+00:00",
+      "link_until": "2026-12-31T19:15:13+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
@@ -708,7 +733,7 @@
         ],
         "strength": "none"
       },
-      "source_text": "Еще фиксация БпЛА в направлении Беловодск по трассе от Евсуг\nПринять меры безопасности\nЛНР"
+      "source_text": "Белолуцк, Новопсков, Старобельск, Беловодск и близлежащие\nОпасность по БПЛА сохраняется\nОсобое внимание прилегающие трассы\nВысокая активность\n\n 181 Обстановка 🟢 Чат | Обратная связь"
     },
     {
       "id": "RU-BEL:fpv:1798733467",
@@ -763,7 +788,7 @@
       "source_text": "Шебекино\nТревога по Бпла\nБелгородская область"
     },
     {
-      "id": "RU-BEL:fpv:1798731298",
+      "id": "RU-BEL:fpv:1798731419",
       "region": "RU-BEL",
       "type": "fpv",
       "place": null,
@@ -772,10 +797,10 @@
       ],
       "confirmations": 1,
       "confidence": "weak",
-      "first_at": "2026-12-31T15:34:58+00:00",
+      "first_at": "2026-12-31T15:36:59+00:00",
       "last_at": "2026-12-31T15:36:59+00:00",
       "display_until": "2026-12-31T17:36:59+00:00",
-      "link_until": "2026-12-31T18:34:58+00:00",
+      "link_until": "2026-12-31T18:36:59+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
@@ -786,7 +811,7 @@
         ],
         "strength": "none"
       },
-      "source_text": "Толоконное, КПП Октябрьский, Октябрьский, Займите укрытие. В вашу сторону летит ударный Fpv-дрон"
+      "source_text": "Внимание. Болдыревка, Политодельский, Головино. Займите укрытие. В вашу сторону летит ударный Fpv-дрон."
     },
     {
       "id": "RU-BEL:fpv:1798728663",
@@ -1317,12 +1342,12 @@
     }
   ],
   "stats": {
-    "total": 50,
+    "total": 51,
     "confident": 5,
-    "weak": 45,
-    "confirmed_official": 5,
+    "weak": 46,
+    "confirmed_official": 2,
     "cleared_by_source": 6,
-    "expired_unconfirmed": 36,
-    "active": 3
+    "expired_unconfirmed": 42,
+    "active": 1
   }
 }
