@@ -1,17 +1,17 @@
 {
   "schema_version": 2,
-  "generated_at": "2027-01-01T05:21:07.787385+00:00",
+  "generated_at": "2027-01-01T06:20:33.875583+00:00",
   "events": [
     {
-      "region_code": "RU-KRS",
+      "region_code": "RU-BEL",
       "danger_type": "drone",
       "level": "attack",
       "status": "active",
-      "updated_at": "2027-01-01T08:20:12+03:00",
-      "activated_at": "2027-01-01T07:47:30+03:00",
+      "updated_at": "2027-01-01T09:19:59+03:00",
+      "activated_at": "2027-01-01T08:50:44+03:00",
       "place": null,
-      "source": "Оперштаб Курской области",
-      "note": null,
+      "source": "МЧС Белгородской области",
+      "note": "Белгородском МО",
       "source_type": "official",
       "corroboration": {
         "types": [
@@ -19,18 +19,37 @@
         ],
         "strength": "none"
       },
-      "source_text": "⚡️ Курская область: опасность атаки БПЛА. Будьте бдительны! Силы и…"
+      "source_text": "❗❗❗ ОПАСНОСТЬ АТАКИ БПЛА в Белгородском МО 08:50. Оставайтесь дома,…"
     },
     {
-      "region_code": "RU-KRS",
+      "region_code": "RU-BEL",
       "danger_type": "drone",
       "level": "attack",
       "status": "active",
-      "updated_at": "2027-01-01T08:19:43+03:00",
-      "activated_at": "2027-01-01T07:47:41+03:00",
+      "updated_at": "2027-01-01T09:19:33+03:00",
+      "activated_at": "2027-01-01T08:50:46+03:00",
       "place": null,
-      "source": "Губернатор Курской области (@gubernator_46)",
-      "note": null,
+      "source": "Оперштаб Белгородской области (@operativno31)",
+      "note": "Белгородском МО",
+      "source_type": "aggregator",
+      "corroboration": {
+        "types": [
+          "official"
+        ],
+        "strength": "none"
+      },
+      "source_text": "ОПАСНОСТЬ АТАКИ БПЛА в Белгородском МО 08:50. Оставайтесь дома, не подходите к окнам или пройдите в укрытие."
+    },
+    {
+      "region_code": "RU-BEL",
+      "danger_type": "drone",
+      "level": "attack",
+      "status": "active",
+      "updated_at": "2027-01-01T09:19:57+03:00",
+      "activated_at": "2027-01-01T08:50:53+03:00",
+      "place": null,
+      "source": "Оперштаб Белгородской области",
+      "note": "Белгородском МО",
       "source_type": "official",
       "corroboration": {
         "types": [
@@ -38,18 +57,18 @@
         ],
         "strength": "none"
       },
-      "source_text": "⚡️ Курская область: опасность атаки БПЛА. Будьте бдительны&#33; Силы и средства ПВО приведены в готовность для отражения возможной атаки."
+      "source_text": "ОПАСНОСТЬ АТАКИ БПЛА в Белгородском МО 08:50. Оставайтесь дома, не…"
     },
     {
-      "region_code": "RU-KRS",
+      "region_code": "RU-BEL",
       "danger_type": "drone",
       "level": "attack",
       "status": "active",
-      "updated_at": "2027-01-01T08:19:11+03:00",
-      "activated_at": "2027-01-01T08:10:31+03:00",
+      "updated_at": "2027-01-01T09:19:10+03:00",
+      "activated_at": "2027-01-01T08:51:51+03:00",
       "place": null,
       "source": "Радар⚡️Россия (@radar_russia_monitor)",
-      "note": null,
+      "note": "Белгородском МО Белгородская область 🔎 Радар ⚡️ Россия",
       "source_type": "aggregator",
       "corroboration": {
         "types": [
@@ -57,289 +76,24 @@
         ],
         "strength": "none"
       },
-      "source_text": "Железногорск Курская область опасность по БПЛА 🔎 Радар ⚡️ Россия"
-    },
-    {
-      "region_code": "RU-LNR",
-      "danger_type": "drone",
-      "level": "warning",
-      "status": "active",
-      "updated_at": "2027-01-01T08:19:51+03:00",
-      "activated_at": "2027-01-01T06:38:16+03:00",
-      "place": "Красный Луч",
-      "source": "ЛНР/ДНР оповещения (@Lpr1LDPR_alarm)",
-      "note": null,
-      "source_type": "aggregator",
-      "corroboration": {
-        "types": [
-          "primary"
-        ],
-        "strength": "none"
-      },
-      "source_text": "Красный Луч и близлежащие Внимание по БПЛА ЛНР",
-      "border_distance_km": 28.91,
-      "border_zone": "0-100"
-    },
-    {
-      "region_code": "RU-ZAP",
-      "danger_type": "drone",
-      "level": "attack",
-      "status": "active",
-      "updated_at": "2027-01-01T08:19:54+03:00",
-      "activated_at": "2027-01-01T07:09:06+03:00",
-      "place": "Акимовка",
-      "source": "Херсон/Запорожье оповещения (@lpr1Kherson_alarm)",
-      "note": null,
-      "source_type": "aggregator",
-      "corroboration": {
-        "types": [
-          "primary"
-        ],
-        "strength": "none"
-      },
-      "source_text": "Опасность по БПЛА и ФПВ на участке трассы Р-280 Акимовка- Мелитополь, Мелитополь-Владимировка, Владимировка-Приморск, Приморск-Бердянск, Бердянск-Червоное Поле . Запорожская область РФ",
-      "border_distance_km": 58.13,
-      "border_zone": "0-100"
-    },
-    {
-      "region_code": "RU-ZAP",
-      "danger_type": "drone",
-      "level": "attack",
-      "status": "active",
-      "updated_at": "2027-01-01T08:19:11+03:00",
-      "activated_at": "2027-01-01T07:10:13+03:00",
-      "place": "Акимовка",
-      "source": "Радар⚡️Россия (@radar_russia_monitor)",
-      "note": null,
-      "source_type": "aggregator",
-      "corroboration": {
-        "types": [
-          "aggregator"
-        ],
-        "strength": "none"
-      },
-      "source_text": "Опасность по БПЛА и ФПВ на участке трассы Р-280 Акимовка- Мелитополь, Мелитополь-Владимировка, Владимировка-Приморск, Приморск-Бердянск, Бердянск-Червоное Поле . Запорожская область РФ 🔎 Радар ⚡️ Россия",
-      "border_distance_km": 58.13,
-      "border_zone": "0-100"
-    },
-    {
-      "region_code": "RU-ZAP",
-      "danger_type": "drone",
-      "level": "attack",
-      "status": "active",
-      "updated_at": "2027-01-01T08:19:54+03:00",
-      "activated_at": "2027-01-01T07:09:06+03:00",
-      "place": "Бердянск",
-      "source": "Херсон/Запорожье оповещения (@lpr1Kherson_alarm)",
-      "note": null,
-      "source_type": "aggregator",
-      "corroboration": {
-        "types": [
-          "primary"
-        ],
-        "strength": "none"
-      },
-      "source_text": "Опасность по БПЛА и ФПВ на участке трассы Р-280 Акимовка- Мелитополь, Мелитополь-Владимировка, Владимировка-Приморск, Приморск-Бердянск, Бердянск-Червоное Поле . Запорожская область РФ",
-      "border_distance_km": 22.15,
-      "border_zone": "0-100"
-    },
-    {
-      "region_code": "RU-ZAP",
-      "danger_type": "drone",
-      "level": "attack",
-      "status": "active",
-      "updated_at": "2027-01-01T08:19:11+03:00",
-      "activated_at": "2027-01-01T07:10:13+03:00",
-      "place": "Бердянск",
-      "source": "Радар⚡️Россия (@radar_russia_monitor)",
-      "note": null,
-      "source_type": "aggregator",
-      "corroboration": {
-        "types": [
-          "aggregator"
-        ],
-        "strength": "none"
-      },
-      "source_text": "Опасность по БПЛА и ФПВ на участке трассы Р-280 Акимовка- Мелитополь, Мелитополь-Владимировка, Владимировка-Приморск, Приморск-Бердянск, Бердянск-Червоное Поле . Запорожская область РФ 🔎 Радар ⚡️ Россия",
-      "border_distance_km": 22.15,
-      "border_zone": "0-100"
-    },
-    {
-      "region_code": "RU-ZAP",
-      "danger_type": "drone",
-      "level": "attack",
-      "status": "active",
-      "updated_at": "2027-01-01T08:19:54+03:00",
-      "activated_at": "2027-01-01T07:09:06+03:00",
-      "place": "Владимировка",
-      "source": "Херсон/Запорожье оповещения (@lpr1Kherson_alarm)",
-      "note": null,
-      "source_type": "aggregator",
-      "corroboration": {
-        "types": [
-          "primary"
-        ],
-        "strength": "none"
-      },
-      "source_text": "Опасность по БПЛА и ФПВ на участке трассы Р-280 Акимовка- Мелитополь, Мелитополь-Владимировка, Владимировка-Приморск, Приморск-Бердянск, Бердянск-Червоное Поле . Запорожская область РФ"
-    },
-    {
-      "region_code": "RU-ZAP",
-      "danger_type": "drone",
-      "level": "attack",
-      "status": "active",
-      "updated_at": "2027-01-01T08:19:11+03:00",
-      "activated_at": "2027-01-01T07:10:13+03:00",
-      "place": "Владимировка",
-      "source": "Радар⚡️Россия (@radar_russia_monitor)",
-      "note": null,
-      "source_type": "aggregator",
-      "corroboration": {
-        "types": [
-          "aggregator"
-        ],
-        "strength": "none"
-      },
-      "source_text": "Опасность по БПЛА и ФПВ на участке трассы Р-280 Акимовка- Мелитополь, Мелитополь-Владимировка, Владимировка-Приморск, Приморск-Бердянск, Бердянск-Червоное Поле . Запорожская область РФ 🔎 Радар ⚡️ Россия"
-    },
-    {
-      "region_code": "RU-ZAP",
-      "danger_type": "drone",
-      "level": "attack",
-      "status": "active",
-      "updated_at": "2027-01-01T08:19:54+03:00",
-      "activated_at": "2027-01-01T07:09:06+03:00",
-      "place": "Мелитополь",
-      "source": "Херсон/Запорожье оповещения (@lpr1Kherson_alarm)",
-      "note": null,
-      "source_type": "aggregator",
-      "corroboration": {
-        "types": [
-          "primary"
-        ],
-        "strength": "none"
-      },
-      "source_text": "Опасность по БПЛА и ФПВ на участке трассы Р-280 Акимовка- Мелитополь, Мелитополь-Владимировка, Владимировка-Приморск, Приморск-Бердянск, Бердянск-Червоное Поле . Запорожская область РФ",
-      "border_distance_km": 60.01,
-      "border_zone": "0-100"
-    },
-    {
-      "region_code": "RU-ZAP",
-      "danger_type": "drone",
-      "level": "attack",
-      "status": "active",
-      "updated_at": "2027-01-01T08:19:11+03:00",
-      "activated_at": "2027-01-01T07:10:13+03:00",
-      "place": "Мелитополь",
-      "source": "Радар⚡️Россия (@radar_russia_monitor)",
-      "note": null,
-      "source_type": "aggregator",
-      "corroboration": {
-        "types": [
-          "aggregator"
-        ],
-        "strength": "none"
-      },
-      "source_text": "Опасность по БПЛА и ФПВ на участке трассы Р-280 Акимовка- Мелитополь, Мелитополь-Владимировка, Владимировка-Приморск, Приморск-Бердянск, Бердянск-Червоное Поле . Запорожская область РФ 🔎 Радар ⚡️ Россия",
-      "border_distance_km": 60.01,
-      "border_zone": "0-100"
-    },
-    {
-      "region_code": "RU-ZAP",
-      "danger_type": "drone",
-      "level": "attack",
-      "status": "active",
-      "updated_at": "2027-01-01T08:19:54+03:00",
-      "activated_at": "2027-01-01T07:09:06+03:00",
-      "place": "Приморск",
-      "source": "Херсон/Запорожье оповещения (@lpr1Kherson_alarm)",
-      "note": null,
-      "source_type": "aggregator",
-      "corroboration": {
-        "types": [
-          "primary"
-        ],
-        "strength": "none"
-      },
-      "source_text": "Опасность по БПЛА и ФПВ на участке трассы Р-280 Акимовка- Мелитополь, Мелитополь-Владимировка, Владимировка-Приморск, Приморск-Бердянск, Бердянск-Червоное Поле . Запорожская область РФ",
-      "border_distance_km": 25.68,
-      "border_zone": "0-100"
-    },
-    {
-      "region_code": "RU-ZAP",
-      "danger_type": "drone",
-      "level": "attack",
-      "status": "active",
-      "updated_at": "2027-01-01T08:19:11+03:00",
-      "activated_at": "2027-01-01T07:10:13+03:00",
-      "place": "Приморск",
-      "source": "Радар⚡️Россия (@radar_russia_monitor)",
-      "note": null,
-      "source_type": "aggregator",
-      "corroboration": {
-        "types": [
-          "aggregator"
-        ],
-        "strength": "none"
-      },
-      "source_text": "Опасность по БПЛА и ФПВ на участке трассы Р-280 Акимовка- Мелитополь, Мелитополь-Владимировка, Владимировка-Приморск, Приморск-Бердянск, Бердянск-Червоное Поле . Запорожская область РФ 🔎 Радар ⚡️ Россия",
-      "border_distance_km": 25.68,
-      "border_zone": "0-100"
-    },
-    {
-      "region_code": "RU-ZAP",
-      "danger_type": "drone",
-      "level": "attack",
-      "status": "active",
-      "updated_at": "2027-01-01T08:19:54+03:00",
-      "activated_at": "2027-01-01T07:09:06+03:00",
-      "place": "Червоное Поле",
-      "source": "Херсон/Запорожье оповещения (@lpr1Kherson_alarm)",
-      "note": null,
-      "source_type": "aggregator",
-      "corroboration": {
-        "types": [
-          "primary"
-        ],
-        "strength": "none"
-      },
-      "source_text": "Опасность по БПЛА и ФПВ на участке трассы Р-280 Акимовка- Мелитополь, Мелитополь-Владимировка, Владимировка-Приморск, Приморск-Бердянск, Бердянск-Червоное Поле . Запорожская область РФ"
-    },
-    {
-      "region_code": "RU-ZAP",
-      "danger_type": "drone",
-      "level": "attack",
-      "status": "active",
-      "updated_at": "2027-01-01T08:19:11+03:00",
-      "activated_at": "2027-01-01T07:10:13+03:00",
-      "place": "Червоное Поле",
-      "source": "Радар⚡️Россия (@radar_russia_monitor)",
-      "note": null,
-      "source_type": "aggregator",
-      "corroboration": {
-        "types": [
-          "aggregator"
-        ],
-        "strength": "none"
-      },
-      "source_text": "Опасность по БПЛА и ФПВ на участке трассы Р-280 Акимовка- Мелитополь, Мелитополь-Владимировка, Владимировка-Приморск, Приморск-Бердянск, Бердянск-Червоное Поле . Запорожская область РФ 🔎 Радар ⚡️ Россия"
+      "source_text": "ОПАСНОСТЬ АТАКИ БПЛА в Белгородском МО Белгородская область 🔎 Радар ⚡️ Россия"
     }
   ],
   "r_signals": [
     {
-      "id": "RU-BEL:drone:1798780526",
+      "id": "RU-BEL:fpv:1798783274",
       "region": "RU-BEL",
-      "type": "drone",
-      "place": null,
+      "type": "fpv",
+      "place": "Шебекино",
       "source_ids": [
-        "Info_bpla_Shebekino"
+        "lpr1_Belgorod_alarm"
       ],
       "confirmations": 1,
       "confidence": "weak",
-      "first_at": "2027-01-01T05:15:26+00:00",
-      "last_at": "2027-01-01T05:20:06+00:00",
-      "display_until": "2027-01-01T07:20:06+00:00",
-      "link_until": "2027-01-01T08:15:26+00:00",
+      "first_at": "2027-01-01T06:01:14+00:00",
+      "last_at": "2027-01-01T06:01:14+00:00",
+      "display_until": "2027-01-01T08:01:14+00:00",
+      "link_until": "2027-01-01T09:01:14+00:00",
       "status": "active",
       "confirmed_by": null,
       "confirmed_at": null,
@@ -350,7 +104,171 @@
         ],
         "strength": "none"
       },
-      "source_text": "Внимание, Вознесеновка. Всем в укрытие. Летит оптоволокно."
+      "source_text": "Шебекино\nТревога по ФПВ\nБелгородская область"
+    },
+    {
+      "id": "RU-BEL:drone:1798782801",
+      "region": "RU-BEL",
+      "type": "drone",
+      "place": null,
+      "source_ids": [
+        "CHUrazovo",
+        "Info_bpla_Shebekino"
+      ],
+      "confirmations": 2,
+      "confidence": "confident",
+      "first_at": "2027-01-01T05:53:21+00:00",
+      "last_at": "2027-01-01T06:10:01+00:00",
+      "display_until": "2027-01-01T08:10:01+00:00",
+      "link_until": "2027-01-01T08:53:21+00:00",
+      "status": "cleared_by_source",
+      "confirmed_by": null,
+      "confirmed_at": null,
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      },
+      "source_text": "Пристень храпово опасность по БПЛА",
+      "cleared_at": "2027-01-01T06:08:26+00:00"
+    },
+    {
+      "id": "RU-BEL:fpv:1798782595",
+      "region": "RU-BEL",
+      "type": "fpv",
+      "place": null,
+      "source_ids": [
+        "info_bpla_yaruga_rakitnoe"
+      ],
+      "confirmations": 1,
+      "confidence": "weak",
+      "first_at": "2027-01-01T05:49:55+00:00",
+      "last_at": "2027-01-01T05:49:55+00:00",
+      "display_until": "2027-01-01T07:49:55+00:00",
+      "link_until": "2027-01-01T08:49:55+00:00",
+      "status": "active",
+      "confirmed_by": null,
+      "confirmed_at": null,
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      },
+      "source_text": "Всем внимание. Лег Пеньковка, Задорожный. Повторная опасность FPV до отбоя…"
+    },
+    {
+      "id": "RU-BEL:drone:1798782244",
+      "region": "RU-BEL",
+      "type": "drone",
+      "place": "Белгород",
+      "source_ids": [
+        "lpr1_Belgorod_alarm",
+        "operativno31"
+      ],
+      "confirmations": 2,
+      "confidence": "confident",
+      "first_at": "2027-01-01T05:44:04+00:00",
+      "last_at": "2027-01-01T05:57:56+00:00",
+      "display_until": "2027-01-01T07:57:56+00:00",
+      "link_until": "2027-01-01T08:44:04+00:00",
+      "status": "confirmed_official",
+      "confirmed_by": "МЧС Белгородской области",
+      "confirmed_at": "2027-01-01T08:50:44+03:00",
+      "delay_minutes": 6.7,
+      "corroboration": {
+        "types": [
+          "official",
+          "primary"
+        ],
+        "strength": "strong"
+      },
+      "source_text": "Валуйский район\nБелгородской области\nОпасность по БПЛА"
+    },
+    {
+      "id": "RU-BEL:drone:1798782223",
+      "region": "RU-BEL",
+      "type": "drone",
+      "place": "Валуйки",
+      "source_ids": [
+        "operativno31",
+        "CHUrazovo",
+        "lpr1_Belgorod_alarm"
+      ],
+      "confirmations": 3,
+      "confidence": "confident",
+      "first_at": "2027-01-01T05:43:43+00:00",
+      "last_at": "2027-01-01T05:47:22+00:00",
+      "display_until": "2027-01-01T07:47:22+00:00",
+      "link_until": "2027-01-01T08:43:43+00:00",
+      "status": "confirmed_official",
+      "confirmed_by": "МЧС Белгородской области",
+      "confirmed_at": "2027-01-01T08:50:44+03:00",
+      "delay_minutes": 7.0,
+      "corroboration": {
+        "types": [
+          "official",
+          "primary"
+        ],
+        "strength": "strong"
+      },
+      "source_text": "ОПАСНОСТЬ АТАКИ БПЛА в Валуйском МО 08:42. Оставайтесь дома, не подходите к окнам или пройдите в укрытие."
+    },
+    {
+      "id": "RU-DNR:drone:1798782171",
+      "region": "RU-DNR",
+      "type": "drone",
+      "place": null,
+      "source_ids": [
+        "lpr1_LDPR_alarm"
+      ],
+      "confirmations": 1,
+      "confidence": "weak",
+      "first_at": "2027-01-01T05:42:51+00:00",
+      "last_at": "2027-01-01T05:42:51+00:00",
+      "display_until": "2027-01-01T07:42:51+00:00",
+      "link_until": "2027-01-01T08:42:51+00:00",
+      "status": "active",
+      "confirmed_by": null,
+      "confirmed_at": null,
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      },
+      "source_text": "Новоселовка Вторая, Василевка, Крутая Балка и близлежащие \nОпасность по БПЛА \nДНР"
+    },
+    {
+      "id": "RU-BEL:fpv:1798781520",
+      "region": "RU-BEL",
+      "type": "fpv",
+      "place": null,
+      "source_ids": [
+        "info_bpla_yaruga_rakitnoe"
+      ],
+      "confirmations": 1,
+      "confidence": "weak",
+      "first_at": "2027-01-01T05:32:00+00:00",
+      "last_at": "2027-01-01T05:34:28+00:00",
+      "display_until": "2027-01-01T07:34:28+00:00",
+      "link_until": "2027-01-01T08:32:00+00:00",
+      "status": "cleared_by_source",
+      "confirmed_by": null,
+      "confirmed_at": null,
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      },
+      "source_text": "Всем внимание. Задорожный и Легпеньковка. Опасность по FPV",
+      "cleared_at": "2027-01-01T05:43:00+00:00"
     },
     {
       "id": "RU-KUR:drone:1798780147",
@@ -377,33 +295,6 @@
         "strength": "none"
       },
       "source_text": "Железногорск и близлежащие \nОпасность по БПЛА\nКурская область"
-    },
-    {
-      "id": "RU-BEL:fpv:1798779935",
-      "region": "RU-BEL",
-      "type": "fpv",
-      "place": "Красная Яруга",
-      "source_ids": [
-        "info_bpla_yaruga_rakitnoe"
-      ],
-      "confirmations": 1,
-      "confidence": "weak",
-      "first_at": "2027-01-01T05:05:35+00:00",
-      "last_at": "2027-01-01T05:05:35+00:00",
-      "display_until": "2027-01-01T07:05:35+00:00",
-      "link_until": "2027-01-01T08:05:35+00:00",
-      "status": "cleared_by_source",
-      "confirmed_by": null,
-      "confirmed_at": null,
-      "delay_minutes": null,
-      "corroboration": {
-        "types": [
-          "primary"
-        ],
-        "strength": "none"
-      },
-      "source_text": "Красная Яруга Всем внимание. Опасность по FPV со стороны площадок…",
-      "cleared_at": "2027-01-01T05:15:34+00:00"
     },
     {
       "id": "RU-KUR:drone:1798778943",
@@ -445,7 +336,7 @@
       "last_at": "2027-01-01T04:48:44+00:00",
       "display_until": "2027-01-01T06:48:44+00:00",
       "link_until": "2027-01-01T07:48:44+00:00",
-      "status": "active",
+      "status": "cleared_by_source",
       "confirmed_by": null,
       "confirmed_at": null,
       "delay_minutes": null,
@@ -455,7 +346,8 @@
         ],
         "strength": "none"
       },
-      "source_text": "Курская область\nОпасность по БПЛА"
+      "source_text": "Курская область\nОпасность по БПЛА",
+      "cleared_at": "2027-01-01T05:36:06+00:00"
     },
     {
       "id": "RU-LNR:drone:1798776649",
@@ -471,7 +363,7 @@
       "last_at": "2027-01-01T04:10:49+00:00",
       "display_until": "2027-01-01T06:10:49+00:00",
       "link_until": "2027-01-01T07:10:49+00:00",
-      "status": "active",
+      "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
       "delay_minutes": null,
@@ -497,10 +389,10 @@
       "last_at": "2027-01-01T03:37:29+00:00",
       "display_until": "2027-01-01T05:37:29+00:00",
       "link_until": "2027-01-01T06:37:29+00:00",
-      "status": "confirmed_official",
-      "confirmed_by": "ЛНР/ДНР оповещения (@Lpr1LDPR_alarm)",
-      "confirmed_at": "2027-01-01T06:38:16+03:00",
-      "delay_minutes": 0.8,
+      "status": "expired_unconfirmed",
+      "confirmed_by": null,
+      "confirmed_at": null,
+      "delay_minutes": null,
       "corroboration": {
         "types": [
           "primary"
@@ -698,14 +590,13 @@
       "type": "fpv",
       "place": null,
       "source_ids": [
-        "BelgorodDRONE",
-        "CHUrazovo"
+        "BelgorodDRONE"
       ],
-      "confirmations": 2,
-      "confidence": "confident",
+      "confirmations": 1,
+      "confidence": "weak",
       "first_at": "2026-12-31T21:26:53+00:00",
-      "last_at": "2026-12-31T21:34:36+00:00",
-      "display_until": "2026-12-31T23:34:36+00:00",
+      "last_at": "2026-12-31T21:26:53+00:00",
+      "display_until": "2026-12-31T23:26:53+00:00",
       "link_until": "2027-01-01T00:26:53+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
@@ -771,58 +662,6 @@
         "strength": "none"
       },
       "source_text": "Попасная\nПервомайск\nИ близлежащие\nТревога по БПЛА\nЛНР"
-    },
-    {
-      "id": "RU-BEL:fpv:1798750383",
-      "region": "RU-BEL",
-      "type": "fpv",
-      "place": null,
-      "source_ids": [
-        "CHUrazovo"
-      ],
-      "confirmations": 1,
-      "confidence": "weak",
-      "first_at": "2026-12-31T20:53:03+00:00",
-      "last_at": "2026-12-31T20:53:03+00:00",
-      "display_until": "2026-12-31T22:53:03+00:00",
-      "link_until": "2026-12-31T23:53:03+00:00",
-      "status": "expired_unconfirmed",
-      "confirmed_by": null,
-      "confirmed_at": null,
-      "delay_minutes": null,
-      "corroboration": {
-        "types": [
-          "primary"
-        ],
-        "strength": "none"
-      },
-      "source_text": "Леоновка, Дубровка, Опасность FPV"
-    },
-    {
-      "id": "RU-BEL:fpv:1798750140",
-      "region": "RU-BEL",
-      "type": "fpv",
-      "place": "Бирюч",
-      "source_ids": [
-        "CHUrazovo"
-      ],
-      "confirmations": 1,
-      "confidence": "weak",
-      "first_at": "2026-12-31T20:49:00+00:00",
-      "last_at": "2026-12-31T20:49:00+00:00",
-      "display_until": "2026-12-31T22:49:00+00:00",
-      "link_until": "2026-12-31T23:49:00+00:00",
-      "status": "expired_unconfirmed",
-      "confirmed_by": null,
-      "confirmed_at": null,
-      "delay_minutes": null,
-      "corroboration": {
-        "types": [
-          "primary"
-        ],
-        "strength": "none"
-      },
-      "source_text": "Бирюч, Казначеевка Опасность FPV"
     },
     {
       "id": "RU-DNR:drone:1798749300",
@@ -901,7 +740,7 @@
         "strength": "none"
       },
       "source_text": "Снова стрельба. По угрозам нет информации. Бдительность не теряем ❗️",
-      "cleared_at": "2026-12-31T20:59:25+00:00"
+      "cleared_at": "2026-12-31T21:35:01+00:00"
     },
     {
       "id": "RU-LNR:drone:1798747338",
@@ -1088,32 +927,6 @@
       "cleared_at": "2026-12-31T17:54:20+00:00"
     },
     {
-      "id": "RU-LNR:recon:1798738383",
-      "region": "RU-LNR",
-      "type": "recon",
-      "place": "Новопсков",
-      "source_ids": [
-        "lpr1_LDPR_alarm"
-      ],
-      "confirmations": 1,
-      "confidence": "weak",
-      "first_at": "2026-12-31T17:33:03+00:00",
-      "last_at": "2026-12-31T17:33:03+00:00",
-      "display_until": "2026-12-31T19:33:03+00:00",
-      "link_until": "2026-12-31T20:33:03+00:00",
-      "status": "expired_unconfirmed",
-      "confirmed_by": null,
-      "confirmed_at": null,
-      "delay_minutes": null,
-      "corroboration": {
-        "types": [
-          "primary"
-        ],
-        "strength": "none"
-      },
-      "source_text": "Новопсков, Белолуцк и близлежащие\nТревога по БПЛА сохраняется\nВысокая активность\nЛНР"
-    },
-    {
       "id": "RU-ZAP:drone:1798738098",
       "region": "RU-ZAP",
       "type": "drone",
@@ -1297,74 +1110,20 @@
       "source_text": "ОПАСНОСТЬ АТАКИ БПЛА в Борисовском МО 17:47. Оставайтесь дома, не подходите к окнам или пройдите в укрытие."
     },
     {
-      "id": "RU-BEL:drone:1798727999",
-      "region": "RU-BEL",
-      "type": "drone",
-      "place": null,
-      "source_ids": [
-        "lpr1_Belgorod_alarm"
-      ],
-      "confirmations": 1,
-      "confidence": "weak",
-      "first_at": "2026-12-31T14:39:59+00:00",
-      "last_at": "2026-12-31T14:39:59+00:00",
-      "display_until": "2026-12-31T16:39:59+00:00",
-      "link_until": "2026-12-31T17:39:59+00:00",
-      "status": "cleared_by_source",
-      "confirmed_by": null,
-      "confirmed_at": null,
-      "delay_minutes": null,
-      "corroboration": {
-        "types": [
-          "primary"
-        ],
-        "strength": "none"
-      },
-      "source_text": "Мясоедово, Дальняя Игуменка. Займите безопасные места. В вашу сторону летит ударный БПЛА.\n\nБелгородская область",
-      "cleared_at": "2026-12-31T15:38:00+00:00"
-    },
-    {
-      "id": "RU-BEL:drone:1798726843",
-      "region": "RU-BEL",
-      "type": "drone",
-      "place": "Белгород",
-      "source_ids": [
-        "lpr1_Belgorod_alarm",
-        "operativno31"
-      ],
-      "confirmations": 2,
-      "confidence": "confident",
-      "first_at": "2026-12-31T14:20:43+00:00",
-      "last_at": "2026-12-31T14:26:20+00:00",
-      "display_until": "2026-12-31T16:26:20+00:00",
-      "link_until": "2026-12-31T17:20:43+00:00",
-      "status": "expired_unconfirmed",
-      "confirmed_by": null,
-      "confirmed_at": null,
-      "delay_minutes": null,
-      "corroboration": {
-        "types": [
-          "primary"
-        ],
-        "strength": "none"
-      },
-      "source_text": "Ясные Зори, Черемошное. Займите безопасные места. В вашу сторону летит ударный БПЛА.\nБелгородский район \nБелгородская область"
-    },
-    {
-      "id": "RU-BEL:drone:1798726633",
+      "id": "RU-BEL:drone:1798727217",
       "region": "RU-BEL",
       "type": "drone",
       "place": "Шебекино",
       "source_ids": [
-        "lpr1_Belgorod_alarm",
-        "operativno31"
+        "operativno31",
+        "lpr1_Belgorod_alarm"
       ],
       "confirmations": 2,
       "confidence": "confident",
-      "first_at": "2026-12-31T14:17:13+00:00",
+      "first_at": "2026-12-31T14:26:57+00:00",
       "last_at": "2026-12-31T14:40:10+00:00",
       "display_until": "2026-12-31T16:40:10+00:00",
-      "link_until": "2026-12-31T17:17:13+00:00",
+      "link_until": "2026-12-31T17:26:57+00:00",
       "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
@@ -1375,7 +1134,33 @@
         ],
         "strength": "none"
       },
-      "source_text": "Шебекино - Неклюдово\nТревога по БПЛА \nБелгородская область"
+      "source_text": "ОПАСНОСТЬ АТАКИ БПЛА в Шебекинском МО 17:26. Оставайтесь дома, не подходите к окнам или пройдите в укрытие."
+    },
+    {
+      "id": "RU-BEL:drone:1798726993",
+      "region": "RU-BEL",
+      "type": "drone",
+      "place": "Белгород",
+      "source_ids": [
+        "operativno31"
+      ],
+      "confirmations": 1,
+      "confidence": "weak",
+      "first_at": "2026-12-31T14:23:13+00:00",
+      "last_at": "2026-12-31T14:23:13+00:00",
+      "display_until": "2026-12-31T16:23:13+00:00",
+      "link_until": "2026-12-31T17:23:13+00:00",
+      "status": "expired_unconfirmed",
+      "confirmed_by": null,
+      "confirmed_at": null,
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      },
+      "source_text": "УГРОЗА ПОВТОРНОЙ АТАКИ БПЛА в Белгородском МО 17:22. Оставайтесь дома, не подходите к окнам или пройдите в укрытие."
     },
     {
       "id": "RU-KUR:drone:1798726504",
@@ -1428,32 +1213,6 @@
         "strength": "none"
       },
       "source_text": "Скадовск и близлежащие \nОпасность по БПЛА."
-    },
-    {
-      "id": "RU-BEL:drone:1798724199",
-      "region": "RU-BEL",
-      "type": "drone",
-      "place": "Красная Яруга",
-      "source_ids": [
-        "lpr1_Belgorod_alarm"
-      ],
-      "confirmations": 1,
-      "confidence": "weak",
-      "first_at": "2026-12-31T13:36:39+00:00",
-      "last_at": "2026-12-31T13:36:39+00:00",
-      "display_until": "2026-12-31T15:36:39+00:00",
-      "link_until": "2026-12-31T16:36:39+00:00",
-      "status": "expired_unconfirmed",
-      "confirmed_by": null,
-      "confirmed_at": null,
-      "delay_minutes": null,
-      "corroboration": {
-        "types": [
-          "primary"
-        ],
-        "strength": "none"
-      },
-      "source_text": "Пролетарский \nКраснояружский район \nТревога по БПЛА \nБелгородская область"
     },
     {
       "id": "RU-BEL:drone:1798724115",
@@ -1773,11 +1532,11 @@
   ],
   "stats": {
     "total": 55,
-    "confident": 5,
-    "weak": 50,
-    "confirmed_official": 3,
-    "cleared_by_source": 7,
-    "expired_unconfirmed": 40,
+    "confident": 6,
+    "weak": 49,
+    "confirmed_official": 4,
+    "cleared_by_source": 8,
+    "expired_unconfirmed": 38,
     "active": 5
   },
   "rhb_report": null,
@@ -1787,496 +1546,12 @@
     "source_url": "https://feerc.ru/RadiationMonitoring/",
     "unit": "мкР/ч",
     "valid_hours": 24,
-    "measured_at": "01.01.2027 03:00",
-    "measured_at_iso": "2027-01-01T03:00:00+03:00",
-    "fetched_at": "2027-01-01T05:21:28+00:00",
+    "measured_at": "01.01.2027 06:00",
+    "measured_at_iso": "2027-01-01T06:00:00+03:00",
+    "fetched_at": "2027-01-01T06:20:48+00:00",
     "normal_limit_mkr": 35.0,
     "normal_limit_usv_h": 0.3,
     "posts": [
-      {
-        "id": "37171",
-        "name": "Адлер",
-        "lat": 43.433,
-        "lon": 39.9,
-        "value_mkr_h": 9.0,
-        "value_usv_h": 0.09,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "37227",
-        "name": "Алагир",
-        "lat": 43.067,
-        "lon": 44.25,
-        "value_mkr_h": 15.0,
-        "value_usv_h": 0.15,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "32061",
-        "name": "Александровск-Сахалинский",
-        "lat": 50.9,
-        "lon": 142.167,
-        "value_mkr_h": 10.0,
-        "value_usv_h": 0.1,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "30971",
-        "name": "Александровский Завод",
-        "lat": 50.917,
-        "lon": 117.933,
-        "value_mkr_h": 14.0,
-        "value_usv_h": 0.14,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "37051",
-        "name": "Александровское",
-        "lat": 44.717,
-        "lon": 43.0,
-        "value_mkr_h": 15.0,
-        "value_usv_h": 0.15,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "33959",
-        "name": "Алушта",
-        "lat": 44.683,
-        "lon": 34.433,
-        "value_mkr_h": 14.0,
-        "value_usv_h": 0.14,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34622",
-        "name": "Амвросиевка",
-        "lat": 47.8,
-        "lon": 38.517,
-        "value_mkr_h": 14.0,
-        "value_usv_h": 0.14,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "37001",
-        "name": "Анапа",
-        "lat": 44.883,
-        "lon": 37.283,
-        "value_mkr_h": 12.0,
-        "value_usv_h": 0.12,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34238",
-        "name": "Анна",
-        "lat": 51.483,
-        "lon": 40.417,
-        "value_mkr_h": 8.0,
-        "value_usv_h": 0.08,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "22213",
-        "name": "Апатиты",
-        "lat": 67.55,
-        "lon": 33.35,
-        "value_mkr_h": 12.0,
-        "value_usv_h": 0.12,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "27653",
-        "name": "Арзамас",
-        "lat": 55.367,
-        "lon": 43.783,
-        "value_mkr_h": 10.0,
-        "value_usv_h": 0.1,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34964",
-        "name": "Арзгир",
-        "lat": 45.4,
-        "lon": 44.2,
-        "value_mkr_h": 15.0,
-        "value_usv_h": 0.15,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "37031",
-        "name": "Армавир",
-        "lat": 44.983,
-        "lon": 41.117,
-        "value_mkr_h": 10.0,
-        "value_usv_h": 0.1,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "37082",
-        "name": "Артезиан",
-        "lat": 44.95,
-        "lon": 46.717,
-        "value_mkr_h": 14.0,
-        "value_usv_h": 0.14,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "22550",
-        "name": "Архангельск",
-        "lat": 64.55,
-        "lon": 40.583,
-        "value_mkr_h": 8.0,
-        "value_usv_h": 0.08,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "28726",
-        "name": "Архангельское",
-        "lat": 54.4,
-        "lon": 56.8,
-        "value_mkr_h": 12.0,
-        "value_usv_h": 0.12,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "31921",
-        "name": "Астраханка",
-        "lat": 44.717,
-        "lon": 132.067,
-        "value_mkr_h": 17.0,
-        "value_usv_h": 0.17,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34880",
-        "name": "Астрахань",
-        "lat": 46.283,
-        "lon": 48.05,
-        "value_mkr_h": 10.0,
-        "value_usv_h": 0.1,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "31168",
-        "name": "Аян",
-        "lat": 56.45,
-        "lon": 138.15,
-        "value_mkr_h": 9.0,
-        "value_usv_h": 0.09,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "25335",
-        "name": "Баимка",
-        "lat": 66.533,
-        "lon": 164.283,
-        "value_mkr_h": 13.0,
-        "value_usv_h": 0.13,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34086",
-        "name": "Балаково",
-        "lat": 52.05,
-        "lon": 47.833,
-        "value_mkr_h": 12.0,
-        "value_usv_h": 0.12,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "29662",
-        "name": "Балахта",
-        "lat": 55.383,
-        "lon": 91.667,
-        "value_mkr_h": 6.0,
-        "value_usv_h": 0.06,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "26701",
-        "name": "Балтийск",
-        "lat": 54.65,
-        "lon": 19.883,
-        "value_mkr_h": 12.0,
-        "value_usv_h": 0.12,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "31971",
-        "name": "Барабаш",
-        "lat": 43.183,
-        "lon": 131.5,
-        "value_mkr_h": 12.0,
-        "value_usv_h": 0.12,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "29247",
-        "name": "Батурино",
-        "lat": 57.783,
-        "lon": 85.15,
-        "value_mkr_h": 10.0,
-        "value_usv_h": 0.1,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "27217",
-        "name": "Бежецк",
-        "lat": 57.8,
-        "lon": 36.7,
-        "value_mkr_h": 12.0,
-        "value_usv_h": 0.12,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34836",
-        "name": "Белая Глина",
-        "lat": 46.083,
-        "lon": 40.883,
-        "value_mkr_h": 17.0,
-        "value_usv_h": 0.17,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34539",
-        "name": "Белая Калитва",
-        "lat": 48.2,
-        "lon": 40.833,
-        "value_mkr_h": 10.0,
-        "value_usv_h": 0.1,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34434",
-        "name": "Беловодск",
-        "lat": 49.217,
-        "lon": 39.583,
-        "value_mkr_h": 15.0,
-        "value_usv_h": 0.15,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "26069",
-        "name": "Белогорка",
-        "lat": 59.35,
-        "lon": 30.133,
-        "value_mkr_h": 12.0,
-        "value_usv_h": 0.12,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "37013",
-        "name": "Белореченск",
-        "lat": 44.75,
-        "lon": 39.9,
-        "value_mkr_h": 14.0,
-        "value_usv_h": 0.14,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "26585",
-        "name": "Белый",
-        "lat": 55.85,
-        "lon": 32.95,
-        "value_mkr_h": 11.0,
-        "value_usv_h": 0.11,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "31832",
-        "name": "Бикин",
-        "lat": 46.8,
-        "lon": 134.267,
-        "value_mkr_h": 12.0,
-        "value_usv_h": 0.12,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "25147",
-        "name": "Билибино",
-        "lat": 68.085,
-        "lon": 166.484,
-        "value_mkr_h": 12.0,
-        "value_usv_h": 0.12,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "31713",
-        "name": "Биробиджан",
-        "lat": 48.733,
-        "lon": 132.95,
-        "value_mkr_h": 14.0,
-        "value_usv_h": 0.14,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "28621",
-        "name": "Бирск",
-        "lat": 55.417,
-        "lon": 55.533,
-        "value_mkr_h": 13.0,
-        "value_usv_h": 0.13,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34958",
-        "name": "Благодарный",
-        "lat": 45.1,
-        "lon": 43.45,
-        "value_mkr_h": 12.0,
-        "value_usv_h": 0.12,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "31439",
-        "name": "Богородское",
-        "lat": 52.383,
-        "lon": 140.467,
-        "value_mkr_h": 11.0,
-        "value_usv_h": 0.11,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34445",
-        "name": "Боковская",
-        "lat": 49.217,
-        "lon": 41.833,
-        "value_mkr_h": 14.0,
-        "value_usv_h": 0.14,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "26298",
-        "name": "Бологое",
-        "lat": 57.9,
-        "lon": 34.05,
-        "value_mkr_h": 10.0,
-        "value_usv_h": 0.1,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "29539",
-        "name": "Болотное",
-        "lat": 55.667,
-        "lon": 84.4,
-        "value_mkr_h": 11.0,
-        "value_usv_h": 0.11,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "59119",
-        "name": "Большая Мартыновка",
-        "lat": 47.1,
-        "lon": 41.4,
-        "value_mkr_h": 15.0,
-        "value_usv_h": 0.15,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "29471",
-        "name": "Большая Мурта",
-        "lat": 56.9,
-        "lon": 93.133,
-        "value_mkr_h": 6.0,
-        "value_usv_h": 0.06,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "30965",
-        "name": "Борзя",
-        "lat": 50.4,
-        "lon": 116.517,
-        "value_mkr_h": 13.0,
-        "value_usv_h": 0.13,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
       {
         "id": "25927",
         "name": "Брохово",
@@ -2284,372 +1559,9 @@
         "lon": 154.267,
         "value_mkr_h": 12.0,
         "value_usv_h": 0.12,
-        "date": "31.12.2026",
+        "date": "01.01.2027",
         "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "37061",
-        "name": "Буденновск",
-        "lat": 44.783,
-        "lon": 44.133,
-        "value_mkr_h": 13.0,
-        "value_usv_h": 0.13,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "37471",
-        "name": "Буйнакск",
-        "lat": 42.817,
-        "lon": 47.117,
-        "value_mkr_h": 12.0,
-        "value_usv_h": 0.12,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "37361",
-        "name": "Ведено",
-        "lat": 42.967,
-        "lon": 46.1,
-        "value_mkr_h": 17.0,
-        "value_usv_h": 0.17,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "26578",
-        "name": "Велиж",
-        "lat": 55.617,
-        "lon": 31.183,
-        "value_mkr_h": 12.0,
-        "value_usv_h": 0.12,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34579",
-        "name": "Верхний Баскунчак",
-        "lat": 48.217,
-        "lon": 46.733,
-        "value_mkr_h": 12.0,
-        "value_usv_h": 0.12,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "37228",
-        "name": "Владикавказ",
-        "lat": 43.05,
-        "lon": 44.65,
-        "value_mkr_h": 17.0,
-        "value_usv_h": 0.17,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "33973",
-        "name": "Владиславовка",
-        "lat": 45.167,
-        "lon": 35.383,
-        "value_mkr_h": 10.0,
-        "value_usv_h": 0.1,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34561",
-        "name": "Волгоград (СХИ)",
-        "lat": 48.667,
-        "lon": 44.45,
-        "value_mkr_h": 12.0,
-        "value_usv_h": 0.12,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "27453",
-        "name": "Волжская Гмо",
-        "lat": 56.683,
-        "lon": 43.433,
-        "value_mkr_h": 13.0,
-        "value_usv_h": 0.13,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34615",
-        "name": "Волноваха",
-        "lat": 47.617,
-        "lon": 37.35,
-        "value_mkr_h": 19.0,
-        "value_usv_h": 0.19,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "27824",
-        "name": "Волово",
-        "lat": 53.567,
-        "lon": 38.0,
-        "value_mkr_h": 11.0,
-        "value_usv_h": 0.11,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "27502",
-        "name": "Волоколамск",
-        "lat": 56.017,
-        "lon": 35.933,
-        "value_mkr_h": 15.0,
-        "value_usv_h": 0.15,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34123",
-        "name": "Воронеж",
-        "lat": 51.7,
-        "lon": 39.217,
-        "value_mkr_h": 6.0,
-        "value_usv_h": 0.06,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "27463",
-        "name": "Воскресенское",
-        "lat": 56.817,
-        "lon": 45.433,
-        "value_mkr_h": 9.0,
-        "value_usv_h": 0.09,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "22892",
-        "name": "Выборг",
-        "lat": 60.717,
-        "lon": 28.733,
-        "value_mkr_h": 13.0,
-        "value_usv_h": 0.13,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "27643",
-        "name": "Выкса",
-        "lat": 55.333,
-        "lon": 42.117,
-        "value_mkr_h": 11.0,
-        "value_usv_h": 0.11,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "26393",
-        "name": "Вышний Волочек",
-        "lat": 57.55,
-        "lon": 34.567,
-        "value_mkr_h": 9.0,
-        "value_usv_h": 0.09,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "31786",
-        "name": "Вяземская",
-        "lat": 47.55,
-        "lon": 134.817,
-        "value_mkr_h": 12.0,
-        "value_usv_h": 0.12,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "26695",
-        "name": "Вязьма",
-        "lat": 55.167,
-        "lon": 34.4,
-        "value_mkr_h": 10.0,
-        "value_usv_h": 0.1,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "27507",
-        "name": "Гагарин",
-        "lat": 55.517,
-        "lon": 35.033,
-        "value_mkr_h": 10.0,
-        "value_usv_h": 0.1,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "37004",
-        "name": "Геленджик",
-        "lat": 44.567,
-        "lon": 38.017,
-        "value_mkr_h": 11.0,
-        "value_usv_h": 0.11,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "31790",
-        "name": "Георгиевка",
-        "lat": 47.95,
-        "lon": 135.233,
-        "value_mkr_h": 15.0,
-        "value_usv_h": 0.15,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "37058",
-        "name": "Георгиевск",
-        "lat": 44.15,
-        "lon": 43.467,
-        "value_mkr_h": 15.0,
-        "value_usv_h": 0.15,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34740",
-        "name": "Гигант",
-        "lat": 46.517,
-        "lon": 41.35,
-        "value_mkr_h": 14.0,
-        "value_usv_h": 0.14,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "28214",
-        "name": "Глазов",
-        "lat": 58.133,
-        "lon": 52.583,
-        "value_mkr_h": 11.0,
-        "value_usv_h": 0.11,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "31489",
-        "name": "Горин",
-        "lat": 51.2,
-        "lon": 136.8,
-        "value_mkr_h": 9.0,
-        "value_usv_h": 0.09,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "37017",
-        "name": "Горный",
-        "lat": 44.283,
-        "lon": 39.267,
-        "value_mkr_h": 15.0,
-        "value_usv_h": 0.15,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34845",
-        "name": "Городовиковск",
-        "lat": 46.067,
-        "lon": 41.967,
-        "value_mkr_h": 15.0,
-        "value_usv_h": 0.15,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "37014",
-        "name": "Горячий Ключ",
-        "lat": 44.633,
-        "lon": 39.1,
-        "value_mkr_h": 16.0,
-        "value_usv_h": 0.16,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "37235",
-        "name": "Грозный",
-        "lat": 43.35,
-        "lon": 45.683,
-        "value_mkr_h": 14.0,
-        "value_usv_h": 0.14,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "37244",
-        "name": "Гудермес",
-        "lat": 43.35,
-        "lon": 46.117,
-        "value_mkr_h": 15.0,
-        "value_usv_h": 0.15,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "37463",
-        "name": "Гуниб",
-        "lat": 42.4,
-        "lon": 46.967,
-        "value_mkr_h": 12.0,
-        "value_usv_h": 0.12,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "27565",
-        "name": "Дальн. Константиново",
-        "lat": 55.8,
-        "lon": 44.083,
-        "value_mkr_h": 10.0,
-        "value_usv_h": 0.1,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
+        "measured_at": "2027-01-01T06:00:00+03:00"
       },
       {
         "id": "31873",
@@ -2659,228 +1571,8 @@
         "value_mkr_h": 11.0,
         "value_usv_h": 0.11,
         "date": "01.01.2027",
-        "time": "02:50",
-        "measured_at": "2027-01-01T02:50:00+03:00"
-      },
-      {
-        "id": "34267",
-        "name": "Даниловка",
-        "lat": 50.367,
-        "lon": 44.117,
-        "value_mkr_h": 12.0,
-        "value_usv_h": 0.12,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34537",
-        "name": "Дарьевка",
-        "lat": 48.083,
-        "lon": 39.5,
-        "value_mkr_h": 13.0,
-        "value_usv_h": 0.13,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "37027",
-        "name": "Даховская",
-        "lat": 44.217,
-        "lon": 40.217,
-        "value_mkr_h": 14.0,
-        "value_usv_h": 0.14,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34524",
-        "name": "Дебальцево",
-        "lat": 48.35,
-        "lon": 38.433,
-        "value_mkr_h": 15.0,
-        "value_usv_h": 0.15,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "28312",
-        "name": "Дебессы",
-        "lat": 57.633,
-        "lon": 53.767,
-        "value_mkr_h": 10.0,
-        "value_usv_h": 0.1,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "37470",
-        "name": "Дербент",
-        "lat": 42.067,
-        "lon": 48.3,
-        "value_mkr_h": 10.0,
-        "value_usv_h": 0.1,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "33934",
-        "name": "Джанкой",
-        "lat": 45.717,
-        "lon": 34.4,
-        "value_mkr_h": 11.0,
-        "value_usv_h": 0.11,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "37009",
-        "name": "Джубга",
-        "lat": 44.333,
-        "lon": 38.717,
-        "value_mkr_h": 11.0,
-        "value_usv_h": 0.11,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "28610",
-        "name": "Джурдюлы",
-        "lat": 55.433,
-        "lon": 54.7,
-        "value_mkr_h": 10.0,
-        "value_usv_h": 0.1,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "27458",
-        "name": "Дзержинск",
-        "lat": 56.233,
-        "lon": 43.433,
-        "value_mkr_h": 14.0,
-        "value_usv_h": 0.14,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "29481",
-        "name": "Дзержинское",
-        "lat": 56.85,
-        "lon": 95.217,
-        "value_mkr_h": 7.0,
-        "value_usv_h": 0.07,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34858",
-        "name": "Дивное",
-        "lat": 45.917,
-        "lon": 43.35,
-        "value_mkr_h": 15.0,
-        "value_usv_h": 0.15,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "27799",
-        "name": "Димитровград",
-        "lat": 54.233,
-        "lon": 49.6,
-        "value_mkr_h": 12.0,
-        "value_usv_h": 0.12,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "27419",
-        "name": "Дмитров",
-        "lat": 56.35,
-        "lon": 37.567,
-        "value_mkr_h": 12.0,
-        "value_usv_h": 0.12,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34719",
-        "name": "Должанск",
-        "lat": 46.633,
-        "lon": 37.767,
-        "value_mkr_h": 9.0,
-        "value_usv_h": 0.09,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "32133",
-        "name": "Долинск",
-        "lat": 47.333,
-        "lon": 142.8,
-        "value_mkr_h": 10.0,
-        "value_usv_h": 0.1,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34519",
-        "name": "Донецк",
-        "lat": 48.067,
-        "lon": 37.767,
-        "value_mkr_h": 17.0,
-        "value_usv_h": 0.17,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34785",
-        "name": "Досанг",
-        "lat": 46.917,
-        "lon": 47.933,
-        "value_mkr_h": 9.0,
-        "value_usv_h": 0.09,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "33929",
-        "name": "Евпатория",
-        "lat": 45.183,
-        "lon": 33.367,
-        "value_mkr_h": 9.0,
-        "value_usv_h": 0.09,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34727",
-        "name": "Ейск",
-        "lat": 46.8,
-        "lon": 38.267,
-        "value_mkr_h": 11.0,
-        "value_usv_h": 0.11,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
+        "time": "05:50",
+        "measured_at": "2027-01-01T05:50:00+03:00"
       },
       {
         "id": "28440",
@@ -2894,1654 +1586,15 @@
         "measured_at": "2027-01-01T02:50:00+03:00"
       },
       {
-        "id": "31707",
-        "name": "Екатерино-Никольское",
-        "lat": 47.733,
-        "lon": 130.967,
-        "value_mkr_h": 10.0,
-        "value_usv_h": 0.1,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "31733",
-        "name": "Елабуга",
-        "lat": 48.817,
-        "lon": 135.883,
-        "value_mkr_h": 12.0,
-        "value_usv_h": 0.12,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34253",
-        "name": "Елань",
-        "lat": 50.95,
-        "lon": 43.733,
-        "value_mkr_h": 13.0,
-        "value_usv_h": 0.13,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "26783",
-        "name": "Ельня",
-        "lat": 54.567,
-        "lon": 33.167,
-        "value_mkr_h": 15.0,
-        "value_usv_h": 0.15,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34186",
-        "name": "Ершов",
-        "lat": 51.367,
-        "lon": 48.3,
-        "value_mkr_h": 15.0,
-        "value_usv_h": 0.15,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "27921",
-        "name": "Ефремов",
-        "lat": 53.15,
-        "lon": 38.117,
-        "value_mkr_h": 11.0,
-        "value_usv_h": 0.11,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "26706",
-        "name": "Железнодорожный",
-        "lat": 54.367,
-        "lon": 21.3,
-        "value_mkr_h": 17.0,
-        "value_usv_h": 0.17,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "26896",
-        "name": "Жиздра",
-        "lat": 53.75,
-        "lon": 34.733,
-        "value_mkr_h": 10.0,
-        "value_usv_h": 0.1,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "30968",
-        "name": "Забайкальск",
-        "lat": 49.633,
-        "lon": 117.333,
-        "value_mkr_h": 11.0,
-        "value_usv_h": 0.11,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "22302",
-        "name": "Зареченск",
-        "lat": 66.683,
-        "lon": 31.433,
-        "value_mkr_h": 10.0,
-        "value_usv_h": 0.1,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "22214",
-        "name": "Зашеек",
-        "lat": 67.4,
-        "lon": 32.55,
-        "value_mkr_h": 10.0,
-        "value_usv_h": 0.1,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34894",
-        "name": "Зеленга",
-        "lat": 46.183,
-        "lon": 48.617,
-        "value_mkr_h": 11.0,
-        "value_usv_h": 0.11,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "37056",
-        "name": "Зеленокумск",
-        "lat": 44.433,
-        "lon": 43.883,
-        "value_mkr_h": 14.0,
-        "value_usv_h": 0.14,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "37112",
-        "name": "Зеленчукская",
-        "lat": 43.867,
-        "lon": 41.567,
-        "value_mkr_h": 14.0,
-        "value_usv_h": 0.14,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34735",
-        "name": "Зерноград",
-        "lat": 46.85,
-        "lon": 40.317,
-        "value_mkr_h": 10.0,
-        "value_usv_h": 0.1,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34743",
-        "name": "Зимовники",
-        "lat": 47.15,
-        "lon": 42.483,
-        "value_mkr_h": 16.0,
-        "value_usv_h": 0.16,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "37473",
-        "name": "Изберг",
-        "lat": 42.533,
-        "lon": 47.917,
-        "value_mkr_h": 14.0,
-        "value_usv_h": 0.14,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34945",
-        "name": "Изобильный",
-        "lat": 45.367,
-        "lon": 41.7,
-        "value_mkr_h": 15.0,
-        "value_usv_h": 0.15,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "25248",
-        "name": "Илирней",
-        "lat": 67.25,
-        "lon": 167.967,
-        "value_mkr_h": 10.0,
-        "value_usv_h": 0.1,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34461",
-        "name": "Иловля",
-        "lat": 49.3,
-        "lon": 44.0,
-        "value_mkr_h": 8.0,
-        "value_usv_h": 0.08,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "31416",
-        "name": "Им.Полины Осипенко",
-        "lat": 52.417,
-        "lon": 136.5,
-        "value_mkr_h": 12.0,
-        "value_usv_h": 0.12,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "33933",
-        "name": "Ишунь",
-        "lat": 45.883,
-        "lon": 33.817,
-        "value_mkr_h": 12.0,
-        "value_usv_h": 0.12,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "29570",
-        "name": "Кpacнoяpcк",
-        "lat": 56.033,
-        "lon": 92.75,
-        "value_mkr_h": 6.0,
-        "value_usv_h": 0.06,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34344",
-        "name": "Казанская",
-        "lat": 49.8,
-        "lon": 41.15,
-        "value_mkr_h": 13.0,
-        "value_usv_h": 0.13,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "27595",
-        "name": "Казань",
-        "lat": 55.6,
-        "lon": 49.283,
-        "value_mkr_h": 10.0,
-        "value_usv_h": 0.1,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "30978",
-        "name": "Кайластуй",
-        "lat": 49.833,
-        "lon": 118.383,
-        "value_mkr_h": 14.0,
-        "value_usv_h": 0.14,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34552",
-        "name": "Калач-На-Дону",
-        "lat": 48.683,
-        "lon": 43.483,
-        "value_mkr_h": 10.0,
-        "value_usv_h": 0.1,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "26708",
-        "name": "Калининград",
-        "lat": 54.717,
-        "lon": 20.55,
-        "value_mkr_h": 15.0,
-        "value_usv_h": 0.15,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "27705",
-        "name": "Калуга",
-        "lat": 54.567,
-        "lon": 36.4,
-        "value_mkr_h": 14.0,
-        "value_usv_h": 0.14,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34535",
-        "name": "Каменск-Шахтинский",
-        "lat": 48.3,
-        "lon": 40.3,
-        "value_mkr_h": 14.0,
-        "value_usv_h": 0.14,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34363",
-        "name": "Камышин",
-        "lat": 50.067,
-        "lon": 45.367,
-        "value_mkr_h": 15.0,
-        "value_usv_h": 0.15,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "22217",
-        "name": "Кандалакша",
-        "lat": 67.15,
-        "lon": 32.35,
-        "value_mkr_h": 13.0,
-        "value_usv_h": 0.13,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34825",
-        "name": "Каневская",
-        "lat": 46.067,
-        "lon": 38.967,
-        "value_mkr_h": 15.0,
-        "value_usv_h": 0.15,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34072",
-        "name": "Карабулак",
-        "lat": 52.333,
-        "lon": 46.367,
-        "value_mkr_h": 9.0,
-        "value_usv_h": 0.09,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "37597",
-        "name": "Касумкент",
-        "lat": 41.667,
-        "lon": 48.15,
-        "value_mkr_h": 11.0,
-        "value_usv_h": 0.11,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "29563",
-        "name": "Кача",
-        "lat": 56.117,
-        "lon": 92.2,
-        "value_mkr_h": 6.0,
-        "value_usv_h": 0.06,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "27316",
-        "name": "Кашин",
-        "lat": 57.35,
-        "lon": 37.583,
-        "value_mkr_h": 12.0,
-        "value_usv_h": 0.12,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "27627",
-        "name": "Кашира",
-        "lat": 54.833,
-        "lon": 38.15,
-        "value_mkr_h": 11.0,
-        "value_usv_h": 0.11,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "29562",
-        "name": "Кемчуг",
-        "lat": 56.1,
-        "lon": 91.667,
-        "value_mkr_h": 5.0,
-        "value_usv_h": 0.05,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "33983",
-        "name": "Керчь",
-        "lat": 45.4,
-        "lon": 36.417,
-        "value_mkr_h": 12.0,
-        "value_usv_h": 0.12,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34668",
-        "name": "Кетченеры (Советский)",
-        "lat": 47.317,
-        "lon": 44.567,
-        "value_mkr_h": 12.0,
-        "value_usv_h": 0.12,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "37163",
-        "name": "Кизляр",
-        "lat": 43.833,
-        "lon": 46.717,
-        "value_mkr_h": 9.0,
-        "value_usv_h": 0.09,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "26059",
-        "name": "Кингисепп",
-        "lat": 59.367,
-        "lon": 28.6,
-        "value_mkr_h": 13.0,
-        "value_usv_h": 0.13,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "37123",
-        "name": "Кисловодск",
-        "lat": 43.9,
-        "lon": 42.717,
-        "value_mkr_h": 13.0,
-        "value_usv_h": 0.13,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "33939",
-        "name": "Клепинино",
-        "lat": 45.65,
-        "lon": 34.2,
-        "value_mkr_h": 10.0,
-        "value_usv_h": 0.1,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "27417",
-        "name": "Клин",
-        "lat": 56.35,
-        "lon": 36.75,
-        "value_mkr_h": 12.0,
-        "value_usv_h": 0.12,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "22312",
-        "name": "Ковда",
-        "lat": 66.7,
-        "lon": 32.883,
-        "value_mkr_h": 12.0,
-        "value_usv_h": 0.12,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "22204",
-        "name": "Ковдор",
-        "lat": 67.55,
-        "lon": 30.36,
-        "value_mkr_h": 14.0,
-        "value_usv_h": 0.14,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "29532",
-        "name": "Кожевниково",
-        "lat": 56.25,
-        "lon": 84.0,
-        "value_mkr_h": 12.0,
-        "value_usv_h": 0.12,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "27625",
-        "name": "Коломна",
-        "lat": 55.133,
-        "lon": 38.733,
-        "value_mkr_h": 12.0,
-        "value_usv_h": 0.12,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "29631",
-        "name": "Колывань",
-        "lat": 55.3,
-        "lon": 82.75,
-        "value_mkr_h": 18.0,
-        "value_usv_h": 0.18,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "31561",
-        "name": "Комсомольск-На-Амуре",
-        "lat": 50.6,
-        "lon": 137.133,
-        "value_mkr_h": 12.0,
-        "value_usv_h": 0.12,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34975",
-        "name": "Комсомольский",
-        "lat": 45.35,
-        "lon": 46.033,
-        "value_mkr_h": 9.0,
-        "value_usv_h": 0.09,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34644",
-        "name": "Константиновск",
-        "lat": 47.583,
-        "lon": 41.1,
-        "value_mkr_h": 15.0,
-        "value_usv_h": 0.15,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34026",
-        "name": "Конь-Колодезь",
-        "lat": 52.15,
-        "lon": 39.15,
-        "value_mkr_h": 12.0,
-        "value_usv_h": 0.12,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34926",
-        "name": "Кореновск",
-        "lat": 45.467,
-        "lon": 39.483,
-        "value_mkr_h": 17.0,
-        "value_usv_h": 0.17,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "32158",
-        "name": "Корсаков",
-        "lat": 46.65,
-        "lon": 142.767,
-        "value_mkr_h": 10.0,
-        "value_usv_h": 0.1,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34655",
-        "name": "Котельниково",
-        "lat": 47.633,
-        "lon": 43.15,
-        "value_mkr_h": 11.0,
-        "value_usv_h": 0.11,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "29626",
-        "name": "Коченево",
-        "lat": 55.033,
-        "lon": 82.183,
-        "value_mkr_h": 11.0,
-        "value_usv_h": 0.11,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "37085",
-        "name": "Кочубей",
-        "lat": 44.4,
-        "lon": 46.55,
-        "value_mkr_h": 13.0,
-        "value_usv_h": 0.13,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "37107",
-        "name": "Красная Поляна",
-        "lat": 43.683,
-        "lon": 40.2,
-        "value_mkr_h": 16.0,
-        "value_usv_h": 0.16,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34848",
-        "name": "Красногвардейское",
-        "lat": 45.833,
-        "lon": 41.483,
-        "value_mkr_h": 14.0,
-        "value_usv_h": 0.14,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34920",
-        "name": "Краснодар",
-        "lat": 45.033,
-        "lon": 39.15,
-        "value_mkr_h": 14.0,
-        "value_usv_h": 0.14,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34920",
-        "name": "Краснодар М-II",
-        "lat": 45.033,
-        "lon": 39.15,
-        "value_mkr_h": 14.0,
-        "value_usv_h": 0.14,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "30977",
-        "name": "Краснокаменск",
-        "lat": 50.067,
-        "lon": 118.15,
-        "value_mkr_h": 15.0,
-        "value_usv_h": 0.15,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "27756",
-        "name": "Краснослободск",
-        "lat": 54.433,
-        "lon": 43.767,
-        "value_mkr_h": 8.0,
-        "value_usv_h": 0.08,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "27369",
-        "name": "Красные Баки",
-        "lat": 57.133,
-        "lon": 45.167,
-        "value_mkr_h": 12.0,
-        "value_usv_h": 0.12,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "27215",
-        "name": "Красный Холм",
-        "lat": 58.067,
-        "lon": 37.15,
-        "value_mkr_h": 9.0,
-        "value_usv_h": 0.09,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "31845",
-        "name": "Красный Яр",
-        "lat": 46.533,
-        "lon": 135.317,
-        "value_mkr_h": 18.0,
-        "value_usv_h": 0.18,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34936",
-        "name": "Кропоткин",
-        "lat": 45.433,
-        "lon": 40.567,
-        "value_mkr_h": 11.0,
-        "value_usv_h": 0.11,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "37002",
-        "name": "Крымск",
-        "lat": 44.917,
-        "lon": 38.0,
-        "value_mkr_h": 12.0,
-        "value_usv_h": 0.12,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "33966",
-        "name": "Крымская",
-        "lat": 45.05,
-        "lon": 34.6,
-        "value_mkr_h": 9.0,
-        "value_usv_h": 0.09,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34915",
-        "name": "Кубанская Устьевая",
-        "lat": 45.317,
-        "lon": 37.383,
-        "value_mkr_h": 10.0,
-        "value_usv_h": 0.1,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "37477",
-        "name": "Кумух",
-        "lat": 42.117,
-        "lon": 47.117,
-        "value_mkr_h": 16.0,
-        "value_usv_h": 0.16,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "37251",
-        "name": "Куппа М-II",
-        "lat": 42.433,
-        "lon": 47.1,
-        "value_mkr_h": 9.0,
-        "value_usv_h": 0.09,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34009",
-        "name": "Курск",
-        "lat": 51.767,
-        "lon": 36.167,
-        "value_mkr_h": 10.0,
-        "value_usv_h": 0.1,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34102",
-        "name": "Курчатов",
-        "lat": 51.65,
-        "lon": 35.683,
-        "value_mkr_h": 10.0,
-        "value_usv_h": 0.1,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "28624",
-        "name": "Кушнаренково",
-        "lat": 55.35,
-        "lon": 55.133,
-        "value_mkr_h": 16.0,
-        "value_usv_h": 0.16,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34737",
-        "name": "Кущевская",
-        "lat": 46.533,
-        "lon": 39.617,
-        "value_mkr_h": 13.0,
-        "value_usv_h": 0.13,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "37026",
-        "name": "Лабинск",
-        "lat": 44.667,
-        "lon": 40.75,
-        "value_mkr_h": 11.0,
-        "value_usv_h": 0.11,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34984",
-        "name": "Лагань (Каспийский)",
-        "lat": 45.4,
-        "lon": 47.35,
-        "value_mkr_h": 11.0,
-        "value_usv_h": 0.11,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "31986",
-        "name": "Лазо",
-        "lat": 43.4,
-        "lon": 133.883,
-        "value_mkr_h": 11.0,
-        "value_usv_h": 0.11,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "31710",
-        "name": "Ленинское",
-        "lat": 47.95,
-        "lon": 132.617,
-        "value_mkr_h": 14.0,
-        "value_usv_h": 0.14,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "31788",
-        "name": "Лермонтовка",
-        "lat": 47.15,
-        "lon": 134.333,
-        "value_mkr_h": 10.0,
-        "value_usv_h": 0.1,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "26488",
-        "name": "Лесной Заповедник",
-        "lat": 56.45,
-        "lon": 32.933,
-        "value_mkr_h": 14.0,
-        "value_usv_h": 0.14,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "26488",
-        "name": "Лесной Заповедник",
-        "lat": 56.452,
-        "lon": 32.973,
-        "value_mkr_h": 14.0,
-        "value_usv_h": 0.14,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34887",
-        "name": "Лиман",
-        "lat": 45.8,
-        "lon": 47.217,
-        "value_mkr_h": 15.0,
-        "value_usv_h": 0.15,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34231",
-        "name": "Лиски(Георгиу-Деж)",
-        "lat": 51.0,
-        "lon": 39.5,
-        "value_mkr_h": 5.0,
-        "value_usv_h": 0.05,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34523",
-        "name": "Луганск",
-        "lat": 48.567,
-        "lon": 39.25,
-        "value_mkr_h": 14.0,
-        "value_usv_h": 0.14,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "27665",
-        "name": "Лукоянов",
-        "lat": 55.033,
-        "lon": 44.5,
-        "value_mkr_h": 11.0,
-        "value_usv_h": 0.11,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "27563",
-        "name": "Лысково",
-        "lat": 56.017,
-        "lon": 45.033,
-        "value_mkr_h": 10.0,
-        "value_usv_h": 0.1,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "25913",
-        "name": "Магадан",
-        "lat": 59.55,
-        "lon": 150.783,
-        "value_mkr_h": 9.0,
-        "value_usv_h": 0.09,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "37021",
-        "name": "Майкоп",
-        "lat": 44.617,
-        "lon": 40.083,
-        "value_mkr_h": 18.0,
-        "value_usv_h": 0.18,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "32116",
-        "name": "Макаров",
-        "lat": 48.617,
-        "lon": 142.767,
-        "value_mkr_h": 14.0,
-        "value_usv_h": 0.14,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "27208",
-        "name": "Максатиха",
-        "lat": 57.8,
-        "lon": 35.883,
-        "value_mkr_h": 11.0,
-        "value_usv_h": 0.11,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "31884",
-        "name": "Малиново",
-        "lat": 45.417,
-        "lon": 134.267,
-        "value_mkr_h": 12.0,
-        "value_usv_h": 0.12,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "32166",
-        "name": "Малокурильское",
-        "lat": 43.867,
-        "lon": 146.817,
-        "value_mkr_h": 11.0,
-        "value_usv_h": 0.11,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "27606",
-        "name": "Малоярославец",
-        "lat": 55.017,
-        "lon": 36.483,
-        "value_mkr_h": 9.0,
-        "value_usv_h": 0.09,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34662",
-        "name": "Малые Дербеты",
-        "lat": 47.933,
-        "lon": 44.7,
-        "value_mkr_h": 12.0,
-        "value_usv_h": 0.12,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34725",
-        "name": "Маргаритово",
-        "lat": 46.933,
-        "lon": 38.867,
-        "value_mkr_h": 16.0,
-        "value_usv_h": 0.16,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34712",
-        "name": "Мариуполь",
-        "lat": 47.033,
-        "lon": 37.5,
-        "value_mkr_h": 13.0,
-        "value_usv_h": 0.13,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34173",
-        "name": "Маркс",
-        "lat": 51.7,
-        "lon": 46.733,
-        "value_mkr_h": 12.0,
-        "value_usv_h": 0.12,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34625",
-        "name": "Матвеев-Курган",
-        "lat": 47.567,
-        "lon": 38.883,
-        "value_mkr_h": 14.0,
-        "value_usv_h": 0.14,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "37472",
-        "name": "Махачкала",
-        "lat": 43.017,
-        "lon": 47.483,
-        "value_mkr_h": 11.0,
-        "value_usv_h": 0.11,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34438",
-        "name": "Миллерово",
-        "lat": 48.933,
-        "lon": 40.383,
-        "value_mkr_h": 13.0,
-        "value_usv_h": 0.13,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "37054",
-        "name": "Минеральные Воды",
-        "lat": 44.233,
-        "lon": 43.067,
-        "value_mkr_h": 15.0,
-        "value_usv_h": 0.15,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34352",
-        "name": "Михайловка",
-        "lat": 50.083,
-        "lon": 43.267,
-        "value_mkr_h": 10.0,
-        "value_usv_h": 0.1,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "27509",
-        "name": "Можайск",
-        "lat": 55.517,
-        "lon": 36.0,
-        "value_mkr_h": 12.0,
-        "value_usv_h": 0.12,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "37145",
-        "name": "Моздок",
-        "lat": 43.733,
-        "lon": 44.667,
-        "value_mkr_h": 17.0,
-        "value_usv_h": 0.17,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "29332",
-        "name": "Молчаново",
-        "lat": 57.583,
-        "lon": 83.783,
-        "value_mkr_h": 13.0,
-        "value_usv_h": 0.13,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "22212",
-        "name": "Мончегорск",
-        "lat": 67.967,
-        "lon": 32.883,
-        "value_mkr_h": 12.0,
-        "value_usv_h": 0.12,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34545",
-        "name": "Морозовск",
-        "lat": 48.35,
-        "lon": 41.867,
-        "value_mkr_h": 16.0,
-        "value_usv_h": 0.16,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "27704",
-        "name": "Мосальск",
-        "lat": 54.5,
-        "lon": 35.017,
-        "value_mkr_h": 12.0,
-        "value_usv_h": 0.12,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "27612",
-        "name": "Москва Вднх",
-        "lat": 55.833,
-        "lon": 37.617,
-        "value_mkr_h": 13.0,
-        "value_usv_h": 0.13,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "27605",
-        "name": "Москва Гост.Балчуг",
-        "lat": 55.75,
-        "lon": 37.633,
-        "value_mkr_h": 14.0,
-        "value_usv_h": 0.14,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "22551",
-        "name": "Мудьюг",
-        "lat": 64.85,
-        "lon": 40.283,
-        "value_mkr_h": 9.0,
-        "value_usv_h": 0.09,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "25919",
-        "name": "Мыс Братьев",
-        "lat": 59.1,
-        "lon": 153.333,
-        "value_mkr_h": 10.0,
-        "value_usv_h": 0.1,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "33981",
-        "name": "Мысовое",
-        "lat": 45.45,
-        "lon": 35.833,
-        "value_mkr_h": 9.0,
-        "value_usv_h": 0.09,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "37218",
-        "name": "Назрань",
-        "lat": 43.15,
-        "lon": 44.85,
-        "value_mkr_h": 16.0,
-        "value_usv_h": 0.16,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "37212",
-        "name": "Нальчик",
-        "lat": 43.533,
-        "lon": 43.633,
-        "value_mkr_h": 15.0,
-        "value_usv_h": 0.15,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "27611",
-        "name": "Наро-Фоминск",
-        "lat": 55.383,
-        "lon": 36.7,
-        "value_mkr_h": 13.0,
-        "value_usv_h": 0.13,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "37157",
-        "name": "Наурская",
-        "lat": 43.65,
-        "lon": 45.317,
-        "value_mkr_h": 11.0,
-        "value_usv_h": 0.11,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "31970",
-        "name": "Находка",
-        "lat": 42.8,
-        "lon": 132.9,
-        "value_mkr_h": 16.0,
-        "value_usv_h": 0.16,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "32145",
-        "name": "Невельск",
-        "lat": 46.667,
-        "lon": 141.867,
-        "value_mkr_h": 10.0,
-        "value_usv_h": 0.1,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "37036",
-        "name": "Невинномысск",
-        "lat": 44.633,
-        "lon": 41.967,
-        "value_mkr_h": 15.0,
-        "value_usv_h": 0.15,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "31152",
-        "name": "Нелькан",
-        "lat": 57.65,
-        "lon": 136.15,
-        "value_mkr_h": 11.0,
-        "value_usv_h": 0.11,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "27515",
-        "name": "Немчиновка",
-        "lat": 55.7,
-        "lon": 37.367,
-        "value_mkr_h": 10.0,
-        "value_usv_h": 0.1,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "33962",
-        "name": "Нижнегорск",
-        "lat": 45.45,
-        "lon": 34.733,
-        "value_mkr_h": 12.0,
-        "value_usv_h": 0.12,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34121",
-        "name": "Нижнедевицк",
-        "lat": 51.55,
-        "lon": 38.383,
-        "value_mkr_h": 8.0,
-        "value_usv_h": 0.08,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "27459",
-        "name": "Нижний Новгород",
-        "lat": 56.267,
-        "lon": 44.0,
-        "value_mkr_h": 15.0,
-        "value_usv_h": 0.15,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "27553",
-        "name": "Нижний Новгород",
-        "lat": 56.217,
-        "lon": 43.817,
-        "value_mkr_h": 12.0,
-        "value_usv_h": 0.12,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34555",
-        "name": "Нижний Чир",
-        "lat": 48.333,
-        "lon": 43.117,
-        "value_mkr_h": 14.0,
-        "value_usv_h": 0.14,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "31369",
-        "name": "Николаевск-На-Амуре",
-        "lat": 53.15,
-        "lon": 140.7,
-        "value_mkr_h": 11.0,
-        "value_usv_h": 0.11,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "26179",
-        "name": "Новгород",
-        "lat": 58.517,
-        "lon": 31.25,
-        "value_mkr_h": 11.0,
-        "value_usv_h": 0.11,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34944",
-        "name": "Ново-Александровск",
-        "lat": 45.5,
-        "lon": 41.2,
-        "value_mkr_h": 14.0,
-        "value_usv_h": 0.14,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34254",
-        "name": "Ново-Анненский",
-        "lat": 50.533,
-        "lon": 42.683,
-        "value_mkr_h": 12.0,
-        "value_usv_h": 0.12,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "27511",
-        "name": "Ново-Иерусалим",
-        "lat": 55.9,
-        "lon": 36.817,
-        "value_mkr_h": 11.0,
-        "value_usv_h": 0.11,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34126",
-        "name": "Нововоронеж",
-        "lat": 51.317,
-        "lon": 39.2,
-        "value_mkr_h": 9.0,
-        "value_usv_h": 0.09,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "27894",
-        "name": "Новодевичье",
-        "lat": 53.6,
-        "lon": 48.833,
-        "value_mkr_h": 13.0,
-        "value_usv_h": 0.13,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34329",
-        "name": "Новопсков",
-        "lat": 49.533,
-        "lon": 39.133,
-        "value_mkr_h": 13.0,
-        "value_usv_h": 0.13,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "37006",
-        "name": "Новороссийск",
-        "lat": 44.717,
-        "lon": 37.85,
-        "value_mkr_h": 9.0,
-        "value_usv_h": 0.09,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "32053",
-        "name": "Ноглики",
-        "lat": 51.917,
-        "lon": 143.133,
-        "value_mkr_h": 12.0,
-        "value_usv_h": 0.12,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34109",
-        "name": "Обоянь",
-        "lat": 51.2,
-        "lon": 36.317,
-        "value_mkr_h": 13.0,
-        "value_usv_h": 0.13,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "32143",
-        "name": "Огоньки",
-        "lat": 46.783,
-        "lon": 142.4,
-        "value_mkr_h": 10.0,
-        "value_usv_h": 0.1,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "29638",
-        "name": "Огурцово",
-        "lat": 54.9,
-        "lon": 82.95,
-        "value_mkr_h": 10.0,
-        "value_usv_h": 0.1,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "22897",
-        "name": "Озерки",
-        "lat": 60.217,
-        "lon": 29.0,
-        "value_mkr_h": 17.0,
-        "value_usv_h": 0.17,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34163",
-        "name": "Октябрьский Городок",
-        "lat": 51.633,
-        "lon": 45.45,
-        "value_mkr_h": 14.0,
-        "value_usv_h": 0.14,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
         "id": "25912",
         "name": "Ола",
         "lat": 59.567,
         "lon": 151.283,
         "value_mkr_h": 12.0,
         "value_usv_h": 0.12,
-        "date": "31.12.2026",
+        "date": "01.01.2027",
         "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "31995",
-        "name": "Ольга",
-        "lat": 43.75,
-        "lon": 135.3,
-        "value_mkr_h": 10.0,
-        "value_usv_h": 0.1,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34362",
-        "name": "Ольховка",
-        "lat": 49.867,
-        "lon": 44.55,
-        "value_mkr_h": 12.0,
-        "value_usv_h": 0.12,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
+        "measured_at": "2027-01-01T06:00:00+03:00"
       },
       {
         "id": "25715",
@@ -4550,152 +1603,20 @@
         "lon": 155.783,
         "value_mkr_h": 10.0,
         "value_usv_h": 0.1,
-        "date": "31.12.2026",
+        "date": "01.01.2027",
         "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "22641",
-        "name": "Онега",
-        "lat": 63.9,
-        "lon": 38.117,
-        "value_mkr_h": 9.0,
-        "value_usv_h": 0.09,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "32077",
-        "name": "Онор",
-        "lat": 50.233,
-        "lon": 142.583,
-        "value_mkr_h": 13.0,
-        "value_usv_h": 0.13,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "26389",
-        "name": "Осташков",
-        "lat": 57.133,
-        "lon": 33.117,
-        "value_mkr_h": 9.0,
-        "value_usv_h": 0.09,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "25138",
-        "name": "Островное",
-        "lat": 68.117,
-        "lon": 164.167,
-        "value_mkr_h": 11.0,
-        "value_usv_h": 0.11,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "37035",
-        "name": "Отрадная",
-        "lat": 44.4,
-        "lon": 41.483,
-        "value_mkr_h": 11.0,
-        "value_usv_h": 0.11,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "32010",
-        "name": "Оха",
-        "lat": 53.617,
-        "lon": 142.95,
-        "value_mkr_h": 12.0,
-        "value_usv_h": 0.12,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "27108",
-        "name": "Охоны",
-        "lat": 58.567,
-        "lon": 35.633,
-        "value_mkr_h": 13.0,
-        "value_usv_h": 0.13,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
+        "measured_at": "2027-01-01T06:00:00+03:00"
       },
       {
         "id": "31088",
         "name": "Охотск",
         "lat": 59.367,
         "lon": 143.2,
-        "value_mkr_h": 11.0,
-        "value_usv_h": 0.11,
-        "date": "31.12.2026",
+        "value_mkr_h": 16.0,
+        "value_usv_h": 0.16,
+        "date": "01.01.2027",
         "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "27523",
-        "name": "Павлов Посад",
-        "lat": 55.767,
-        "lon": 38.683,
-        "value_mkr_h": 11.0,
-        "value_usv_h": 0.11,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "28622",
-        "name": "Павловка",
-        "lat": 55.417,
-        "lon": 56.55,
-        "value_mkr_h": 11.0,
-        "value_usv_h": 0.11,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "27555",
-        "name": "Павлово",
-        "lat": 55.95,
-        "lon": 43.033,
-        "value_mkr_h": 13.0,
-        "value_usv_h": 0.13,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "25907",
-        "name": "Палатка",
-        "lat": 60.1,
-        "lon": 150.933,
-        "value_mkr_h": 10.0,
-        "value_usv_h": 0.1,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34373",
-        "name": "Палласовка",
-        "lat": 50.05,
-        "lon": 46.883,
-        "value_mkr_h": 11.0,
-        "value_usv_h": 0.11,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
+        "measured_at": "2027-01-01T06:00:00+03:00"
       },
       {
         "id": "25051",
@@ -4705,107 +1626,8 @@
         "value_mkr_h": 15.0,
         "value_usv_h": 0.15,
         "date": "01.01.2027",
-        "time": "03:00",
-        "measured_at": "2027-01-01T03:00:00+03:00"
-      },
-      {
-        "id": "29348",
-        "name": "Первомайское",
-        "lat": 57.067,
-        "lon": 86.217,
-        "value_mkr_h": 12.0,
-        "value_usv_h": 0.12,
-        "date": "31.12.2026",
         "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "22009",
-        "name": "Перевал",
-        "lat": 69.33,
-        "lon": 31.66,
-        "value_mkr_h": 13.0,
-        "value_usv_h": 0.13,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34063",
-        "name": "Петровск",
-        "lat": 52.283,
-        "lon": 45.4,
-        "value_mkr_h": 12.0,
-        "value_usv_h": 0.12,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "22820",
-        "name": "Петрозаводск",
-        "lat": 61.817,
-        "lon": 34.267,
-        "value_mkr_h": 9.0,
-        "value_usv_h": 0.09,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "26607",
-        "name": "Пионерский",
-        "lat": 54.95,
-        "lon": 20.15,
-        "value_mkr_h": 15.0,
-        "value_usv_h": 0.15,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "27814",
-        "name": "Плавск",
-        "lat": 53.65,
-        "lon": 37.233,
-        "value_mkr_h": 14.0,
-        "value_usv_h": 0.14,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "27518",
-        "name": "Подмосковная",
-        "lat": 55.717,
-        "lon": 37.2,
-        "value_mkr_h": 12.0,
-        "value_usv_h": 0.12,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "22019",
-        "name": "Полярный",
-        "lat": 69.2,
-        "lon": 33.483,
-        "value_mkr_h": 10.0,
-        "value_usv_h": 0.1,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "32098",
-        "name": "Поронайск",
-        "lat": 49.217,
-        "lon": 143.1,
-        "value_mkr_h": 12.0,
-        "value_usv_h": 0.12,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
+        "measured_at": "2027-01-01T06:00:00+03:00"
       },
       {
         "id": "31969",
@@ -4815,294 +1637,8 @@
         "value_mkr_h": 11.0,
         "value_usv_h": 0.11,
         "date": "01.01.2027",
-        "time": "02:50",
-        "measured_at": "2027-01-01T02:50:00+03:00"
-      },
-      {
-        "id": "26784",
-        "name": "Починок",
-        "lat": 54.417,
-        "lon": 32.433,
-        "value_mkr_h": 11.0,
-        "value_usv_h": 0.11,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "30975",
-        "name": "Приаргунск",
-        "lat": 50.4,
-        "lon": 119.067,
-        "value_mkr_h": 11.0,
-        "value_usv_h": 0.11,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34824",
-        "name": "Приморско-Ахтарск",
-        "lat": 46.033,
-        "lon": 38.15,
-        "value_mkr_h": 12.0,
-        "value_usv_h": 0.12,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "37144",
-        "name": "Прохладная",
-        "lat": 43.75,
-        "lon": 44.05,
-        "value_mkr_h": 12.0,
-        "value_usv_h": 0.12,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "37028",
-        "name": "Псебай",
-        "lat": 44.133,
-        "lon": 40.783,
-        "value_mkr_h": 12.0,
-        "value_usv_h": 0.12,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "26258",
-        "name": "Псков",
-        "lat": 57.817,
-        "lon": 28.417,
-        "value_mkr_h": 11.0,
-        "value_usv_h": 0.11,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34098",
-        "name": "Пугачев",
-        "lat": 52.033,
-        "lon": 48.833,
-        "value_mkr_h": 14.0,
-        "value_usv_h": 0.14,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "33922",
-        "name": "Раздольное",
-        "lat": 45.783,
-        "lon": 33.483,
-        "value_mkr_h": 10.0,
-        "value_usv_h": 0.1,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34759",
-        "name": "Ремонтное",
-        "lat": 46.567,
-        "lon": 43.667,
-        "value_mkr_h": 16.0,
-        "value_usv_h": 0.16,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "27561",
-        "name": "Ройка",
-        "lat": 56.217,
-        "lon": 44.033,
-        "value_mkr_h": 11.0,
-        "value_usv_h": 0.11,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "26882",
-        "name": "Рославль",
-        "lat": 53.933,
-        "lon": 32.833,
-        "value_mkr_h": 13.0,
-        "value_usv_h": 0.13,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34630",
-        "name": "Ростов-На-Дону",
-        "lat": 47.267,
-        "lon": 39.817,
-        "value_mkr_h": 13.0,
-        "value_usv_h": 0.13,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "37077",
-        "name": "Рощино",
-        "lat": 44.15,
-        "lon": 45.2,
-        "value_mkr_h": 16.0,
-        "value_usv_h": 0.16,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34262",
-        "name": "Рудня",
-        "lat": 50.833,
-        "lon": 44.567,
-        "value_mkr_h": 11.0,
-        "value_usv_h": 0.11,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "33166",
-        "name": "Рыльск",
-        "lat": 51.567,
-        "lon": 34.683,
-        "value_mkr_h": 9.0,
-        "value_usv_h": 0.09,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "28900",
-        "name": "Самара (ОГМС)",
-        "lat": 53.25,
-        "lon": 50.45,
-        "value_mkr_h": 10.0,
-        "value_usv_h": 0.1,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "26063",
-        "name": "Санкт-Петербург Ицп",
-        "lat": 59.967,
-        "lon": 30.3,
-        "value_mkr_h": 10.0,
-        "value_usv_h": 0.1,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34178",
-        "name": "Саратов Юв",
-        "lat": 51.567,
-        "lon": 45.983,
-        "value_mkr_h": 14.0,
-        "value_usv_h": 0.14,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "26686",
-        "name": "Сафоново",
-        "lat": 55.1,
-        "lon": 33.233,
-        "value_mkr_h": 12.0,
-        "value_usv_h": 0.12,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34421",
-        "name": "Сватово",
-        "lat": 49.417,
-        "lon": 38.167,
-        "value_mkr_h": 16.0,
-        "value_usv_h": 0.16,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34954",
-        "name": "Светлоград",
-        "lat": 45.35,
-        "lon": 42.85,
-        "value_mkr_h": 12.0,
-        "value_usv_h": 0.12,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "33991",
-        "name": "Севастополь",
-        "lat": 44.617,
-        "lon": 33.533,
-        "value_mkr_h": 9.0,
-        "value_usv_h": 0.09,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "32215",
-        "name": "Северо-Курильск",
-        "lat": 50.683,
-        "lon": 156.133,
-        "value_mkr_h": 13.0,
-        "value_usv_h": 0.13,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "22546",
-        "name": "Северодвинск",
-        "lat": 64.583,
-        "lon": 39.783,
-        "value_mkr_h": 9.0,
-        "value_usv_h": 0.09,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34721",
-        "name": "Седово",
-        "lat": 47.067,
-        "lon": 38.156,
-        "value_mkr_h": 13.0,
-        "value_usv_h": 0.13,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34721",
-        "name": "Седово",
-        "lat": 47.077,
-        "lon": 38.156,
-        "value_mkr_h": 13.0,
-        "value_usv_h": 0.13,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
+        "time": "05:50",
+        "measured_at": "2027-01-01T05:50:00+03:00"
       },
       {
         "id": "25703",
@@ -5111,152 +1647,9 @@
         "lon": 152.417,
         "value_mkr_h": 10.0,
         "value_usv_h": 0.1,
-        "date": "31.12.2026",
+        "date": "01.01.2027",
         "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "28309",
-        "name": "Селты",
-        "lat": 57.283,
-        "lon": 52.233,
-        "value_mkr_h": 11.0,
-        "value_usv_h": 0.11,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "27462",
-        "name": "Семенов",
-        "lat": 56.733,
-        "lon": 44.517,
-        "value_mkr_h": 12.0,
-        "value_usv_h": 0.12,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34636",
-        "name": "Семикаракорск",
-        "lat": 47.517,
-        "lon": 40.767,
-        "value_mkr_h": 14.0,
-        "value_usv_h": 0.14,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "27891",
-        "name": "Сенгилей",
-        "lat": 53.967,
-        "lon": 48.8,
-        "value_mkr_h": 14.0,
-        "value_usv_h": 0.14,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34357",
-        "name": "Серафимович",
-        "lat": 49.567,
-        "lon": 42.75,
-        "value_mkr_h": 10.0,
-        "value_usv_h": 0.1,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "37475",
-        "name": "Сергокала",
-        "lat": 47.45,
-        "lon": 47.667,
-        "value_mkr_h": 8.0,
-        "value_usv_h": 0.08,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "27618",
-        "name": "Серпухов",
-        "lat": 54.933,
-        "lon": 37.467,
-        "value_mkr_h": 14.0,
-        "value_usv_h": 0.14,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "33955",
-        "name": "Симферополь",
-        "lat": 44.953,
-        "lon": 34.12,
-        "value_mkr_h": 10.0,
-        "value_usv_h": 0.1,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34924",
-        "name": "Славянск-На-Кубани",
-        "lat": 45.283,
-        "lon": 38.117,
-        "value_mkr_h": 13.0,
-        "value_usv_h": 0.13,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "26781",
-        "name": "Смоленск",
-        "lat": 54.75,
-        "lon": 32.067,
-        "value_mkr_h": 10.0,
-        "value_usv_h": 0.1,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "26614",
-        "name": "Советск",
-        "lat": 55.083,
-        "lon": 21.933,
-        "value_mkr_h": 13.0,
-        "value_usv_h": 0.13,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "29580",
-        "name": "Солянка",
-        "lat": 56.167,
-        "lon": 95.267,
-        "value_mkr_h": 6.0,
-        "value_usv_h": 0.06,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "22891",
-        "name": "Сосново",
-        "lat": 60.55,
-        "lon": 30.317,
-        "value_mkr_h": 9.0,
-        "value_usv_h": 0.09,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
+        "measured_at": "2027-01-01T06:00:00+03:00"
       },
       {
         "id": "31866",
@@ -5266,217 +1659,52 @@
         "value_mkr_h": 10.0,
         "value_usv_h": 0.1,
         "date": "01.01.2027",
-        "time": "02:50",
-        "measured_at": "2027-01-01T02:50:00+03:00"
-      },
-      {
-        "id": "37099",
-        "name": "Сочи",
-        "lat": 43.583,
-        "lon": 39.767,
-        "value_mkr_h": 15.0,
-        "value_usv_h": 0.15,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "26795",
-        "name": "Спас-Деменск",
-        "lat": 54.417,
-        "lon": 34.017,
-        "value_mkr_h": 10.0,
-        "value_usv_h": 0.1,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
+        "time": "05:50",
+        "measured_at": "2027-01-01T05:50:00+03:00"
       },
       {
         "id": "31096",
         "name": "Спафарьева О-В",
         "lat": 59.15,
         "lon": 149.033,
-        "value_mkr_h": 8.0,
-        "value_usv_h": 0.08,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34949",
-        "name": "Ставрополь",
-        "lat": 45.117,
-        "lon": 42.083,
-        "value_mkr_h": 13.0,
-        "value_usv_h": 0.13,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "26499",
-        "name": "Старица",
-        "lat": 56.5,
-        "lon": 34.933,
         "value_mkr_h": 10.0,
         "value_usv_h": 0.1,
-        "date": "31.12.2026",
+        "date": "01.01.2027",
         "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34729",
-        "name": "Старо-Минская",
-        "lat": 46.533,
-        "lon": 39.017,
-        "value_mkr_h": 13.0,
-        "value_usv_h": 0.13,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "27717",
-        "name": "Суворов",
-        "lat": 54.133,
-        "lon": 36.533,
-        "value_mkr_h": 9.0,
-        "value_usv_h": 0.09,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
+        "measured_at": "2027-01-01T06:00:00+03:00"
       },
       {
         "id": "24790",
         "name": "Сусуман",
         "lat": 62.783,
         "lon": 148.167,
-        "value_mkr_h": 12.0,
-        "value_usv_h": 0.12,
-        "date": "31.12.2026",
+        "value_mkr_h": 11.0,
+        "value_usv_h": 0.11,
+        "date": "01.01.2027",
         "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "31538",
-        "name": "Сутур-Тырма",
-        "lat": 50.067,
-        "lon": 132.133,
-        "value_mkr_h": 10.0,
-        "value_usv_h": 0.1,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "27707",
-        "name": "Сухиничи",
-        "lat": 54.1,
-        "lon": 35.35,
-        "value_mkr_h": 10.0,
-        "value_usv_h": 0.1,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "29477",
-        "name": "Сухобузимское",
-        "lat": 56.5,
-        "lon": 93.283,
-        "value_mkr_h": 14.0,
-        "value_usv_h": 0.14,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34720",
-        "name": "Таганрог",
-        "lat": 47.2,
-        "lon": 38.9,
-        "value_mkr_h": 14.0,
-        "value_usv_h": 0.14,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "29541",
-        "name": "Тайга",
-        "lat": 56.067,
-        "lon": 85.617,
-        "value_mkr_h": 10.0,
-        "value_usv_h": 0.1,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
+        "measured_at": "2027-01-01T06:00:00+03:00"
       },
       {
         "id": "25808",
         "name": "Талая",
         "lat": 61.133,
         "lon": 152.383,
-        "value_mkr_h": 17.0,
-        "value_usv_h": 0.17,
-        "date": "31.12.2026",
+        "value_mkr_h": 18.0,
+        "value_usv_h": 0.18,
+        "date": "01.01.2027",
         "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
+        "measured_at": "2027-01-01T06:00:00+03:00"
       },
       {
         "id": "31092",
         "name": "Талон",
         "lat": 59.767,
         "lon": 148.633,
-        "value_mkr_h": 13.0,
-        "value_usv_h": 0.13,
-        "date": "31.12.2026",
+        "value_mkr_h": 14.0,
+        "value_usv_h": 0.14,
+        "date": "01.01.2027",
         "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "27402",
-        "name": "Тверь",
-        "lat": 56.9,
-        "lon": 35.883,
-        "value_mkr_h": 10.0,
-        "value_usv_h": 0.1,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "37193",
-        "name": "Теберда",
-        "lat": 43.45,
-        "lon": 41.733,
-        "value_mkr_h": 18.0,
-        "value_usv_h": 0.18,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "27752",
-        "name": "Темников",
-        "lat": 54.633,
-        "lon": 43.233,
-        "value_mkr_h": 10.0,
-        "value_usv_h": 0.1,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "37079",
-        "name": "Терекли-Мектеб",
-        "lat": 44.133,
-        "lon": 45.967,
-        "value_mkr_h": 13.0,
-        "value_usv_h": 0.13,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
+        "measured_at": "2027-01-01T06:00:00+03:00"
       },
       {
         "id": "31909",
@@ -5486,206 +1714,8 @@
         "value_mkr_h": 12.0,
         "value_usv_h": 0.12,
         "date": "01.01.2027",
-        "time": "02:50",
-        "measured_at": "2027-01-01T02:50:00+03:00"
-      },
-      {
-        "id": "27697",
-        "name": "Тетюши",
-        "lat": 54.95,
-        "lon": 48.817,
-        "value_mkr_h": 9.0,
-        "value_usv_h": 0.09,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34922",
-        "name": "Тимашевск",
-        "lat": 45.633,
-        "lon": 38.933,
-        "value_mkr_h": 12.0,
-        "value_usv_h": 0.12,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "31961",
-        "name": "Тимирязевский",
-        "lat": 43.883,
-        "lon": 131.967,
-        "value_mkr_h": 14.0,
-        "value_usv_h": 0.14,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34838",
-        "name": "Тихорецк",
-        "lat": 45.85,
-        "lon": 40.083,
-        "value_mkr_h": 14.0,
-        "value_usv_h": 0.14,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "27890",
-        "name": "Тольяттинская",
-        "lat": 53.467,
-        "lon": 49.467,
-        "value_mkr_h": 9.0,
-        "value_usv_h": 0.09,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "29430",
-        "name": "Томск",
-        "lat": 56.5,
-        "lon": 84.917,
-        "value_mkr_h": 10.0,
-        "value_usv_h": 0.1,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "27401",
-        "name": "Торжок",
-        "lat": 57.033,
-        "lon": 35.017,
-        "value_mkr_h": 11.0,
-        "value_usv_h": 0.11,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "26479",
-        "name": "Торопец",
-        "lat": 56.483,
-        "lon": 31.633,
-        "value_mkr_h": 15.0,
-        "value_usv_h": 0.15,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "31655",
-        "name": "Троицкое",
-        "lat": 49.45,
-        "lon": 136.567,
-        "value_mkr_h": 13.0,
-        "value_usv_h": 0.13,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34320",
-        "name": "Троицкое",
-        "lat": 49.917,
-        "lon": 38.25,
-        "value_mkr_h": 16.0,
-        "value_usv_h": 0.16,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "37018",
-        "name": "Туапсе",
-        "lat": 44.1,
-        "lon": 39.067,
-        "value_mkr_h": 12.0,
-        "value_usv_h": 0.12,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "27719",
-        "name": "Тула",
-        "lat": 54.233,
-        "lon": 37.617,
-        "value_mkr_h": 11.0,
-        "value_usv_h": 0.11,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "31683",
-        "name": "Тумнин",
-        "lat": 49.65,
-        "lon": 140.083,
-        "value_mkr_h": 8.0,
-        "value_usv_h": 0.08,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "27619",
-        "name": "Тушино",
-        "lat": 55.867,
-        "lon": 37.433,
-        "value_mkr_h": 12.0,
-        "value_usv_h": 0.12,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "32088",
-        "name": "Углегорск",
-        "lat": 49.067,
-        "lon": 142.033,
-        "value_mkr_h": 11.0,
-        "value_usv_h": 0.11,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "31423",
-        "name": "Удинское",
-        "lat": 52.917,
-        "lon": 138.85,
-        "value_mkr_h": 18.0,
-        "value_usv_h": 0.18,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "27821",
-        "name": "Узловая",
-        "lat": 54.0,
-        "lon": 38.133,
-        "value_mkr_h": 11.0,
-        "value_usv_h": 0.11,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "28629",
-        "name": "Улу-Теляк",
-        "lat": 54.9,
-        "lon": 56.95,
-        "value_mkr_h": 15.0,
-        "value_usv_h": 0.15,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
+        "time": "05:50",
+        "measured_at": "2027-01-01T05:50:00+03:00"
       },
       {
         "id": "27785",
@@ -5694,504 +1724,31 @@
         "lon": 48.333,
         "value_mkr_h": 11.0,
         "value_usv_h": 0.11,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "27785",
-        "name": "Ульяновск",
-        "lat": 54.317,
-        "lon": 48.333,
-        "value_mkr_h": 12.0,
-        "value_usv_h": 0.12,
         "date": "01.01.2027",
-        "time": "02:50",
-        "measured_at": "2027-01-01T02:50:00+03:00"
-      },
-      {
-        "id": "22541",
-        "name": "Унский Маяк",
-        "lat": 64.833,
-        "lon": 38.4,
-        "value_mkr_h": 10.0,
-        "value_usv_h": 0.1,
-        "date": "31.12.2026",
         "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "22018",
-        "name": "Ура-Губа",
-        "lat": 69.283,
-        "lon": 32.8,
-        "value_mkr_h": 13.0,
-        "value_usv_h": 0.13,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34240",
-        "name": "Урюпинск",
-        "lat": 50.8,
-        "lon": 42.0,
-        "value_mkr_h": 9.0,
-        "value_usv_h": 0.09,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34937",
-        "name": "Усть-Лабинск",
-        "lat": 45.233,
-        "lon": 39.7,
-        "value_mkr_h": 13.0,
-        "value_usv_h": 0.13,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "24898",
-        "name": "Усть-Омчуг",
-        "lat": 61.133,
-        "lon": 149.633,
-        "value_mkr_h": 12.0,
-        "value_usv_h": 0.12,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34871",
-        "name": "Утта",
-        "lat": 46.367,
-        "lon": 46.017,
-        "value_mkr_h": 13.0,
-        "value_usv_h": 0.13,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "66414",
-        "name": "Уфа",
-        "lat": 54.7,
-        "lon": 55.967,
-        "value_mkr_h": 11.0,
-        "value_usv_h": 0.11,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "28722",
-        "name": "Уфа-Дёма",
-        "lat": 54.717,
-        "lon": 55.833,
-        "value_mkr_h": 12.0,
-        "value_usv_h": 0.12,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "29576",
-        "name": "Уяр",
-        "lat": 55.8,
-        "lon": 94.333,
-        "value_mkr_h": 7.0,
-        "value_usv_h": 0.07,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "28202",
-        "name": "Фаленки",
-        "lat": 58.35,
-        "lon": 51.567,
-        "value_mkr_h": 11.0,
-        "value_usv_h": 0.11,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34005",
-        "name": "Фатеж",
-        "lat": 52.1,
-        "lon": 35.85,
-        "value_mkr_h": 8.0,
-        "value_usv_h": 0.08,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "33976",
-        "name": "Феодосия",
-        "lat": 45.033,
-        "lon": 35.383,
-        "value_mkr_h": 10.0,
-        "value_usv_h": 0.1,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34356",
-        "name": "Фролово",
-        "lat": 49.8,
-        "lon": 43.667,
-        "value_mkr_h": 9.0,
-        "value_usv_h": 0.09,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "31734",
-        "name": "Хабаровск",
-        "lat": 48.517,
-        "lon": 135.117,
-        "value_mkr_h": 13.0,
-        "value_usv_h": 0.13,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34687",
-        "name": "Харабали",
-        "lat": 47.4,
-        "lon": 47.25,
-        "value_mkr_h": 14.0,
-        "value_usv_h": 0.14,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "37248",
-        "name": "Хасавюрт",
-        "lat": 43.25,
-        "lon": 46.583,
-        "value_mkr_h": 10.0,
-        "value_usv_h": 0.1,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34083",
-        "name": "Хвалынск",
-        "lat": 52.5,
-        "lon": 48.083,
-        "value_mkr_h": 12.0,
-        "value_usv_h": 0.12,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "22559",
-        "name": "Холмогоры",
-        "lat": 64.217,
-        "lon": 41.667,
-        "value_mkr_h": 8.0,
-        "value_usv_h": 0.08,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "32128",
-        "name": "Холмск",
-        "lat": 47.05,
-        "lon": 142.05,
-        "value_mkr_h": 10.0,
-        "value_usv_h": 0.1,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "37369",
-        "name": "Хунзах",
-        "lat": 42.567,
-        "lon": 46.7,
-        "value_mkr_h": 10.0,
-        "value_usv_h": 0.1,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "31556",
-        "name": "Хурба",
-        "lat": 50.383,
-        "lon": 136.45,
-        "value_mkr_h": 11.0,
-        "value_usv_h": 0.11,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34646",
-        "name": "Цимлянск",
-        "lat": 47.633,
-        "lon": 42.117,
-        "value_mkr_h": 12.0,
-        "value_usv_h": 0.12,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "31469",
-        "name": "Чегдомын",
-        "lat": 51.167,
-        "lon": 132.95,
-        "value_mkr_h": 19.0,
-        "value_usv_h": 0.19,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "28705",
-        "name": "Челно-Вершины",
-        "lat": 54.417,
-        "lon": 51.1,
-        "value_mkr_h": 9.0,
-        "value_usv_h": 0.09,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "37047",
-        "name": "Черкесск",
-        "lat": 44.233,
-        "lon": 42.05,
-        "value_mkr_h": 14.0,
-        "value_usv_h": 0.14,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "33924",
-        "name": "Черноморское",
-        "lat": 45.517,
-        "lon": 32.7,
-        "value_mkr_h": 10.0,
-        "value_usv_h": 0.1,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34578",
-        "name": "Черный Яр",
-        "lat": 48.067,
-        "lon": 46.117,
-        "value_mkr_h": 13.0,
-        "value_usv_h": 0.13,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "26711",
-        "name": "Черняховск",
-        "lat": 54.633,
-        "lon": 21.767,
-        "value_mkr_h": 12.0,
-        "value_usv_h": 0.12,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34432",
-        "name": "Чертково",
-        "lat": 49.383,
-        "lon": 40.167,
-        "value_mkr_h": 15.0,
-        "value_usv_h": 0.15,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "27538",
-        "name": "Черусти",
-        "lat": 55.55,
-        "lon": 40.017,
-        "value_mkr_h": 10.0,
-        "value_usv_h": 0.1,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "28721",
-        "name": "Чишмы",
-        "lat": 54.567,
-        "lon": 55.383,
-        "value_mkr_h": 10.0,
-        "value_usv_h": 0.1,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "28704",
-        "name": "Чулпаново",
-        "lat": 54.5,
-        "lon": 50.417,
-        "value_mkr_h": 10.0,
-        "value_usv_h": 0.1,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "29625",
-        "name": "Чулым",
-        "lat": 55.1,
-        "lon": 80.967,
-        "value_mkr_h": 12.0,
-        "value_usv_h": 0.12,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "29578",
-        "name": "Шалинское",
-        "lat": 55.717,
-        "lon": 93.75,
-        "value_mkr_h": 6.0,
-        "value_usv_h": 0.06,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "37351",
-        "name": "Шатой (Советское)",
-        "lat": 42.883,
-        "lon": 45.683,
-        "value_mkr_h": 9.0,
-        "value_usv_h": 0.09,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34635",
-        "name": "Шахты",
-        "lat": 47.7,
-        "lon": 40.267,
-        "value_mkr_h": 15.0,
-        "value_usv_h": 0.15,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "29566",
-        "name": "Шумиха-Дивногорск",
-        "lat": 55.95,
-        "lon": 92.3,
-        "value_mkr_h": 5.0,
-        "value_usv_h": 0.05,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
+        "measured_at": "2027-01-01T06:00:00+03:00"
       },
       {
         "id": "25820",
         "name": "Эвенск",
         "lat": 61.917,
         "lon": 159.217,
-        "value_mkr_h": 11.0,
-        "value_usv_h": 0.11,
-        "date": "31.12.2026",
+        "value_mkr_h": 14.0,
+        "value_usv_h": 0.14,
+        "date": "01.01.2027",
         "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34861",
-        "name": "Элиста",
-        "lat": 46.367,
-        "lon": 44.333,
-        "value_mkr_h": 13.0,
-        "value_usv_h": 0.13,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34476",
-        "name": "Эльтон",
-        "lat": 49.133,
-        "lon": 46.85,
-        "value_mkr_h": 12.0,
-        "value_usv_h": 0.12,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "32165",
-        "name": "Южно-Курильск",
-        "lat": 44.017,
-        "lon": 145.867,
-        "value_mkr_h": 10.0,
-        "value_usv_h": 0.1,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "32150",
-        "name": "Южно-Сахалинск",
-        "lat": 46.95,
-        "lon": 142.717,
-        "value_mkr_h": 13.0,
-        "value_usv_h": 0.13,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34772",
-        "name": "Юста",
-        "lat": 47.133,
-        "lon": 46.317,
-        "value_mkr_h": 13.0,
-        "value_usv_h": 0.13,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
+        "measured_at": "2027-01-01T06:00:00+03:00"
       },
       {
         "id": "24796",
         "name": "Ягодное",
         "lat": 62.517,
         "lon": 149.617,
-        "value_mkr_h": 11.0,
-        "value_usv_h": 0.11,
-        "date": "31.12.2026",
+        "value_mkr_h": 12.0,
+        "value_usv_h": 0.12,
+        "date": "01.01.2027",
         "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
+        "measured_at": "2027-01-01T06:00:00+03:00"
       },
       {
         "id": "31935",
@@ -6203,53 +1760,20 @@
         "date": "31.12.2026",
         "time": "09:00",
         "measured_at": "2026-12-31T09:00:00+03:00"
-      },
-      {
-        "id": "33990",
-        "name": "Ялта",
-        "lat": 44.483,
-        "lon": 34.167,
-        "value_mkr_h": 12.0,
-        "value_usv_h": 0.12,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "34866",
-        "name": "Яшкуль",
-        "lat": 46.183,
-        "lon": 45.35,
-        "value_mkr_h": 14.0,
-        "value_usv_h": 0.14,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
-      },
-      {
-        "id": "29540",
-        "name": "Яя",
-        "lat": 56.2,
-        "lon": 86.133,
-        "value_mkr_h": 12.0,
-        "value_usv_h": 0.12,
-        "date": "31.12.2026",
-        "time": "06:00",
-        "measured_at": "2026-12-31T06:00:00+03:00"
       }
     ],
     "stats": {
-      "count": 404,
-      "min_mkr": 5.0,
-      "max_mkr": 19.0,
-      "median_mkr": 12.0,
+      "count": 19,
+      "min_mkr": 10.0,
+      "max_mkr": 18.0,
+      "median_mkr": 11.0,
       "above_norm": 0
     }
   },
   "rhb_events": [],
   "chip_slices": {
     "schedule": "06:00/18:00",
-    "generated_at": "2027-01-01T05:21:28+00:00",
+    "generated_at": "2027-01-01T06:20:48+00:00",
     "by_region": {
       "RU-AD": {
         "region_code": "RU-AD",
@@ -6339,8 +1863,8 @@
         "region_code": "RU-CHU",
         "tz": "Asia/Anadyr",
         "schedule": "06:00/18:00",
-        "slice_at": "2027-01-01T06:00:00+12:00",
-        "label": "06:00"
+        "slice_at": "2027-01-01T18:00:00+12:00",
+        "label": "18:00"
       },
       "RU-CR": {
         "region_code": "RU-CR",
@@ -6395,8 +1919,8 @@
         "region_code": "RU-KAM",
         "tz": "Asia/Kamchatka",
         "schedule": "06:00/18:00",
-        "slice_at": "2027-01-01T06:00:00+12:00",
-        "label": "06:00"
+        "slice_at": "2027-01-01T18:00:00+12:00",
+        "label": "18:00"
       },
       "RU-KB": {
         "region_code": "RU-KB",
