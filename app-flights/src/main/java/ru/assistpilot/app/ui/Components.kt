@@ -6,6 +6,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,11 +29,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -65,6 +68,29 @@ const val LOGO_SUBTITLE_BASE_TABLET_SP = 10f
 const val LOGO_SUBTITLE_MIN_SP = 4f
 const val LOGO_FONT_STEP_SP = 0.5f
 const val LOGO_ICON_SIZE_DP = 38f
+
+/**
+ * Единый стиль всех элементов главного экрана (приёмка В1, п.1):
+ * тёмно-голубой полупрозрачный, скругления 17dp, тонкая рамка Border, мягкая тень.
+ * Основа — рецепт карточек настроек ИБ (PanelElevated + Border), с достаточной
+ * плотностью для читаемости поверх светлой карты OpenFreeMap.
+ */
+object AssistSurfaceStyle {
+    val background: Color get() = AssistColors.PanelElevated.copy(alpha = 0.78f)
+    val borderColor: Color get() = AssistColors.Border
+    val shape: Shape get() = RoundedCornerShape(17.dp)
+    val shadowElevation: Dp get() = 4.dp
+    val borderWidth: Dp get() = 1.dp
+}
+
+fun Modifier.assistChip(
+    shape: Shape = AssistSurfaceStyle.shape,
+    shadowElevation: Dp = AssistSurfaceStyle.shadowElevation,
+): Modifier = this
+    .shadow(shadowElevation, shape, clip = false)
+    .clip(shape)
+    .background(AssistSurfaceStyle.background)
+    .border(AssistSurfaceStyle.borderWidth, AssistSurfaceStyle.borderColor, shape)
 
 fun fitLogoFontSizeSp(baseSp: Float, minSp: Float, fits: (Float) -> Boolean): Float {
     require(minSp > 0f && baseSp >= minSp)
@@ -105,9 +131,7 @@ fun BrandPlaque(logoTextMaxWidth: Dp, modifier: Modifier = Modifier) {
     }
     Row(
         modifier = modifier
-            .clip(RoundedCornerShape(18.dp))
-            .background(AssistColors.Panel.copy(alpha = CHIP_BACKGROUND_ALPHA))
-            .border(1.dp, AssistColors.BorderBright.copy(alpha = 0.55f), RoundedCornerShape(18.dp))
+            .assistChip()
             .padding(horizontal = 8.dp, vertical = 5.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -156,17 +180,15 @@ fun RoundChipButton(
     active: Boolean = false,
     icon: @Composable () -> Unit,
 ) {
-    Surface(
-        onClick = onClick,
-        shape = CircleShape,
-        color = AssistColors.Panel.copy(alpha = 0.86f),
-        border = BorderStroke(
-            1.dp,
-            if (active) AssistColors.Accent.copy(alpha = 0.95f) else AssistColors.Border.copy(alpha = 0.95f),
-        ),
-        modifier = modifier.size(40.dp).semantics { this.contentDescription = contentDescription },
+    Box(
+        modifier = modifier
+            .size(40.dp)
+            .assistChip(CircleShape)
+            .clickable(onClick = onClick)
+            .semantics { this.contentDescription = contentDescription },
+        contentAlignment = Alignment.Center,
     ) {
-        Box(contentAlignment = Alignment.Center) { icon() }
+        icon()
     }
 }
 
@@ -205,6 +227,29 @@ fun SatelliteGlyph(tint: Color) {
             drawLine(tint, Offset(w * 0.50f, h * 0.30f), Offset(w * 0.50f, h * 0.12f), stroke, StrokeCap.Round)
             drawCircle(tint, radius = w * 0.05f, center = Offset(w * 0.50f, h * 0.10f))
         }
+    }
+}
+
+/** ВОЗВРАТ: прицел/перекрестие со стрелкой к центру — вернуть камеру к GPS-точке. */
+@Composable
+fun ReturnGlyph(tint: Color) {
+    Canvas(Modifier.size(22.dp)) {
+        val w = size.width
+        val h = size.height
+        val cx = w / 2f
+        val cy = h / 2f
+        val stroke = 1.6.dp.toPx()
+        drawCircle(tint, radius = w * 0.30f, center = Offset(cx, cy), style = Stroke(width = stroke))
+        drawLine(tint, Offset(cx, h * 0.08f), Offset(cx, h * 0.28f), stroke, StrokeCap.Round)
+        drawLine(tint, Offset(cx, h * 0.72f), Offset(cx, h * 0.92f), stroke, StrokeCap.Round)
+        drawLine(tint, Offset(w * 0.08f, cy), Offset(w * 0.28f, cy), stroke, StrokeCap.Round)
+        drawLine(tint, Offset(w * 0.72f, cy), Offset(w * 0.92f, cy), stroke, StrokeCap.Round)
+        // стрелка к центру (сверху-справа)
+        val tip = Offset(w * 0.60f, h * 0.40f)
+        drawLine(tint, Offset(w * 0.88f, h * 0.12f), tip, stroke * 1.25f, StrokeCap.Round)
+        drawLine(tint, tip, Offset(w * 0.60f, h * 0.24f), stroke * 1.25f, StrokeCap.Round)
+        drawLine(tint, tip, Offset(w * 0.76f, h * 0.40f), stroke * 1.25f, StrokeCap.Round)
+        drawCircle(tint, radius = w * 0.055f, center = Offset(cx, cy))
     }
 }
 

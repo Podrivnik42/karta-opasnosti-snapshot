@@ -9,7 +9,10 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import ru.assistpilot.app.data.AppRepository
+import ru.assistpilot.app.data.FlightRegion
+import ru.assistpilot.app.geo.GeoBounds
 import ru.assistpilot.app.logging.AppLog
+import java.io.File
 
 /**
  * Координатор офлайн-загрузки участка: карта (MapLibre OfflineManager) + DEM (обязательный комплект).
@@ -26,6 +29,7 @@ class OfflineDownloadCoordinator(private val context: Context, private val repo:
     private val demBytes = mutableMapOf<String, Long>()
     private val demTiles = mutableMapOf<String, Int>()
     private val errors = mutableMapOf<String, String>()
+    private val regionDemJobs = mutableMapOf<String, Job>()
 
     fun networkTransport(): String {
         return try {
@@ -157,5 +161,90 @@ class OfflineDownloadCoordinator(private val context: Context, private val repo:
             repo.removeRegionRecord(record.id)
             AppLog.w("OFFLINE", "MapLibre delete warning id=${record.id}: $msg")
         })
+    }
+
+    /** DEM региона одним снапшотом (Terrarium, зум 11) — только по Wi-Fi, приоритет над участками. */
+    fun startRegionDem(region: FlightRegion) {
+        val south = region.south ?: return
+        val west = region.west ?: return
+        val north = region.north ?: return
+        val east = region.east ?: return
+        val bounds = GeoBounds(south = south, west = west, north = north, east = east)
+        val z = OfflinePolicy.REGION_DEM_ZOOM
+        val tilesTotal = OfflinePolicy.tileCountForBounds(bounds, z)
+        val estimate = OfflinePolicy.estimateRegionDemBytes(bounds, z)
+        val now = System.currentTimeMillis()
+        val existing = repo.regionDemFor(region.code)
+        val record = (existing ?: RegionDemRecord(
+            regionCode = region.code,
+            regionName = region.name,
+            south = south, west = west, north = north, east = east,
+            zoom = z,
+            createdAt = now,
+            updatedAt = now,
+        )).copy(
+            regionName = region.name,
+            south = south, west = west, north = north, east = east,
+            zoom = z,
+            tilesTotal = tilesTotal,
+            estimatedBytes = estimate,
+            updatedAt = now,
+        )
+        repo.addRegionDem(record)
+        if (!canDownloadNow()) {
+            repo.updateRegionDem(region.code) {
+                it.copy(status = OfflineStatus.WAITING_WIFI, message = "Скачивание только по Wi-Fi", updatedAt = System.currentTimeMillis())
+            }
+            AppLog.w("DEM", "region DEM blocked: not Wi-Fi (${networkTransport()}) code=${region.code}")
+            return
+        }
+        repo.updateRegionDem(region.code) {
+            it.copy(status = OfflineStatus.DOWNLOADING, message = "Загрузка DEM региона…", updatedAt = System.currentTimeMillis())
+        }
+        AppLog.i("DEM", "region DEM start code=${region.code} tiles=$tilesTotal estimate=$estimate")
+        regionDemJobs[region.code]?.cancel()
+        regionDemJobs[region.code] = scope.launch {
+            val res = dem.downloadRegionSnapshot(region.code, bounds) { done, total, bytes ->
+                repo.updateRegionDem(region.code) {
+                    it.copy(tilesDone = done, tilesTotal = total, downloadedBytes = bytes, updatedAt = System.currentTimeMillis())
+                }
+            }
+            if (res.errors > 0) {
+                repo.updateRegionDem(region.code) {
+                    it.copy(
+                        status = OfflineStatus.ERROR,
+                        tilesDone = (res.tiles - res.errors).coerceAtLeast(0),
+                        tilesTotal = res.tiles,
+                        downloadedBytes = res.bytes,
+                        message = "DEM региона: ошибок ${res.errors} из ${res.tiles} — нажмите «Повторить»",
+                        updatedAt = System.currentTimeMillis(),
+                    )
+                }
+                AppLog.e("DEM", "region DEM incomplete code=${region.code} errors=${res.errors}/${res.tiles}")
+            } else {
+                repo.updateRegionDem(region.code) {
+                    it.copy(
+                        status = OfflineStatus.READY,
+                        tilesDone = res.tiles,
+                        tilesTotal = res.tiles,
+                        downloadedBytes = res.bytes,
+                        message = "DEM региона загружен: ${res.tiles} тайлов · ${OfflinePolicy.formatBytes(res.bytes)}",
+                        updatedAt = System.currentTimeMillis(),
+                    )
+                }
+                AppLog.i("DEM", "region DEM complete code=${region.code} tiles=${res.tiles} bytes=${res.bytes}")
+            }
+        }
+    }
+
+    fun deleteRegionDem(record: RegionDemRecord) {
+        regionDemJobs[record.regionCode]?.cancel()
+        regionDemJobs.remove(record.regionCode)
+        try {
+            File(File(context.filesDir, "dem_region"), record.regionCode).deleteRecursively()
+        } catch (t: Throwable) {
+            AppLog.w("DEM", "delete region DEM files failed code=${record.regionCode}", t)
+        }
+        repo.removeRegionDemRecord(record.regionCode)
     }
 }

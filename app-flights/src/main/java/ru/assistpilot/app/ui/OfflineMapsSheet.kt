@@ -43,6 +43,8 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import ru.assistpilot.app.config.OfflineAreaPolicy
 import ru.assistpilot.app.data.AppRepository
+import ru.assistpilot.app.data.FlightRegion
+import ru.assistpilot.app.data.boundsOrNull
 import ru.assistpilot.app.geo.LatLon
 import ru.assistpilot.app.geo.Sk42Converter
 import ru.assistpilot.app.layers.ImportedLayer
@@ -53,6 +55,7 @@ import ru.assistpilot.app.offline.OfflineDownloadCoordinator
 import ru.assistpilot.app.offline.OfflinePolicy
 import ru.assistpilot.app.offline.OfflineRegionRecord
 import ru.assistpilot.app.offline.OfflineStatus
+import ru.assistpilot.app.offline.RegionDemRecord
 import ru.assistpilot.app.ui.theme.AssistColors
 import kotlin.math.roundToInt
 
@@ -90,8 +93,13 @@ fun OfflineMapsSheet(
     coordinator: OfflineDownloadCoordinator,
     basePoint: LatLon,
     importMessages: List<Pair<Boolean, String>>,
+    region: FlightRegion? = null,
+    regionDemRecords: List<RegionDemRecord> = emptyList(),
     onDismiss: () -> Unit,
     onPickFiles: () -> Unit,
+    onStartRegionDem: (FlightRegion) -> Unit = {},
+    onDeleteRegionDem: (RegionDemRecord) -> Unit = {},
+    onLayerClick: (ImportedLayer) -> Unit = {},
     onMessage: (String) -> Unit,
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -99,10 +107,14 @@ fun OfflineMapsSheet(
     val layers by repo.layers.collectAsState()
     var showAdd by remember { mutableStateOf(false) }
     var pendingDelete by remember { mutableStateOf<OfflineRegionRecord?>(null) }
-    val used = remember(offlineRegions, layers, importMessages) { repo.totalStorageBytes() }
-    val mapsBytes = remember(offlineRegions, layers, importMessages) { repo.mapsStorageBytes() }
-    val demBytes = remember(offlineRegions, layers, importMessages) { repo.demStorageBytes() }
-    val layersBytes = remember(offlineRegions, layers, importMessages) { repo.layersStorageBytes() }
+    var layerNotice by remember { mutableStateOf<String?>(null) }
+    val regionDem = region?.let { r -> regionDemRecords.firstOrNull { it.regionCode == r.code } }
+    val canDownload = coordinator.canDownloadNow()
+    val used = remember(offlineRegions, layers, importMessages, regionDemRecords) { repo.totalStorageBytes() }
+    val mapsBytes = remember(offlineRegions, layers, importMessages, regionDemRecords) { repo.mapsStorageBytes() }
+    val demBytes = remember(offlineRegions, layers, importMessages, regionDemRecords) { repo.demStorageBytes() }
+    val regionDemBytes = remember(regionDemRecords) { repo.regionDemStorageBytes() }
+    val layersBytes = remember(offlineRegions, layers, importMessages, regionDemRecords) { repo.layersStorageBytes() }
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -144,7 +156,8 @@ fun OfflineMapsSheet(
                     }
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        text = "карты ${OfflinePolicy.formatBytes(mapsBytes)} · DEM-кэш ${OfflinePolicy.formatBytes(demBytes)} · слои ${OfflinePolicy.formatBytes(layersBytes)}",
+                        text = "карты ${OfflinePolicy.formatBytes(mapsBytes)} · DEM-кэш ${OfflinePolicy.formatBytes(demBytes)} " +
+                            "(в т.ч. регион ${OfflinePolicy.formatBytes(regionDemBytes)}) · слои ${OfflinePolicy.formatBytes(layersBytes)}",
                         color = AssistColors.TextSecondary,
                         fontSize = 11.sp,
                         lineHeight = 15.sp,
@@ -174,6 +187,21 @@ fun OfflineMapsSheet(
                 onClick = { showAdd = true },
                 modifier = Modifier.fillMaxWidth(),
             )
+
+            Spacer(Modifier.height(14.dp))
+            SectionLabel("DEM РЕГИОНА")
+            Spacer(Modifier.height(8.dp))
+            if (region == null) {
+                InfoCallout("Регион не выбран — DEM региона недоступен. Выберите регион в первичных настройках.", color = AssistColors.Warning)
+            } else {
+                RegionDemCard(
+                    region = region,
+                    record = regionDem,
+                    canDownload = canDownload,
+                    onStart = { onStartRegionDem(region) },
+                    onDelete = { regionDem?.let(onDeleteRegionDem) },
+                )
+            }
 
             Spacer(Modifier.height(16.dp))
             SectionLabel("ИМПОРТ СВОЕГО СЛОЯ")
@@ -209,7 +237,11 @@ fun OfflineMapsSheet(
             if (layers.isEmpty()) {
                 InfoCallout("Импортированные слои появятся здесь в общем списке: имя, размер, дата, тип (база / высоты / зоны).")
             } else {
-                InfoCallout("Наслоение: база → высоты → зоны. Пользовательский DEM замещает/дополняет региональный в своей области.", color = AssistColors.TextMuted)
+                InfoCallout("Наслоение: база → высоты → зоны. Тап по слою — включить отображение и перейти к области покрытия на карте. Пользовательский DEM замещает/дополняет региональный в своей области.", color = AssistColors.TextMuted)
+                layerNotice?.let { notice ->
+                    Spacer(Modifier.height(6.dp))
+                    InfoCallout(notice, color = AssistColors.Warning)
+                }
                 Spacer(Modifier.height(6.dp))
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     for (layer in orderedLayers(layers)) {
@@ -217,6 +249,16 @@ fun OfflineMapsSheet(
                             layer = layer,
                             onToggle = { visible -> repo.updateLayer(layer.id) { it.copy(visible = visible) } },
                             onDelete = { repo.removeLayerRecord(layer.id); onMessage("Слой удалён: ${layer.name}") },
+                            onTap = {
+                                if (layer.format == "mbtiles_vector") {
+                                    val notice = "Показ недоступен в этой версии: векторные MBTiles (${layer.name}) не отрисовываются в В1"
+                                    layerNotice = notice
+                                    onMessage(notice)
+                                } else {
+                                    layerNotice = null
+                                    onLayerClick(layer)
+                                }
+                            },
                         )
                     }
                 }
@@ -375,12 +417,138 @@ private fun RegionCard(
 }
 
 @Composable
+private fun RegionDemCard(
+    region: FlightRegion,
+    record: RegionDemRecord?,
+    canDownload: Boolean,
+    onStart: () -> Unit,
+    onDelete: () -> Unit,
+) {
+    val bounds = region.boundsOrNull()
+    val z = OfflinePolicy.REGION_DEM_ZOOM
+    val tilesTotal = if (bounds != null) OfflinePolicy.tileCountForBounds(bounds, z) else 0
+    val estimate = if (bounds != null) OfflinePolicy.estimateRegionDemBytes(bounds, z) else 0L
+    val status = record?.status
+    val statusColor = when (status) {
+        OfflineStatus.READY -> AssistColors.Safe
+        OfflineStatus.ERROR -> AssistColors.Danger
+        OfflineStatus.WAITING_WIFI -> AssistColors.Warning
+        OfflineStatus.DOWNLOADING -> AssistColors.Accent
+        else -> AssistColors.TextMuted
+    }
+    SettingsCard(modifier = Modifier.fillMaxWidth()) {
+        Column {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(text = "DEM РЕГИОНА · ${region.name}", color = AssistColors.TextPrimary, fontSize = 13.5.sp, lineHeight = 17.sp, fontWeight = FontWeight.Bold)
+                    Text(
+                        text = "Снапшот Terrarium · зум $z (~30 м) · приоритет над участками",
+                        color = AssistColors.TextMuted,
+                        fontSize = 10.5.sp,
+                        lineHeight = 14.sp,
+                    )
+                }
+                Spacer(Modifier.width(8.dp))
+                StatusBadge(
+                    text = if (record == null) "НЕ ЗАГРУЖЕН" else OfflineStatus.label(record.status),
+                    color = statusColor,
+                )
+            }
+            Spacer(Modifier.height(6.dp))
+            val shownTotal = if (record != null && record.tilesTotal > 0) record.tilesTotal else tilesTotal
+            Text(
+                text = "Оценка ${OfflinePolicy.formatBytes(estimate)} · тайлов $shownTotal · " +
+                    "загружено ${OfflinePolicy.formatBytes(record?.downloadedBytes ?: 0L)}" +
+                    (if (record != null) " · ${record.tilesDone}/$shownTotal" else ""),
+                color = AssistColors.TextSecondary,
+                fontSize = 11.sp,
+                lineHeight = 15.sp,
+            )
+            if (record != null && record.isDownloading) {
+                Spacer(Modifier.height(6.dp))
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .height(4.dp)
+                        .clip(RoundedCornerShape(50))
+                        .background(AssistColors.PanelSoft),
+                ) {
+                    Box(
+                        Modifier
+                            .fillMaxWidth(record.progress.coerceIn(0f, 1f))
+                            .height(4.dp)
+                            .background(AssistColors.Accent),
+                    )
+                }
+            }
+            if (!record?.message.isNullOrBlank()) {
+                Spacer(Modifier.height(5.dp))
+                Text(
+                    text = record?.message ?: "",
+                    color = if (record?.status == OfflineStatus.ERROR) AssistColors.DangerSoft else AssistColors.TextSecondary,
+                    fontSize = 11.sp,
+                    lineHeight = 15.sp,
+                )
+            }
+            if (estimate > 500L * 1024L * 1024L) {
+                Spacer(Modifier.height(6.dp))
+                InfoCallout(
+                    "Большой объём: скачивание только по Wi-Fi, проверьте свободное место на устройстве.",
+                    color = AssistColors.Warning,
+                )
+            }
+            if (!canDownload && status != OfflineStatus.READY && status != OfflineStatus.DOWNLOADING) {
+                Spacer(Modifier.height(6.dp))
+                InfoCallout("Скачивание DEM региона только по Wi-Fi. Подключитесь к Wi-Fi — кнопка станет активной.", color = AssistColors.Warning)
+            }
+            Spacer(Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                when {
+                    record == null || status == OfflineStatus.ERROR || status == OfflineStatus.WAITING_WIFI -> {
+                        ActionButton(
+                            text = if (status == OfflineStatus.WAITING_WIFI) "ПОВТОРИТЬ" else "ЗАГРУЗИТЬ DEM РЕГИОНА",
+                            onClick = onStart,
+                            modifier = Modifier.weight(1f),
+                            enabled = canDownload,
+                        )
+                    }
+                    status == OfflineStatus.READY -> {
+                        ActionButton(
+                            text = "ОБНОВИТЬ ПО WI-FI",
+                            onClick = onStart,
+                            modifier = Modifier.weight(1f),
+                            enabled = canDownload,
+                        )
+                        ActionButton(
+                            text = "УДАЛИТЬ",
+                            onClick = onDelete,
+                            modifier = Modifier.weight(1f),
+                            danger = true,
+                        )
+                    }
+                }
+            }
+            if (record == null || status == OfflineStatus.ERROR) {
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    text = "DEM региона имеет приоритет над участками; участки остаются быстрыми точечными комплектами (вектор + DEM).",
+                    color = AssistColors.TextMuted,
+                    fontSize = 10.sp,
+                    lineHeight = 14.sp,
+                )
+            }
+        }
+    }
+}
+
+@Composable
 private fun LayerCard(
     layer: ImportedLayer,
     onToggle: (Boolean) -> Unit,
     onDelete: () -> Unit,
+    onTap: () -> Unit,
 ) {
-    SettingsCard(modifier = Modifier.fillMaxWidth()) {
+    SettingsCard(modifier = Modifier.fillMaxWidth(), onClick = onTap) {
         Column {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {

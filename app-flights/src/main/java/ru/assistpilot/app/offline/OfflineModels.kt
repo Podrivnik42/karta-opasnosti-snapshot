@@ -37,6 +37,31 @@ data class OfflineRegionRecord(
     val isDownloading: Boolean get() = status == OfflineStatus.DOWNLOADING || status == OfflineStatus.WAITING_WIFI
 }
 
+/** DEM-снапшот региона целиком (Terrarium, зум ~11): высоты по всей области региона. */
+@Serializable
+data class RegionDemRecord(
+    val regionCode: String,
+    val regionName: String,
+    val south: Double,
+    val west: Double,
+    val north: Double,
+    val east: Double,
+    val zoom: Int = OfflinePolicy.REGION_DEM_ZOOM,
+    val tilesTotal: Int = 0,
+    val tilesDone: Int = 0,
+    val estimatedBytes: Long = 0L,
+    val downloadedBytes: Long = 0L,
+    val status: String = OfflineStatus.PENDING,
+    val message: String = "",
+    val createdAt: Long = 0L,
+    val updatedAt: Long = 0L,
+) {
+    val bounds: GeoBounds get() = GeoBounds(south = south, west = west, north = north, east = east)
+    val isReady: Boolean get() = status == OfflineStatus.READY
+    val isDownloading: Boolean get() = status == OfflineStatus.DOWNLOADING || status == OfflineStatus.WAITING_WIFI
+    val progress: Float get() = if (tilesTotal > 0) (tilesDone.toFloat() / tilesTotal).coerceIn(0f, 1f) else 0f
+}
+
 object OfflineStatus {
     const val PENDING = "pending"
     const val WAITING_WIFI = "waiting_wifi"
@@ -62,6 +87,10 @@ object OfflinePolicy {
     const val DEM_TILE_URL = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"
     /** Зумы DEM в комплекте первой загрузки региона (внутри диапазона 5–16). */
     val DEM_ZOOM_RANGE = 10..13
+    /** DEM региона одним снапшотом: зум 11 (~30 м на широте РФ, качество Copernicus 30 м). */
+    const val REGION_DEM_ZOOM = 11
+    /** Ориентир веса тайла Terrarium z11 для честной оценки объёма DEM региона. */
+    const val REGION_DEM_TILE_BYTES_ESTIMATE = 30_000L
     /** Ориентиры веса тайла (инфраструктурные константы оценки, не методика калькуляции). */
     const val VECTOR_TILE_BYTES = 5_000L
     const val DEM_TILE_BYTES = 40_000L
@@ -115,6 +144,19 @@ object OfflinePolicy {
 
     fun demTileCount(centerLat: Double, radiusKm: Double): Int =
         DEM_ZOOM_RANGE.sumOf { tileCount(centerLat, radiusKm, it).toInt() }
+
+    /** Число тайлов, покрывающих прямоугольник региона (bbox) на зуме z. */
+    fun tileCountForBounds(bounds: GeoBounds, zoom: Int): Int {
+        val r = tileRange(bounds, zoom)
+        return (r[1] - r[0] + 1) * (r[3] - r[2] + 1)
+    }
+
+    /** Честная оценка объёма DEM региона до загрузки (ТЗ-1 §7: предупреждение об объёме). */
+    fun estimateRegionDemBytes(
+        bounds: GeoBounds,
+        zoom: Int = REGION_DEM_ZOOM,
+        bytesPerTile: Long = REGION_DEM_TILE_BYTES_ESTIMATE,
+    ): Long = tileCountForBounds(bounds, zoom).toLong() * bytesPerTile
 
     /** Скачивание ТОЛЬКО по Wi-Fi, если так задано в калибровочном конфиге. */
     fun canDownload(policy: OfflineAreaPolicy, transport: String?): Boolean {

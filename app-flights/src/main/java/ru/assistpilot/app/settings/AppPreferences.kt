@@ -10,10 +10,14 @@ class AppPreferences(context: Context) {
         get() = prefs.getBoolean("gps_enabled", false)
         set(value) { prefs.edit().putBoolean("gps_enabled", value).commit() }
 
-    /** Раздел приложения: по умолчанию «Информ Бюро» (ТЗ-1 §8). */
+    /**
+     * Раздел приложения. В приложении «Ассистент пилота» активен и по умолчанию,
+     * и фактически раздел «Ассистент пилота» (дополнение №2 к TZ-AP-START-2258, п.6).
+     * Переключатель — точка будущего моста, не выбор раздела внутри АП.
+     */
     var selectedSection: String
-        get() = prefs.getString("selected_section", "ib") ?: "ib"
-        set(value) { prefs.edit().putString("selected_section", value).commit() }
+        get() = prefs.getString("selected_section", "ap") ?: "ap"
+        set(value) { prefs.edit().putString("selected_section", "ap").commit() }
 
     /** Регион полётов — ОДИНОЧНАЯ привязка (ТЗ-1 §8). */
     var selectedRegionCode: String?
@@ -27,6 +31,11 @@ class AppPreferences(context: Context) {
     var layersJson: String
         get() = prefs.getString("layers_json", "[]") ?: "[]"
         set(value) { prefs.edit().putString("layers_json", value).commit() }
+
+    /** Записи загруженных DEM-снапшотов регионов (по коду региона). */
+    var regionDemJson: String
+        get() = prefs.getString("region_dem_json", "[]") ?: "[]"
+        set(value) { prefs.edit().putString("region_dem_json", value).commit() }
 
     var lastRegionLat: Double
         get() = prefs.getFloat("last_lat", 55.755826f).toDouble()

@@ -186,6 +186,7 @@ fun MapOverlays(
     repo: AppRepository,
     modifier: Modifier = Modifier,
     showZones: Boolean = true,
+    gpsPoint: LatLon? = null,
 ) {
     val zoneKey = if (!showZones) "" else layers.filter { it.type == LayerType.ZONES && it.visible }
         .joinToString("|") { "${it.id}:${it.path}" }
@@ -286,6 +287,17 @@ fun MapOverlays(
             val sp = projection.toScreenLocation(LatLng(p.lat, p.lon))
             drawCircle(color = AssistColors.ZoneFill, radius = 5.dp.toPx(), center = Offset(sp.x, sp.y))
             drawCircle(color = Color.White.copy(alpha = 0.85f), radius = 1.8.dp.toPx(), center = Offset(sp.x, sp.y))
+        }
+
+        // 3) Маркер точки позиционирования GPS — отдельно от прицела базовой точки (центр экрана).
+        gpsPoint?.let { gp ->
+            val sp = projection.toScreenLocation(LatLng(gp.lat, gp.lon))
+            if (sp.x in -40f..(size.width + 40f) && sp.y in -40f..(size.height + 40f)) {
+                drawCircle(Color(0xCC040A12), radius = 11.dp.toPx(), center = Offset(sp.x, sp.y))
+                drawCircle(AssistColors.Accent.copy(alpha = 0.30f), radius = 10.dp.toPx(), center = Offset(sp.x, sp.y))
+                drawCircle(AssistColors.Accent, radius = 6.5.dp.toPx(), center = Offset(sp.x, sp.y))
+                drawCircle(Color.White, radius = 2.2.dp.toPx(), center = Offset(sp.x, sp.y))
+            }
         }
     }
 }

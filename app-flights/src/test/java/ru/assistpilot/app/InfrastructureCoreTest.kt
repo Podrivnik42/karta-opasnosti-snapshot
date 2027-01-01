@@ -13,6 +13,7 @@ import org.junit.Assert.fail
 import org.junit.Test
 import ru.assistpilot.app.config.CalibrationConfig
 import ru.assistpilot.app.geo.LatLon
+import ru.assistpilot.app.geo.GeoBounds
 import ru.assistpilot.app.geo.Sk42Converter
 import ru.assistpilot.app.layers.ImportedLayer
 import ru.assistpilot.app.layers.LayerType
@@ -211,6 +212,31 @@ class InfrastructureCoreTest {
         // Уникальность кодов регионов.
         val codes = arr.map { it.jsonObject["code"]!!.jsonPrimitive.content }
         assertEquals(codes.size, codes.toSet().size)
+    }
+
+    @Test
+    fun regionDemEstimateForNovosibirskRegionMatchesOwnerOrientation() {
+        val text = file("src/main/assets/regions_flights.json").readText(Charsets.UTF_8)
+        val arr = Json.parseToJsonElement(text).jsonArray.map { it.jsonObject }
+        // Все регионы имеют границы (bbox) для DEM-снапшота.
+        for (o in arr) {
+            assertNotNull(o["south"]?.jsonPrimitive?.content)
+            assertNotNull(o["west"]?.jsonPrimitive?.content)
+            assertNotNull(o["north"]?.jsonPrimitive?.content)
+            assertNotNull(o["east"]?.jsonPrimitive?.content)
+        }
+        val nso = arr.first { it["name"]!!.jsonPrimitive.content.contains("Новосибирская область") }
+        val bounds = GeoBounds(
+            south = nso["south"]!!.jsonPrimitive.content.toDouble(),
+            west = nso["west"]!!.jsonPrimitive.content.toDouble(),
+            north = nso["north"]!!.jsonPrimitive.content.toDouble(),
+            east = nso["east"]!!.jsonPrimitive.content.toDouble(),
+        )
+        val tiles = OfflinePolicy.tileCountForBounds(bounds, OfflinePolicy.REGION_DEM_ZOOM)
+        assertEquals(2320, tiles)
+        val mb = OfflinePolicy.estimateRegionDemBytes(bounds) / (1024.0 * 1024.0)
+        // Ориентир владельца: НСО целиком ≈ 60–80 МБ.
+        assertTrue("оценка DEM НСО = $mb МБ", mb in 60.0..80.0)
     }
 
     @Test

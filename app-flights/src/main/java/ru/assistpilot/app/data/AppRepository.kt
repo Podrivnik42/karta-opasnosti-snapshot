@@ -10,6 +10,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import ru.assistpilot.app.config.CalibrationConfig
+import ru.assistpilot.app.geo.GeoBounds
 import ru.assistpilot.app.layers.GeoJsonValidator
 import ru.assistpilot.app.layers.GeoTiffReader
 import ru.assistpilot.app.layers.HgtReader
@@ -22,9 +23,11 @@ import ru.assistpilot.app.layers.MbTilesStore
 import ru.assistpilot.app.layers.MbTilesValidator
 import ru.assistpilot.app.layers.ValidationResult
 import ru.assistpilot.app.logging.AppLog
+import ru.assistpilot.app.offline.DemSample
 import ru.assistpilot.app.offline.DemRegistry
 import ru.assistpilot.app.offline.OfflinePolicy
 import ru.assistpilot.app.offline.OfflineRegionRecord
+import ru.assistpilot.app.offline.RegionDemRecord
 import ru.assistpilot.app.settings.AppPreferences
 import ru.assistpilot.app.security.PinManager
 import java.io.File
@@ -39,7 +42,20 @@ data class FlightRegion(
     val center: String = "",
     val lat: Double,
     val lon: Double,
+    /** Границы региона (bbox) для DEM-снапшота региона; null — границы неизвестны. */
+    val south: Double? = null,
+    val west: Double? = null,
+    val north: Double? = null,
+    val east: Double? = null,
 )
+
+fun FlightRegion.boundsOrNull(): GeoBounds? {
+    val s = south ?: return null
+    val w = west ?: return null
+    val n = north ?: return null
+    val e = east ?: return null
+    return GeoBounds(south = s, west = w, north = n, east = e)
+}
 
 data class ImportOutcome(val layer: ImportedLayer? = null, val error: String? = null)
 
@@ -67,6 +83,9 @@ class AppRepository(val context: Context) {
     private val _layers = MutableStateFlow(loadLayers())
     val layers: StateFlow<List<ImportedLayer>> = _layers
 
+    private val _regionDemRecords = MutableStateFlow(loadRegionDemRecords())
+    val regionDemRecords: StateFlow<List<RegionDemRecord>> = _regionDemRecords
+
     val demRegistry = DemRegistry(context)
 
     private fun loadRegions(): List<OfflineRegionRecord> = try {
@@ -81,6 +100,12 @@ class AppRepository(val context: Context) {
         emptyList()
     }
 
+    private fun loadRegionDemRecords(): List<RegionDemRecord> = try {
+        json.decodeFromString<List<RegionDemRecord>>(prefs.regionDemJson)
+    } catch (_: Throwable) {
+        emptyList()
+    }
+
     private fun saveRegions(list: List<OfflineRegionRecord>) {
         _offlineRegions.value = list
         prefs.offlineRegionsJson = json.encodeToString(list)
@@ -89,6 +114,11 @@ class AppRepository(val context: Context) {
     private fun saveLayers(list: List<ImportedLayer>) {
         _layers.value = list
         prefs.layersJson = json.encodeToString(list)
+    }
+
+    private fun saveRegionDemRecords(list: List<RegionDemRecord>) {
+        _regionDemRecords.value = list
+        prefs.regionDemJson = json.encodeToString(list)
     }
 
     fun addRegion(record: OfflineRegionRecord) {
@@ -110,6 +140,29 @@ class AppRepository(val context: Context) {
         }
         AppLog.i("OFFLINE", "region removed id=$id")
     }
+
+    fun addRegionDem(record: RegionDemRecord) {
+        synchronized(lock) {
+            saveRegionDemRecords(_regionDemRecords.value.filterNot { it.regionCode == record.regionCode } + record)
+        }
+        AppLog.i("DEM", "region DEM added code=${record.regionCode} name=${record.regionName} tiles=${record.tilesTotal}")
+    }
+
+    fun updateRegionDem(code: String, transform: (RegionDemRecord) -> RegionDemRecord) {
+        synchronized(lock) {
+            saveRegionDemRecords(_regionDemRecords.value.map { if (it.regionCode == code) transform(it) else it })
+        }
+    }
+
+    fun removeRegionDemRecord(code: String) {
+        synchronized(lock) {
+            saveRegionDemRecords(_regionDemRecords.value.filterNot { it.regionCode == code })
+        }
+        AppLog.i("DEM", "region DEM removed code=$code")
+    }
+
+    fun regionDemFor(code: String?): RegionDemRecord? =
+        if (code == null) null else _regionDemRecords.value.firstOrNull { it.regionCode == code }
 
     fun addLayer(layer: ImportedLayer) {
         synchronized(lock) {
@@ -138,8 +191,13 @@ class AppRepository(val context: Context) {
         AppLog.i("LAYERS", "layer removed id=$id")
     }
 
-    fun elevationAt(lat: Double, lon: Double): Double? =
-        demRegistry.elevationAt(lat, lon, _layers.value)
+    fun elevationAt(
+        lat: Double,
+        lon: Double,
+        regionCode: String?,
+        regionDemReady: Boolean,
+        online: Boolean,
+    ): DemSample = demRegistry.elevationAt(lat, lon, _layers.value, regionCode, regionDemReady, online)
 
     private fun dirSize(dir: File): Long {
         if (!dir.exists()) return 0L
@@ -150,7 +208,14 @@ class AppRepository(val context: Context) {
 
     fun layersStorageBytes(): Long = dirSize(File(context.filesDir, "imports"))
 
-    fun demStorageBytes(): Long = dirSize(File(context.filesDir, "dem"))
+    fun demStorageBytes(): Long =
+        dirSize(File(context.filesDir, "dem")) +
+            dirSize(File(context.filesDir, "dem_region")) +
+            dirSize(File(context.filesDir, "dem_auto"))
+
+    fun regionDemStorageBytes(): Long = dirSize(File(context.filesDir, "dem_region"))
+
+    fun autoDemStorageBytes(): Long = dirSize(File(context.filesDir, "dem_auto"))
 
     /** Занято приложением (карты MapLibre + DEM-кэш + импортированные слои), без логов. */
     fun totalStorageBytes(): Long {

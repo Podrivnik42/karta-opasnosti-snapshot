@@ -28,6 +28,7 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -43,14 +44,24 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import kotlinx.coroutines.delay
 import ru.assistpilot.app.BuildConfig
 import ru.assistpilot.app.data.AppRepository
 import ru.assistpilot.app.data.FlightRegion
+import ru.assistpilot.app.data.boundsOrNull
+import ru.assistpilot.app.offline.OfflinePolicy
+import ru.assistpilot.app.offline.OfflineStatus
+import ru.assistpilot.app.offline.RegionDemRecord
 import ru.assistpilot.app.ui.theme.AssistColors
 
 const val AP_STUB_DIALOG =
     "АССИСТЕНТ ПИЛОТА — раздел в разработке. В ближайших обновлениях здесь появятся: " +
         "личный кабинет пилота, калькуляция маршрутов и библиотека знаний. Небо ждёт."
+
+/** Честная строка АП при тапе по «Информ Бюро» (дополнение №2, п.6.2). */
+const val IB_BRIDGE_STUB =
+    "Мост к «Информ Бюро» появится в обновлениях. " +
+        "Внутри приложения «Ассистент пилота» раздел «Информ Бюро» не запускается."
 
 @Composable
 fun SheetDragHandle() {
@@ -137,14 +148,28 @@ fun AssistSettingsSheet(
     repo: AppRepository,
     regionName: String?,
     pinEnabled: Boolean,
+    region: FlightRegion? = null,
+    regionDem: RegionDemRecord? = null,
     onDismiss: () -> Unit,
     onOpenOffline: () -> Unit,
     onOpenSecurity: () -> Unit,
     onOpenRegion: () -> Unit,
+    onOpenRegionDem: () -> Unit = {},
     onMessage: (String) -> Unit,
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var calculatorsExpanded by remember { mutableStateOf(false) }
+    var settingsNotice by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(settingsNotice) {
+        if (settingsNotice != null) {
+            delay(4500)
+            settingsNotice = null
+        }
+    }
+    val notify: (String) -> Unit = { msg ->
+        settingsNotice = msg
+        onMessage(msg)
+    }
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
@@ -163,6 +188,10 @@ fun AssistSettingsSheet(
                 .padding(bottom = 28.dp),
         ) {
             SettingsSheetHeader("НАСТРОЙКИ", onDismiss)
+            settingsNotice?.let { notice ->
+                Spacer(Modifier.height(8.dp))
+                InfoCallout(notice)
+            }
             Spacer(Modifier.height(8.dp))
 
             SectionLabel("РАЗДЕЛ ПРИЛОЖЕНИЯ")
@@ -172,10 +201,9 @@ fun AssistSettingsSheet(
                     title = "ИНФОРМ БЮРО",
                     monogram = "ИБ",
                     subtitle = "Мониторинг регионов",
-                    selected = repo.prefs.selectedSection != "ap",
+                    selected = false,
                     onClick = {
-                        repo.prefs.selectedSection = "ib"
-                        onMessage("Выбран раздел «Информ Бюро». Мост АП появится позже.")
+                        notify(IB_BRIDGE_STUB)
                     },
                     modifier = Modifier.weight(1f),
                 )
@@ -183,8 +211,11 @@ fun AssistSettingsSheet(
                     title = "АССИСТЕНТ ПИЛОТА",
                     monogram = "АП",
                     subtitle = "Полёты и карта",
-                    selected = repo.prefs.selectedSection == "ap",
-                    onClick = { onMessage(AP_STUB_DIALOG) },
+                    selected = true,
+                    onClick = {
+                        repo.prefs.selectedSection = "ap"
+                        notify("Активный раздел: «Ассистент пилота»")
+                    },
                     modifier = Modifier.weight(1f),
                 )
             }
@@ -196,6 +227,26 @@ fun AssistSettingsSheet(
                 title = "РЕГИОН ПОЛЁТОВ",
                 subtitle = regionName ?: "Не выбран — нажмите, чтобы выбрать регион",
                 onClick = onOpenRegion,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Spacer(Modifier.height(8.dp))
+            val regionDemSubtitle = when {
+                region == null -> "Сначала выберите регион"
+                regionDem == null -> {
+                    val b = region.boundsOrNull()
+                    if (b != null) "Не загружен · ≈${OfflinePolicy.formatBytes(OfflinePolicy.estimateRegionDemBytes(b))} · зум ${OfflinePolicy.REGION_DEM_ZOOM} · только Wi-Fi"
+                    else "Не загружен · границы региона неизвестны"
+                }
+                regionDem.status == OfflineStatus.READY ->
+                    "Загружен · ${OfflinePolicy.formatBytes(regionDem.downloadedBytes)} · тайлов ${regionDem.tilesDone}/${regionDem.tilesTotal}"
+                regionDem.status == OfflineStatus.ERROR -> "Ошибка: ${regionDem.message}"
+                regionDem.status == OfflineStatus.WAITING_WIFI -> "Ожидает Wi-Fi · тайлов ${regionDem.tilesDone}/${regionDem.tilesTotal}"
+                else -> "Загружается · ${regionDem.tilesDone}/${regionDem.tilesTotal} · ${(regionDem.progress * 100).toInt()}%"
+            }
+            SettingRow(
+                title = "DEM РЕГИОНА",
+                subtitle = regionDemSubtitle,
+                onClick = onOpenRegionDem,
                 modifier = Modifier.fillMaxWidth(),
             )
             Spacer(Modifier.height(6.dp))
@@ -211,17 +262,17 @@ fun AssistSettingsSheet(
                 SettingRow(
                     title = "ЛИЧНЫЙ КАБИНЕТ",
                     subtitle = "Дроны, конфигурации, документы · волна В2",
-                    onClick = { onMessage("РАЗДЕЛ В РАЗРАБОТКЕ · Личный кабинет пилота появится в В2") },
+                    onClick = { notify("РАЗДЕЛ В РАЗРАБОТКЕ · Личный кабинет пилота появится в В2") },
                 )
                 SettingRow(
                     title = "БИБЛИОТЕКА",
                     subtitle = "Темы и методички · отдельная волна контента",
-                    onClick = { onMessage("РАЗДЕЛ В РАЗРАБОТКЕ · Библиотека появится отдельной волной") },
+                    onClick = { notify("РАЗДЕЛ В РАЗРАБОТКЕ · Библиотека появится отдельной волной") },
                 )
                 SettingRow(
                     title = "АДМИНИСТРАТИВНЫЙ РАЗДЕЛ",
                     subtitle = "Бланки и документы · каркас в В2",
-                    onClick = { onMessage("РАЗДЕЛ В РАЗРАБОТКЕ · Административный раздел — волна В2") },
+                    onClick = { notify("РАЗДЕЛ В РАЗРАБОТКЕ · Административный раздел — волна В2") },
                 )
                 SettingRow(
                     title = "КАЛЬКУЛЯТОРЫ",
@@ -229,7 +280,7 @@ fun AssistSettingsSheet(
                     onClick = { calculatorsExpanded = !calculatorsExpanded },
                 )
                 if (calculatorsExpanded) {
-                    CalculatorChips(onMessage)
+                    CalculatorChips(notify)
                 }
                 SettingRow(
                     title = "ОФЛАЙН-КАРТЫ",
@@ -239,7 +290,7 @@ fun AssistSettingsSheet(
                 SettingRow(
                     title = "АРХИВ КАЛЬКУЛЯЦИЙ",
                     subtitle = "До 5 последних · заглушка до В3а",
-                    onClick = { onMessage("РАЗДЕЛ В РАЗРАБОТКЕ · Архив калькуляций появится в В3а") },
+                    onClick = { notify("РАЗДЕЛ В РАЗРАБОТКЕ · Архив калькуляций появится в В3а") },
                 )
                 SettingRow(
                     title = "БЕЗОПАСНОСТЬ",
