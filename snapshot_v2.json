@@ -1,13 +1,70 @@
 {
   "schema_version": 2,
-  "generated_at": "2027-01-01T04:14:52.061689+00:00",
+  "generated_at": "2027-01-01T05:21:07.787385+00:00",
   "events": [
+    {
+      "region_code": "RU-KRS",
+      "danger_type": "drone",
+      "level": "attack",
+      "status": "active",
+      "updated_at": "2027-01-01T08:20:12+03:00",
+      "activated_at": "2027-01-01T07:47:30+03:00",
+      "place": null,
+      "source": "Оперштаб Курской области",
+      "note": null,
+      "source_type": "official",
+      "corroboration": {
+        "types": [
+          "official"
+        ],
+        "strength": "none"
+      },
+      "source_text": "⚡️ Курская область: опасность атаки БПЛА. Будьте бдительны! Силы и…"
+    },
+    {
+      "region_code": "RU-KRS",
+      "danger_type": "drone",
+      "level": "attack",
+      "status": "active",
+      "updated_at": "2027-01-01T08:19:43+03:00",
+      "activated_at": "2027-01-01T07:47:41+03:00",
+      "place": null,
+      "source": "Губернатор Курской области (@gubernator_46)",
+      "note": null,
+      "source_type": "official",
+      "corroboration": {
+        "types": [
+          "official"
+        ],
+        "strength": "none"
+      },
+      "source_text": "⚡️ Курская область: опасность атаки БПЛА. Будьте бдительны&#33; Силы и средства ПВО приведены в готовность для отражения возможной атаки."
+    },
+    {
+      "region_code": "RU-KRS",
+      "danger_type": "drone",
+      "level": "attack",
+      "status": "active",
+      "updated_at": "2027-01-01T08:19:11+03:00",
+      "activated_at": "2027-01-01T08:10:31+03:00",
+      "place": null,
+      "source": "Радар⚡️Россия (@radar_russia_monitor)",
+      "note": null,
+      "source_type": "aggregator",
+      "corroboration": {
+        "types": [
+          "aggregator"
+        ],
+        "strength": "none"
+      },
+      "source_text": "Железногорск Курская область опасность по БПЛА 🔎 Радар ⚡️ Россия"
+    },
     {
       "region_code": "RU-LNR",
       "danger_type": "drone",
       "level": "warning",
       "status": "active",
-      "updated_at": "2027-01-01T07:13:58+03:00",
+      "updated_at": "2027-01-01T08:19:51+03:00",
       "activated_at": "2027-01-01T06:38:16+03:00",
       "place": "Красный Луч",
       "source": "ЛНР/ДНР оповещения (@Lpr1LDPR_alarm)",
@@ -24,51 +81,11 @@
       "border_zone": "0-100"
     },
     {
-      "region_code": "RU-LNR",
-      "danger_type": "drone",
-      "level": "attack",
-      "status": "active",
-      "updated_at": "2027-01-01T07:13:58+03:00",
-      "activated_at": "2027-01-01T06:00:06+03:00",
-      "place": "Новоайдар",
-      "source": "ЛНР/ДНР оповещения (@Lpr1LDPR_alarm)",
-      "note": null,
-      "source_type": "aggregator",
-      "corroboration": {
-        "types": [
-          "primary"
-        ],
-        "strength": "none"
-      },
-      "source_text": "Северодонецк Новоайдар и близлежащие Опасность по БПЛА ЛНР",
-      "border_distance_km": 49.12,
-      "border_zone": "0-100"
-    },
-    {
-      "region_code": "RU-LNR",
-      "danger_type": "drone",
-      "level": "attack",
-      "status": "active",
-      "updated_at": "2027-01-01T07:13:58+03:00",
-      "activated_at": "2027-01-01T06:00:06+03:00",
-      "place": "Северодонецк",
-      "source": "ЛНР/ДНР оповещения (@Lpr1LDPR_alarm)",
-      "note": null,
-      "source_type": "aggregator",
-      "corroboration": {
-        "types": [
-          "primary"
-        ],
-        "strength": "none"
-      },
-      "source_text": "Северодонецк Новоайдар и близлежащие Опасность по БПЛА ЛНР"
-    },
-    {
       "region_code": "RU-ZAP",
       "danger_type": "drone",
       "level": "attack",
       "status": "active",
-      "updated_at": "2027-01-01T07:14:00+03:00",
+      "updated_at": "2027-01-01T08:19:54+03:00",
       "activated_at": "2027-01-01T07:09:06+03:00",
       "place": "Акимовка",
       "source": "Херсон/Запорожье оповещения (@lpr1Kherson_alarm)",
@@ -89,7 +106,7 @@
       "danger_type": "drone",
       "level": "attack",
       "status": "active",
-      "updated_at": "2027-01-01T07:13:24+03:00",
+      "updated_at": "2027-01-01T08:19:11+03:00",
       "activated_at": "2027-01-01T07:10:13+03:00",
       "place": "Акимовка",
       "source": "Радар⚡️Россия (@radar_russia_monitor)",
@@ -110,7 +127,7 @@
       "danger_type": "drone",
       "level": "attack",
       "status": "active",
-      "updated_at": "2027-01-01T07:14:00+03:00",
+      "updated_at": "2027-01-01T08:19:54+03:00",
       "activated_at": "2027-01-01T07:09:06+03:00",
       "place": "Бердянск",
       "source": "Херсон/Запорожье оповещения (@lpr1Kherson_alarm)",
@@ -131,7 +148,7 @@
       "danger_type": "drone",
       "level": "attack",
       "status": "active",
-      "updated_at": "2027-01-01T07:13:24+03:00",
+      "updated_at": "2027-01-01T08:19:11+03:00",
       "activated_at": "2027-01-01T07:10:13+03:00",
       "place": "Бердянск",
       "source": "Радар⚡️Россия (@radar_russia_monitor)",
@@ -152,7 +169,7 @@
       "danger_type": "drone",
       "level": "attack",
       "status": "active",
-      "updated_at": "2027-01-01T07:14:00+03:00",
+      "updated_at": "2027-01-01T08:19:54+03:00",
       "activated_at": "2027-01-01T07:09:06+03:00",
       "place": "Владимировка",
       "source": "Херсон/Запорожье оповещения (@lpr1Kherson_alarm)",
@@ -171,7 +188,7 @@
       "danger_type": "drone",
       "level": "attack",
       "status": "active",
-      "updated_at": "2027-01-01T07:13:24+03:00",
+      "updated_at": "2027-01-01T08:19:11+03:00",
       "activated_at": "2027-01-01T07:10:13+03:00",
       "place": "Владимировка",
       "source": "Радар⚡️Россия (@radar_russia_monitor)",
@@ -190,7 +207,7 @@
       "danger_type": "drone",
       "level": "attack",
       "status": "active",
-      "updated_at": "2027-01-01T07:14:00+03:00",
+      "updated_at": "2027-01-01T08:19:54+03:00",
       "activated_at": "2027-01-01T07:09:06+03:00",
       "place": "Мелитополь",
       "source": "Херсон/Запорожье оповещения (@lpr1Kherson_alarm)",
@@ -211,7 +228,7 @@
       "danger_type": "drone",
       "level": "attack",
       "status": "active",
-      "updated_at": "2027-01-01T07:13:24+03:00",
+      "updated_at": "2027-01-01T08:19:11+03:00",
       "activated_at": "2027-01-01T07:10:13+03:00",
       "place": "Мелитополь",
       "source": "Радар⚡️Россия (@radar_russia_monitor)",
@@ -232,7 +249,7 @@
       "danger_type": "drone",
       "level": "attack",
       "status": "active",
-      "updated_at": "2027-01-01T07:14:00+03:00",
+      "updated_at": "2027-01-01T08:19:54+03:00",
       "activated_at": "2027-01-01T07:09:06+03:00",
       "place": "Приморск",
       "source": "Херсон/Запорожье оповещения (@lpr1Kherson_alarm)",
@@ -253,7 +270,7 @@
       "danger_type": "drone",
       "level": "attack",
       "status": "active",
-      "updated_at": "2027-01-01T07:13:24+03:00",
+      "updated_at": "2027-01-01T08:19:11+03:00",
       "activated_at": "2027-01-01T07:10:13+03:00",
       "place": "Приморск",
       "source": "Радар⚡️Россия (@radar_russia_monitor)",
@@ -274,7 +291,7 @@
       "danger_type": "drone",
       "level": "attack",
       "status": "active",
-      "updated_at": "2027-01-01T07:14:00+03:00",
+      "updated_at": "2027-01-01T08:19:54+03:00",
       "activated_at": "2027-01-01T07:09:06+03:00",
       "place": "Червоное Поле",
       "source": "Херсон/Запорожье оповещения (@lpr1Kherson_alarm)",
@@ -293,7 +310,7 @@
       "danger_type": "drone",
       "level": "attack",
       "status": "active",
-      "updated_at": "2027-01-01T07:13:24+03:00",
+      "updated_at": "2027-01-01T08:19:11+03:00",
       "activated_at": "2027-01-01T07:10:13+03:00",
       "place": "Червоное Поле",
       "source": "Радар⚡️Россия (@radar_russia_monitor)",
@@ -309,6 +326,137 @@
     }
   ],
   "r_signals": [
+    {
+      "id": "RU-BEL:drone:1798780526",
+      "region": "RU-BEL",
+      "type": "drone",
+      "place": null,
+      "source_ids": [
+        "Info_bpla_Shebekino"
+      ],
+      "confirmations": 1,
+      "confidence": "weak",
+      "first_at": "2027-01-01T05:15:26+00:00",
+      "last_at": "2027-01-01T05:20:06+00:00",
+      "display_until": "2027-01-01T07:20:06+00:00",
+      "link_until": "2027-01-01T08:15:26+00:00",
+      "status": "active",
+      "confirmed_by": null,
+      "confirmed_at": null,
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      },
+      "source_text": "Внимание, Вознесеновка. Всем в укрытие. Летит оптоволокно."
+    },
+    {
+      "id": "RU-KUR:drone:1798780147",
+      "region": "RU-KUR",
+      "type": "drone",
+      "place": "Железногорск",
+      "source_ids": [
+        "lpr1_Kursk_alarm"
+      ],
+      "confirmations": 1,
+      "confidence": "weak",
+      "first_at": "2027-01-01T05:09:07+00:00",
+      "last_at": "2027-01-01T05:09:07+00:00",
+      "display_until": "2027-01-01T07:09:07+00:00",
+      "link_until": "2027-01-01T08:09:07+00:00",
+      "status": "active",
+      "confirmed_by": null,
+      "confirmed_at": null,
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      },
+      "source_text": "Железногорск и близлежащие \nОпасность по БПЛА\nКурская область"
+    },
+    {
+      "id": "RU-BEL:fpv:1798779935",
+      "region": "RU-BEL",
+      "type": "fpv",
+      "place": "Красная Яруга",
+      "source_ids": [
+        "info_bpla_yaruga_rakitnoe"
+      ],
+      "confirmations": 1,
+      "confidence": "weak",
+      "first_at": "2027-01-01T05:05:35+00:00",
+      "last_at": "2027-01-01T05:05:35+00:00",
+      "display_until": "2027-01-01T07:05:35+00:00",
+      "link_until": "2027-01-01T08:05:35+00:00",
+      "status": "cleared_by_source",
+      "confirmed_by": null,
+      "confirmed_at": null,
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      },
+      "source_text": "Красная Яруга Всем внимание. Опасность по FPV со стороны площадок…",
+      "cleared_at": "2027-01-01T05:15:34+00:00"
+    },
+    {
+      "id": "RU-KUR:drone:1798778943",
+      "region": "RU-KUR",
+      "type": "drone",
+      "place": "Курск",
+      "source_ids": [
+        "lpr1_Kursk_alarm"
+      ],
+      "confirmations": 1,
+      "confidence": "weak",
+      "first_at": "2027-01-01T04:49:03+00:00",
+      "last_at": "2027-01-01T04:49:03+00:00",
+      "display_until": "2027-01-01T06:49:03+00:00",
+      "link_until": "2027-01-01T07:49:03+00:00",
+      "status": "active",
+      "confirmed_by": null,
+      "confirmed_at": null,
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      },
+      "source_text": "Курск\nТревога по Бпла"
+    },
+    {
+      "id": "RU-KUR:drone:1798778924",
+      "region": "RU-KUR",
+      "type": "drone",
+      "place": null,
+      "source_ids": [
+        "lpr1_Kursk_alarm"
+      ],
+      "confirmations": 1,
+      "confidence": "weak",
+      "first_at": "2027-01-01T04:48:44+00:00",
+      "last_at": "2027-01-01T04:48:44+00:00",
+      "display_until": "2027-01-01T06:48:44+00:00",
+      "link_until": "2027-01-01T07:48:44+00:00",
+      "status": "active",
+      "confirmed_by": null,
+      "confirmed_at": null,
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      },
+      "source_text": "Курская область\nОпасность по БПЛА"
+    },
     {
       "id": "RU-LNR:drone:1798776649",
       "region": "RU-LNR",
@@ -375,7 +523,7 @@
       "last_at": "2027-01-01T03:01:40+00:00",
       "display_until": "2027-01-01T05:01:40+00:00",
       "link_until": "2027-01-01T06:01:40+00:00",
-      "status": "active",
+      "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
       "delay_minutes": null,
@@ -1624,13 +1772,13 @@
     }
   ],
   "stats": {
-    "total": 50,
+    "total": 55,
     "confident": 5,
-    "weak": 45,
+    "weak": 50,
     "confirmed_official": 3,
-    "cleared_by_source": 6,
-    "expired_unconfirmed": 39,
-    "active": 2
+    "cleared_by_source": 7,
+    "expired_unconfirmed": 40,
+    "active": 5
   },
   "rhb_report": null,
   "rhb_background": {
@@ -1641,7 +1789,7 @@
     "valid_hours": 24,
     "measured_at": "01.01.2027 03:00",
     "measured_at_iso": "2027-01-01T03:00:00+03:00",
-    "fetched_at": "2027-01-01T04:15:09+00:00",
+    "fetched_at": "2027-01-01T05:21:28+00:00",
     "normal_limit_mkr": 35.0,
     "normal_limit_usv_h": 0.3,
     "posts": [
@@ -6101,7 +6249,7 @@
   "rhb_events": [],
   "chip_slices": {
     "schedule": "06:00/18:00",
-    "generated_at": "2027-01-01T04:15:09+00:00",
+    "generated_at": "2027-01-01T05:21:28+00:00",
     "by_region": {
       "RU-AD": {
         "region_code": "RU-AD",
