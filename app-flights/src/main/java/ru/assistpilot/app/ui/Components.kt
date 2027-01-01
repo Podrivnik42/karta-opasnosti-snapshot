@@ -1,0 +1,418 @@
+package ru.assistpilot.app.ui
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import ru.assistpilot.app.R
+import ru.assistpilot.app.ui.theme.AssistColors
+import java.util.Locale
+import kotlin.math.roundToLong
+
+const val CHIP_BACKGROUND_ALPHA = 0.88f
+const val LOGO_TITLE_BASE_PHONE_SP = 12f
+const val LOGO_TITLE_BASE_TABLET_SP = 13f
+const val LOGO_TITLE_MIN_SP = 6f
+const val LOGO_SUBTITLE_BASE_PHONE_SP = 8f
+const val LOGO_SUBTITLE_BASE_TABLET_SP = 10f
+const val LOGO_SUBTITLE_MIN_SP = 4f
+const val LOGO_FONT_STEP_SP = 0.5f
+const val LOGO_ICON_SIZE_DP = 38f
+
+fun fitLogoFontSizeSp(baseSp: Float, minSp: Float, fits: (Float) -> Boolean): Float {
+    require(minSp > 0f && baseSp >= minSp)
+    var size = baseSp
+    while (size > minSp && !fits(size)) size = (size - LOGO_FONT_STEP_SP).coerceAtLeast(minSp)
+    return size
+}
+
+/** Брендовая табличка АП в дизайн-языке ИБ: знак-шлем 38dp + название + подпись, автоуменьшение шрифта. */
+@Composable
+fun BrandPlaque(logoTextMaxWidth: Dp, modifier: Modifier = Modifier) {
+    val compact = LocalConfiguration.current.screenWidthDp < 600
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val maxWidthPx = with(density) { logoTextMaxWidth.toPx() }
+    val titleBase = if (compact) LOGO_TITLE_BASE_PHONE_SP else LOGO_TITLE_BASE_TABLET_SP
+    val tracking = if (compact) 0.5f else 0.85f
+    val titleSize = remember(compact, maxWidthPx) {
+        fitLogoFontSizeSp(titleBase, LOGO_TITLE_MIN_SP) { candidate ->
+            measurer.measure(
+                text = "АССИСТЕНТ ПИЛОТА",
+                style = TextStyle(fontWeight = FontWeight.ExtraBold, fontSize = candidate.sp, letterSpacing = tracking.sp),
+                maxLines = 1,
+                softWrap = false,
+            ).size.width <= maxWidthPx
+        }.sp
+    }
+    val subtitleBase = if (compact) LOGO_SUBTITLE_BASE_PHONE_SP else LOGO_SUBTITLE_BASE_TABLET_SP
+    val subtitleSize = remember(compact, maxWidthPx) {
+        fitLogoFontSizeSp(subtitleBase, LOGO_SUBTITLE_MIN_SP) { candidate ->
+            measurer.measure(
+                text = "ПОЛЁТЫ · КАРТА",
+                style = TextStyle(fontWeight = FontWeight.Light, fontSize = candidate.sp, letterSpacing = 0.1.sp),
+                maxLines = 1,
+                softWrap = false,
+            ).size.width <= maxWidthPx
+        }.sp
+    }
+    Row(
+        modifier = modifier
+            .clip(RoundedCornerShape(18.dp))
+            .background(AssistColors.Panel.copy(alpha = CHIP_BACKGROUND_ALPHA))
+            .border(1.dp, AssistColors.BorderBright.copy(alpha = 0.55f), RoundedCornerShape(18.dp))
+            .padding(horizontal = 8.dp, vertical = 5.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Image(
+            painter = painterResource(R.drawable.brand_logo),
+            contentDescription = "Знак Ассистента пилота",
+            contentScale = ContentScale.Crop,
+            modifier = Modifier
+                .size(38.dp)
+                .clip(RoundedCornerShape(12.dp))
+                .border(1.dp, Color.White.copy(alpha = 0.22f), RoundedCornerShape(12.dp)),
+        )
+        Spacer(Modifier.width(10.dp))
+        Column {
+            Text(
+                text = "АССИСТЕНТ ПИЛОТА",
+                color = AssistColors.TextPrimary,
+                fontSize = titleSize,
+                lineHeight = (titleSize.value * 1.25f).sp,
+                fontWeight = FontWeight.ExtraBold,
+                letterSpacing = tracking.sp,
+                softWrap = false,
+                maxLines = 1,
+            )
+            Spacer(Modifier.height(2.dp))
+            Text(
+                text = "ПОЛЁТЫ · КАРТА",
+                color = AssistColors.TextMuted,
+                fontSize = subtitleSize,
+                lineHeight = (subtitleSize.value * 1.25f).sp,
+                fontWeight = FontWeight.Light,
+                letterSpacing = 0.1.sp,
+                softWrap = false,
+                maxLines = 1,
+            )
+        }
+    }
+}
+
+/** Кругляш 40dp — тот же размер и стиль, что чип настроек ИБ. */
+@Composable
+fun RoundChipButton(
+    onClick: () -> Unit,
+    contentDescription: String,
+    modifier: Modifier = Modifier,
+    active: Boolean = false,
+    icon: @Composable () -> Unit,
+) {
+    Surface(
+        onClick = onClick,
+        shape = CircleShape,
+        color = AssistColors.Panel.copy(alpha = 0.86f),
+        border = BorderStroke(
+            1.dp,
+            if (active) AssistColors.Accent.copy(alpha = 0.95f) else AssistColors.Border.copy(alpha = 0.95f),
+        ),
+        modifier = modifier.size(40.dp).semantics { this.contentDescription = contentDescription },
+    ) {
+        Box(contentAlignment = Alignment.Center) { icon() }
+    }
+}
+
+@Composable
+fun SettingsGlyph(tint: Color = AssistColors.TextSecondary) {
+    Icon(imageVector = Icons.Filled.Settings, contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))
+}
+
+@Composable
+fun HelpGlyph(tint: Color = AssistColors.TextSecondary) {
+    Text(text = "?", color = tint, fontSize = 19.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.SansSerif)
+}
+
+/** GPS-кругляш: спутник (корпус, панели, антенна). */
+@Composable
+fun SatelliteGlyph(tint: Color) {
+    Canvas(Modifier.size(22.dp)) {
+        val w = size.width
+        val h = size.height
+        val stroke = 1.6.dp.toPx()
+        rotate(-35f, pivot = Offset(w / 2f, h / 2f)) {
+            // корпус
+            drawRoundRect(
+                color = tint,
+                topLeft = Offset(w * 0.36f, h * 0.30f),
+                size = Size(w * 0.28f, h * 0.40f),
+                cornerRadius = CornerRadius(w * 0.06f, w * 0.06f),
+                style = Stroke(width = stroke),
+            )
+            // панели
+            drawLine(tint, Offset(w * 0.10f, h * 0.38f), Offset(w * 0.10f, h * 0.62f), stroke * 2f, StrokeCap.Round)
+            drawLine(tint, Offset(w * 0.90f, h * 0.38f), Offset(w * 0.90f, h * 0.62f), stroke * 2f, StrokeCap.Round)
+            drawLine(tint, Offset(w * 0.10f, h * 0.50f), Offset(w * 0.36f, h * 0.50f), stroke, StrokeCap.Round)
+            drawLine(tint, Offset(w * 0.64f, h * 0.50f), Offset(w * 0.90f, h * 0.50f), stroke, StrokeCap.Round)
+            // антенна
+            drawLine(tint, Offset(w * 0.50f, h * 0.30f), Offset(w * 0.50f, h * 0.12f), stroke, StrokeCap.Round)
+            drawCircle(tint, radius = w * 0.05f, center = Offset(w * 0.50f, h * 0.10f))
+        }
+    }
+}
+
+/** РАДИУС = точка посередине круга. */
+@Composable
+fun RadiusGlyph(tint: Color) {
+    Canvas(Modifier.size(22.dp)) {
+        val stroke = 1.7.dp.toPx()
+        drawCircle(color = tint, radius = size.minDimension * 0.34f, style = Stroke(width = stroke))
+        drawCircle(color = tint, radius = size.minDimension * 0.09f)
+        // лёгкие засечки диаметра
+        drawLine(tint, Offset(size.width * 0.12f, size.height / 2f), Offset(size.width * 0.22f, size.height / 2f), stroke, StrokeCap.Round)
+        drawLine(tint, Offset(size.width * 0.78f, size.height / 2f), Offset(size.width * 0.88f, size.height / 2f), stroke, StrokeCap.Round)
+    }
+}
+
+/** ТРАЕКТОРИЯ = маленькая ломаная. */
+@Composable
+fun TrajectoryGlyph(tint: Color) {
+    Canvas(Modifier.size(22.dp)) {
+        val w = size.width
+        val h = size.height
+        val stroke = 1.7.dp.toPx()
+        val p = Path().apply {
+            moveTo(w * 0.12f, h * 0.78f)
+            lineTo(w * 0.36f, h * 0.36f)
+            lineTo(w * 0.58f, h * 0.62f)
+            lineTo(w * 0.88f, h * 0.22f)
+        }
+        drawPath(p, color = tint, style = Stroke(width = stroke, cap = StrokeCap.Round, join = StrokeJoin.Round))
+        drawCircle(tint, radius = w * 0.06f, center = Offset(w * 0.12f, h * 0.78f))
+        drawCircle(tint, radius = w * 0.06f, center = Offset(w * 0.36f, h * 0.36f))
+        drawCircle(tint, radius = w * 0.06f, center = Offset(w * 0.58f, h * 0.62f))
+        drawCircle(tint, radius = w * 0.06f, center = Offset(w * 0.88f, h * 0.22f))
+    }
+}
+
+/** ОБОРУДОВАНИЕ = электронный чип/микросхема. */
+@Composable
+fun EquipmentGlyph(tint: Color) {
+    Canvas(Modifier.size(22.dp)) {
+        val w = size.width
+        val h = size.height
+        val stroke = 1.6.dp.toPx()
+        drawRoundRect(
+            color = tint,
+            topLeft = Offset(w * 0.28f, h * 0.28f),
+            size = Size(w * 0.44f, h * 0.44f),
+            cornerRadius = CornerRadius(w * 0.06f, w * 0.06f),
+            style = Stroke(width = stroke),
+        )
+        drawRoundRect(
+            color = tint.copy(alpha = 0.55f),
+            topLeft = Offset(w * 0.40f, h * 0.40f),
+            size = Size(w * 0.20f, h * 0.20f),
+            cornerRadius = CornerRadius(w * 0.03f, w * 0.03f),
+            style = Stroke(width = stroke),
+        )
+        // ножки
+        for (f in listOf(0.38f, 0.50f, 0.62f)) {
+            drawLine(tint, Offset(w * f, h * 0.28f), Offset(w * f, h * 0.12f), stroke, StrokeCap.Round)
+            drawLine(tint, Offset(w * f, h * 0.72f), Offset(w * f, h * 0.88f), stroke, StrokeCap.Round)
+            drawLine(tint, Offset(w * 0.28f, h * f), Offset(w * 0.12f, h * f), stroke, StrokeCap.Round)
+            drawLine(tint, Offset(w * 0.72f, h * f), Offset(w * 0.88f, h * f), stroke, StrokeCap.Round)
+        }
+    }
+}
+
+@Composable
+fun SectionLabel(text: String, modifier: Modifier = Modifier) {
+    Text(
+        text = text,
+        color = AssistColors.Accent,
+        fontSize = 10.sp,
+        lineHeight = 13.sp,
+        fontWeight = FontWeight.Bold,
+        letterSpacing = 1.4.sp,
+        modifier = modifier,
+    )
+}
+
+/** Карточка настроек в стиле ДЕМО/ОНЛАЙН (скругление 17dp, фон PanelElevated 0.45, рамка Border). */
+@Composable
+fun SettingsCard(
+    modifier: Modifier = Modifier,
+    selected: Boolean = false,
+    onClick: (() -> Unit)? = null,
+    content: @Composable () -> Unit,
+) {
+    val shape = RoundedCornerShape(17.dp)
+    val base = modifier
+        .clip(shape)
+        .background(if (selected) AssistColors.Accent.copy(alpha = 0.105f) else AssistColors.PanelElevated.copy(alpha = 0.45f))
+        .border(1.dp, if (selected) AssistColors.Accent.copy(alpha = 0.8f) else AssistColors.Border, shape)
+    val clickable = if (onClick != null) base.clickable(onClick = onClick) else base
+    Box(clickable.padding(13.dp)) { content() }
+}
+
+@Composable
+fun SettingRow(
+    title: String,
+    subtitle: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    SettingsCard(modifier = modifier.fillMaxWidth(), onClick = onClick) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(text = title, color = AssistColors.TextPrimary, fontSize = 14.sp, lineHeight = 18.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.4.sp)
+                Spacer(Modifier.height(3.dp))
+                Text(text = subtitle, color = AssistColors.TextMuted, fontSize = 11.sp, lineHeight = 15.sp)
+            }
+            Spacer(Modifier.width(8.dp))
+            Text(text = "›", color = AssistColors.Accent, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+        }
+    }
+}
+
+@Composable
+fun InfoCallout(text: String, modifier: Modifier = Modifier, color: Color = AssistColors.Accent) {
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(14.dp))
+            .background(color.copy(alpha = 0.08f))
+            .border(1.dp, color.copy(alpha = 0.24f), RoundedCornerShape(14.dp))
+            .padding(horizontal = 12.dp, vertical = 9.dp),
+    ) {
+        Text(text = text, color = AssistColors.TextSecondary, fontSize = 11.5.sp, lineHeight = 16.sp)
+    }
+}
+
+@Composable
+fun RadioIndicator(selected: Boolean, modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier
+            .size(18.dp)
+            .clip(CircleShape)
+            .border(1.5.dp, if (selected) AssistColors.Accent else AssistColors.TextMuted, CircleShape),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (selected) Box(Modifier.size(9.dp).clip(CircleShape).background(AssistColors.Accent))
+    }
+}
+
+@Composable
+fun ModeCard(
+    title: String,
+    monogram: String,
+    subtitle: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    SettingsCard(modifier = modifier, selected = selected, onClick = onClick) {
+        Column {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    modifier = Modifier
+                        .size(29.dp)
+                        .clip(RoundedCornerShape(9.dp))
+                        .background(if (selected) AssistColors.Accent.copy(alpha = 0.17f) else AssistColors.PanelSoft),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = monogram,
+                        color = if (selected) AssistColors.Accent else AssistColors.TextMuted,
+                        fontFamily = FontFamily.Monospace,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    text = title,
+                    color = if (selected) AssistColors.TextPrimary else AssistColors.TextSecondary,
+                    fontSize = 14.sp,
+                    lineHeight = 18.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 0.4.sp,
+                    modifier = Modifier.weight(1f),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                RadioIndicator(selected = selected)
+            }
+            Spacer(Modifier.height(9.dp))
+            Text(
+                text = subtitle,
+                color = if (selected) AssistColors.TextSecondary else AssistColors.TextMuted,
+                fontSize = 11.sp,
+                lineHeight = 15.sp,
+            )
+        }
+    }
+}
+
+fun formatMeters(value: Double): String {
+    val negative = value < 0
+    val abs = kotlin.math.abs(value)
+    val whole = abs.toLong()
+    val fraction = kotlin.math.round((abs - whole) * 10.0).toInt().coerceIn(0, 9)
+    val grouped = whole.toString().reversed().chunked(3).joinToString(" ").reversed()
+    return (if (negative) "-" else "") + grouped + "." + fraction
+}
+
+fun formatDateTime(epochMs: Long): String {
+    if (epochMs <= 0L) return "—"
+    val fmt = java.text.SimpleDateFormat("dd.MM.yyyy HH:mm", Locale.US)
+    return fmt.format(java.util.Date(epochMs))
+}

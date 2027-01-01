@@ -1,0 +1,402 @@
+package ru.assistpilot.app.ui
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import ru.assistpilot.app.BuildConfig
+import ru.assistpilot.app.data.AppRepository
+import ru.assistpilot.app.data.FlightRegion
+import ru.assistpilot.app.ui.theme.AssistColors
+
+const val AP_STUB_DIALOG =
+    "АССИСТЕНТ ПИЛОТА — раздел в разработке. В ближайших обновлениях здесь появятся: " +
+        "личный кабинет пилота, калькуляция маршрутов и библиотека знаний. Небо ждёт."
+
+@Composable
+fun SheetDragHandle() {
+    Box(
+        modifier = Modifier
+            .padding(top = 10.dp, bottom = 4.dp)
+            .width(38.dp)
+            .height(4.dp)
+            .clip(CircleShape)
+            .background(Color(0xFF3B566E)),
+    )
+}
+
+@Composable
+fun ActionButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    danger: Boolean = false,
+    selected: Boolean = true,
+) {
+    val background = when {
+        !enabled -> AssistColors.PanelSoft
+        danger -> AssistColors.Danger.copy(alpha = 0.16f)
+        selected -> AssistColors.Accent.copy(alpha = 0.18f)
+        else -> AssistColors.PanelElevated
+    }
+    val borderColor = when {
+        !enabled -> AssistColors.Border.copy(alpha = 0.6f)
+        danger -> AssistColors.Danger.copy(alpha = 0.6f)
+        selected -> AssistColors.Accent.copy(alpha = 0.7f)
+        else -> AssistColors.Border
+    }
+    val textColor = when {
+        !enabled -> AssistColors.TextMuted
+        danger -> AssistColors.DangerSoft
+        selected -> AssistColors.Accent
+        else -> AssistColors.TextSecondary
+    }
+    Box(
+        modifier = modifier
+            .clip(RoundedCornerShape(14.dp))
+            .background(background)
+            .border(1.dp, borderColor, RoundedCornerShape(14.dp))
+            .clickable(enabled = enabled, onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 11.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = text,
+            color = textColor,
+            fontSize = 12.sp,
+            lineHeight = 15.sp,
+            fontWeight = FontWeight.Bold,
+            letterSpacing = 0.5.sp,
+            maxLines = 2,
+        )
+    }
+}
+
+@Composable
+private fun SettingsSheetHeader(title: String, onClose: () -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        SectionLabel(title, Modifier.weight(1f))
+        Text(
+            text = "ЗАКРЫТЬ",
+            color = AssistColors.TextSecondary,
+            fontSize = 11.sp,
+            fontWeight = FontWeight.Bold,
+            letterSpacing = 0.6.sp,
+            modifier = Modifier
+                .clip(RoundedCornerShape(10.dp))
+                .clickable(onClick = onClose)
+                .padding(horizontal = 8.dp, vertical = 6.dp),
+        )
+    }
+}
+
+/** Настройки АП в стиле ИБ: ДЕМО/ОНЛАЙН-карточки, скругления 17dp, разделы-заглушки волны В1. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun AssistSettingsSheet(
+    repo: AppRepository,
+    regionName: String?,
+    pinEnabled: Boolean,
+    onDismiss: () -> Unit,
+    onOpenOffline: () -> Unit,
+    onOpenSecurity: () -> Unit,
+    onOpenRegion: () -> Unit,
+    onMessage: (String) -> Unit,
+) {
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    var calculatorsExpanded by remember { mutableStateOf(false) }
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = sheetState,
+        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+        containerColor = AssistColors.Panel,
+        contentColor = AssistColors.TextPrimary,
+        tonalElevation = 0.dp,
+        scrimColor = Color.Black.copy(alpha = 0.66f),
+        dragHandle = { SheetDragHandle() },
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp)
+                .padding(bottom = 28.dp),
+        ) {
+            SettingsSheetHeader("НАСТРОЙКИ", onDismiss)
+            Spacer(Modifier.height(8.dp))
+
+            SectionLabel("РАЗДЕЛ ПРИЛОЖЕНИЯ")
+            Spacer(Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ModeCard(
+                    title = "ИНФОРМ БЮРО",
+                    monogram = "ИБ",
+                    subtitle = "Мониторинг регионов",
+                    selected = repo.prefs.selectedSection != "ap",
+                    onClick = {
+                        repo.prefs.selectedSection = "ib"
+                        onMessage("Выбран раздел «Информ Бюро». Мост АП появится позже.")
+                    },
+                    modifier = Modifier.weight(1f),
+                )
+                ModeCard(
+                    title = "АССИСТЕНТ ПИЛОТА",
+                    monogram = "АП",
+                    subtitle = "Полёты и карта",
+                    selected = repo.prefs.selectedSection == "ap",
+                    onClick = { onMessage(AP_STUB_DIALOG) },
+                    modifier = Modifier.weight(1f),
+                )
+            }
+
+            Spacer(Modifier.height(16.dp))
+            SectionLabel("ПЕРВИЧНЫЕ НАСТРОЙКИ")
+            Spacer(Modifier.height(8.dp))
+            SettingRow(
+                title = "РЕГИОН ПОЛЁТОВ",
+                subtitle = regionName ?: "Не выбран — нажмите, чтобы выбрать регион",
+                onClick = onOpenRegion,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Spacer(Modifier.height(6.dp))
+            InfoCallout(
+                "Регион — одиночная привязка (один регион на приложение). " +
+                    "Снапшот региона не подключён — федеральный режим.",
+            )
+
+            Spacer(Modifier.height(16.dp))
+            SectionLabel("РАЗДЕЛЫ")
+            Spacer(Modifier.height(8.dp))
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                SettingRow(
+                    title = "ЛИЧНЫЙ КАБИНЕТ",
+                    subtitle = "Дроны, конфигурации, документы · волна В2",
+                    onClick = { onMessage("РАЗДЕЛ В РАЗРАБОТКЕ · Личный кабинет пилота появится в В2") },
+                )
+                SettingRow(
+                    title = "БИБЛИОТЕКА",
+                    subtitle = "Темы и методички · отдельная волна контента",
+                    onClick = { onMessage("РАЗДЕЛ В РАЗРАБОТКЕ · Библиотека появится отдельной волной") },
+                )
+                SettingRow(
+                    title = "АДМИНИСТРАТИВНЫЙ РАЗДЕЛ",
+                    subtitle = "Бланки и документы · каркас в В2",
+                    onClick = { onMessage("РАЗДЕЛ В РАЗРАБОТКЕ · Административный раздел — волна В2") },
+                )
+                SettingRow(
+                    title = "КАЛЬКУЛЯТОРЫ",
+                    subtitle = "16 калькуляторов: энергетика 5 · радиосвязь 6 · самолёты 5 · с В3а",
+                    onClick = { calculatorsExpanded = !calculatorsExpanded },
+                )
+                if (calculatorsExpanded) {
+                    CalculatorChips(onMessage)
+                }
+                SettingRow(
+                    title = "ОФЛАЙН-КАРТЫ",
+                    subtitle = "Участки, DEM, импорт слоёв, сборка из кэша",
+                    onClick = { onDismiss(); onOpenOffline() },
+                )
+                SettingRow(
+                    title = "АРХИВ КАЛЬКУЛЯЦИЙ",
+                    subtitle = "До 5 последних · заглушка до В3а",
+                    onClick = { onMessage("РАЗДЕЛ В РАЗРАБОТКЕ · Архив калькуляций появится в В3а") },
+                )
+                SettingRow(
+                    title = "БЕЗОПАСНОСТЬ",
+                    subtitle = "Пин-код на приложение: " + (if (pinEnabled) "включён" else "отключён") + " · по умолчанию отключён",
+                    onClick = { onDismiss(); onOpenSecurity() },
+                )
+            }
+
+            Spacer(Modifier.height(16.dp))
+            InfoCallout(
+                "АССИСТЕНТ ПИЛОТА · v${BuildConfig.VERSION_NAME} (code ${BuildConfig.VERSION_CODE}) · волна В1. " +
+                    "Карта: OpenFreeMap / MapLibre Native. Внутренний контур — публикации запрещены.",
+                color = AssistColors.TextMuted,
+            )
+        }
+    }
+}
+
+/** Чип-контейнер калькуляторов: группы ЭНЕРГЕТИКА (5) / РАДИОСВЯЗЬ (6) / САМОЛЁТЫ (5). */
+@Composable
+private fun CalculatorChips(onMessage: (String) -> Unit) {
+    val groups = listOf(
+        "ЭНЕРГЕТИКА · 5" to listOf(
+            "Время полёта", "Ёмкость АКБ под задачу", "Тяговооружённость (TWR)",
+            "Просадка АКБ", "Масса и центровка",
+        ),
+        "РАДИОСВЯЗЬ · 6" to listOf(
+            "Бюджет связи (Friis)", "Радиогоризонт", "Зона Френеля",
+            "Обратный link budget", "Ветер по высоте", "Снос и путевая скорость",
+        ),
+        "САМОЛЁТЫ · 5" to listOf(
+            "Нагрузка на крыло", "Скорость свала", "Центровка по MAC",
+            "Сервоприводы", "Статическая тяга",
+        ),
+    )
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(17.dp))
+            .background(AssistColors.PanelElevated.copy(alpha = 0.35f))
+            .border(1.dp, AssistColors.Border.copy(alpha = 0.7f), RoundedCornerShape(17.dp))
+            .padding(10.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        for ((groupName, items) in groups) {
+            Text(text = groupName, color = AssistColors.Accent, fontSize = 9.5.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.1.sp)
+            for (pair in items.chunked(2)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    for (item in pair) {
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .clip(RoundedCornerShape(50))
+                                .background(AssistColors.Panel.copy(alpha = 0.8f))
+                                .border(1.dp, AssistColors.BorderBright.copy(alpha = 0.5f), RoundedCornerShape(50))
+                                .clickable {
+                                    onMessage("РАЗДЕЛ В РАЗРАБОТКЕ · калькулятор «$item» — с В3а")
+                                }
+                                .padding(horizontal = 9.dp, vertical = 6.dp),
+                        ) {
+                            Text(
+                                text = item,
+                                color = AssistColors.TextSecondary,
+                                fontSize = 10.5.sp,
+                                lineHeight = 13.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 2,
+                            )
+                        }
+                    }
+                    if (pair.size == 1) Spacer(Modifier.weight(1f))
+                }
+            }
+        }
+        Text(
+            text = "Калькуляторы появятся в В3а/В3б. Группы «Карта высот», «Измерители», «Пульты» — в обновлениях.",
+            color = AssistColors.TextMuted,
+            fontSize = 10.sp,
+            lineHeight = 14.sp,
+        )
+    }
+}
+
+/** Одиночная привязка региона полётов с поиском. */
+@Composable
+fun RegionPickerDialog(
+    repo: AppRepository,
+    selectedCode: String?,
+    onSelect: (FlightRegion) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var query by remember { mutableStateOf("") }
+    val filtered = remember(query, repo.regions) {
+        if (query.isBlank()) repo.regions
+        else repo.regions.filter { it.name.contains(query.trim(), ignoreCase = true) || it.center.contains(query.trim(), ignoreCase = true) }
+    }
+    Dialog(onDismissRequest = onDismiss) {
+        androidx.compose.material3.Surface(
+            shape = RoundedCornerShape(22.dp),
+            color = AssistColors.Panel,
+            border = BorderStroke(1.dp, AssistColors.BorderBright.copy(alpha = 0.7f)),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Column(Modifier.padding(16.dp)) {
+                SectionLabel("РЕГИОН ПОЛЁТОВ · ОДИНОЧНАЯ ПРИВЯЗКА")
+                Spacer(Modifier.height(10.dp))
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(AssistColors.PanelElevated)
+                        .border(1.dp, AssistColors.Border, RoundedCornerShape(12.dp))
+                        .padding(horizontal = 11.dp, vertical = 9.dp),
+                ) {
+                    if (query.isEmpty()) {
+                        Text(text = "Поиск региона…", color = AssistColors.TextMuted, fontSize = 13.sp)
+                    }
+                    BasicTextField(
+                        value = query,
+                        onValueChange = { query = it },
+                        singleLine = true,
+                        textStyle = TextStyle(color = AssistColors.TextPrimary, fontSize = 13.sp),
+                        cursorBrush = SolidColor(AssistColors.Accent),
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+                Spacer(Modifier.height(8.dp))
+                LazyColumn(Modifier.heightIn(max = 360.dp)) {
+                    items(filtered, key = { it.code }) { region ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(12.dp))
+                                .clickable { onSelect(region) }
+                                .padding(horizontal = 6.dp, vertical = 9.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            RadioIndicator(selected = region.code == selectedCode)
+                            Spacer(Modifier.width(10.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text(text = region.name, color = AssistColors.TextPrimary, fontSize = 13.sp, lineHeight = 17.sp, fontWeight = FontWeight.SemiBold)
+                                Text(
+                                    text = "${region.center} · ${"%.4f".format(region.lat)}, ${"%.4f".format(region.lon)}",
+                                    color = AssistColors.TextMuted,
+                                    fontSize = 10.5.sp,
+                                    lineHeight = 14.sp,
+                                )
+                            }
+                        }
+                        HorizontalDivider(thickness = 0.5.dp, color = AssistColors.Border.copy(alpha = 0.4f))
+                    }
+                }
+                Spacer(Modifier.height(10.dp))
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                    ActionButton(text = "ЗАКРЫТЬ", onClick = onDismiss, selected = false)
+                }
+            }
+        }
+    }
+}

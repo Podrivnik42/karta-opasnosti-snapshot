@@ -15,4 +15,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "KartaOpasnosti"
-include(":app", ":data", ":ui", ":bootstrap")
+include(":app", ":data", ":ui", ":bootstrap", ":app-flights")

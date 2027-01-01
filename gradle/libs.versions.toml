@@ -11,6 +11,8 @@ work = "2.9.1"
 # 1.13.x — последняя ветка core, совместимая с compileSdk 34 без предупреждений AAR metadata.
 coreKtx = "1.13.1"
 junit = "4.13.2"
+# Карта «Ассистента пилота»: MapLibre Native (BSD), OpenFreeMap без ключей.
+maplibre = "11.5.2"
 
 [libraries]
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "coreKtx" }
@@ -34,6 +36,7 @@ kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serializa
 androidx-datastore-preferences = { module = "androidx.datastore:datastore-preferences", version.ref = "datastore" }
 androidx-work-runtime-ktx = { module = "androidx.work:work-runtime-ktx", version.ref = "work" }
 junit = { module = "junit:junit", version.ref = "junit" }
+maplibre-android-sdk = { module = "org.maplibre.gl:android-sdk", version.ref = "maplibre" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

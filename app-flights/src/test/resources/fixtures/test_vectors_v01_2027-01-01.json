@@ -1,0 +1,417 @@
+{
+  "meta": {
+    "project": "Ассистент пилота (app-flights)",
+    "purpose": "Фикстуры JVM-тестов: контрольные примеры с известными ответами для приёмки математики калькуляции (В3а/В3б)",
+    "source": "Приложение «Формулы» к ТЗ-1; калибровочный конфиг",
+    "version": 1,
+    "date": "2027-01-01",
+    "tz": "Asia/Novosibirsk",
+    "usage": "dsh подключает файл как фикстуры: значения expected сверяются с выводом модулей; допуски в поле tolerance"
+  },
+  "vectors": [
+    {
+      "id": "radio_horizon_001",
+      "module": "radio_horizon",
+      "description": "Горизонт: две точки по 100 м",
+      "input": {
+        "h1_m": 100,
+        "h2_m": 100,
+        "k": 4.12
+      },
+      "expected": {
+        "range_km": 82.4
+      },
+      "tolerance": 0.01,
+      "note": "нормальная рефракция"
+    },
+    {
+      "id": "radio_horizon_002",
+      "module": "radio_horizon",
+      "description": "Горизонт: человек 1,8 м и 100 м",
+      "input": {
+        "h1_m": 1.8,
+        "h2_m": 100,
+        "k": 4.12
+      },
+      "expected": {
+        "range_km": 46.728
+      },
+      "tolerance": 0.01,
+      "note": ""
+    },
+    {
+      "id": "radio_horizon_003",
+      "module": "radio_horizon",
+      "description": "Мачта 5 м: 6,8 м и 100 м",
+      "input": {
+        "h1_m": 6.8,
+        "h2_m": 100,
+        "k": 4.12
+      },
+      "expected": {
+        "range_km": 51.944
+      },
+      "tolerance": 0.01,
+      "note": "вынос приёмника на мачту"
+    },
+    {
+      "id": "radio_horizon_004",
+      "module": "radio_horizon",
+      "description": "Суперрефракция k=4,5",
+      "input": {
+        "h1_m": 6.8,
+        "h2_m": 100,
+        "k": 4.5
+      },
+      "expected": {
+        "range_km": 56.735
+      },
+      "tolerance": 0.01,
+      "note": ""
+    },
+    {
+      "id": "radio_horizon_005",
+      "module": "radio_horizon",
+      "description": "Инверсия/туман k=3,57",
+      "input": {
+        "h1_m": 6.8,
+        "h2_m": 100,
+        "k": 3.57
+      },
+      "expected": {
+        "range_km": 45.009
+      },
+      "tolerance": 0.01,
+      "note": ""
+    },
+    {
+      "id": "friis_006",
+      "module": "friis",
+      "description": "FSPL 2,4 ГГц на 10 км",
+      "input": {
+        "d_km": 10,
+        "f_mhz": 2400
+      },
+      "expected": {
+        "fspl_db": 120.054
+      },
+      "tolerance": 0.05,
+      "note": ""
+    },
+    {
+      "id": "friis_007",
+      "module": "friis",
+      "description": "Приём 10 км: Pt=27 дБм (500 мВт), антенны 2/3 дБи, 2,4 ГГц",
+      "input": {
+        "pt_dbm": 27,
+        "gt_dbi": 2,
+        "gr_dbi": 3,
+        "d_km": 10,
+        "f_mhz": 2400
+      },
+      "expected": {
+        "pr_dbm": -88.054,
+        "margin_db": 19.946
+      },
+      "tolerance": 0.05,
+      "note": "чувствительность приёмника ELRS ≈ −108 дБм"
+    },
+    {
+      "id": "friis_008",
+      "module": "friis",
+      "description": "Обратная задача: минимальная мощность на 20 км (915 МГц, −108 дБм, антенны 2/3 дБи)",
+      "input": {
+        "d_km": 20,
+        "f_mhz": 915,
+        "gt_dbi": 2,
+        "gr_dbi": 3,
+        "pr_min_dbm": -108
+      },
+      "expected": {
+        "pt_min_dbm": 4.699,
+        "pt_min_mw": 2.95
+      },
+      "tolerance": 0.05,
+      "note": ""
+    },
+    {
+      "id": "fresnel_009",
+      "module": "fresnel",
+      "description": "Первая зона Френеля в середине трассы 10 км, 2,4 ГГц",
+      "input": {
+        "d_m": 10000,
+        "f_mhz": 2400
+      },
+      "expected": {
+        "r1_m": 17.672,
+        "clear60_m": 10.603
+      },
+      "tolerance": 0.02,
+      "note": "норма чистоты 60% (пересчитано: λ=299,79/f_МГц)"
+    },
+    {
+      "id": "fresnel_010",
+      "module": "fresnel",
+      "description": "Первая зона Френеля 5,8 ГГц на 3 км",
+      "input": {
+        "d_m": 3000,
+        "f_mhz": 5800
+      },
+      "expected": {
+        "r1_m": 6.226,
+        "clear60_m": 3.736
+      },
+      "tolerance": 0.02,
+      "note": " (пересчитано: λ=299,79/f_МГц)"
+    },
+    {
+      "id": "wind_profile_011",
+      "module": "wind_profile",
+      "description": "Город a=0,33: ветер на 100 м при 8 м/с на 10 м",
+      "input": {
+        "v10": 8,
+        "h_m": 100,
+        "a": 0.33
+      },
+      "expected": {
+        "v_h": 17.104
+      },
+      "tolerance": 0.02,
+      "note": ""
+    },
+    {
+      "id": "wind_profile_012",
+      "module": "wind_profile",
+      "description": "Поле a=0,14: ветер на 100 м при 8 м/с",
+      "input": {
+        "v10": 8,
+        "h_m": 100,
+        "a": 0.14
+      },
+      "expected": {
+        "v_h": 11.043
+      },
+      "tolerance": 0.02,
+      "note": ""
+    },
+    {
+      "id": "wca_gs_013",
+      "module": "wca_gs",
+      "description": "Боковой ветер 6 м/с, TAS 20 м/с, встречный 5 м/с",
+      "input": {
+        "v_side": 6,
+        "tas": 20,
+        "v_head": 5
+      },
+      "expected": {
+        "wca_deg": 17.458,
+        "gs": 14.079
+      },
+      "tolerance": 0.02,
+      "note": ""
+    },
+    {
+      "id": "energy_014",
+      "module": "energy",
+      "description": "Время полёта: 6S 1300 мАч, P=120 Вт, +25 °C, штиль",
+      "input": {
+        "c_ah": 1.3,
+        "s": 6,
+        "v_nom": 3.7,
+        "eta": 0.9,
+        "kt": 1.0,
+        "kh": 1.0,
+        "p_base_w": 120,
+        "kw": 0.8,
+        "vw": 0.0,
+        "vmax": 40.0
+      },
+      "expected": {
+        "time_min": 12.99
+      },
+      "tolerance": 0.05,
+      "note": ""
+    },
+    {
+      "id": "energy_015",
+      "module": "energy",
+      "description": "Тот же дрон, ветер 5 м/с",
+      "input": {
+        "c_ah": 1.3,
+        "s": 6,
+        "v_nom": 3.7,
+        "eta": 0.9,
+        "kt": 1.0,
+        "kh": 1.0,
+        "p_base_w": 120,
+        "kw": 0.8,
+        "vw": 5.0,
+        "vmax": 40.0
+      },
+      "expected": {
+        "time_min": 12.83
+      },
+      "tolerance": 0.05,
+      "note": ""
+    },
+    {
+      "id": "energy_016",
+      "module": "energy",
+      "description": "Холод −10 °C (kT=0,75), LiPo",
+      "input": {
+        "c_ah": 1.3,
+        "s": 6,
+        "v_nom": 3.7,
+        "eta": 0.9,
+        "kt": 0.75,
+        "kh": 1.0,
+        "p_base_w": 120,
+        "kw": 0.8,
+        "vw": 0.0,
+        "vmax": 40.0
+      },
+      "expected": {
+        "time_min": 9.74
+      },
+      "tolerance": 0.05,
+      "note": ""
+    },
+    {
+      "id": "reverse_energy_017",
+      "module": "reverse_energy",
+      "description": "Ёмкость АКБ на 20 мин: P=120 Вт, +25 °C, штиль, резерв 20%",
+      "input": {
+        "t_min": 20,
+        "p_base_w": 120,
+        "kt": 1.0,
+        "kh": 1.0,
+        "kw": 0.8,
+        "vw": 0.0,
+        "vmax": 40.0,
+        "s": 6,
+        "v_nom": 3.7,
+        "eta": 0.9,
+        "reserve": 0.2
+      },
+      "expected": {
+        "c_mah": 2402.4
+      },
+      "tolerance": 0.5,
+      "note": ""
+    },
+    {
+      "id": "twr_018",
+      "module": "twr",
+      "description": "TWR: тяга 2000 г, масса 800 г (500 дрон + 100 АКБ + 200 нагрузка)",
+      "input": {
+        "thrust_g": 2000,
+        "mass_g": 800
+      },
+      "expected": {
+        "twr": 2.5
+      },
+      "tolerance": 0.01,
+      "note": "цель фото 2:1 — на границе; freestyle требует 3:1+"
+    },
+    {
+      "id": "eta_019",
+      "module": "eta",
+      "description": "ETA: маршрут 12 км, GS 14 м/с, разгон/торможение +45 с",
+      "input": {
+        "route_km": 12.0,
+        "gs_ms": 14.0,
+        "accel_penalty_s": 45
+      },
+      "expected": {
+        "eta_min": 15.04
+      },
+      "tolerance": 0.05,
+      "note": ""
+    },
+    {
+      "id": "air_density_020",
+      "module": "air_density",
+      "description": "Плотность на 1000 м",
+      "input": {
+        "h_km": 1.0
+      },
+      "expected": {
+        "rho": 1.1119
+      },
+      "tolerance": 0.001,
+      "note": ""
+    },
+    {
+      "id": "air_density_021",
+      "module": "air_density",
+      "description": "Плотность на 3000 м",
+      "input": {
+        "h_km": 3.0
+      },
+      "expected": {
+        "rho": 0.9098
+      },
+      "tolerance": 0.001,
+      "note": ""
+    },
+    {
+      "id": "wing_loading_022",
+      "module": "wing_loading",
+      "description": "Скорость свала: WL 50 г/дм², CLmax 1,2",
+      "input": {
+        "wl_g_dm2": 50.0,
+        "cl_max": 1.2
+      },
+      "expected": {
+        "v_stall_ms": 0.184
+      },
+      "tolerance": 0.01,
+      "note": "m/S=(50 г/дм²)=5 кг/м²"
+    },
+    {
+      "id": "corridor_023",
+      "module": "corridor",
+      "description": "Коридор: самый требовательный сегмент требует 110 м",
+      "input": {
+        "segment_min_alt_m": 110.0
+      },
+      "expected": {
+        "corridor_m": 110.0
+      },
+      "tolerance": 0.0,
+      "note": "min sufficient: максимум по сегментам, без запаса выше"
+    },
+    {
+      "id": "mass_024",
+      "module": "mass",
+      "description": "Итоговая масса: дрон 500 + АКБ 100 + нагрузка 200 г",
+      "input": {
+        "m_drone": 500,
+        "m_batt": 100,
+        "m_payload": 200
+      },
+      "expected": {
+        "m_total_g": 800
+      },
+      "tolerance": 0.0,
+      "note": ""
+    },
+    {
+      "id": "lipo_sag_025",
+      "module": "lipo_sag",
+      "description": "Просадка 6S при 30 А: 0,3–0,5 В на банку (класс)",
+      "input": {
+        "i_a": 30,
+        "cells": 6,
+        "sag_per_cell_min": 0.3,
+        "sag_per_cell_max": 0.5
+      },
+      "expected": {
+        "sag_total_v_min": 1.8,
+        "sag_total_v_max": 3.0
+      },
+      "tolerance": 0.0,
+      "note": "проверка нижнего предела 3,5 В/банку"
+    }
+  ]
+}
