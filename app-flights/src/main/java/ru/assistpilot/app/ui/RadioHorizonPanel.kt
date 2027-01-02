@@ -249,8 +249,8 @@ private fun DrawScope.drawRadioHorizonGraph(
         val endAlt = profile.endAltM ?: startAlt
         val redPoints = RadioHorizonMath.redTrajectory(profile)
         val sig = profile.significantPeaks
-        val greenStartAlt = startAlt + maxOf(20.0, reqAbove ?: 0.0)
-        fun greenAlt(d: Double): Double = greenStartAlt + (endAlt - greenStartAlt) * (d / profile.distanceM)
+        // ДОП-23 финал: зелёная = красная + 20 м; при отсутствии значимых — горизонталь старт+20.
+        val greenStartAlt = startAlt + 20.0
         fun redAlt(d: Double): Double {
             if (redPoints.isEmpty()) return startAlt
             if (d <= redPoints.first().distanceM) return redPoints.first().absoluteAltM
@@ -264,11 +264,12 @@ private fun DrawScope.drawRadioHorizonGraph(
             }
             return redPoints.last().absoluteAltM
         }
-        fun drawZone(color: Color, top: (Int) -> Double, bottom: (Int) -> Double) {
+        fun greenAlt(d: Double): Double = if (sig.isEmpty()) startAlt + 20.0 else redAlt(d) + 20.0
+        fun drawZone(color: Color, from: Int = 0, to: Int = samples.lastIndex, top: (Int) -> Double, bottom: (Int) -> Double) {
             var path: Path? = null
             var startX = 0f
             var startBottom = 0f
-            for (i in samples.indices) {
+            for (i in from..to) {
                 val t = top(i)
                 val b = bottom(i)
                 val terrain = samples[i].terrainM
@@ -283,7 +284,7 @@ private fun DrawScope.drawRadioHorizonGraph(
                     path.lineTo(x, py(t))
                 } else {
                     path?.let {
-                        it.lineTo(px(samples[i - 1].distanceM), startBottom)
+                        it.lineTo(px(samples[(i - 1).coerceAtLeast(from)].distanceM), startBottom)
                         it.close()
                         drawPath(it, color)
                         path = null
@@ -297,39 +298,77 @@ private fun DrawScope.drawRadioHorizonGraph(
             }
         }
         if (!closed && reqAbove != null) {
-            // ДОП-23: красная зона под красной траекторией, зелёная — между красной и зелёной.
-            if (sig.isNotEmpty()) {
+            if (sig.isEmpty()) {
+                // Чистое поле: только зелёная зона А до прицела, красной линии нет.
+                drawZone(
+                    HreqGreen.copy(alpha = 0.20f),
+                    top = { startAlt + 20.0 },
+                    bottom = { i -> maxOf(startAlt, samples[i].terrainM ?: startAlt) },
+                )
+            } else {
+                val firstIdx = sig.first().sampleIndex.coerceIn(0, samples.lastIndex)
+                // Зона А: до первой значимой вершины зелёная от рельефа/оранжевой до зелёной.
+                drawZone(
+                    HreqGreen.copy(alpha = 0.20f),
+                    from = 0,
+                    to = firstIdx,
+                    top = { i -> greenAlt(samples[i].distanceM) },
+                    bottom = { i -> maxOf(startAlt, samples[i].terrainM ?: startAlt) },
+                )
+                // Зона Б: после первой значимой — красная мёртвая зона под красной траекторией.
                 drawZone(
                     AxisRed.copy(alpha = 0.18f),
+                    from = firstIdx,
+                    to = samples.lastIndex,
                     top = { i -> redAlt(samples[i].distanceM) },
                     bottom = { i -> maxOf(startAlt, samples[i].terrainM ?: startAlt) },
                 )
+                // Зона В: зелёная 20-м лента между красной и зелёной.
+                drawZone(
+                    HreqGreen.copy(alpha = 0.20f),
+                    from = firstIdx,
+                    to = samples.lastIndex,
+                    top = { i -> greenAlt(samples[i].distanceM) },
+                    bottom = { i ->
+                        maxOf(
+                            redAlt(samples[i].distanceM),
+                            startAlt,
+                            samples[i].terrainM ?: startAlt,
+                        )
+                    },
+                )
             }
-            drawZone(
-                HreqGreen.copy(alpha = 0.20f),
-                top = { i -> greenAlt(samples[i].distanceM) },
-                bottom = { i ->
-                    maxOf(
-                        startAlt,
-                        samples[i].terrainM ?: startAlt,
-                        if (sig.isNotEmpty()) redAlt(samples[i].distanceM) else startAlt,
-                    )
-                },
-            )
         }
 
         // Стартовая линия — оранжевая, непунктирная, на высоте точки старта (константа).
         drawLine(StartOrange, Offset(left, startY), Offset(rightX, startY), 1.7.dp.toPx())
 
-        // ДОП-23: зелёная рекомендуемая LOS от старт+max(20,N) к прицелу.
+        // ДОП-23 финал: зелёная траектория = красная + 20 м; не спускается к прицелу.
         if (!closed && showRequired && reqAbove != null) {
-            drawLine(
-                color = HreqGreen,
-                start = Offset(left, py(greenStartAlt)),
-                end = Offset(rightX, py(endAlt)),
-                strokeWidth = 1.5.dp.toPx(),
-                pathEffect = PathEffect.dashPathEffect(floatArrayOf(7.dp.toPx(), 4.dp.toPx())),
-            )
+            if (sig.isEmpty()) {
+                drawLine(
+                    color = HreqGreen,
+                    start = Offset(left, py(greenStartAlt)),
+                    end = Offset(rightX, py(greenStartAlt)),
+                    strokeWidth = 1.5.dp.toPx(),
+                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(7.dp.toPx(), 4.dp.toPx())),
+                )
+            } else {
+                val greenPath = Path()
+                redPoints.forEachIndexed { index, point ->
+                    val x = px(point.distanceM)
+                    val y = py(point.absoluteAltM + 20.0)
+                    if (index == 0) greenPath.moveTo(x, y) else greenPath.lineTo(x, y)
+                }
+                drawPath(
+                    path = greenPath,
+                    color = HreqGreen,
+                    style = Stroke(
+                        width = 1.5.dp.toPx(),
+                        pathEffect = PathEffect.dashPathEffect(floatArrayOf(7.dp.toPx(), 4.dp.toPx())),
+                    ),
+                )
+            }
         }
         // ДОП-23: красная траектория по значимым пикам + продолжение по наклону.
         if (!closed && sig.isNotEmpty() && redPoints.size >= 2) {

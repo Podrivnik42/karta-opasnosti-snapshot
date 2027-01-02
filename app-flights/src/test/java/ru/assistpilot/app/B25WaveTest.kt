@@ -651,6 +651,18 @@ class B25WaveTest {
         for (peak in profile.significantPeaks) {
             assertTrue(red.any { abs(it.distanceM - peak.distanceM) < 1e-6 && it.absoluteAltM >= peak.altitudeM - 1e-6 })
         }
+        val green = RadioHorizonMath.greenTrajectory(profile)
+        assertEquals(red.size, green.size)
+        for (i in red.indices) {
+            assertEquals(red[i].absoluteAltM + 20.0, green[i].absoluteAltM, 1e-9)
+            assertEquals(red[i].distanceM, green[i].distanceM, 1e-9)
+        }
+        // Чистое поле: зелёная горизонтальна старт+20, красной траектории нет.
+        val flat = RadioHorizonMath.buildProfile(start, end, { 100.0 }, sampleCount = 180)
+        assertTrue(flat.significantPeaks.isEmpty())
+        val flatGreen = RadioHorizonMath.greenTrajectory(flat)
+        assertEquals(2, flatGreen.size)
+        assertTrue(flatGreen.all { abs(it.absoluteAltM - 120.0) < 1e-9 })
     }
 
     @Test
@@ -767,7 +779,7 @@ class B25WaveTest {
         assertTrue(manifest.contains("android:icon=\"@mipmap/ic_launcher\""))
         assertTrue(manifest.contains("android:roundIcon=\"@mipmap/ic_launcher_round\""))
         assertTrue(manifest.contains("android:label=\"@string/app_name\""))
-        assertEquals("0.1.12", BuildConfig.VERSION_NAME)
-        assertEquals(13, BuildConfig.VERSION_CODE)
+        assertEquals("0.1.13", BuildConfig.VERSION_NAME)
+        assertEquals(14, BuildConfig.VERSION_CODE)
     }
 }

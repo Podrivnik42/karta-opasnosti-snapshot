@@ -223,6 +223,20 @@ object RadioHorizonMath {
         return points
     }
 
+    /** ДОП-23: зелёная = красная + 20 м; без значимых вершин — горизонталь старт+20. */
+    fun greenTrajectory(profile: RadioHorizonResult): List<RadioHorizonCurvePoint> {
+        val start = profile.startAltM ?: return emptyList()
+        val red = redTrajectory(profile)
+        if (profile.significantPeaks.isEmpty()) {
+            val alt = start + 20.0
+            return listOf(
+                RadioHorizonCurvePoint(0.0, alt, alt),
+                RadioHorizonCurvePoint(profile.distanceM, alt, alt),
+            )
+        }
+        return red.map { it.copy(aboveStartM = it.absoluteAltM + 20.0 - start, absoluteAltM = it.absoluteAltM + 20.0) }
+    }
+
     /**
      * Строит профиль от точки стояния (GPS-фикс) к прицелу. Высота старта — из DEM-кэша;
      * отсутствующие точки честно помечаются (missing), линия визирования считается с k=4/3.
