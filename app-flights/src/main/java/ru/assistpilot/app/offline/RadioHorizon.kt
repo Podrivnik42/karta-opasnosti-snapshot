@@ -203,22 +203,20 @@ object RadioHorizonMath {
         val start = profile.startAltM ?: return emptyList()
         val sig = profile.significantPeaks
         if (sig.isEmpty()) return listOf(RadioHorizonCurvePoint(0.0, start, start))
+        // ДОП-24: h_кр(d) = max по значимым пикам [ старт + (DEM_i - старт) * d / i ].
+        // Луч каждого пика продлён от старта до правого края; огибающая только растёт.
+        val sorted = sig.sortedBy { it.distanceM }
         val points = ArrayList<RadioHorizonCurvePoint>()
-        points += RadioHorizonCurvePoint(0.0, start, start)
-        var prevAlt = start
-        for (p in sig.sortedBy { it.distanceM }) {
-            val alt = maxOf(prevAlt, p.altitudeM)
-            points += RadioHorizonCurvePoint(p.distanceM, alt, alt)
-            prevAlt = alt
-        }
-        val last = points.last()
-        val before = points.getOrNull(points.size - 2) ?: points[0]
-        if (profile.distanceM > last.distanceM) {
-            val slope = if (last.distanceM > before.distanceM) {
-                (last.absoluteAltM - before.absoluteAltM) / (last.distanceM - before.distanceM)
-            } else 0.0
-            val alt = maxOf(last.absoluteAltM, last.absoluteAltM + slope * (profile.distanceM - last.distanceM))
-            points += RadioHorizonCurvePoint(profile.distanceM, alt, alt)
+        for (sample in profile.samples) {
+            val d = sample.distanceM
+            var best = start
+            for (p in sorted) {
+                if (p.distanceM <= 0.0) continue
+                val h = start + (p.altitudeM - start) * (d / p.distanceM)
+                if (h > best) best = h
+            }
+            best = maxOf(best, points.lastOrNull()?.absoluteAltM ?: start)
+            points += RadioHorizonCurvePoint(d, best - start, best)
         }
         return points
     }

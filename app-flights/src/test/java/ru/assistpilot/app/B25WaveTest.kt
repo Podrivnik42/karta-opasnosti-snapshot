@@ -666,6 +666,27 @@ class B25WaveTest {
     }
 
     @Test
+    fun redTrajectoryFrame1716UsesRaySlope() {
+        // ДОП-24, кадр 17:16: старт 160, пик 216 на 3,8 км, M=10,8.
+        val start = LatLon(55.0, 82.0)
+        val distance = 10_800.0
+        val end = RadioHorizonMath.destination(start, 90.0, distance)
+        val sampler: (LatLon) -> Double? = { p ->
+            val x = RadioHorizonMath.distanceMeters(start, p)
+            160.0 + 56.0 * exp(-((x - 3_800.0) / 400.0).pow(2))
+        }
+        val profile = RadioHorizonMath.buildProfile(start, end, sampler, sampleCount = 180)
+        val red = RadioHorizonMath.redTrajectory(profile)
+        val expected = 160.0 + (216.0 - 160.0) / 3_800.0 * 10_800.0
+        assertEquals(expected, red.last().absoluteAltM, 1.0)
+        val green = RadioHorizonMath.greenTrajectory(profile)
+        assertEquals(red.last().absoluteAltM + 20.0, green.last().absoluteAltM, 1e-6)
+        for (i in 1 until red.size) {
+            assertTrue(red[i].absoluteAltM + 1e-9 >= red[i - 1].absoluteAltM)
+        }
+    }
+
+    @Test
     fun kmlPolygonAndMultiGeometryParsed() {
         val kml = """<?xml version="1.0" encoding="UTF-8"?>
 <kml xmlns="http://www.opengis.net/kml/2.2"><Document>
@@ -779,7 +800,7 @@ class B25WaveTest {
         assertTrue(manifest.contains("android:icon=\"@mipmap/ic_launcher\""))
         assertTrue(manifest.contains("android:roundIcon=\"@mipmap/ic_launcher_round\""))
         assertTrue(manifest.contains("android:label=\"@string/app_name\""))
-        assertEquals("0.1.13", BuildConfig.VERSION_NAME)
-        assertEquals(14, BuildConfig.VERSION_CODE)
+        assertEquals("0.1.14", BuildConfig.VERSION_NAME)
+        assertEquals(15, BuildConfig.VERSION_CODE)
     }
 }
