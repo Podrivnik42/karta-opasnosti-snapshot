@@ -17,6 +17,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -24,6 +25,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -33,6 +35,9 @@ import ru.assistpilot.app.data.AppRepository
 import ru.assistpilot.app.geo.LatLon
 import ru.assistpilot.app.offline.DemSample
 import ru.assistpilot.app.offline.RadioHorizonMath
+import ru.assistpilot.app.layers.LayerFormat
+import ru.assistpilot.app.layers.LayerType
+import ru.assistpilot.app.layers.ZoneImportParser
 import ru.assistpilot.app.route.RouteCalc
 import ru.assistpilot.app.route.RouteCalcInputs
 import ru.assistpilot.app.route.RouteCalcResult
@@ -42,6 +47,7 @@ import ru.assistpilot.app.route.RouteWeather
 import ru.assistpilot.app.route.SavedRoute
 import ru.assistpilot.app.ui.theme.AssistColors
 import java.util.UUID
+import java.io.File
 import kotlin.math.roundToInt
 
 @Composable
@@ -61,6 +67,8 @@ fun RouteCalcScreen(
     var extraLat by remember { mutableStateOf("") }
     var extraLon by remember { mutableStateOf("") }
     var extras by remember { mutableStateOf(listOf<RouteWaypoint>()) }
+    var radiusText by remember { mutableStateOf("5") }
+    var radiusResult by remember { mutableStateOf<List<ru.assistpilot.app.route.RadiusSector>>(emptyList()) }
     var tempText by remember { mutableStateOf("15") }
     var windText by remember { mutableStateOf("0") }
     var humidityText by remember { mutableStateOf("50") }
@@ -83,6 +91,18 @@ fun RouteCalcScreen(
     val kW = num(energyCfg?.kWind, 0.8)
     val vMax = num(energyCfg?.vMaxMs, 20.0)
     val reserve = num(energyCfg?.reserveFraction, 0.2)
+    val context = LocalContext.current
+    val layers by repo.layers.collectAsState()
+    val zonePolygons = remember(layers) {
+        layers.filter { it.type == LayerType.ZONES && it.visible }.flatMap { layer ->
+            runCatching {
+                val text = File(layer.path).readText(Charsets.UTF_8)
+                val format = if (layer.path.endsWith(".kml", true)) LayerFormat.KML else LayerFormat.GEOJSON
+                ZoneImportParser.parse(text, format).takeIf { it.ok }?.geometry?.polygons ?: emptyList()
+            }.getOrDefault(emptyList())
+        }
+    }
+    fun zoneHit(p: LatLon): Boolean = RouteCalc.pointInZones(p.lat, p.lon, zonePolygons)
 
     Dialog(onDismissRequest = onDismiss) {
         Surface(color = AssistColors.Panel, shape = androidx.compose.foundation.shape.RoundedCornerShape(20.dp)) {
@@ -98,6 +118,9 @@ fun RouteCalcScreen(
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     TextButton(onClick = { mode = "RADIUS" }) { Text("РАДИУС") }
                     TextButton(onClick = { mode = "AB" }) { Text("А→Б") }
+                }
+                if (mode == "RADIUS") {
+                    OutlinedTextField(radiusText, { radiusText = it }, label = { Text("Радиус, км") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
                 }
                 Text(
                     "Дрон: ${active?.first?.name?.ifBlank { "из кабинета" } ?: "нет активного"} · АКБ ${capacity.roundToInt()} мАч ${cells}S",
@@ -170,12 +193,34 @@ fun RouteCalcScreen(
                             useWeatherCorrection = useWeather,
                             weather = weather,
                         )
-                        val r = RouteCalc.calculate(inputs) { p ->
+                        val terrain: (LatLon) -> Double? = { p ->
                             val sample = repo.elevationLocalAt(p.lat, p.lon, repo.prefs.selectedRegionCode)
                             (sample as? DemSample.Height)?.meters
                         }
-                        result = r
-                        message = r.weatherHint ?: "Расчёт выполнен офлайн"
+                        if (mode == "RADIUS") {
+                            val radius = radiusText.toDoubleOrNull()
+                            if (radius == null || radius <= 0.0) {
+                                message = "Проверьте радиус"
+                            } else {
+                                val center = RouteWaypoint(la, lo, "Центр")
+                                val rangeKm = RouteCalc.flightTimeHours(inputs) * 10.0 * 3.6
+                                radiusResult = RouteCalc.radiusSectors(
+                                    center = center,
+                                    radiusKm = radius,
+                                    terrainAt = terrain,
+                                    zonesEnabled = repo.prefs.zonesLayerEnabled,
+                                    zoneHit = { p -> zoneHit(p) },
+                                    batteryRangeKm = rangeKm,
+                                )
+                                result = null
+                                message = "Секторов: ${radiusResult.size}; мёртвых: ${radiusResult.count { it.reason != null }}"
+                            }
+                        } else {
+                            val r = RouteCalc.calculate(inputs, terrain)
+                            result = r
+                            radiusResult = emptyList()
+                            message = r.weatherHint ?: "Расчёт выполнен офлайн"
+                        }
                     }
                 }, modifier = Modifier.fillMaxWidth()) { Text("РАССЧИТАТЬ") }
                 result?.let { r ->
@@ -186,6 +231,39 @@ fun RouteCalcScreen(
                     }
                     Text(r.weatherLine, color = AssistColors.TextSecondary, fontSize = 10.sp)
                     Text(r.legalZoneLine, color = AssistColors.Warning, fontSize = 10.sp)
+                    val startWp = RouteWaypoint(latA.toDoubleOrNull() ?: 0.0, lonA.toDoubleOrNull() ?: 0.0, "A")
+                    val endWp = RouteWaypoint(latB.toDoubleOrNull() ?: 0.0, lonB.toDoubleOrNull() ?: 0.0, "Б")
+                    val zonesEnabled = repo.prefs.zonesLayerEnabled
+                    val hits = zonesEnabled && RouteCalc.segmentHitsZones(startWp, endWp, zonePolygons)
+                    if (hits) {
+                        Text("Трасса пересекает бесполётную зону. Варианты:", color = AssistColors.Warning, fontSize = 10.sp)
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            TextButton(onClick = {
+                                val via = RouteCalc.bypassWaypoint(startWp, endWp, zonePolygons, 1.5)
+                                if (via != null) {
+                                    extras = extras + via
+                                    message = "Добавлена точка облёта; нажмите РАССЧИТАТЬ"
+                                } else {
+                                    message = "Обход одной точкой не найден"
+                                }
+                            }) { Text("ОБОЙТИ ЗОНЫ") }
+                            TextButton(onClick = {
+                                message = "Дерзкий маршрут: допускаются просадки связи; штраф за нарушение зон 20–50 тыс. ₽"
+                            }) { Text("ИГНОРИРОВАТЬ ЗОНЫ") }
+                        }
+                    }
+                    Text("Справка: η=$eta, kT=$kT, kH=$kH, kW=$kW, P=$pBase Вт, Vmax=$vMax м/с, резерв ${(reserve * 100).roundToInt()}%", color = AssistColors.TextMuted, fontSize = 9.5.sp)
+                    Text("Резерв: ${"%.1f".format(r.reserveWh)} Вт·ч · средняя мощность ${"%.1f".format(r.avgPowerW)} Вт", color = AssistColors.TextMuted, fontSize = 9.5.sp)
+                }
+                if (radiusResult.isNotEmpty()) {
+                    Text("МЁРТВЫЕ СЕКТОРА · РАДИУС", color = AssistColors.TextPrimary, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                    if (radiusResult.none { it.reason != null }) {
+                        Text("Мёртвых секторов нет", color = AssistColors.Safe, fontSize = 10.sp)
+                    } else {
+                        radiusResult.filter { it.reason != null }.forEach { s ->
+                            Text("${s.azimuthDeg.roundToInt()}° · ${s.reason} · требуется ${s.requiredAltitudeM.takeIf { it.isFinite() }?.roundToInt() ?: "—"} м", color = AssistColors.Warning, fontSize = 10.sp)
+                        }
+                    }
                 }
                 message?.let { Text(it, color = AssistColors.Accent, fontSize = 10.sp) }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {

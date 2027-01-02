@@ -251,6 +251,66 @@ object RouteCalc {
         return out
     }
 
+    /** Точка внутри полигона зон (outer ring, без дыр). */
+    fun pointInZones(lat: Double, lon: Double, polygons: List<List<List<LatLon>>>): Boolean {
+        for (poly in polygons) {
+            val outer = poly.firstOrNull() ?: continue
+            if (!pointInRing(lat, lon, outer)) continue
+            val inHole = poly.drop(1).any { pointInRing(lat, lon, it) }
+            if (!inHole) return true
+        }
+        return false
+    }
+
+    private fun pointInRing(lat: Double, lon: Double, ring: List<LatLon>): Boolean {
+        if (ring.size < 3) return false
+        var inside = false
+        var j = ring.size - 1
+        for (i in ring.indices) {
+            val xi = ring[i].lon
+            val yi = ring[i].lat
+            val xj = ring[j].lon
+            val yj = ring[j].lat
+            if (((yi > lat) != (yj > lat)) &&
+                (lon < (xj - xi) * (lat - yi) / ((yj - yi).takeIf { it != 0.0 } ?: 1e-12) + xi)
+            ) inside = !inside
+            j = i
+        }
+        return inside
+    }
+
+    /** Трасса пересекает зону (проверка по выборкам). */
+    fun segmentHitsZones(start: RouteWaypoint, end: RouteWaypoint, polygons: List<List<List<LatLon>>>): Boolean {
+        val a = LatLon(start.lat, start.lon)
+        val b = LatLon(end.lat, end.lon)
+        val bearing = RadioHorizonMath.bearingDeg(a, b)
+        val dist = RadioHorizonMath.distanceMeters(a, b)
+        for (i in 0..16) {
+            val p = if (i == 0) a else if (i == 16) b else RadioHorizonMath.destination(a, bearing, dist * i / 16.0)
+            if (pointInZones(p.lat, p.lon, polygons)) return true
+        }
+        return false
+    }
+
+    /** Простейший обход: одна промежуточная точка в стороне от середины трассы. */
+    fun bypassWaypoint(
+        start: RouteWaypoint,
+        end: RouteWaypoint,
+        polygons: List<List<List<LatLon>>>,
+        offsetKm: Double = 1.5,
+    ): RouteWaypoint? {
+        val a = LatLon(start.lat, start.lon)
+        val b = LatLon(end.lat, end.lon)
+        val bearing = RadioHorizonMath.bearingDeg(a, b)
+        val mid = RadioHorizonMath.destination(a, bearing, RadioHorizonMath.distanceMeters(a, b) / 2.0)
+        for (side in listOf(90.0, -90.0)) {
+            val p = RadioHorizonMath.destination(mid, bearing + side, offsetKm * 1000.0)
+            val wp = RouteWaypoint(p.lat, p.lon, "Обход")
+            if (!segmentHitsZones(start, wp, polygons) && !segmentHitsZones(wp, end, polygons)) return wp
+        }
+        return null
+    }
+
     /** 11.4: пример-вектор «прямой 2 км → обход 4 км → батарея 3,5 км». */
     fun daringComparison(directKm: Double, bypassKm: Double, batteryRangeKm: Double): DaringComparison {
         val detour = bypassKm - directKm

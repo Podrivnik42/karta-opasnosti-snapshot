@@ -149,6 +149,30 @@ class RouteCalcTest {
     }
 
     @Test
+    fun zonesGeometryDetectsHitAndFindsBypass() {
+        val start = ru.assistpilot.app.route.RouteWaypoint(55.0, 82.0, "A")
+        val end = ru.assistpilot.app.route.RouteWaypoint(55.0, 82.05, "Б")
+        val midLat = 55.0
+        val midLon = 82.025
+        val d = 0.003
+        val poly = listOf(
+            listOf(
+                ru.assistpilot.app.geo.LatLon(midLat - d, midLon - d),
+                ru.assistpilot.app.geo.LatLon(midLat - d, midLon + d),
+                ru.assistpilot.app.geo.LatLon(midLat + d, midLon + d),
+                ru.assistpilot.app.geo.LatLon(midLat + d, midLon - d),
+            ),
+        )
+        val polygons = listOf(poly)
+        assertTrue(RouteCalc.pointInZones(midLat, midLon, polygons))
+        assertTrue(RouteCalc.segmentHitsZones(start, end, polygons))
+        val via = RouteCalc.bypassWaypoint(start, end, polygons, offsetKm = 1.5)
+        assertNotNull(via)
+        assertTrue(!RouteCalc.segmentHitsZones(start, via!!, polygons))
+        assertTrue(!RouteCalc.segmentHitsZones(via, end, polygons))
+    }
+
+    @Test
     fun savedRouteRoundTripUpsertAndRecalculate() {
         val input = RouteCalcInputs(
             mode = "AB",
