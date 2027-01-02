@@ -137,6 +137,18 @@ class RouteCalcTest {
     }
 
     @Test
+    fun radiusSectorsReturnReasonsAndZoneOnlyWhenEnabled() {
+        val center = RouteWaypoint(55.0, 82.0, "Центр")
+        val disabled = RouteCalc.radiusSectors(center, 2.0, sectors = 8, terrainAt = { 100.0 }, zonesEnabled = false, zoneHit = { true }, batteryRangeKm = 3.5)
+        assertEquals(8, disabled.size)
+        assertTrue(disabled.all { it.reason == null })
+        val enabled = RouteCalc.radiusSectors(center, 2.0, sectors = 8, terrainAt = { 100.0 }, zonesEnabled = true, zoneHit = { true }, batteryRangeKm = 3.5)
+        assertTrue(enabled.all { it.reason == "зона" })
+        val shortBattery = RouteCalc.radiusSectors(center, 5.0, sectors = 4, terrainAt = { 100.0 }, zonesEnabled = true, zoneHit = { false }, batteryRangeKm = 3.5)
+        assertTrue(shortBattery.all { it.reason == "батарея" })
+    }
+
+    @Test
     fun savedRouteRoundTripUpsertAndRecalculate() {
         val input = RouteCalcInputs(
             mode = "AB",

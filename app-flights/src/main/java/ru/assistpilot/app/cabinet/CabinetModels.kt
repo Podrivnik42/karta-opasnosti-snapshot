@@ -97,6 +97,14 @@ data class Energy(
     val droneMassG: String = "",
     val batteryMassG: String = "",
     val payloadMassG: String = "0",
+    // TZ-AP-V3A: параметры энергетики для калькуляции (только из кабинета).
+    val powerBaseW: String = "",
+    val eta: String = "",
+    val kThermal: String = "",
+    val kHumidity: String = "",
+    val kWind: String = "",
+    val vMaxMs: String = "",
+    val reserveFraction: String = "",
 )
 
 @Serializable

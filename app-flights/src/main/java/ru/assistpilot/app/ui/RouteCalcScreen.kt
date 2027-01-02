@@ -58,6 +58,9 @@ fun RouteCalcScreen(
     val second = remember(initialPoint) { RadioHorizonMath.destination(initialPoint, 90.0, 2_000.0) }
     var latB by remember { mutableStateOf("%.6f".format(second.lat)) }
     var lonB by remember { mutableStateOf("%.6f".format(second.lon)) }
+    var extraLat by remember { mutableStateOf("") }
+    var extraLon by remember { mutableStateOf("") }
+    var extras by remember { mutableStateOf(listOf<RouteWaypoint>()) }
     var tempText by remember { mutableStateOf("15") }
     var windText by remember { mutableStateOf("0") }
     var humidityText by remember { mutableStateOf("50") }
@@ -71,6 +74,15 @@ fun RouteCalcScreen(
     val battery = cfg?.energy?.battery
     val capacity = battery?.capacityMah?.toDoubleOrNull() ?: 5000.0
     val cells = battery?.cellsS?.toIntOrNull() ?: 6
+    fun num(raw: String?, fallback: Double): Double = raw?.trim()?.replace(',', '.')?.toDoubleOrNull() ?: fallback
+    val energyCfg = cfg?.energy
+    val pBase = num(energyCfg?.powerBaseW, 200.0)
+    val eta = num(energyCfg?.eta, 0.9)
+    val kT = num(energyCfg?.kThermal, 1.0)
+    val kH = num(energyCfg?.kHumidity, 0.8)
+    val kW = num(energyCfg?.kWind, 0.8)
+    val vMax = num(energyCfg?.vMaxMs, 20.0)
+    val reserve = num(energyCfg?.reserveFraction, 0.2)
 
     Dialog(onDismissRequest = onDismiss) {
         Surface(color = AssistColors.Panel, shape = androidx.compose.foundation.shape.RoundedCornerShape(20.dp)) {
@@ -98,6 +110,20 @@ fun RouteCalcScreen(
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(latB, { latB = it }, label = { Text("Широта Б") }, modifier = Modifier.weight(1f), singleLine = true)
                     OutlinedTextField(lonB, { lonB = it }, label = { Text("Долгота Б") }, modifier = Modifier.weight(1f), singleLine = true)
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    OutlinedTextField(extraLat, { extraLat = it }, label = { Text("Широта доп.") }, modifier = Modifier.weight(1f), singleLine = true)
+                    OutlinedTextField(extraLon, { extraLon = it }, label = { Text("Долгота доп.") }, modifier = Modifier.weight(1f), singleLine = true)
+                    TextButton(onClick = {
+                        val la = extraLat.toDoubleOrNull(); val lo = extraLon.toDoubleOrNull()
+                        if (la != null && lo != null) {
+                            extras = extras + RouteWaypoint(la, lo, "Т${extras.size + 3}")
+                            extraLat = ""; extraLon = ""
+                        } else message = "Введите координаты дополнительной точки"
+                    }) { Text("+ТОЧКА") }
+                }
+                if (extras.isNotEmpty()) {
+                    Text("Доп. точки: " + extras.joinToString("; ") { "${it.lat}, ${it.lon}" }, color = AssistColors.TextSecondary, fontSize = 9.5.sp)
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(tempText, { tempText = it }, label = { Text("Температура, °C") }, modifier = Modifier.weight(1f), singleLine = true)
@@ -129,11 +155,17 @@ fun RouteCalcScreen(
                         )
                         val inputs = RouteCalcInputs(
                             mode = mode,
-                            waypoints = listOf(RouteWaypoint(la, lo, "A"), RouteWaypoint(lb, lob, "Б")),
+                            waypoints = listOf(RouteWaypoint(la, lo, "A"), RouteWaypoint(lb, lob, "Б")) + extras,
                             batteryCapacityMah = capacity,
                             cellsS = cells,
                             nominalV = cells * 3.7,
-                            reserveFraction = 0.2,
+                            pBaseW = pBase,
+                            eta = eta,
+                            kT = kT,
+                            kH = kH,
+                            kW = kW,
+                            vMaxMs = vMax,
+                            reserveFraction = reserve,
                             zonesEnabled = repo.prefs.zonesLayerEnabled,
                             useWeatherCorrection = useWeather,
                             weather = weather,
@@ -169,10 +201,17 @@ fun RouteCalcScreen(
                                 waypoints = listOf(
                                     RouteWaypoint(latA.toDoubleOrNull() ?: 0.0, lonA.toDoubleOrNull() ?: 0.0, "A"),
                                     RouteWaypoint(latB.toDoubleOrNull() ?: 0.0, lonB.toDoubleOrNull() ?: 0.0, "Б"),
-                                ),
+                                ) + extras,
                                 batteryCapacityMah = capacity,
                                 cellsS = cells,
                                 nominalV = cells * 3.7,
+                                pBaseW = pBase,
+                                eta = eta,
+                                kT = kT,
+                                kH = kH,
+                                kW = kW,
+                                vMaxMs = vMax,
+                                reserveFraction = reserve,
                                 zonesEnabled = repo.prefs.zonesLayerEnabled,
                                 useWeatherCorrection = useWeather,
                                 weather = RouteWeather(

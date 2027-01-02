@@ -586,6 +586,13 @@ fun ConfigurationEditorScreen(
         CabinetField("Масса дрона, г", draft.energy.droneMassG, { draft = draft.copy(energy = draft.energy.copy(droneMassG = it)) }, "Сухая масса дрона без АКБ и нагрузки.")
         CabinetField("Масса АКБ, г", draft.energy.batteryMassG, { draft = draft.copy(energy = draft.energy.copy(batteryMassG = it)) }, "Масса аккумулятора.")
         CabinetField("Масса полезной нагрузки, г", draft.energy.payloadMassG, { draft = draft.copy(energy = draft.energy.copy(payloadMassG = it)) }, "Может быть 0.")
+        CabinetField("Базовая мощность, Вт", draft.energy.powerBaseW, { draft = draft.copy(energy = draft.energy.copy(powerBaseW = it)) }, "Для калькуляции времени; из официальных данных или «уточнить».")
+        CabinetField("КПД тракта η", draft.energy.eta, { draft = draft.copy(energy = draft.energy.copy(eta = it)) }, "Например 0,9.")
+        CabinetField("Температурный коэффициент k_T", draft.energy.kThermal, { draft = draft.copy(energy = draft.energy.copy(kThermal = it)) }, "Например 1,0.")
+        CabinetField("Высотный коэффициент k_H", draft.energy.kHumidity, { draft = draft.copy(energy = draft.energy.copy(kHumidity = it)) }, "Например 0,8.")
+        CabinetField("Ветровой коэффициент k_W", draft.energy.kWind, { draft = draft.copy(energy = draft.energy.copy(kWind = it)) }, "Например 0,8.")
+        CabinetField("Максимальная скорость V_max, м/с", draft.energy.vMaxMs, { draft = draft.copy(energy = draft.energy.copy(vMaxMs = it)) }, "Например 20.")
+        CabinetField("Резерв, доля", draft.energy.reserveFraction, { draft = draft.copy(energy = draft.energy.copy(reserveFraction = it)) }, "Например 0,2.")
 
         if (drone.type == DroneType.WING) {
             Spacer(Modifier.height(10.dp))

@@ -91,6 +91,14 @@ data class DaringComparison(
     val daringWarning: String,
 )
 
+data class RadiusSector(
+    val index: Int,
+    val azimuthDeg: Double,
+    val endpoint: RouteWaypoint,
+    val requiredAltitudeM: Double,
+    val reason: String?,
+)
+
 object RouteCalc {
     const val DEFAULT_WIND_ALPHA = 0.14
 
@@ -207,6 +215,40 @@ object RouteCalc {
         zonesEnabled && zoneHit -> "зона"
         !batteryOk -> "батарея"
         else -> null
+    }
+
+    /** 1.2: мёртвые сектора радиуса с причиной (радио/зона/батарея). */
+    fun radiusSectors(
+        center: RouteWaypoint,
+        radiusKm: Double,
+        sectors: Int = 24,
+        terrainAt: (LatLon) -> Double?,
+        zonesEnabled: Boolean,
+        zoneHit: (LatLon) -> Boolean,
+        batteryRangeKm: Double,
+    ): List<RadiusSector> {
+        val count = sectors.coerceIn(4, 72)
+        val start = LatLon(center.lat, center.lon)
+        val out = ArrayList<RadiusSector>(count)
+        for (i in 0 until count) {
+            val az = 360.0 * i / count
+            val p = RadioHorizonMath.destination(start, az, radiusKm * 1000.0)
+            val profile = RadioHorizonMath.buildProfile(start, p, { q -> terrainAt(q) })
+            val startAlt = profile.startAltM
+            val req = profile.requiredFlightAboveStartM
+            val requiredAlt = if (startAlt != null && req != null) startAlt + req else Double.NaN
+            val radioOk = requiredAlt.isFinite()
+            val hit = zonesEnabled && zoneHit(p)
+            val batteryOk = radiusKm <= batteryRangeKm
+            out += RadiusSector(
+                index = i,
+                azimuthDeg = az,
+                endpoint = RouteWaypoint(p.lat, p.lon, "Сектор ${i + 1}"),
+                requiredAltitudeM = requiredAlt,
+                reason = sectorReason(zonesEnabled, radioOk, hit, batteryOk),
+            )
+        }
+        return out
     }
 
     /** 11.4: пример-вектор «прямой 2 км → обход 4 км → батарея 3,5 км». */
