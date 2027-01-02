@@ -208,8 +208,44 @@ private fun DrawScope.drawRadioHorizonGraph(
             style = Stroke(width = 1.8.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round),
         )
 
+        val endAlt = profile.endAltM ?: startAlt
+        // ДОП-18: коридор РГ — между кривой h_треб(d) и линией прицеливания.
+        if (showRequired && reqAbs != null) {
+            val corridor = Path()
+            curve.forEachIndexed { index, point ->
+                val x = px(point.distanceM)
+                if (index == 0) corridor.moveTo(x, py(point.absoluteAltM)) else corridor.lineTo(x, py(point.absoluteAltM))
+            }
+            for (index in curve.indices.reversed()) {
+                val point = curve[index]
+                val x = px(point.distanceM)
+                val y = py(
+                    RadioHorizonMath.losHeightMeters(
+                        reqAbs,
+                        endAlt,
+                        point.distanceM,
+                        profile.distanceM,
+                    ),
+                )
+                corridor.lineTo(x, y)
+            }
+            corridor.close()
+            drawPath(corridor, color = HreqGreen.copy(alpha = 0.27f))
+        }
+
         // Стартовая линия — оранжевая, непунктирная, на высоте точки старта (константа).
         drawLine(StartOrange, Offset(left, startY), Offset(rightX, startY), 1.7.dp.toPx())
+
+        // ДОП-18: линия прицеливания — от (0, старт+N) к прицелу (M, DEM прицела).
+        if (showRequired && reqAbs != null) {
+            drawLine(
+                color = HreqGreen,
+                start = Offset(left, py(reqAbs)),
+                end = Offset(rightX, py(endAlt)),
+                strokeWidth = 1.5.dp.toPx(),
+                pathEffect = PathEffect.dashPathEffect(floatArrayOf(7.dp.toPx(), 4.dp.toPx())),
+            )
+        }
 
         // ДОП-12: зелёная пунктирная КРИВАЯ h_треб(d) от старта (d=0) до прицела (d=M).
         if (showRequired) {
@@ -276,11 +312,60 @@ private fun DrawScope.drawRadioHorizonGraph(
         return y.coerceIn(minY, maxY)
     }
 
+    /**
+     * ДОП-15/18 A1: цифра жёстко якорится к вершине (X точно по вершине, Y не далее
+     * двух строк от неё); если без наложения не помещается — скрывается полностью.
+     */
+    fun placeAnchored(
+        layout: TextLayoutResult,
+        x: Float,
+        anchorY: Float,
+        anchor: String,
+        aboveOnly: Boolean = false,
+    ): Float? {
+        val h = layout.size.height.toFloat()
+        val candidates = if (aboveOnly) {
+            listOf(anchorY - h - 2.dp.toPx(), anchorY - 2f * h - 4.dp.toPx())
+        } else {
+            listOf(
+                anchorY - h - 2.dp.toPx(),
+                anchorY - 2f * h - 4.dp.toPx(),
+                anchorY + 2.dp.toPx(),
+                anchorY + h + 4.dp.toPx(),
+            )
+        }
+        val minY = 2.dp.toPx()
+        val maxY = (size.height - h - 2.dp.toPx()).coerceAtLeast(minY)
+        for (y in candidates) {
+            if (y < minY || y > maxY) continue
+            val r = rectFor(layout, x, y, anchor)
+            if (reserved.none { overlaps(r, it) }) return y
+        }
+        return null
+    }
+
     // Подписи осей.
     val hLayout = drawOutlinedText(measurer, "H", 2.dp.toPx(), 1.dp.toPx(), 11f, "left", color = AxisRed)
     reserved += rectFor(hLayout, 2.dp.toPx(), 1.dp.toPx(), "left")
     val lLayout = drawOutlinedText(measurer, "L", rightX - 4.dp.toPx(), bottomY - 14.dp.toPx(), 11f, "right")
     reserved += rectFor(lLayout, rightX - 4.dp.toPx(), bottomY - 14.dp.toPx(), "right")
+
+    // ДОП-18: тик на оси H на высоте старт+N + зелёная цифра N (дубль связки).
+    if (showRequired && reqAbs != null && reqAbove != null) {
+        val tickY = py(reqAbs)
+        drawHaloLine(Offset(left - 4.dp.toPx(), tickY), Offset(left + 4.dp.toPx(), tickY), 1.4.dp.toPx(), halo, AxisRed)
+        val nText = RadioHorizonMath.formatClimb(reqAbove)
+        val nLayout = measureOutlined(measurer, nText, 9.5f)
+        val ny = (tickY - nLayout.size.height - 2.dp.toPx()).coerceAtLeast(2.dp.toPx())
+        drawOutlinedText(measurer, nText, left + 6.dp.toPx(), ny, 9.5f, "left", color = HreqGreen)
+        reserved += rectFor(nLayout, left + 6.dp.toPx(), ny, "left")
+    }
+    // ДОП-19: тёмно-коричневые тики пройденных работающих вершин + чёрный тик прицела.
+    for (peak in profile.significantPeaks) {
+        val x = px(peak.distanceM)
+        drawHaloLine(Offset(x, bottomY), Offset(x, bottomY + 4.dp.toPx()), 1.2.dp.toPx(), halo, TerrainBrown.copy(alpha = 0.75f))
+    }
+    drawHaloLine(Offset(rightX, bottomY), Offset(rightX, bottomY + 5.dp.toPx()), 1.4.dp.toPx(), halo, AxisBlack)
 
     // Цифра стартовой линии (высота старта над у.м.) — чёрная с обводкой.
     val startText = RadioHorizonMath.formatAltitude(startAlt)
@@ -305,22 +390,23 @@ private fun DrawScope.drawRadioHorizonGraph(
     val endY = bottomY + 3.dp.toPx()
     reserved += rectFor(endLayout, endX, endY, "right")
 
-    // ДОП-11/16: удаление работающих вершин — чёрным над полосой L.
+    // ДОП-18 B5: удаления ВСЕХ работающих вершин над полосой L; текущее — чёрным, прошлые — приглушённо.
     if (showRequired) {
-        for (peak in listOfNotNull(ceilingPeak)) {
+        for ((index, peak) in profile.significantPeaks.withIndex()) {
             val s = samples.getOrNull(peak.sampleIndex) ?: continue
             val x = px(s.distanceM)
             val text = RadioHorizonMath.formatDistance(peak.distanceM)
             val layout = measureOutlined(measurer, text, 8f)
-            val ly = placeLabel(
+            val ly = placeAnchored(
                 layout,
                 x,
-                bottomY - layout.size.height - 2.dp.toPx(),
-                bottomY + 2.dp.toPx(),
+                bottomY,
                 "center",
-            )
+                aboveOnly = true,
+            ) ?: continue
             reserved += rectFor(layout, x, ly, "center")
-            drawOutlinedText(measurer, text, x, ly, 8f, "center", color = AxisBlack)
+            val color = if (index == profile.significantPeaks.lastIndex) AxisBlack else TerrainBrown.copy(alpha = 0.58f)
+            drawOutlinedText(measurer, text, x, ly, 8f, "center", color = color)
         }
     }
 
@@ -331,15 +417,15 @@ private fun DrawScope.drawRadioHorizonGraph(
             val curvePoint = curve.getOrNull(peak.sampleIndex) ?: continue
             val x = px(s.distanceM)
             val curveY = py(curvePoint.absoluteAltM)
-            val text = RadioHorizonMath.formatClimb(curvePoint.aboveStartM)
+            // ДОП-18 D2a: у текущего потолка зелёная цифра равна N (концу кривой/связке).
+            val text = RadioHorizonMath.formatClimb(reqAbove ?: curvePoint.aboveStartM)
             val layout = measureOutlined(measurer, text, 9.5f)
-            val ly = placeLabel(
+            val ly = placeAnchored(
                 layout,
                 x,
-                curveY - layout.size.height - 2.dp.toPx(),
-                curveY + 2.dp.toPx(),
+                curveY,
                 "center",
-            )
+            ) ?: continue
             reserved += rectFor(layout, x, ly, "center")
             drawOutlinedText(measurer, text, x, ly, 9.5f, "center", color = HreqGreen)
         }
@@ -367,7 +453,7 @@ private fun DrawScope.drawRadioHorizonGraph(
         reserved += rectFor(pairLayout, pairXLeft, pairY, "left")
     }
 
-    // Подписи высот вершин (коричневые) — ТОЛЬКО у вершин, пробивающих стартовую линию.
+    // Подписи высот вершин (коричневые) — только у текущего потолка; при наложении скрываются.
     for (peak in listOfNotNull(ceilingPeak)) {
         val s = samples.getOrNull(peak.sampleIndex) ?: continue
         val x = px(s.distanceM)
@@ -375,7 +461,7 @@ private fun DrawScope.drawRadioHorizonGraph(
         drawCircle(TerrainBrown, radius = 2.2.dp.toPx(), center = Offset(x, y))
         val text = RadioHorizonMath.formatAltitude(peak.altitudeM)
         val layout = measureOutlined(measurer, text, 9.5f)
-        val ly = placeLabel(layout, x, y - layout.size.height - 2.dp.toPx(), y + 2.dp.toPx(), "center")
+        val ly = placeAnchored(layout, x, y, "center") ?: continue
         reserved += rectFor(layout, x, ly, "center")
         drawOutlinedText(measurer, text, x, ly, 9.5f, "center", color = TerrainBrown)
     }

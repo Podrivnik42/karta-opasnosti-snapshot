@@ -329,8 +329,7 @@ class B25WaveTest {
         val d = peak.distanceM
         val delta = d * d / (2.0 * RadioHorizonMath.K_FACTOR * RadioHorizonMath.EARTH_RADIUS_M)
         assertTrue(peakCurve >= peak.altitudeM - (low.startAltM ?: 0.0) + delta - 0.01)
-        // После горы кривая продолжает расти до N(M), а не плоский хвост.
-        assertTrue(low.requiredCurve.last().aboveStartM > peakCurve + 0.1)
+        assertTrue(peakCurve <= (low.requiredFlightAboveStartM ?: 0.0) + 0.05)
     }
 
     @Test
@@ -457,10 +456,92 @@ class B25WaveTest {
     }
 
     @Test
+    fun curveBetweenVerticesMatchesIndependentPrefixBisection() {
+        val start = LatLon(55.0, 82.0)
+        val end = RadioHorizonMath.destination(start, 90.0, 9_000.0)
+        val sampler: (LatLon) -> Double? = { p ->
+            val x = RadioHorizonMath.distanceMeters(start, p)
+            100.0 + 220.0 * exp(-((x - 3000.0) / 500.0).pow(2)) +
+                150.0 * exp(-((x - 6000.0) / 500.0).pow(2))
+        }
+        val profile = RadioHorizonMath.buildProfile(start, end, sampler, sampleCount = 180)
+        val startAlt = profile.startAltM!!
+        val endAlt = profile.endAltM!!
+        val M = profile.distanceM
+        fun independentPrefix(index: Int): Double {
+            val terrain = profile.samples.take(index + 1)
+            fun visible(sAbs: Double): Boolean = terrain.all { s ->
+                RadioHorizonMath.losHeightMeters(sAbs, endAlt, s.distanceM, M) >= (s.terrainM ?: 0.0) - 0.001
+            }
+            var lo = startAlt
+            var hi = maxOf(terrain.maxOf { it.terrainM ?: 0.0 }, endAlt) + 100.0
+            var guard = 0
+            while (!visible(hi) && guard < 80) {
+                hi += 1000.0 * (guard + 1)
+                guard++
+            }
+            repeat(80) {
+                val mid = (lo + hi) / 2.0
+                if (visible(mid)) hi = mid else lo = mid
+            }
+            return (hi - startAlt).coerceAtLeast(0.0)
+        }
+        for (index in listOf(10, 30, 60, 90, 120, 150, 179)) {
+            assertEquals(
+                "Точка кривой $index должна совпадать с точной бисекцией",
+                independentPrefix(index),
+                profile.requiredCurve[index].aboveStartM,
+                2.0,
+            )
+        }
+    }
+
+    @Test
+    fun onMountainCurveAtPeakEqualsNAndDecompositionBalances() {
+        val start = LatLon(55.0, 82.0)
+        val end = RadioHorizonMath.destination(start, 90.0, 6_900.0)
+        val sampler: (LatLon) -> Double? = { p ->
+            val x = RadioHorizonMath.distanceMeters(start, p)
+            150.0 + 10.0 * exp(-(x / 500.0).pow(2)) +
+                86.0 * exp(-((x - 6800.0) / 800.0).pow(2))
+        }
+        val profile = RadioHorizonMath.buildProfile(start, end, sampler, sampleCount = 180)
+        val n = profile.requiredFlightAboveStartM!!
+        val peak = profile.startPeaks.first()
+        // ДОП-18 D2a: конец кривой и N совпадают; текущий потолок — последняя работающая вершина.
+        assertEquals(n, profile.requiredCurve.last().aboveStartM, 0.1)
+        assertEquals(peak.sampleIndex, profile.significantPeaks.last().sampleIndex)
+        val startAlt = profile.startAltM!!
+        val endAlt = profile.endAltM!!
+        val M = profile.distanceM
+        var bestStart = Double.NEGATIVE_INFINITY
+        var bestIndex = -1
+        for ((i, s) in profile.samples.withIndex()) {
+            val t = s.terrainM ?: continue
+            val frac = s.distanceM / M
+            if (frac >= 1.0 - 1e-9) continue
+            val sReq = (t - endAlt * frac + RadioHorizonMath.earthSagMeters(s.distanceM, M)) / (1.0 - frac)
+            if (sReq > bestStart) {
+                bestStart = sReq
+                bestIndex = i
+            }
+        }
+        assertTrue(bestIndex >= 0)
+        assertEquals(n, bestStart - startAlt, 0.5)
+        val limiting = profile.samples[bestIndex]
+        val frac = limiting.distanceM / M
+        val termStart = -startAlt
+        val termPeak = (limiting.terrainM ?: 0.0) / (1.0 - frac)
+        val termTarget = -endAlt * frac / (1.0 - frac)
+        val termCurvature = RadioHorizonMath.earthSagMeters(limiting.distanceM, M) / (1.0 - frac)
+        assertEquals(n, termStart + termPeak + termTarget + termCurvature, 0.5)
+    }
+
+    @Test
     fun verticalScaleIsRoundedLinearAndKeepsStartAtQuarterHeight() {
-        assertEquals(1600.0, RadioHorizonMath.niceCeil(1558.0), 1e-9)
+        assertEquals(2000.0, RadioHorizonMath.niceCeil(1558.0), 1e-9)
         assertEquals(600.0, RadioHorizonMath.niceCeil(575.0), 1e-9)
-        assertEquals(450.0, RadioHorizonMath.niceCeil(450.0), 1e-9)
+        assertEquals(500.0, RadioHorizonMath.niceCeil(450.0), 1e-9)
         val start = LatLon(55.0, 82.0)
         val end = RadioHorizonMath.destination(start, 90.0, 10_000.0)
         val sampler: (LatLon) -> Double? = { p ->
@@ -599,7 +680,7 @@ class B25WaveTest {
         assertTrue(manifest.contains("android:icon=\"@mipmap/ic_launcher\""))
         assertTrue(manifest.contains("android:roundIcon=\"@mipmap/ic_launcher_round\""))
         assertTrue(manifest.contains("android:label=\"@string/app_name\""))
-        assertEquals("0.1.7", BuildConfig.VERSION_NAME)
-        assertEquals(8, BuildConfig.VERSION_CODE)
+        assertEquals("0.1.8", BuildConfig.VERSION_NAME)
+        assertEquals(9, BuildConfig.VERSION_CODE)
     }
 }

@@ -288,61 +288,45 @@ object RadioHorizonMath {
                 ceiling = corrected
             }
         }
-        // ДОП-17 (канон): N = h_треб(M) — полная бисекция наклонного луча к прицелу
-        // на всём отрезке [0, M] (requiredStartAltitudeMeters). Кривая до работающей
-        // вершины — огибающая рельефа с поправкой Δ(d)=d²/(2kR), после неё — рост
-        // «стоимости» вершины к прицелу; конец кривой точно равен N.
-        val baseCurve = ArrayList<RadioHorizonCurvePoint>(count)
+        // ДОП-17/18: h_треб(d) — полная бисекция луча из старта к ТЕКУЩЕМУ прицелу
+        // (endAlt, M=distance) по накопленному отрезку [0, d]. При d=M получается N.
+        val requiredCurve = ArrayList<RadioHorizonCurvePoint>(count)
+        val baseAlt = startAlt!!
         var previousAbove = 0.0
         for (i in 0 until count) {
             val d = distances[i]
-            var maxH = Double.NEGATIVE_INFINITY
-            for (j in 0..i) {
-                val t = terrain[j] ?: continue
-                val h = t + earthSagMeters(distances[j], d, k)
-                if (h > maxH) maxH = h
+            val above = if (d <= 0.0) 0.0 else {
+                fun visiblePrefix(startAltAbs: Double): Boolean {
+                    for (j in 0..i) {
+                        val t = terrain[j] ?: continue
+                        val los = losHeightMeters(startAltAbs, endAlt, distances[j], distance, k)
+                        if (los < t - 0.001) return false
+                    }
+                    return true
+                }
+                var lo = baseAlt
+                var hi = maxOf(terrain.take(i + 1).maxOfOrNull { it ?: 0.0 } ?: 0.0, endAlt) + 100.0
+                var guard = 0
+                while (!visiblePrefix(hi) && guard < 80) {
+                    hi += 1000.0 * (guard + 1)
+                    guard++
+                }
+                repeat(60) {
+                    val mid = (lo + hi) / 2.0
+                    if (visiblePrefix(mid)) hi = mid else lo = mid
+                }
+                (hi - baseAlt).coerceAtLeast(0.0)
             }
-            val hAbs = if (maxH.isFinite()) maxOf(maxH - 0.001, startAlt) else startAlt
-            // Огибающая не убывает; явная защита от накопленной погрешности double.
-            val above = maxOf((hAbs - startAlt).coerceAtLeast(0.0), previousAbove)
-            previousAbove = above
-            baseCurve += RadioHorizonCurvePoint(
+            val monotone = maxOf(above, previousAbove)
+            previousAbove = monotone
+            requiredCurve += RadioHorizonCurvePoint(
                 distanceM = d,
-                aboveStartM = above,
-                absoluteAltM = startAlt + above,
+                aboveStartM = monotone,
+                absoluteAltM = baseAlt + monotone,
             )
         }
         val rawRequired = requiredStartAltitudeMeters(samples, endAlt, k)
         val requiredAbove = rawRequired?.let { (it - startAlt).coerceAtLeast(0.0) }
-        val ceilingPeak = significantPeaks.lastOrNull()
-        val requiredCurve: List<RadioHorizonCurvePoint> = if (ceilingPeak == null || requiredAbove == null) {
-            // Нет работающих вершин — кривизна/рельеф масштабируются к канонному N.
-            val baseEndAbove = baseCurve.lastOrNull()?.aboveStartM ?: 0.0
-            val curveScale = if (requiredAbove != null && baseEndAbove > 1e-9) requiredAbove / baseEndAbove else 0.0
-            baseCurve.map { point ->
-                val above = (point.aboveStartM * curveScale).coerceAtLeast(0.0)
-                RadioHorizonCurvePoint(point.distanceM, above, startAlt + above)
-            }
-        } else {
-            fun delta(distanceM: Double): Double =
-                distanceM * distanceM / (2.0 * k * EARTH_RADIUS_M)
-            val peakD = ceilingPeak.distanceM
-            val rawAtPeak = (baseCurve.getOrNull(ceilingPeak.sampleIndex)?.aboveStartM ?: 0.0) + delta(peakD)
-            val tailSpan = distance - peakD
-            // Если прицел ровно на вершине (хвоста нет), конец кривой обязан равняться N.
-            val peakValue = if (tailSpan <= 1e-9) requiredAbove else minOf(requiredAbove, rawAtPeak).coerceAtLeast(0.0)
-            val preScale = if (rawAtPeak > 1e-9) peakValue / rawAtPeak else 0.0
-            baseCurve.map { point ->
-                val above = if (point.distanceM <= peakD) {
-                    ((point.aboveStartM + delta(point.distanceM)) * preScale).coerceAtLeast(0.0)
-                } else if (requiredAbove > peakValue && tailSpan > 1e-9) {
-                    peakValue + (requiredAbove - peakValue) * ((point.distanceM - peakD) / tailSpan)
-                } else {
-                    peakValue
-                }
-                RadioHorizonCurvePoint(point.distanceM, above, startAlt + above)
-            }
-        }
         val requiredAbsolute = requiredAbove?.let { startAlt + it }
         // M — прицел/конец кривой; при полном профиле он совпадает с чипом «УДАЛЕНИЕ».
         val requiredHorizon = if (requiredAbove != null) distance else null
@@ -409,12 +393,11 @@ object RadioHorizonMath {
         val a = abs(value)
         if (a == 0.0) return 0.0
         val step = when {
-            a < 50.0 -> 5.0
             a < 100.0 -> 10.0
-            a < 500.0 -> 25.0
-            a < 2000.0 -> 100.0
-            a < 5000.0 -> 250.0
-            a < 10000.0 -> 500.0
+            a < 200.0 -> 50.0
+            a < 500.0 -> 100.0
+            a < 1000.0 -> 200.0
+            a < 2000.0 -> 500.0
             else -> 1000.0
         }
         return kotlin.math.ceil(value / step) * step
@@ -431,6 +414,7 @@ object RadioHorizonMath {
             start,
             profile.startPeaks.maxOfOrNull { it.altitudeM } ?: Double.NEGATIVE_INFINITY,
             profile.requiredAbsoluteAltM ?: Double.NEGATIVE_INFINITY,
+            profile.requiredCurve.maxOfOrNull { it.absoluteAltM } ?: Double.NEGATIVE_INFINITY,
         )
         val rawTop = maxOf(peak * 1.15, peak + 10.0)
         val top = niceCeil(rawTop)
