@@ -22,6 +22,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -46,10 +47,12 @@ import ru.assistpilot.app.route.RoutePlanCodec
 import ru.assistpilot.app.route.RouteWaypoint
 import ru.assistpilot.app.route.RouteWeather
 import ru.assistpilot.app.route.SavedRoute
+import ru.assistpilot.app.route.WeatherOnline
 import ru.assistpilot.app.ui.theme.AssistColors
 import java.util.UUID
 import java.io.File
 import kotlin.math.roundToInt
+import kotlinx.coroutines.launch
 
 @Composable
 fun RouteCalcScreen(
@@ -66,6 +69,7 @@ fun RouteCalcScreen(
 ) {
     val savedPoints = initialSaved?.inputs?.waypoints.orEmpty()
     val savedWeather = initialSaved?.inputs?.weather
+    val cachedWeather = remember { WeatherOnline.decodeCache(repo.prefs.weatherCacheJson) }
     var mode by remember { mutableStateOf(initialSaved?.inputs?.mode ?: if (initialMode == "RADIUS") "RADIUS" else "AB") }
     var latA by remember { mutableStateOf("%.6f".format(savedPoints.getOrNull(0)?.lat ?: initialPoint.lat)) }
     var lonA by remember { mutableStateOf("%.6f".format(savedPoints.getOrNull(0)?.lon ?: initialPoint.lon)) }
@@ -77,15 +81,35 @@ fun RouteCalcScreen(
     var extras by remember { mutableStateOf(savedPoints.drop(2)) }
     var radiusText by remember { mutableStateOf("5") }
     var radiusResult by remember { mutableStateOf<List<ru.assistpilot.app.route.RadiusSector>>(emptyList()) }
-    var tempText by remember { mutableStateOf(savedWeather?.temperatureC?.toString() ?: "15") }
-    var windText by remember { mutableStateOf(savedWeather?.windMs?.toString() ?: "0") }
-    var humidityText by remember { mutableStateOf(savedWeather?.humidityPct?.toString() ?: "50") }
-    var pressureText by remember { mutableStateOf(savedWeather?.pressureHpa?.toString() ?: "1013") }
+    var tempText by remember { mutableStateOf((savedWeather ?: cachedWeather)?.temperatureC?.toString() ?: "15") }
+    var windText by remember { mutableStateOf((savedWeather ?: cachedWeather)?.windMs?.toString() ?: "0") }
+    var humidityText by remember { mutableStateOf((savedWeather ?: cachedWeather)?.humidityPct?.toString() ?: "50") }
+    var pressureText by remember { mutableStateOf((savedWeather ?: cachedWeather)?.pressureHpa?.toString() ?: "1013") }
     var useWeather by remember { mutableStateOf(initialSaved?.inputs?.useWeatherCorrection ?: false) }
     var routeName by remember { mutableStateOf(initialSaved?.name ?: "") }
     var result by remember { mutableStateOf(initialSaved?.result) }
     var helpOpen by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<String?>(null) }
+    val scope = rememberCoroutineScope()
+    var autoFetchTried by remember { mutableStateOf(false) }
+    fun applyWeather(w: ru.assistpilot.app.route.RouteWeather) {
+        tempText = w.temperatureC.toString()
+        windText = w.windMs.toString()
+        humidityText = w.humidityPct.toString()
+        pressureText = w.pressureHpa.toString()
+        repo.prefs.weatherCacheJson = WeatherOnline.encodeCache(w)
+        message = if (w.fresh) "Погода Open-Meteo от ${RouteCalc.formatTime(w.observedAtMs)}" else "Данные погоды из кэша"
+    }
+    LaunchedEffect(visible) {
+        if (visible && !autoFetchTried && initialSaved == null) {
+            autoFetchTried = true
+            val la = latA.toDoubleOrNull(); val lo = lonA.toDoubleOrNull()
+            if (la != null && lo != null) {
+                val w = WeatherOnline.fetch(la, lo)
+                if (w != null) applyWeather(w) else message = "Онлайн-метео недоступно — ручной ввод"
+            }
+        }
+    }
     LaunchedEffect(pendingPick) {
         pendingPick?.let {
             extras = extras + RouteWaypoint(it.lat, it.lon, "Т${extras.size + 3}")
@@ -190,6 +214,18 @@ fun RouteCalcScreen(
                     Checkbox(useWeather, onCheckedChange = { useWeather = it })
                     Text("Поправка на метеоусловия", color = AssistColors.TextPrimary, fontSize = 11.sp)
                 }
+                TextButton(onClick = {
+                    scope.launch {
+                        val la = latA.toDoubleOrNull(); val lo = lonA.toDoubleOrNull()
+                        if (la == null || lo == null) {
+                            message = "Проверьте координаты точки A для метео"
+                        } else {
+                            message = "Запрос метео Open-Meteo…"
+                            val w = WeatherOnline.fetch(la, lo)
+                            if (w != null) applyWeather(w) else message = "Онлайн-метео недоступно — используйте ручной ввод"
+                        }
+                    }
+                }) { Text("ОБНОВИТЬ ПОГОДУ ОНЛАЙН") }
                 Text(
                     "Слой бесполётных зон: ${if (repo.prefs.zonesLayerEnabled) "ВКЛ" else "ВЫКЛ"} (меняется в настройках)",
                     color = AssistColors.TextSecondary, fontSize = 10.sp,
