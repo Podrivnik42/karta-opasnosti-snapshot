@@ -56,6 +56,7 @@ import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -78,6 +79,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import ru.assistpilot.app.data.AppRepository
@@ -101,8 +103,12 @@ import ru.assistpilot.app.offline.OfflineRegionRecord
 import ru.assistpilot.app.offline.OfflineStatus
 import ru.assistpilot.app.offline.RegionDemRecord
 import ru.assistpilot.app.offline.DemSample
+import ru.assistpilot.app.offline.RadioHorizonMath
+import ru.assistpilot.app.offline.RadioHorizonResult
 import ru.assistpilot.app.layers.ImportedLayer
 import ru.assistpilot.app.layers.LayerBounds
+import ru.assistpilot.app.layers.LayerType
+import ru.assistpilot.app.layers.ZONES_LAYER_DISCLAIMER
 import ru.assistpilot.app.security.PinState
 import ru.assistpilot.app.ui.theme.AssistColors
 import java.util.Locale
@@ -130,6 +136,10 @@ fun FlightsApp(repo: AppRepository) {
     var importMessages by remember { mutableStateOf<List<Pair<Boolean, String>>>(emptyList()) }
     var highlightedChip by remember { mutableStateOf<String?>(null) }
     var hangarExpanded by remember { mutableStateOf(false) }
+    var zonesLayerEnabled by remember { mutableStateOf(repo.prefs.zonesLayerEnabled) }
+    var radioHorizonOpen by remember { mutableStateOf(false) }
+    var radioHorizonIconVariant by remember { mutableStateOf("arc") }
+    var radioHorizonProfile by remember { mutableStateOf<RadioHorizonResult?>(null) }
     var selectedRegionCode by remember { mutableStateOf(repo.prefs.selectedRegionCode) }
     var demoOfferRegion by remember { mutableStateOf<FlightRegion?>(null) }
     var regionPromptShown by remember { mutableStateOf(false) }
@@ -155,6 +165,14 @@ fun FlightsApp(repo: AppRepository) {
     val regionDem = regionDemRecords.firstOrNull { it.regionCode == selectedRegionCode }
     val regionDemReady = regionDem?.isReady == true
     val regionSelected = selectedRegionCode != null
+    val toggleRadioHorizonIcon: () -> Unit = {
+        radioHorizonIconVariant = if (radioHorizonIconVariant == "arc") "terrain" else "arc"
+        message = if (radioHorizonIconVariant == "terrain") {
+            "Иконка радио-горизонта: рельеф с расходящейся волной"
+        } else {
+            "Иконка радио-горизонта: дуга горизонта с вертикальным лучом"
+        }
+    }
 
     // Первый запуск: выбор региона в первичных настройках (одиночная привязка).
     LaunchedEffect(Unit) {
@@ -302,6 +320,32 @@ fun FlightsApp(repo: AppRepository) {
             }
         }
     }
+    // Живой радио-горизонт: профиль по линии «GPS-фикс → прицел», локальный DEM-кэш,
+    // пересчёт при панорамировании/зуме с троттлингом ~15 Гц (conflate + минимальный интервал 66 мс).
+    LaunchedEffect(radioHorizonOpen, gpsPoint, selectedRegionCode, demVersion, demSample) {
+        radioHorizonProfile = null
+        if (!radioHorizonOpen) return@LaunchedEffect
+        val start = gpsPoint ?: return@LaunchedEffect
+        var lastCalcNanos = 0L
+        snapshotFlow { basePoint to zoom }
+            .conflate()
+            .collect { (reticle, _) ->
+                val nowNanos = System.nanoTime()
+                val gapNanos = lastCalcNanos + 66_000_000L - nowNanos
+                if (gapNanos > 0L) delay(gapNanos / 1_000_000L + 1L)
+                lastCalcNanos = System.nanoTime()
+                radioHorizonProfile = withContext(Dispatchers.IO) {
+                    RadioHorizonMath.buildProfile(
+                        start = start,
+                        end = reticle,
+                        sampler = { point ->
+                            val sample = repo.elevationLocalAt(point.lat, point.lon, selectedRegionCode)
+                            (sample as? DemSample.Height)?.meters
+                        },
+                    )
+                }
+            }
+    }
 
     fun openLayerOnMap(layer: ImportedLayer) {
         repo.updateLayer(layer.id) { it.copy(visible = true) }
@@ -349,22 +393,38 @@ fun FlightsApp(repo: AppRepository) {
             PinLockScreen(repo, onUnlocked = { unlocked = true })
         } else {
             BoxWithConstraints(Modifier.fillMaxSize()) {
-                // Правая колонка — 4 кругляша (181dp); брендинг-чип: отступы 64dp (8+8+38+10)
-                // + зазор 8dp. Ширина текста подбирается так, чтобы чипы не перекрывались.
-                val logoMax = (maxWidth - 10.dp - 10.dp - 181.dp - 64.dp - 8.dp).coerceIn(40.dp, 190.dp)
+                // Правая колонка — 4 кругляша (181dp); брендинг-чип: отступы 64dp (8+8+38+10),
+                // справа от него — компактная роза компаса 30dp + зазор 10dp (без фона).
+                val logoMax = (maxWidth - 10.dp - 10.dp - 181.dp - 64.dp - 8.dp - 40.dp).coerceIn(40.dp, 190.dp)
 
                 FlightsMapView(controller, basePoint.lat, basePoint.lon, zoom, Modifier.fillMaxSize())
-                MapOverlays(controller, layers, repo, Modifier.fillMaxSize(), showZones = regionSelected, gpsPoint = gpsPoint)
+                MapOverlays(controller, layers, repo, Modifier.fillMaxSize(), showZones = zonesLayerEnabled, gpsPoint = gpsPoint)
 
                 Reticle(Modifier.align(Alignment.Center))
 
-                BrandPlaque(
-                    logoTextMaxWidth = logoMax,
+                // РГ — фоновый полупрозрачный инструмент поверх карты (не модальный слой):
+                // рисуется до чипов/координат/Ангара, чтобы они оставались поверх и живыми.
+                if (radioHorizonOpen) {
+                    RadioHorizonOverlay(
+                        gpsPoint = gpsPoint,
+                        profile = radioHorizonProfile,
+                        iconVariant = radioHorizonIconVariant,
+                        onToggleIcon = toggleRadioHorizonIcon,
+                        onClose = { radioHorizonOpen = false },
+                    )
+                }
+
+                Row(
                     modifier = Modifier
                         .align(Alignment.TopStart)
                         .statusBarsPadding()
                         .padding(start = 10.dp, top = 6.dp),
-                )
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    BrandPlaque(logoTextMaxWidth = logoMax)
+                    CompassRose()
+                }
 
                 Row(
                     modifier = Modifier
@@ -414,6 +474,24 @@ fun FlightsApp(repo: AppRepository) {
                         .padding(start = 10.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
+                    RoundChipButton(
+                        onClick = {
+                            if (radioHorizonOpen) {
+                                radioHorizonOpen = false
+                            } else {
+                                hangarExpanded = false
+                                radioHorizonOpen = true
+                            }
+                        },
+                        contentDescription = if (radioHorizonOpen) "Радио-горизонт: закрыть" else "Радио-горизонт",
+                        active = radioHorizonOpen,
+                        onLongClick = toggleRadioHorizonIcon,
+                    ) {
+                        RadioHorizonGlyph(
+                            radioHorizonIconVariant,
+                            if (radioHorizonOpen) AssistColors.Accent else AssistColors.TextSecondary,
+                        )
+                    }
                     RoundChipButton(
                         onClick = {
                             highlightedChip = "radius"
@@ -550,6 +628,13 @@ fun FlightsApp(repo: AppRepository) {
                     onOpenCabinet = { settingsOpen = false; cabinetOpen = true },
                     onOpenAdmin = { settingsOpen = false; adminOpen = true },
                     onMessage = { message = it },
+                    zonesLayerEnabled = zonesLayerEnabled,
+                    zonesLayerCount = layers.count { it.type == LayerType.ZONES },
+                    onZonesLayerChange = { enabled ->
+                        repo.prefs.zonesLayerEnabled = enabled
+                        zonesLayerEnabled = enabled
+                        message = if (enabled) ZONES_LAYER_DISCLAIMER else "Слой бесполётных зон выключен"
+                    },
                 )
             }
             if (offlineOpen) {

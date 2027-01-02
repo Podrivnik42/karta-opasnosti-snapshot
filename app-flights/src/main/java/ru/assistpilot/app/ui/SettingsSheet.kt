@@ -57,6 +57,7 @@ import ru.assistpilot.app.data.FlightRegion
 import ru.assistpilot.app.data.boundsOrNull
 import ru.assistpilot.app.logging.AppLog
 import ru.assistpilot.app.logging.LogExport
+import ru.assistpilot.app.layers.ZONES_LAYER_DISCLAIMER
 import ru.assistpilot.app.offline.OfflinePolicy
 import ru.assistpilot.app.offline.OfflineStatus
 import ru.assistpilot.app.offline.RegionDemRecord
@@ -171,6 +172,9 @@ fun AssistSettingsSheet(
     onOpenCabinet: () -> Unit = {},
     onOpenAdmin: () -> Unit = {},
     onMessage: (String) -> Unit,
+    zonesLayerEnabled: Boolean = false,
+    zonesLayerCount: Int = 0,
+    onZonesLayerChange: (Boolean) -> Unit = {},
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val context = LocalContext.current
@@ -294,6 +298,16 @@ fun AssistSettingsSheet(
                 "Регион — одиночная привязка (один регион на приложение). " +
                     "Снапшот региона не подключён — федеральный режим.",
             )
+            Spacer(Modifier.height(8.dp))
+            SettingRow(
+                title = "СЛОЙ БЕСПОЛЁТНЫХ ЗОН",
+                subtitle = (if (zonesLayerEnabled) "ВКЛЮЧЕН" else "ВЫКЛ") + " · слоёв: $zonesLayerCount",
+                onClick = { onZonesLayerChange(!zonesLayerEnabled) },
+            )
+            if (zonesLayerEnabled) {
+                Spacer(Modifier.height(6.dp))
+                InfoCallout(ZONES_LAYER_DISCLAIMER, color = AssistColors.Warning)
+            }
 
             Spacer(Modifier.height(16.dp))
             SectionLabel("РАЗДЕЛЫ")

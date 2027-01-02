@@ -50,6 +50,7 @@ import ru.assistpilot.app.geo.Sk42Converter
 import ru.assistpilot.app.layers.ImportedLayer
 import ru.assistpilot.app.layers.LayerFormat
 import ru.assistpilot.app.layers.LayerType
+import ru.assistpilot.app.layers.ZoneCategory
 import ru.assistpilot.app.layers.orderedLayers
 import ru.assistpilot.app.offline.OfflineDownloadCoordinator
 import ru.assistpilot.app.offline.OfflinePolicy
@@ -108,6 +109,7 @@ fun OfflineMapsSheet(
     var showAdd by remember { mutableStateOf(false) }
     var pendingDelete by remember { mutableStateOf<OfflineRegionRecord?>(null) }
     var layerNotice by remember { mutableStateOf<String?>(null) }
+    var editingZone by remember { mutableStateOf<ImportedLayer?>(null) }
     val regionDem = region?.let { r -> regionDemRecords.firstOrNull { it.regionCode == r.code } }
     val canDownload = coordinator.canDownloadNow()
     val used = remember(offlineRegions, layers, importMessages, regionDemRecords) { repo.totalStorageBytes() }
@@ -207,9 +209,9 @@ fun OfflineMapsSheet(
             SectionLabel("ИМПОРТ СВОЕГО СЛОЯ")
             Spacer(Modifier.height(8.dp))
             InfoCallout(
-                "MBTiles (вектор/растр), GeoTIFF/COG (DEM), HGT/zip-массив (DEM), GeoJSON (зоны). " +
+                "MBTiles (вектор/растр), GeoTIFF/COG (DEM), HGT/zip-массив (DEM), GeoJSON и KML (зоны). " +
                     "Файлы не покидают устройство: копируются в приватное хранилище приложения и проверяются валидатором. " +
-                    "KML/KMZ, PMTiles, .sqlitedb, GeoPackage — вторая очередь.",
+                    "KMZ, PMTiles, .sqlitedb, GeoPackage — вторая очередь.",
             )
             Spacer(Modifier.height(8.dp))
             ActionButton(
@@ -259,6 +261,7 @@ fun OfflineMapsSheet(
                                     onLayerClick(layer)
                                 }
                             },
+                            onEdit = if (layer.type == LayerType.ZONES) ({ editingZone = layer }) else null,
                         )
                     }
                 }
@@ -318,6 +321,24 @@ fun OfflineMapsSheet(
                 coordinator.startDownload(record)
                 showAdd = false
                 onMessage("Участок добавлен: ${record.name}")
+            },
+        )
+    }
+
+    editingZone?.let { layer ->
+        ZoneLayerEditDialog(
+            layer = layer,
+            onDismiss = { editingZone = null },
+            onSave = { name, category, actualDate, source ->
+                val error = repo.updateZoneAttributes(layer.id, name, category, actualDate, source)
+                if (error != null) {
+                    layerNotice = error
+                    onMessage(error)
+                } else {
+                    layerNotice = null
+                    onMessage("Слой зон сохранён: $name")
+                    editingZone = null
+                }
             },
         )
     }
@@ -547,6 +568,7 @@ private fun LayerCard(
     onToggle: (Boolean) -> Unit,
     onDelete: () -> Unit,
     onTap: () -> Unit,
+    onEdit: (() -> Unit)? = null,
 ) {
     SettingsCard(modifier = Modifier.fillMaxWidth(), onClick = onTap) {
         Column {
@@ -563,8 +585,22 @@ private fun LayerCard(
                 }
                 Spacer(Modifier.width(8.dp))
                 StatusBadge(
-                    text = if (layer.visible) "НА КАРТЕ" else "СКРЫТ",
+                    text = if (layer.type == LayerType.ZONES) {
+                        if (layer.visible) "ВКЛЮЧЕН" else "ВЫКЛЮЧЕН"
+                    } else {
+                        if (layer.visible) "НА КАРТЕ" else "СКРЫТ"
+                    },
                     color = if (layer.visible) AssistColors.Accent else AssistColors.TextMuted,
+                )
+            }
+            if (layer.type == LayerType.ZONES) {
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = "Тип зон: ${ZoneCategory.label(layer.zoneCategory)} · актуальность: ${layer.actualDate.ifBlank { "не указана" }} · источник: ${layer.source.ifBlank { "не указан" }}",
+                    color = ZoneCategoryColor(layer.zoneCategory),
+                    fontSize = 10.5.sp,
+                    lineHeight = 14.sp,
+                    fontWeight = FontWeight.SemiBold,
                 )
             }
             if (layer.message.isNotBlank()) {
@@ -574,17 +610,88 @@ private fun LayerCard(
             Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 ActionButton(
-                    text = if (layer.visible) "СКРЫТЬ" else "ПОКАЗАТЬ",
+                    text = if (layer.type == LayerType.ZONES) {
+                        if (layer.visible) "ВЫКЛЮЧИТЬ" else "ВКЛЮЧИТЬ"
+                    } else {
+                        if (layer.visible) "СКРЫТЬ" else "ПОКАЗАТЬ"
+                    },
                     onClick = { onToggle(!layer.visible) },
                     modifier = Modifier.weight(1f),
                     selected = false,
                 )
+                if (onEdit != null) {
+                    ActionButton(
+                        text = "ИЗМЕНИТЬ",
+                        onClick = onEdit,
+                        modifier = Modifier.weight(1f),
+                        selected = false,
+                    )
+                }
                 ActionButton(
                     text = "УДАЛИТЬ",
                     onClick = onDelete,
                     modifier = Modifier.weight(1f),
                     danger = true,
                 )
+            }
+        }
+    }
+}
+
+private fun ZoneCategoryColor(kind: String): Color = Color(ZoneCategory.colorArgb(kind))
+
+@Composable
+private fun ZoneLayerEditDialog(
+    layer: ImportedLayer,
+    onDismiss: () -> Unit,
+    onSave: (String, String, String, String) -> Unit,
+) {
+    var name by remember(layer.id) { mutableStateOf(layer.name) }
+    var category by remember(layer.id) { mutableStateOf(layer.zoneCategory) }
+    var actualDate by remember(layer.id) { mutableStateOf(layer.actualDate) }
+    var source by remember(layer.id) { mutableStateOf(layer.source) }
+    Dialog(onDismissRequest = onDismiss) {
+        Surface(
+            shape = RoundedCornerShape(22.dp),
+            color = AssistColors.Panel,
+            border = BorderStroke(1.dp, AssistColors.BorderBright.copy(alpha = 0.7f)),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Column(
+                modifier = Modifier
+                    .verticalScroll(rememberScrollState())
+                    .padding(16.dp),
+            ) {
+                SectionLabel("СЛОЙ БЕСПОЛЁТНЫХ ЗОН")
+                Spacer(Modifier.height(8.dp))
+                Text(text = "Название слоя", color = AssistColors.TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                Spacer(Modifier.height(4.dp))
+                AssistTextField(value = name, onChange = { name = it }, placeholder = "Название слоя")
+                Spacer(Modifier.height(8.dp))
+                Text(text = "Тип зон", color = AssistColors.TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                Spacer(Modifier.height(4.dp))
+                CabinetSegmented(
+                    options = listOf(
+                        ZoneCategory.FORBIDDEN to "ЗАПРЕТНЫЕ",
+                        ZoneCategory.RESTRICTED to "ОГРАНИЧЕННЫЕ",
+                        ZoneCategory.ALLOWED to "РАЗРЕШЁННЫЕ",
+                    ),
+                    selected = category,
+                    onSelect = { category = it },
+                )
+                Spacer(Modifier.height(8.dp))
+                Text(text = "Дата актуальности", color = AssistColors.TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                Spacer(Modifier.height(4.dp))
+                AssistTextField(value = actualDate, onChange = { actualDate = it }, placeholder = "Не указана — впишите вручную")
+                Spacer(Modifier.height(8.dp))
+                Text(text = "Источник", color = AssistColors.TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                Spacer(Modifier.height(4.dp))
+                AssistTextField(value = source, onChange = { source = it }, placeholder = "Источник данных")
+                Spacer(Modifier.height(12.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    ActionButton(text = "ОТМЕНА", onClick = onDismiss, modifier = Modifier.weight(1f), selected = false)
+                    ActionButton(text = "СОХРАНИТЬ", onClick = { onSave(name, category, actualDate, source) }, modifier = Modifier.weight(1f))
+                }
             }
         }
     }

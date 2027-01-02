@@ -7,13 +7,16 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -173,19 +176,26 @@ fun BrandPlaque(logoTextMaxWidth: Dp, modifier: Modifier = Modifier) {
 }
 
 /** Кругляш 40dp — тот же размер и стиль, что чип настроек ИБ. */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 fun RoundChipButton(
     onClick: () -> Unit,
     contentDescription: String,
     modifier: Modifier = Modifier,
     active: Boolean = false,
+    onLongClick: (() -> Unit)? = null,
     icon: @Composable () -> Unit,
 ) {
+    val clickModifier = if (onLongClick != null) {
+        Modifier.combinedClickable(onClick = onClick, onLongClick = onLongClick)
+    } else {
+        Modifier.clickable(onClick = onClick)
+    }
     Box(
         modifier = modifier
             .size(40.dp)
             .assistChip(CircleShape)
-            .clickable(onClick = onClick)
+            .then(clickModifier)
             .semantics { this.contentDescription = contentDescription },
         contentAlignment = Alignment.Center,
     ) {
@@ -316,6 +326,107 @@ fun EquipmentGlyph(tint: Color) {
             drawLine(tint, Offset(w * 0.28f, h * f), Offset(w * 0.12f, h * f), stroke, StrokeCap.Round)
             drawLine(tint, Offset(w * 0.72f, h * f), Offset(w * 0.88f, h * f), stroke, StrokeCap.Round)
         }
+    }
+}
+
+/** Радио-горизонт, вариант «дуга горизонта + вертикальный луч от точки». */
+@Composable
+fun RadioHorizonArcGlyph(tint: Color) {
+    Canvas(Modifier.size(22.dp)) {
+        val w = size.width
+        val h = size.height
+        val stroke = 1.6.dp.toPx()
+        val horizon = Path().apply {
+            moveTo(w * 0.08f, h * 0.74f)
+            quadraticBezierTo(w * 0.50f, h * 0.42f, w * 0.92f, h * 0.74f)
+        }
+        drawPath(horizon, color = tint, style = Stroke(width = stroke, cap = StrokeCap.Round))
+        drawLine(tint, Offset(w * 0.50f, h * 0.80f), Offset(w * 0.50f, h * 0.16f), stroke, StrokeCap.Round)
+        drawCircle(tint, radius = w * 0.075f, center = Offset(w * 0.50f, h * 0.80f))
+        // короткие волны у вершины луча
+        drawArc(tint, startAngle = 205f, sweepAngle = 130f, useCenter = false, topLeft = Offset(w * 0.30f, h * 0.02f), size = Size(w * 0.40f, h * 0.28f), style = Stroke(width = stroke * 0.8f, cap = StrokeCap.Round))
+    }
+}
+
+/** Радио-горизонт, вариант «ломаная рельефа с расходящейся волной». */
+@Composable
+fun RadioHorizonTerrainGlyph(tint: Color) {
+    Canvas(Modifier.size(22.dp)) {
+        val w = size.width
+        val h = size.height
+        val stroke = 1.6.dp.toPx()
+        val terrain = Path().apply {
+            moveTo(w * 0.06f, h * 0.78f)
+            lineTo(w * 0.26f, h * 0.52f)
+            lineTo(w * 0.42f, h * 0.68f)
+            lineTo(w * 0.60f, h * 0.36f)
+            lineTo(w * 0.78f, h * 0.62f)
+            lineTo(w * 0.94f, h * 0.48f)
+        }
+        drawPath(terrain, color = tint, style = Stroke(width = stroke, cap = StrokeCap.Round, join = StrokeJoin.Round))
+        val origin = Offset(w * 0.50f, h * 0.86f)
+        for (i in 0..2) {
+            val radius = w * (0.16f + i * 0.11f)
+            drawArc(
+                tint,
+                startAngle = 205f,
+                sweepAngle = 130f,
+                useCenter = false,
+                topLeft = Offset(origin.x - radius, origin.y - radius),
+                size = Size(radius * 2f, radius * 2f),
+                style = Stroke(width = stroke * 0.8f, cap = StrokeCap.Round),
+            )
+        }
+        drawCircle(tint, radius = w * 0.06f, center = origin)
+    }
+}
+
+@Composable
+fun RadioHorizonGlyph(variant: String, tint: Color) {
+    if (variant == "terrain") RadioHorizonTerrainGlyph(tint) else RadioHorizonArcGlyph(tint)
+}
+
+/**
+ * Компас — условное обозначение прямо на карте (дополнение к п.В):
+ * чёрная тонкая роза (вертикаль, горизонталь, короткие диагонали) без подложки/круга,
+ * маленькая красная стрелка севера вверх и русская «С» над ней. Цвета фиксированные, без прозрачности.
+ */
+@Composable
+fun CompassRose(modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier
+            .size(width = 30.dp, height = 38.dp)
+            .semantics { contentDescription = "Компас: север сверху" },
+    ) {
+        Canvas(Modifier.fillMaxSize()) {
+            val w = size.width
+            val h = size.height
+            val cx = w / 2f
+            val cy = h * 0.66f
+            val black = Color.Black
+            val red = Color(0xFFD32F2F)
+            val line = 1.05.dp.toPx()
+            // крест-роза: вертикаль, горизонталь, короткие диагонали
+            drawLine(black, Offset(cx, cy - 11.dp.toPx()), Offset(cx, cy + 11.dp.toPx()), line)
+            drawLine(black, Offset(cx - 11.dp.toPx(), cy), Offset(cx + 11.dp.toPx(), cy), line)
+            drawLine(black, Offset(cx - 5.dp.toPx(), cy - 5.dp.toPx()), Offset(cx + 5.dp.toPx(), cy + 5.dp.toPx()), line * 0.8f)
+            drawLine(black, Offset(cx + 5.dp.toPx(), cy - 5.dp.toPx()), Offset(cx - 5.dp.toPx(), cy + 5.dp.toPx()), line * 0.8f)
+            // красная стрелка севера из центра вверх
+            val tip = Offset(cx, cy - 12.5.dp.toPx())
+            drawLine(red, Offset(cx, cy), tip, 1.5.dp.toPx())
+            drawLine(red, tip, Offset(cx - 3.dp.toPx(), cy - 8.dp.toPx()), 1.4.dp.toPx())
+            drawLine(red, tip, Offset(cx + 3.dp.toPx(), cy - 8.dp.toPx()), 1.4.dp.toPx())
+        }
+        Text(
+            text = "С",
+            color = Color(0xFFD32F2F),
+            fontSize = 8.sp,
+            lineHeight = 9.sp,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .offset(y = (-1).dp),
+        )
     }
 }
 

@@ -30,6 +30,10 @@ data class ImportedLayer(
     val maxZoom: Int? = null,
     val raster: Boolean = false,
     val message: String = "",
+    /** Для слоёв зон: тип (forbidden/restricted/allowed), дата актуальности и источник. */
+    val zoneCategory: String = ZoneCategory.RESTRICTED,
+    val actualDate: String = "",
+    val source: String = "",
 )
 
 object LayerType {
@@ -57,6 +61,7 @@ object LayerFormat {
     const val GEOTIFF = "geotiff"
     const val HGT = "hgt"
     const val GEOJSON = "geojson"
+    const val KML = "kml"
 
     fun label(format: String): String = when (format) {
         "mbtiles_vector" -> "MBTiles (вектор)"
@@ -65,6 +70,7 @@ object LayerFormat {
         "hgt" -> "HGT/zip (DEM)"
         "dem_cache" -> "DEM из кэша (Terrarium)"
         "geojson" -> "GeoJSON (зоны)"
+        "kml" -> "KML (зоны)"
         else -> format
     }
 
@@ -77,6 +83,7 @@ object LayerFormat {
             lower.endsWith(".hgt") -> HGT
             lower.endsWith(".zip") -> "hgt_zip"
             lower.endsWith(".geojson") || lower.endsWith(".json") -> GEOJSON
+            lower.endsWith(".kml") -> KML
             else -> null
         }
     }

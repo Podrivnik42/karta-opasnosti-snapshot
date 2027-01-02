@@ -32,6 +32,11 @@ class AppPreferences(context: Context) {
         get() = prefs.getString("layers_json", "[]") ?: "[]"
         set(value) { prefs.edit().putString("layers_json", value).commit() }
 
+    /** Глобальный переключатель слоя бесполётных зон (TZ-AP-B25-0850, А.4). По умолчанию ВЫКЛ. */
+    var zonesLayerEnabled: Boolean
+        get() = prefs.getBoolean("zones_layer_enabled", false)
+        set(value) { prefs.edit().putBoolean("zones_layer_enabled", value).commit() }
+
     /** Записи загруженных DEM-снапшотов регионов (по коду региона). */
     var regionDemJson: String
         get() = prefs.getString("region_dem_json", "[]") ?: "[]"

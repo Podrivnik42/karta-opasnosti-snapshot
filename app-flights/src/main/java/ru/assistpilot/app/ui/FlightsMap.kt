@@ -36,7 +36,10 @@ import ru.assistpilot.app.data.AppRepository
 import ru.assistpilot.app.geo.LatLon
 import ru.assistpilot.app.layers.GeoJsonValidator
 import ru.assistpilot.app.layers.ImportedLayer
+import ru.assistpilot.app.layers.LayerFormat
 import ru.assistpilot.app.layers.LayerType
+import ru.assistpilot.app.layers.ZoneCategory
+import ru.assistpilot.app.layers.ZoneImportParser
 import ru.assistpilot.app.layers.ZoneGeometry
 import ru.assistpilot.app.offline.OfflinePolicy
 import ru.assistpilot.app.ui.theme.AssistColors
@@ -178,7 +181,9 @@ fun FlightsMapView(
     }
 }
 
-/** Оверлеи слоёв поверх базовой карты: растровые MBTiles (база) → зоны GeoJSON (верх). */
+private data class ZoneDrawLayer(val layer: ImportedLayer, val geometry: ZoneGeometry)
+
+/** Оверлеи слоёв поверх базовой карты: растровые MBTiles (база) → зоны (третий слой сверху). */
 @Composable
 fun MapOverlays(
     controller: FlightsMapController,
@@ -189,20 +194,20 @@ fun MapOverlays(
     gpsPoint: LatLon? = null,
 ) {
     val zoneKey = if (!showZones) "" else layers.filter { it.type == LayerType.ZONES && it.visible }
-        .joinToString("|") { "${it.id}:${it.path}" }
-    val zoneGeometry: ZoneGeometry = remember(zoneKey) {
-        if (!showZones) return@remember ZoneGeometry()
-        val list = layers.filter { it.type == LayerType.ZONES && it.visible }
-        val polygons = mutableListOf<List<List<LatLon>>>()
-        val lines = mutableListOf<List<LatLon>>()
-        val points = mutableListOf<LatLon>()
-        for (layer in list) {
+        .joinToString("|") { "${it.id}:${it.path}:${it.format}:${it.zoneCategory}" }
+    val zoneLayers: List<ZoneDrawLayer> = remember(zoneKey) {
+        if (!showZones) return@remember emptyList()
+        layers.filter { it.type == LayerType.ZONES && it.visible }.mapNotNull { layer ->
             try {
-                val g = GeoJsonValidator.parseZones(File(layer.path).readText(Charsets.UTF_8))
-                polygons += g.polygons; lines += g.lines; points += g.points
-            } catch (_: Throwable) {}
+                val text = File(layer.path).readText(Charsets.UTF_8)
+                val geometry = if (layer.format == LayerFormat.KML) {
+                    ZoneImportParser.parse(text, LayerFormat.KML).takeIf { it.ok }?.geometry
+                } else {
+                    GeoJsonValidator.parseZones(text)
+                }
+                geometry?.let { ZoneDrawLayer(layer, it) }
+            } catch (_: Throwable) { null }
         }
-        ZoneGeometry(polygons, lines, points)
     }
     val bitmapCache = remember { object : LinkedHashMap<String, Bitmap>(24, 0.75f, true) {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Bitmap>?): Boolean = size > 48
@@ -256,37 +261,41 @@ fun MapOverlays(
             }
         }
 
-        // 2) Зоны GeoJSON — поверх базы и высот.
-        for (polygon in zoneGeometry.polygons) {
-            val path = Path().apply { fillType = PathFillType.EvenOdd }
-            var hasPoints = false
-            for (ring in polygon) {
-                if (ring.size < 3) continue
-                for ((i, p) in ring.withIndex()) {
+        // 2) Бесполётные зоны — поверх базы и высот; цвет по типу слоя (красный/оранжевый/зелёный).
+        for (drawLayer in zoneLayers) {
+            val color = Color(ZoneCategory.colorArgb(drawLayer.layer.zoneCategory))
+            val fill = color.copy(alpha = ZoneCategory.fillAlpha(drawLayer.layer.zoneCategory))
+            for (polygon in drawLayer.geometry.polygons) {
+                val path = Path().apply { fillType = PathFillType.EvenOdd }
+                var hasPoints = false
+                for (ring in polygon) {
+                    if (ring.size < 3) continue
+                    for ((i, p) in ring.withIndex()) {
+                        val sp = projection.toScreenLocation(LatLng(p.lat, p.lon))
+                        if (i == 0) path.moveTo(sp.x, sp.y) else path.lineTo(sp.x, sp.y)
+                        hasPoints = true
+                    }
+                    path.close()
+                }
+                if (hasPoints) {
+                    drawPath(path, color = fill)
+                    drawPath(path, color = color, style = Stroke(width = 1.5.dp.toPx()))
+                }
+            }
+            for (line in drawLayer.geometry.lines) {
+                if (line.size < 2) continue
+                val path = Path()
+                for ((i, p) in line.withIndex()) {
                     val sp = projection.toScreenLocation(LatLng(p.lat, p.lon))
                     if (i == 0) path.moveTo(sp.x, sp.y) else path.lineTo(sp.x, sp.y)
-                    hasPoints = true
                 }
-                path.close()
+                drawPath(path, color = color, style = Stroke(width = 2.dp.toPx()))
             }
-            if (hasPoints) {
-                drawPath(path, color = AssistColors.ZoneFill.copy(alpha = 0.22f))
-                drawPath(path, color = AssistColors.ZoneLine, style = Stroke(width = 1.5.dp.toPx()))
-            }
-        }
-        for (line in zoneGeometry.lines) {
-            if (line.size < 2) continue
-            val path = Path()
-            for ((i, p) in line.withIndex()) {
+            for (p in drawLayer.geometry.points) {
                 val sp = projection.toScreenLocation(LatLng(p.lat, p.lon))
-                if (i == 0) path.moveTo(sp.x, sp.y) else path.lineTo(sp.x, sp.y)
+                drawCircle(color = color, radius = 5.dp.toPx(), center = Offset(sp.x, sp.y))
+                drawCircle(color = Color.White.copy(alpha = 0.85f), radius = 1.8.dp.toPx(), center = Offset(sp.x, sp.y))
             }
-            drawPath(path, color = AssistColors.ZoneLine, style = Stroke(width = 2.dp.toPx()))
-        }
-        for (p in zoneGeometry.points) {
-            val sp = projection.toScreenLocation(LatLng(p.lat, p.lon))
-            drawCircle(color = AssistColors.ZoneFill, radius = 5.dp.toPx(), center = Offset(sp.x, sp.y))
-            drawCircle(color = Color.White.copy(alpha = 0.85f), radius = 1.8.dp.toPx(), center = Offset(sp.x, sp.y))
         }
 
         // 3) Маркер точки позиционирования GPS — отдельно от прицела базовой точки (центр экрана).

@@ -22,6 +22,8 @@ import ru.assistpilot.app.layers.LayerType
 import ru.assistpilot.app.layers.MbTilesStore
 import ru.assistpilot.app.layers.MbTilesValidator
 import ru.assistpilot.app.layers.ValidationResult
+import ru.assistpilot.app.layers.ZoneCategory
+import ru.assistpilot.app.layers.ZoneImportParser
 import ru.assistpilot.app.logging.AppLog
 import ru.assistpilot.app.offline.DemSample
 import ru.assistpilot.app.offline.DemRegistry
@@ -199,6 +201,9 @@ class AppRepository(val context: Context) {
         online: Boolean,
     ): DemSample = demRegistry.elevationAt(lat, lon, _layers.value, regionCode, regionDemReady, online)
 
+    fun elevationLocalAt(lat: Double, lon: Double, regionCode: String?): DemSample =
+        demRegistry.elevationLocalAt(lat, lon, _layers.value, regionCode)
+
     private fun dirSize(dir: File): Long {
         if (!dir.exists()) return 0L
         var sum = 0L
@@ -206,7 +211,8 @@ class AppRepository(val context: Context) {
         return sum
     }
 
-    fun layersStorageBytes(): Long = dirSize(File(context.filesDir, "imports"))
+    fun layersStorageBytes(): Long =
+        dirSize(File(context.filesDir, "imports")) + dirSize(File(context.filesDir, "zones"))
 
     fun demStorageBytes(): Long =
         dirSize(File(context.filesDir, "dem")) +
@@ -233,7 +239,7 @@ class AppRepository(val context: Context) {
     fun importFromUri(uri: Uri, displayName: String): ImportOutcome {
         val format = LayerFormat.detect(displayName)
             ?: return ImportOutcome(error = "Формат не поддерживается первой очередью: $displayName " +
-                "(поддерживаются MBTiles, GeoTIFF/COG, HGT, ZIP HGT, GeoJSON; KML/KMZ/PMTiles/.sqlitedb/GeoPackage — во второй очереди)")
+                "(поддерживаются MBTiles, GeoTIFF/COG, HGT, ZIP HGT, GeoJSON, KML; KMZ/PMTiles/.sqlitedb/GeoPackage — во второй очереди)")
         val importsDir = File(context.filesDir, "imports").apply { mkdirs() }
         val id = UUID.randomUUID().toString().substring(0, 8)
         val safeName = displayName.replace(Regex("[^A-Za-z0-9._\\-А-Яа-яЁё]"), "_").take(80)
@@ -250,12 +256,7 @@ class AppRepository(val context: Context) {
             val now = System.currentTimeMillis()
             when (format) {
                 LayerFormat.MBTILES -> importMbTiles(target, displayName, id, now)
-                LayerFormat.GEOJSON -> {
-                    val text = target.readText(Charsets.UTF_8)
-                    val res = GeoJsonValidator.validate(text)
-                    if (!res.ok) { target.delete(); ImportOutcome(error = "${displayName}: ${res.error}") }
-                    else register(target, displayName, id, now, res)
-                }
+                LayerFormat.GEOJSON, LayerFormat.KML -> importZoneLayer(target, displayName, id, now, format)
                 LayerFormat.HGT -> {
                     val res = HgtReader.validate(displayName, target.readBytes())
                     if (!res.ok) { target.delete(); ImportOutcome(error = "${displayName}: ${res.error}") }
@@ -297,6 +298,118 @@ class AppRepository(val context: Context) {
         }
         if (!result.ok) { target.delete(); return ImportOutcome(error = "${displayName}: ${result.error}") }
         return register(target, displayName, id, now, result)
+    }
+
+    private fun importZoneLayer(target: File, displayName: String, id: String, now: Long, format: String): ImportOutcome {
+        val text = try { target.readText(Charsets.UTF_8) } catch (t: Throwable) {
+            target.delete()
+            return ImportOutcome(error = "$displayName: не удалось прочитать файл — ${t.message}")
+        }
+        val parsed = ZoneImportParser.parse(text, format)
+        if (!parsed.ok) {
+            target.delete()
+            return ImportOutcome(error = "$displayName: ${parsed.error ?: "ошибка разбора зон"}")
+        }
+        val rawName = parsed.meta.layerName?.trim()?.takeIf { it.isNotEmpty() }
+            ?: displayName.substringBeforeLast('.').ifBlank { displayName }
+        val ext = if (format == LayerFormat.KML) "kml" else "geojson"
+        val (layerName, zoneFile) = uniqueZoneTarget(rawName, ext, excludeId = null)
+        return try {
+            zoneFile.writeBytes(target.readBytes())
+            target.delete()
+            val layer = ImportedLayer(
+                id = id,
+                name = layerName,
+                type = LayerType.ZONES,
+                format = format,
+                path = zoneFile.absolutePath,
+                sizeBytes = zoneFile.length(),
+                addedAt = now,
+                visible = true,
+                bounds = parsed.bounds,
+                message = parsed.info,
+                zoneCategory = parsed.meta.category,
+                actualDate = parsed.meta.actualDate,
+                source = parsed.meta.source.ifBlank { displayName },
+            )
+            addLayer(layer)
+            AppLog.i("ZONES", "zone layer added name=$layerName polygons=${parsed.featureCount} category=${layer.zoneCategory}")
+            ImportOutcome(layer = layer)
+        } catch (t: Throwable) {
+            try { if (zoneFile.exists()) zoneFile.delete() } catch (_: Throwable) {}
+            target.delete()
+            ImportOutcome(error = "$displayName: не удалось сохранить слой зон — ${t.message}")
+        }
+    }
+
+    private fun sanitizeZoneName(raw: String): String =
+        raw.trim()
+            .replace(Regex("[^A-Za-z0-9._\\-А-Яа-яЁё ]"), "_")
+            .replace(Regex("\\s+"), " ")
+            .trim()
+            .take(80)
+            .ifBlank { "zones" }
+
+    private fun uniqueZoneTarget(rawName: String, ext: String, excludeId: String?): Pair<String, File> {
+        val dir = File(context.filesDir, "zones").apply { mkdirs() }
+        val base = sanitizeZoneName(rawName)
+        var candidate = base
+        var n = 2
+        while (true) {
+            val file = File(dir, "$candidate.$ext")
+            val conflict = file.exists() || _layers.value.any {
+                it.id != excludeId && it.type == LayerType.ZONES && it.name.equals(candidate, ignoreCase = true)
+            }
+            if (!conflict) return candidate to file
+            candidate = "$base ($n)"
+            n++
+        }
+    }
+
+    /** Правка названия/типа/даты/источника слоя зон; имя файла = имя слоя. Возвращает текст ошибки или null. */
+    fun updateZoneAttributes(id: String, name: String, category: String, actualDate: String, source: String): String? {
+        val layer = _layers.value.firstOrNull { it.id == id } ?: return "Слой не найден"
+        if (layer.type != LayerType.ZONES) return "Это не слой зон"
+        val clean = sanitizeZoneName(name)
+        if (name.isBlank()) return "Название слоя не может быть пустым"
+        val ext = if (layer.format == LayerFormat.KML) "kml" else "geojson"
+        val (finalName, target) = uniqueZoneTarget(clean, ext, excludeId = id)
+        val old = File(layer.path)
+        var newPath = layer.path
+        if (old.exists() && old.absolutePath != target.absolutePath) {
+            return try {
+                if (!old.renameTo(target)) {
+                    target.writeBytes(old.readBytes())
+                    old.delete()
+                }
+                newPath = target.absolutePath
+                updateLayer(id) {
+                    it.copy(
+                        name = finalName,
+                        zoneCategory = if (category in ZoneCategory.all) category else ZoneCategory.default(),
+                        actualDate = actualDate.trim(),
+                        source = source.trim(),
+                        path = newPath,
+                        sizeBytes = target.length(),
+                    )
+                }
+                AppLog.i("ZONES", "zone layer updated name=$finalName category=$category")
+                null
+            } catch (t: Throwable) {
+                "Не удалось переименовать файл слоя: ${t.message}"
+            }
+        } else {
+            updateLayer(id) {
+                it.copy(
+                    name = finalName,
+                    zoneCategory = if (category in ZoneCategory.all) category else ZoneCategory.default(),
+                    actualDate = actualDate.trim(),
+                    source = source.trim(),
+                )
+            }
+            AppLog.i("ZONES", "zone layer updated name=$finalName category=$category")
+            return null
+        }
     }
 
     private fun importHgtZip(target: File, displayName: String, id: String, now: Long, importsDir: File): ImportOutcome {

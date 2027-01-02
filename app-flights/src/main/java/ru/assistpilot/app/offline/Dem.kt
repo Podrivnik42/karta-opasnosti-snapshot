@@ -18,6 +18,7 @@ import java.net.HttpURLConnection
 import java.net.URL
 import kotlin.math.PI
 import kotlin.math.cos
+import kotlin.math.floor
 import kotlin.math.ln
 import kotlin.math.tan
 
@@ -189,6 +190,39 @@ class DemRegistry(private val context: Context) {
         }
     }
 
+    /**
+     * Только локальный DEM-кэш (без сети) с билинейной выборкой — для профиля радиогоризонта.
+     * Возвращает Height или NoData("вне кэша DEM").
+     */
+    fun elevationLocalAt(
+        lat: Double,
+        lon: Double,
+        layers: List<ImportedLayer>,
+        regionCode: String?,
+    ): DemSample {
+        for (layer in layers.filter { it.type == LayerType.HEIGHTS && it.visible }.sortedByDescending { it.addedAt }) {
+            val value = sampleUserLayer(layer, lat, lon)
+            if (value != null) return DemSample.Height(value, "пользовательский DEM")
+        }
+        val z = OfflinePolicy.REGION_DEM_ZOOM
+        val (x, y) = tileXY(lat, lon, z)
+        if (regionCode != null) {
+            samplePngFileBilinear(File(regionRoot, "$regionCode/$z/$x/$y.png"), z, x, y, lat, lon)?.let {
+                return DemSample.Height(it, "DEM региона")
+            }
+        }
+        samplePngFileBilinear(File(autoRoot, "$z/$x/$y.png"), z, x, y, lat, lon)?.let {
+            return DemSample.Height(it, "авто-кэш DEM")
+        }
+        for (zPart in listOf(12, 11, 13, 10)) {
+            val (px, py) = tileXY(lat, lon, zPart)
+            samplePngFileBilinear(File(участкиRoot, "$zPart/$px/$py.png"), zPart, px, py, lat, lon)?.let {
+                return DemSample.Height(it, "DEM участка")
+            }
+        }
+        return DemSample.NoData("вне кэша DEM")
+    }
+
     private fun tileXY(lat: Double, lon: Double, z: Int): Pair<Int, Int> {
         val n = 1 shl z
         val x = ((lon + 180.0) / 360.0 * n).toInt().coerceIn(0, n - 1)
@@ -237,7 +271,7 @@ class DemRegistry(private val context: Context) {
             val tmsY = n - 1 - y
             val data = store.tile(z, x, tmsY) ?: return null
             val bmp = BitmapFactory.decodeByteArray(data, 0, data.size) ?: return null
-            return terrariumElevationAt(bmp, lon, lat, x, y, z)
+            return terrariumElevationBilinearAt(bmp, lon, lat, x, y, z)
         } finally {
             store.close()
         }
@@ -252,6 +286,12 @@ class DemRegistry(private val context: Context) {
     private fun samplePngBytes(data: ByteArray, z: Int, x: Int, y: Int, lat: Double, lon: Double): Double? {
         val bmp = BitmapFactory.decodeByteArray(data, 0, data.size) ?: return null
         return terrariumElevationAt(bmp, lon, lat, x, y, z)
+    }
+
+    private fun samplePngFileBilinear(file: File, z: Int, x: Int, y: Int, lat: Double, lon: Double): Double? {
+        if (!file.exists()) return null
+        val bmp = decodeCached(file.absolutePath) ?: return null
+        return terrariumElevationBilinearAt(bmp, lon, lat, x, y, z)
     }
 
     private fun fetchTerrariumTile(z: Int, x: Int, y: Int): ByteArray? {
@@ -283,6 +323,32 @@ class DemRegistry(private val context: Context) {
         val py = (fy * bmp.height).toInt().coerceIn(0, bmp.height - 1)
         val c = bmp.getPixel(px, py)
         return terrariumElevation((c shr 16) and 0xFF, (c shr 8) and 0xFF, c and 0xFF)
+    }
+
+    private fun terrariumElevationBilinearAt(bmp: Bitmap, lon: Double, lat: Double, x: Int, y: Int, z: Int): Double? {
+        val n = 1 shl z
+        val fx = (lon + 180.0) / 360.0 * n - x
+        val rad = Math.toRadians(lat)
+        val fy = (1.0 - ln(tan(rad) + 1.0 / cos(rad)) / PI) / 2.0 * n - y
+        val gx = fx * bmp.width - 0.5
+        val gy = fy * bmp.height - 0.5
+        val x0 = floor(gx).toInt()
+        val y0 = floor(gy).toInt()
+        val tx = gx - x0
+        val ty = gy - y0
+        fun at(px: Int, py: Int): Double {
+            val xx = px.coerceIn(0, bmp.width - 1)
+            val yy = py.coerceIn(0, bmp.height - 1)
+            val c = bmp.getPixel(xx, yy)
+            return terrariumElevation((c shr 16) and 0xFF, (c shr 8) and 0xFF, c and 0xFF)
+        }
+        val a = at(x0, y0)
+        val b = at(x0 + 1, y0)
+        val c = at(x0, y0 + 1)
+        val d = at(x0 + 1, y0 + 1)
+        val top = a + (b - a) * tx
+        val bottom = c + (d - c) * tx
+        return top + (bottom - top) * ty
     }
 
     private fun decodeCached(path: String): Bitmap? {
