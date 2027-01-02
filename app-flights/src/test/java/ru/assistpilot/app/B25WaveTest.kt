@@ -800,7 +800,7 @@ class B25WaveTest {
         assertTrue(manifest.contains("android:icon=\"@mipmap/ic_launcher\""))
         assertTrue(manifest.contains("android:roundIcon=\"@mipmap/ic_launcher_round\""))
         assertTrue(manifest.contains("android:label=\"@string/app_name\""))
-        assertEquals("0.1.14", BuildConfig.VERSION_NAME)
-        assertEquals(15, BuildConfig.VERSION_CODE)
+        assertEquals("0.1.15", BuildConfig.VERSION_NAME)
+        assertEquals(16, BuildConfig.VERSION_CODE)
     }
 }

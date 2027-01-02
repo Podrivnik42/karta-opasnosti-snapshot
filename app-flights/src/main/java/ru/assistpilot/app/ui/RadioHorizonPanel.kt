@@ -266,35 +266,31 @@ private fun DrawScope.drawRadioHorizonGraph(
         }
         fun greenAlt(d: Double): Double = if (sig.isEmpty()) startAlt + 20.0 else redAlt(d) + 20.0
         fun drawZone(color: Color, from: Int = 0, to: Int = samples.lastIndex, top: (Int) -> Double, bottom: (Int) -> Double) {
-            var path: Path? = null
-            var startX = 0f
-            var startBottom = 0f
+            var segStart = -1
             for (i in from..to) {
                 val t = top(i)
                 val b = bottom(i)
                 val terrain = samples[i].terrainM
-                if (terrain != null && t > b + 0.01) {
-                    val x = px(samples[i].distanceM)
-                    if (path == null) {
-                        path = Path()
-                        startX = x
-                        startBottom = py(b)
-                        path.moveTo(x, startBottom)
+                val valid = terrain != null && t > b + 0.01
+                if (valid && segStart < 0) segStart = i
+                if (segStart >= 0 && (!valid || i == to)) {
+                    val segEnd = if (valid) i else i - 1
+                    if (segEnd >= segStart) {
+                        val path = Path()
+                        path.moveTo(px(samples[segStart].distanceM), py(bottom(segStart)))
+                        for (k in segStart..segEnd) {
+                            path.lineTo(px(samples[k].distanceM), py(top(k)))
+                        }
+                        // Обратный проход строго по тем же точкам bottom(d) — без диагонального
+                        // замыкания и без заезда в рельеф (ДОП-25).
+                        for (k in segEnd downTo segStart) {
+                            path.lineTo(px(samples[k].distanceM), py(bottom(k)))
+                        }
+                        path.close()
+                        drawPath(path, color)
                     }
-                    path.lineTo(x, py(t))
-                } else {
-                    path?.let {
-                        it.lineTo(px(samples[(i - 1).coerceAtLeast(from)].distanceM), startBottom)
-                        it.close()
-                        drawPath(it, color)
-                        path = null
-                    }
+                    segStart = -1
                 }
-            }
-            path?.let {
-                it.lineTo(px(samples.last().distanceM), startBottom)
-                it.close()
-                drawPath(it, color)
             }
         }
         if (!closed && reqAbove != null) {
