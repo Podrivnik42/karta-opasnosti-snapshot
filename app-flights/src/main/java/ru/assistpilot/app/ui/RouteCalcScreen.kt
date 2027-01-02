@@ -17,6 +17,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -57,6 +58,10 @@ fun RouteCalcScreen(
     initialPoint: LatLon,
     initialMode: String,
     initialSaved: SavedRoute? = null,
+    visible: Boolean = true,
+    pendingPick: LatLon? = null,
+    onPickConsumed: () -> Unit = {},
+    onRequestMapPick: () -> Unit = {},
     onDismiss: () -> Unit,
 ) {
     val savedPoints = initialSaved?.inputs?.waypoints.orEmpty()
@@ -81,6 +86,13 @@ fun RouteCalcScreen(
     var result by remember { mutableStateOf(initialSaved?.result) }
     var helpOpen by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(pendingPick) {
+        pendingPick?.let {
+            extras = extras + RouteWaypoint(it.lat, it.lon, "Т${extras.size + 3}")
+            message = "Добавлена точка тапом по карте: ${"%.6f".format(it.lat)}, ${"%.6f".format(it.lon)}"
+            onPickConsumed()
+        }
+    }
     val active = cabinetRepo.activeConfiguration()
     val cfg = active?.second
     val battery = cfg?.energy?.battery
@@ -108,6 +120,7 @@ fun RouteCalcScreen(
     }
     fun zoneHit(p: LatLon): Boolean = RouteCalc.pointInZones(p.lat, p.lon, zonePolygons)
 
+    if (!visible) return
     Dialog(onDismissRequest = onDismiss) {
         Surface(color = AssistColors.Panel, shape = androidx.compose.foundation.shape.RoundedCornerShape(20.dp)) {
             Column(
@@ -164,6 +177,7 @@ fun RouteCalcScreen(
                     extras = extras + RouteWaypoint(initialPoint.lat, initialPoint.lon, "Т${extras.size + 3}")
                     message = "Добавлена точка по текущему прицелу (на момент открытия калькулятора)"
                 }) { Text("+ТОЧКА ПО ТЕКУЩЕМУ ПРИЦЕЛУ") }
+                TextButton(onClick = onRequestMapPick) { Text("+ТОЧКА ТАПОМ ПО КАРТЕ") }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(tempText, { tempText = it }, label = { Text("Температура, °C") }, modifier = Modifier.weight(1f), singleLine = true)
                     OutlinedTextField(windText, { windText = it }, label = { Text("Ветер, м/с") }, modifier = Modifier.weight(1f), singleLine = true)

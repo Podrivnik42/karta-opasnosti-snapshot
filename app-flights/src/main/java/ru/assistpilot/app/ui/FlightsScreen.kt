@@ -140,6 +140,9 @@ fun FlightsApp(repo: AppRepository) {
     var routeCalcOpen by remember { mutableStateOf(false) }
     var routeCalcMode by remember { mutableStateOf("AB") }
     var routeCalcInitialSaved by remember { mutableStateOf<ru.assistpilot.app.route.SavedRoute?>(null) }
+    var routeCalcEverOpened by remember { mutableStateOf(false) }
+    var routePickMode by remember { mutableStateOf(false) }
+    var routePickPoint by remember { mutableStateOf<LatLon?>(null) }
     var hangarExpanded by remember { mutableStateOf(false) }
     var zonesLayerEnabled by remember { mutableStateOf(repo.prefs.zonesLayerEnabled) }
     var radioHorizonOpen by remember { mutableStateOf(false) }
@@ -284,7 +287,13 @@ fun FlightsApp(repo: AppRepository) {
             repo.prefs.lastZoom = z
         }
         controller.onStyleError = { message = "Карта: $it" }
-        controller.onMapTap = null
+        controller.onMapTap = if (routePickMode) {
+            { p ->
+                routePickPoint = p
+                routePickMode = false
+                routeCalcOpen = true
+            }
+        } else null
     }
 
     LaunchedEffect(gpsEnabled) {
@@ -545,6 +554,7 @@ fun FlightsApp(repo: AppRepository) {
                             highlightedChip = "radius"
                             routeCalcMode = "RADIUS"
                             routeCalcInitialSaved = null
+                            routeCalcEverOpened = true
                             routeCalcOpen = true
                         },
                         contentDescription = "Радиус",
@@ -557,6 +567,7 @@ fun FlightsApp(repo: AppRepository) {
                             highlightedChip = "trajectory"
                             routeCalcMode = "AB"
                             routeCalcInitialSaved = null
+                            routeCalcEverOpened = true
                             routeCalcOpen = true
                         },
                         contentDescription = "Траектория",
@@ -666,14 +677,26 @@ fun FlightsApp(repo: AppRepository) {
                 }
             }
 
-            if (routeCalcOpen) {
+            if (routeCalcEverOpened) {
                 RouteCalcScreen(
                     repo = repo,
                     cabinetRepo = cabinetRepo,
                     initialPoint = basePoint,
                     initialMode = routeCalcMode,
                     initialSaved = routeCalcInitialSaved,
-                    onDismiss = { routeCalcOpen = false; routeCalcInitialSaved = null },
+                    visible = routeCalcOpen,
+                    pendingPick = routePickPoint,
+                    onPickConsumed = { routePickPoint = null },
+                    onRequestMapPick = {
+                        routeCalcOpen = false
+                        routePickMode = true
+                        message = "Тапните по карте — добавить точку маршрута"
+                    },
+                    onDismiss = {
+                        routeCalcOpen = false
+                        routePickMode = false
+                        routeCalcInitialSaved = null
+                    },
                 )
             }
             if (settingsOpen) {
@@ -702,6 +725,7 @@ fun FlightsApp(repo: AppRepository) {
                         settingsOpen = false
                         routeCalcMode = route.inputs.mode
                         routeCalcInitialSaved = route
+                        routeCalcEverOpened = true
                         routeCalcOpen = true
                     },
                 )
