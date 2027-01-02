@@ -10,6 +10,17 @@ import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlin.math.sqrt
 
+/** Фиксированная палитра графики РГ REV.3. Цифры всегда чёрные с белой обводкой. */
+object RadioHorizonPalette {
+    const val AXIS_BLACK = 0xFF000000L
+    const val START_ORANGE = 0xFFE67E22L
+    const val HREQ_GREEN = 0xFF27AE60L
+    const val TERRAIN_BROWN = 0xFF8B5E3CL
+    const val TEXT_HALO = 0xFFFFFFFFL
+    const val LIGHT_BG = 0xFFFFFFFFL
+    const val DARK_BG = 0xFF0B1725L
+}
+
 data class RadioHorizonBearing(
     val azimuthDeg: Double,
     val rumb: String,
@@ -46,6 +57,8 @@ data class RadioHorizonResult(
     val endAltM: Double?,
     val samples: List<RadioHorizonSample>,
     val peaks: List<RadioHorizonPeak>,
+    /** Вершины, пробивающие стартовую линию (только они подписываются на графике REV.3). */
+    val startPeaks: List<RadioHorizonPeak> = emptyList(),
     val hasShadow: Boolean,
     val hasMissing: Boolean,
     val samePoint: Boolean = false,
@@ -214,6 +227,17 @@ object RadioHorizonMath {
             }
         }
         val topPeaks = peaks.sortedByDescending { it.altitudeM }.take(4).sortedBy { it.sampleIndex }
+        val startPeaksRaw = mutableListOf<RadioHorizonPeak>()
+        for (i in 1 until count - 1) {
+            val h = terrain[i] ?: continue
+            val prev = terrain[i - 1]
+            val next = terrain[i + 1]
+            val localMax = (prev == null || h > prev) && (next == null || h > next)
+            if (localMax && h > startAlt + 0.001) {
+                startPeaksRaw += RadioHorizonPeak(sampleIndex = i, distanceM = distances[i], altitudeM = h)
+            }
+        }
+        val startPeaks = startPeaksRaw.sortedByDescending { it.altitudeM }.take(6).sortedBy { it.sampleIndex }
         val rawRequired = requiredStartAltitudeMeters(samples, endAlt, k)
         val requiredAbove = rawRequired?.let { (it - startAlt).coerceAtLeast(0.0) }
         val requiredAbsolute = requiredAbove?.let { startAlt + it }
@@ -226,6 +250,7 @@ object RadioHorizonMath {
             endAltM = endAlt,
             samples = samples,
             peaks = topPeaks,
+            startPeaks = startPeaks,
             hasShadow = samples.any { it.shadow },
             hasMissing = samples.any { it.missing },
             requiredFlightAboveStartM = requiredAbove,

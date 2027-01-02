@@ -140,6 +140,15 @@ fun FlightsApp(repo: AppRepository) {
     var radioHorizonOpen by remember { mutableStateOf(false) }
     var radioHorizonIconVariant by remember { mutableStateOf("arc") }
     var radioHorizonProfile by remember { mutableStateOf<RadioHorizonResult?>(null) }
+    var manualStartPoint by remember {
+        val lat = repo.prefs.manualStartLat
+        val lon = repo.prefs.manualStartLon
+        mutableStateOf(
+            if (lat != null && lon != null && lat in -90.0..90.0 && lon in -180.0..180.0) LatLon(lat, lon) else null,
+        )
+    }
+    var startPointPickMode by remember { mutableStateOf(false) }
+    var startPointDialogOpen by remember { mutableStateOf(false) }
     var selectedRegionCode by remember { mutableStateOf(repo.prefs.selectedRegionCode) }
     var demoOfferRegion by remember { mutableStateOf<FlightRegion?>(null) }
     var regionPromptShown by remember { mutableStateOf(false) }
@@ -165,6 +174,7 @@ fun FlightsApp(repo: AppRepository) {
     val regionDem = regionDemRecords.firstOrNull { it.regionCode == selectedRegionCode }
     val regionDemReady = regionDem?.isReady == true
     val regionSelected = selectedRegionCode != null
+    val positioningPoint = if (gpsEnabled) gpsPoint else manualStartPoint
     val toggleRadioHorizonIcon: () -> Unit = {
         radioHorizonIconVariant = if (radioHorizonIconVariant == "arc") "terrain" else "arc"
         message = if (radioHorizonIconVariant == "terrain") {
@@ -252,6 +262,14 @@ fun FlightsApp(repo: AppRepository) {
         }
     }
 
+    fun applyManualStart(point: LatLon, how: String) {
+        manualStartPoint = point
+        repo.prefs.setManualStart(point.lat, point.lon)
+        startPointPickMode = false
+        startPointDialogOpen = false
+        message = "Точка старта установлена ($how): ${point.formatWgs84()}"
+    }
+
     SideEffect {
         controller.onCameraMove = { p, z ->
             basePoint = p
@@ -265,9 +283,16 @@ fun FlightsApp(repo: AppRepository) {
             repo.prefs.lastZoom = z
         }
         controller.onStyleError = { message = "Карта: $it" }
+        controller.onMapTap = if (startPointPickMode) {
+            { p -> applyManualStart(p, "тап по карте") }
+        } else null
     }
 
     LaunchedEffect(gpsEnabled) {
+        if (gpsEnabled) {
+            startPointPickMode = false
+            startPointDialogOpen = false
+        }
         if (gpsEnabled) {
             val started = gpsTracker.start { lat, lon ->
                 val p = LatLon(lat, lon)
@@ -322,10 +347,10 @@ fun FlightsApp(repo: AppRepository) {
     }
     // Живой радио-горизонт: профиль по линии «GPS-фикс → прицел», локальный DEM-кэш,
     // пересчёт при панорамировании/зуме с троттлингом ~15 Гц (conflate + минимальный интервал 66 мс).
-    LaunchedEffect(radioHorizonOpen, gpsPoint, selectedRegionCode, demVersion, demSample) {
+    LaunchedEffect(radioHorizonOpen, positioningPoint, selectedRegionCode, demVersion, demSample) {
         radioHorizonProfile = null
         if (!radioHorizonOpen) return@LaunchedEffect
-        val start = gpsPoint ?: return@LaunchedEffect
+        val start = positioningPoint ?: return@LaunchedEffect
         var lastCalcNanos = 0L
         snapshotFlow { basePoint to zoom }
             .conflate()
@@ -398,7 +423,12 @@ fun FlightsApp(repo: AppRepository) {
                 val logoMax = (maxWidth - 10.dp - 10.dp - 181.dp - 64.dp - 8.dp - 40.dp).coerceIn(40.dp, 190.dp)
 
                 FlightsMapView(controller, basePoint.lat, basePoint.lon, zoom, Modifier.fillMaxSize())
-                MapOverlays(controller, layers, repo, Modifier.fillMaxSize(), showZones = zonesLayerEnabled, gpsPoint = gpsPoint)
+                MapOverlays(
+                    controller, layers, repo, Modifier.fillMaxSize(),
+                    showZones = zonesLayerEnabled,
+                    gpsPoint = gpsPoint,
+                    manualStartPoint = if (!gpsEnabled) manualStartPoint else null,
+                )
 
                 Reticle(Modifier.align(Alignment.Center))
 
@@ -406,11 +436,17 @@ fun FlightsApp(repo: AppRepository) {
                 // рисуется до чипов/координат/Ангара, чтобы они оставались поверх и живыми.
                 if (radioHorizonOpen) {
                     RadioHorizonOverlay(
-                        gpsPoint = gpsPoint,
+                        gpsEnabled = gpsEnabled,
+                        positioningPoint = positioningPoint,
+                        manualStartPoint = manualStartPoint,
                         profile = radioHorizonProfile,
-                        iconVariant = radioHorizonIconVariant,
-                        onToggleIcon = toggleRadioHorizonIcon,
-                        onClose = { radioHorizonOpen = false },
+                        startPointPickMode = startPointPickMode,
+                        onPickByTap = {
+                            startPointDialogOpen = false
+                            startPointPickMode = true
+                            message = "Тапните по карте — точка старта"
+                        },
+                        onOpenCoords = { startPointDialogOpen = true },
                     )
                 }
 
@@ -478,6 +514,7 @@ fun FlightsApp(repo: AppRepository) {
                         onClick = {
                             if (radioHorizonOpen) {
                                 radioHorizonOpen = false
+                                startPointPickMode = false
                             } else {
                                 hangarExpanded = false
                                 radioHorizonOpen = true
@@ -528,11 +565,12 @@ fun FlightsApp(repo: AppRepository) {
                     point = basePoint,
                     demSample = demSample,
                     regionSelected = regionSelected,
-                    gpsPoint = gpsPoint,
+                    gpsPoint = positioningPoint,
                     modifier = Modifier
                         .align(Alignment.BottomEnd)
                         .navigationBarsPadding()
-                        .padding(end = 10.dp, bottom = 56.dp),
+                        // Поднято выше: при font_scale 1.3 правый столбец не наезжает на ленту АНГАР.
+                        .padding(end = 10.dp, bottom = 92.dp),
                 )
 
                 // Модальные слои не наслаиваются: при открытой быстрой правке шторка Ангара
@@ -613,6 +651,18 @@ fun FlightsApp(repo: AppRepository) {
                 }
             }
 
+            if (startPointDialogOpen && !gpsEnabled) {
+                StartPointCoordsDialog(
+                    onDismiss = { startPointDialogOpen = false },
+                    onPickByTap = {
+                        startPointDialogOpen = false
+                        startPointPickMode = true
+                        message = "Тапните по карте — точка старта"
+                    },
+                    onApplyWgs = { p -> applyManualStart(p, "WGS-84") },
+                    onApplySk42 = { p -> applyManualStart(p, "СК-42") },
+                )
+            }
             if (settingsOpen) {
                 AssistSettingsSheet(
                     repo = repo,
@@ -1139,11 +1189,7 @@ private fun CoordinatesPanel(
         if (skRowWidth != null && skRowHeight != null) {
             if (gpsPoint != null) {
                 val km = haversineKm(point, gpsPoint)
-                val distanceText = if (km < 1.0) {
-                    "${(km * 1000.0).roundToInt()} м"
-                } else {
-                    String.format(Locale.US, "%.1f", km).replace('.', ',') + " км"
-                }
+                val distanceText = RadioHorizonMath.formatDistance(km * 1000.0)
                 Row(
                     modifier = Modifier.width(skRowWidth).height(IntrinsicSize.Min),
                     horizontalArrangement = Arrangement.spacedBy(3.dp),

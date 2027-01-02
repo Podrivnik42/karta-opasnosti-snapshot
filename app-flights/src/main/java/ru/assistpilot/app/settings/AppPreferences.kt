@@ -37,6 +37,27 @@ class AppPreferences(context: Context) {
         get() = prefs.getBoolean("zones_layer_enabled", false)
         set(value) { prefs.edit().putBoolean("zones_layer_enabled", value).commit() }
 
+    /** Ручная точка старта (REV.3, без GPS): WGS-84, хранится в сеансе/настройках. */
+    var manualStartLat: Double?
+        get() = prefs.getString("manual_start_lat", null)?.toDoubleOrNull()
+        set(value) { prefs.edit().putString("manual_start_lat", value?.toString()).commit() }
+
+    var manualStartLon: Double?
+        get() = prefs.getString("manual_start_lon", null)?.toDoubleOrNull()
+        set(value) { prefs.edit().putString("manual_start_lon", value?.toString()).commit() }
+
+    fun setManualStart(lat: Double?, lon: Double?) {
+        prefs.edit().apply {
+            if (lat == null || lon == null) {
+                remove("manual_start_lat")
+                remove("manual_start_lon")
+            } else {
+                putString("manual_start_lat", lat.toString())
+                putString("manual_start_lon", lon.toString())
+            }
+        }.commit()
+    }
+
     /** Записи загруженных DEM-снапшотов регионов (по коду региона). */
     var regionDemJson: String
         get() = prefs.getString("region_dem_json", "[]") ?: "[]"

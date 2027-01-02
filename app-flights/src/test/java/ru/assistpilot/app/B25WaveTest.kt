@@ -7,11 +7,13 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import ru.assistpilot.app.geo.LatLon
+import ru.assistpilot.app.geo.Sk42Converter
 import ru.assistpilot.app.layers.LayerFormat
 import ru.assistpilot.app.layers.ZONES_LAYER_DISCLAIMER
 import ru.assistpilot.app.layers.ZoneCategory
 import ru.assistpilot.app.layers.ZoneImportParser
 import ru.assistpilot.app.offline.RadioHorizonMath
+import ru.assistpilot.app.offline.RadioHorizonPalette
 import java.io.File
 import kotlin.math.abs
 import kotlin.math.exp
@@ -89,6 +91,8 @@ class B25WaveTest {
         val profile = RadioHorizonMath.buildProfile(start, end, sampler, sampleCount = 180)
         assertTrue(profile.hasShadow)
         assertTrue(profile.peaks.isNotEmpty())
+        assertTrue(profile.startPeaks.isNotEmpty())
+        assertTrue(profile.startPeaks.all { it.altitudeM > (profile.startAltM ?: 0.0) })
         val peak = profile.peaks.maxByOrNull { it.altitudeM }!!
         assertTrue(peak.altitudeM > 300.0)
         assertTrue(abs(peak.distanceM - 5000.0) < 800.0)
@@ -109,6 +113,67 @@ class B25WaveTest {
             val t = s.terrainM
             t != null && RadioHorizonMath.losHeightMeters(below, endAlt, s.distanceM, d) < t - 0.01
         })
+    }
+
+    @Test
+    fun startLineIsDemOfPositioningPointConstantAndOnlyCrossingPeaksAreLabeled() {
+        val start = LatLon(55.0, 82.0)
+        val end1 = RadioHorizonMath.destination(start, 90.0, 10_000.0)
+        val end2 = RadioHorizonMath.destination(start, 45.0, 8_000.0)
+        val hillSampler: (LatLon) -> Double? = { p -> 100.0 + 250.0 * exp(-((RadioHorizonMath.distanceMeters(start, p) - 5000.0) / 700.0).pow(2)) }
+        val p1 = RadioHorizonMath.buildProfile(start, end1, hillSampler, sampleCount = 180)
+        val p2 = RadioHorizonMath.buildProfile(start, end2, hillSampler, sampleCount = 180)
+        assertEquals(hillSampler(start) ?: -1.0, p1.startAltM ?: -1.0, 1e-9)
+        assertEquals(p1.startAltM ?: -1.0, p2.startAltM ?: -1.0, 1e-9)
+        assertTrue(p1.startPeaks.isNotEmpty())
+        assertTrue(p1.startPeaks.all { it.altitudeM > (p1.startAltM ?: 0.0) })
+        // Набор пунктира = абсолютная требуемая высота − высота старта.
+        assertEquals((p1.requiredAbsoluteAltM ?: 0.0) - (p1.startAltM ?: 0.0), p1.requiredFlightAboveStartM ?: -1.0, 0.02)
+        // Рельеф ниже стартовой линии: ни одной подписи «пробивающей» вершины.
+        val belowSampler: (LatLon) -> Double? = { p ->
+            val d = RadioHorizonMath.distanceMeters(start, p)
+            if (d < 1.0) 300.0 else 200.0 + 50.0 * exp(-((d - 2500.0) / 500.0).pow(2))
+        }
+        val below = RadioHorizonMath.buildProfile(start, end1, belowSampler, sampleCount = 180)
+        assertEquals(300.0, below.startAltM ?: -1.0, 1e-9)
+        assertTrue(below.startPeaks.isEmpty())
+        assertEquals("5,0 км", RadioHorizonMath.formatDistance(5000.0))
+        assertEquals("985 м", RadioHorizonMath.formatDistance(985.0))
+    }
+
+    @Test
+    fun sk42InverseRoundTrip() {
+        val p = LatLon(55.255478, 84.299774)
+        val sk = Sk42Converter.toSk42(p)
+        val back = Sk42Converter.fromSk42(sk.zone, sk.xMeters, sk.yMeters)
+        assertEquals(p.lat, back.lat, 2e-4)
+        assertEquals(p.lon, back.lon, 2e-4)
+    }
+
+    @Test
+    fun graphPaletteContrastsOnLightAndDarkMap() {
+        fun luminance(argb: Long): Double {
+            val r = ((argb shr 16) and 0xFF) / 255.0
+            val g = ((argb shr 8) and 0xFF) / 255.0
+            val b = (argb and 0xFF) / 255.0
+            fun lin(c: Double) = if (c <= 0.03928) c / 12.92 else ((c + 0.055) / 1.055).pow(2.4)
+            return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b)
+        }
+        fun contrast(a: Long, b: Long): Double {
+            val la = luminance(a); val lb = luminance(b)
+            val hi = maxOf(la, lb); val lo = minOf(la, lb)
+            return (hi + 0.05) / (lo + 0.05)
+        }
+        assertTrue(contrast(RadioHorizonPalette.AXIS_BLACK, RadioHorizonPalette.TEXT_HALO) >= 10.0)
+        assertTrue(contrast(RadioHorizonPalette.TEXT_HALO, RadioHorizonPalette.DARK_BG) >= 10.0)
+        for (c in listOf(RadioHorizonPalette.START_ORANGE, RadioHorizonPalette.HREQ_GREEN, RadioHorizonPalette.TERRAIN_BROWN)) {
+            assertTrue(contrast(c, RadioHorizonPalette.LIGHT_BG) >= 2.5)
+            assertTrue(contrast(c, RadioHorizonPalette.DARK_BG) >= 2.5)
+        }
+        assertEquals(0xFF000000L, RadioHorizonPalette.AXIS_BLACK)
+        assertEquals(0xFFE67E22L, RadioHorizonPalette.START_ORANGE)
+        assertEquals(0xFF27AE60L, RadioHorizonPalette.HREQ_GREEN)
+        assertEquals(0xFF8B5E3CL, RadioHorizonPalette.TERRAIN_BROWN)
     }
 
     @Test
@@ -225,7 +290,7 @@ class B25WaveTest {
         assertTrue(manifest.contains("android:icon=\"@mipmap/ic_launcher\""))
         assertTrue(manifest.contains("android:roundIcon=\"@mipmap/ic_launcher_round\""))
         assertTrue(manifest.contains("android:label=\"@string/app_name\""))
-        assertEquals("0.1.3", BuildConfig.VERSION_NAME)
-        assertEquals(4, BuildConfig.VERSION_CODE)
+        assertEquals("0.1.4", BuildConfig.VERSION_NAME)
+        assertEquals(5, BuildConfig.VERSION_CODE)
     }
 }

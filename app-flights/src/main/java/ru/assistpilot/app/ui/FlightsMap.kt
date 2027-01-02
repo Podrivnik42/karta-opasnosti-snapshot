@@ -62,6 +62,7 @@ class FlightsMapController {
     var onCameraMove: ((LatLon, Double) -> Unit)? = null
     var onCameraIdle: ((LatLon, Double) -> Unit)? = null
     var onStyleError: ((String) -> Unit)? = null
+    var onMapTap: ((LatLon) -> Unit)? = null
 
     fun attach(m: MapLibreMap) {
         map = m
@@ -135,6 +136,15 @@ fun FlightsMapView(
                     map.addOnCameraMoveListener { controller.notifyMove(map.cameraPosition) }
                     map.addOnCameraIdleListener { controller.notifyIdle(map.cameraPosition) }
                     try {
+                        map.addOnMapClickListener { latLng ->
+                            val callback = controller.onMapTap
+                            if (callback != null) {
+                                callback(LatLon(latLng.latitude, latLng.longitude))
+                                true
+                            } else false
+                        }
+                    } catch (_: Throwable) {}
+                    try {
                         map.setStyle(Style.Builder().fromUri(OfflinePolicy.STYLE_URL)) {
                             AppLog.i("MAP", "style loaded: ${OfflinePolicy.STYLE_URL}")
                             controller.markReady()
@@ -192,6 +202,7 @@ fun MapOverlays(
     modifier: Modifier = Modifier,
     showZones: Boolean = true,
     gpsPoint: LatLon? = null,
+    manualStartPoint: LatLon? = null,
 ) {
     val zoneKey = if (!showZones) "" else layers.filter { it.type == LayerType.ZONES && it.visible }
         .joinToString("|") { "${it.id}:${it.path}:${it.format}:${it.zoneCategory}" }
@@ -306,6 +317,16 @@ fun MapOverlays(
                 drawCircle(AssistColors.Accent.copy(alpha = 0.30f), radius = 10.dp.toPx(), center = Offset(sp.x, sp.y))
                 drawCircle(AssistColors.Accent, radius = 6.5.dp.toPx(), center = Offset(sp.x, sp.y))
                 drawCircle(Color.White, radius = 2.2.dp.toPx(), center = Offset(sp.x, sp.y))
+            }
+        }
+        // Ручная точка старта (REV.3, GPS выкл.) — отдельный маркер, не прицел и не GPS-точка.
+        manualStartPoint?.let { sp ->
+            val screen = projection.toScreenLocation(LatLng(sp.lat, sp.lon))
+            if (screen.x in -40f..(size.width + 40f) && screen.y in -40f..(size.height + 40f)) {
+                drawCircle(Color(0xCC040A12), radius = 11.dp.toPx(), center = Offset(screen.x, screen.y))
+                drawCircle(Color(0xFFE67E22), radius = 8.dp.toPx(), center = Offset(screen.x, screen.y))
+                drawCircle(Color.White, radius = 3.dp.toPx(), center = Offset(screen.x, screen.y))
+                drawLine(Color.White, Offset(screen.x, screen.y - 14.dp.toPx()), Offset(screen.x, screen.y - 8.dp.toPx()), 2.dp.toPx())
             }
         }
     }

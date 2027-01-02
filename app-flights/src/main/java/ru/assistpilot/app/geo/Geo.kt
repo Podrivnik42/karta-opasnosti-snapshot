@@ -8,6 +8,7 @@ import kotlin.math.floor
 import kotlin.math.pow
 import kotlin.math.sin
 import kotlin.math.sqrt
+import kotlin.math.tan
 
 /** Географическая точка WGS-84 (десятичные градусы). */
 data class LatLon(val lat: Double, val lon: Double) {
@@ -62,6 +63,65 @@ object Sk42Converter {
             p.xMeters,
             p.yMeters,
         )
+    }
+
+    /** Обратное преобразование: зональная СК-42 (зона, X, Y с номером зоны) → WGS-84. */
+    fun fromSk42(zone: Int, xMeters: Double, yMeters: Double): LatLon {
+        require(zone in 1..60) { "Зона СК-42 вне диапазона: $zone" }
+        val yLocal = yMeters - zone * 1_000_000.0 - 500_000.0
+        val lon0 = centralMeridianDeg(zone)
+        val a = A_KRASOVSKY
+        val e2 = F_KRASOVSKY * (2.0 - F_KRASOVSKY)
+        val ep2 = e2 / (1.0 - e2)
+        val e4 = e2 * e2
+        val e6 = e4 * e2
+        val e1 = (1.0 - sqrt(1.0 - e2)) / (1.0 + sqrt(1.0 - e2))
+        val mu = xMeters / (a * (1.0 - e2 / 4.0 - 3.0 * e4 / 64.0 - 5.0 * e6 / 256.0))
+        val phi1 = mu +
+            (3.0 * e1 / 2.0 - 27.0 * e1.pow(3) / 32.0) * sin(2.0 * mu) +
+            (21.0 * e1 * e1 / 16.0 - 55.0 * e1.pow(4) / 32.0) * sin(4.0 * mu) +
+            (151.0 * e1.pow(3) / 96.0) * sin(6.0 * mu) +
+            (1097.0 * e1.pow(4) / 512.0) * sin(8.0 * mu)
+        val sin1 = sin(phi1)
+        val cos1 = cos(phi1)
+        val tan1 = tan(phi1)
+        val n1 = a / sqrt(1.0 - e2 * sin1 * sin1)
+        val r1 = a * (1.0 - e2) / ((1.0 - e2 * sin1 * sin1).pow(1.5))
+        val t1 = tan1 * tan1
+        val c1 = ep2 * cos1 * cos1
+        val d = yLocal / n1
+        val d2 = d * d
+        val d3 = d2 * d
+        val d4 = d2 * d2
+        val d5 = d4 * d
+        val d6 = d4 * d2
+        val latSk42 = phi1 - (n1 * tan1 / r1) * (
+            d2 / 2.0 -
+                (5.0 + 3.0 * t1 + 10.0 * c1 - 4.0 * c1 * c1 - 9.0 * ep2) * d4 / 24.0 +
+                (61.0 + 90.0 * t1 + 298.0 * c1 + 45.0 * t1 * t1 - 252.0 * ep2 - 3.0 * c1 * c1) * d6 / 720.0
+            )
+        val lonSk42 = Math.toRadians(lon0) + (
+            d - (1.0 + 2.0 * t1 + c1) * d3 / 6.0 +
+                (5.0 - 2.0 * c1 + 28.0 * t1 - 3.0 * c1 * c1 + 8.0 * ep2 + 24.0 * t1 * t1) * d5 / 120.0
+            ) / cos1
+        // SK-42 геодезические → ECEF (Красовский) → обратный Helmert → WGS-84 геодезические.
+        val nK = a / sqrt(1.0 - e2 * sin(latSk42) * sin(latSk42))
+        val xK = nK * cos(latSk42) * cos(lonSk42)
+        val yK = nK * cos(latSk42) * sin(lonSk42)
+        val zK = nK * (1.0 - e2) * sin(latSk42)
+        val xW = xK + DX
+        val yW = yK + DY
+        val zW = zK + DZ
+        val e2W = F_WGS84 * (2.0 - F_WGS84)
+        val p = sqrt(xW * xW + yW * yW)
+        var latW = atan2(zW, p * (1.0 - e2W))
+        repeat(12) {
+            val nW = A_WGS84 / sqrt(1.0 - e2W * sin(latW) * sin(latW))
+            val h = p / cos(latW) - nW
+            latW = atan2(zW, p * (1.0 - e2W * nW / (nW + h)))
+        }
+        val lonW = atan2(yW, xW)
+        return LatLon(Math.toDegrees(latW), Math.toDegrees(lonW))
     }
 
     private fun wgs84ToSk42Geodetic(latDeg: Double, lonDeg: Double): Pair<Double, Double> {
