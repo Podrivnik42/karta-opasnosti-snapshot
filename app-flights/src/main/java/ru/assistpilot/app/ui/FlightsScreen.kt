@@ -139,6 +139,7 @@ fun FlightsApp(repo: AppRepository) {
     var highlightedChip by remember { mutableStateOf<String?>(null) }
     var routeCalcOpen by remember { mutableStateOf(false) }
     var routeCalcMode by remember { mutableStateOf("AB") }
+    var routeCalcInitialSaved by remember { mutableStateOf<ru.assistpilot.app.route.SavedRoute?>(null) }
     var hangarExpanded by remember { mutableStateOf(false) }
     var zonesLayerEnabled by remember { mutableStateOf(repo.prefs.zonesLayerEnabled) }
     var radioHorizonOpen by remember { mutableStateOf(false) }
@@ -543,6 +544,7 @@ fun FlightsApp(repo: AppRepository) {
                         onClick = {
                             highlightedChip = "radius"
                             routeCalcMode = "RADIUS"
+                            routeCalcInitialSaved = null
                             routeCalcOpen = true
                         },
                         contentDescription = "Радиус",
@@ -554,6 +556,7 @@ fun FlightsApp(repo: AppRepository) {
                         onClick = {
                             highlightedChip = "trajectory"
                             routeCalcMode = "AB"
+                            routeCalcInitialSaved = null
                             routeCalcOpen = true
                         },
                         contentDescription = "Траектория",
@@ -669,7 +672,8 @@ fun FlightsApp(repo: AppRepository) {
                     cabinetRepo = cabinetRepo,
                     initialPoint = basePoint,
                     initialMode = routeCalcMode,
-                    onDismiss = { routeCalcOpen = false },
+                    initialSaved = routeCalcInitialSaved,
+                    onDismiss = { routeCalcOpen = false; routeCalcInitialSaved = null },
                 )
             }
             if (settingsOpen) {
@@ -693,6 +697,12 @@ fun FlightsApp(repo: AppRepository) {
                         repo.prefs.zonesLayerEnabled = enabled
                         zonesLayerEnabled = enabled
                         message = if (enabled) ZONES_LAYER_DISCLAIMER else "Слой бесполётных зон выключен"
+                    },
+                    onOpenSavedRoute = { route ->
+                        settingsOpen = false
+                        routeCalcMode = route.inputs.mode
+                        routeCalcInitialSaved = route
+                        routeCalcOpen = true
                     },
                 )
             }

@@ -63,6 +63,7 @@ import ru.assistpilot.app.offline.OfflineStatus
 import ru.assistpilot.app.offline.RegionDemRecord
 import ru.assistpilot.app.settings.ContactDeveloper
 import ru.assistpilot.app.route.RoutePlanCodec
+import ru.assistpilot.app.route.SavedRoute
 import ru.assistpilot.app.ui.theme.AssistColors
 
 const val AP_STUB_DIALOG =
@@ -176,6 +177,7 @@ fun AssistSettingsSheet(
     zonesLayerEnabled: Boolean = false,
     zonesLayerCount: Int = 0,
     onZonesLayerChange: (Boolean) -> Unit = {},
+    onOpenSavedRoute: (SavedRoute) -> Unit = {},
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val context = LocalContext.current
@@ -358,6 +360,9 @@ fun AssistSettingsSheet(
                                 "${route.name} · ${route.result.totalDistanceKm.toString().take(4)} км · ${RoutePlanCodec.decode(repo.prefs.savedRoutesJson).size} сохран.",
                                 color = AssistColors.TextSecondary,
                                 fontSize = 10.sp,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable { onDismiss(); onOpenSavedRoute(route) },
                             )
                         }
                     }

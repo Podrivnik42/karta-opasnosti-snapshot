@@ -56,26 +56,29 @@ fun RouteCalcScreen(
     cabinetRepo: CabinetRepository,
     initialPoint: LatLon,
     initialMode: String,
+    initialSaved: SavedRoute? = null,
     onDismiss: () -> Unit,
 ) {
-    var mode by remember { mutableStateOf(if (initialMode == "RADIUS") "RADIUS" else "AB") }
-    var latA by remember { mutableStateOf("%.6f".format(initialPoint.lat)) }
-    var lonA by remember { mutableStateOf("%.6f".format(initialPoint.lon)) }
+    val savedPoints = initialSaved?.inputs?.waypoints.orEmpty()
+    val savedWeather = initialSaved?.inputs?.weather
+    var mode by remember { mutableStateOf(initialSaved?.inputs?.mode ?: if (initialMode == "RADIUS") "RADIUS" else "AB") }
+    var latA by remember { mutableStateOf("%.6f".format(savedPoints.getOrNull(0)?.lat ?: initialPoint.lat)) }
+    var lonA by remember { mutableStateOf("%.6f".format(savedPoints.getOrNull(0)?.lon ?: initialPoint.lon)) }
     val second = remember(initialPoint) { RadioHorizonMath.destination(initialPoint, 90.0, 2_000.0) }
-    var latB by remember { mutableStateOf("%.6f".format(second.lat)) }
-    var lonB by remember { mutableStateOf("%.6f".format(second.lon)) }
+    var latB by remember { mutableStateOf("%.6f".format(savedPoints.getOrNull(1)?.lat ?: second.lat)) }
+    var lonB by remember { mutableStateOf("%.6f".format(savedPoints.getOrNull(1)?.lon ?: second.lon)) }
     var extraLat by remember { mutableStateOf("") }
     var extraLon by remember { mutableStateOf("") }
-    var extras by remember { mutableStateOf(listOf<RouteWaypoint>()) }
+    var extras by remember { mutableStateOf(savedPoints.drop(2)) }
     var radiusText by remember { mutableStateOf("5") }
     var radiusResult by remember { mutableStateOf<List<ru.assistpilot.app.route.RadiusSector>>(emptyList()) }
-    var tempText by remember { mutableStateOf("15") }
-    var windText by remember { mutableStateOf("0") }
-    var humidityText by remember { mutableStateOf("50") }
-    var pressureText by remember { mutableStateOf("1013") }
-    var useWeather by remember { mutableStateOf(false) }
-    var routeName by remember { mutableStateOf("") }
-    var result by remember { mutableStateOf<RouteCalcResult?>(null) }
+    var tempText by remember { mutableStateOf(savedWeather?.temperatureC?.toString() ?: "15") }
+    var windText by remember { mutableStateOf(savedWeather?.windMs?.toString() ?: "0") }
+    var humidityText by remember { mutableStateOf(savedWeather?.humidityPct?.toString() ?: "50") }
+    var pressureText by remember { mutableStateOf(savedWeather?.pressureHpa?.toString() ?: "1013") }
+    var useWeather by remember { mutableStateOf(initialSaved?.inputs?.useWeatherCorrection ?: false) }
+    var routeName by remember { mutableStateOf(initialSaved?.name ?: "") }
+    var result by remember { mutableStateOf(initialSaved?.result) }
     var message by remember { mutableStateOf<String?>(null) }
     val active = cabinetRepo.activeConfiguration()
     val cfg = active?.second
@@ -126,6 +129,14 @@ fun RouteCalcScreen(
                     "Дрон: ${active?.first?.name?.ifBlank { "из кабинета" } ?: "нет активного"} · АКБ ${capacity.roundToInt()} мАч ${cells}S",
                     color = AssistColors.TextSecondary, fontSize = 10.sp,
                 )
+                initialSaved?.let { saved ->
+                    Text(
+                        "Сохранённый расчёт от ${RouteCalc.formatTime(saved.savedAtMs)}: " +
+                            "${"%.1f".format(saved.result.totalDistanceKm)} км, коридор ${saved.result.corridorAltitudeM.roundToInt()} м. " +
+                            "Текущий расчёт — после нажатия РАССЧИТАТЬ.",
+                        color = AssistColors.Accent, fontSize = 9.5.sp,
+                    )
+                }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(latA, { latA = it }, label = { Text("Широта A") }, modifier = Modifier.weight(1f), singleLine = true)
                     OutlinedTextField(lonA, { lonA = it }, label = { Text("Долгота A") }, modifier = Modifier.weight(1f), singleLine = true)
@@ -148,6 +159,10 @@ fun RouteCalcScreen(
                 if (extras.isNotEmpty()) {
                     Text("Доп. точки: " + extras.joinToString("; ") { "${it.lat}, ${it.lon}" }, color = AssistColors.TextSecondary, fontSize = 9.5.sp)
                 }
+                TextButton(onClick = {
+                    extras = extras + RouteWaypoint(initialPoint.lat, initialPoint.lon, "Т${extras.size + 3}")
+                    message = "Добавлена точка по текущему прицелу (на момент открытия калькулятора)"
+                }) { Text("+ТОЧКА ПО ТЕКУЩЕМУ ПРИЦЕЛУ") }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(tempText, { tempText = it }, label = { Text("Температура, °C") }, modifier = Modifier.weight(1f), singleLine = true)
                     OutlinedTextField(windText, { windText = it }, label = { Text("Ветер, м/с") }, modifier = Modifier.weight(1f), singleLine = true)
