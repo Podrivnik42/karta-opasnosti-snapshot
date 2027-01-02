@@ -82,6 +82,8 @@ data class RadioHorizonResult(
     val startPeaks: List<RadioHorizonPeak> = emptyList(),
     /** ДОП-16: работающие вершины — исправленная высота строго выше предыдущего потолка. */
     val significantPeaks: List<RadioHorizonPeak> = emptyList(),
+    /** ДОП-20: первая вершина, в которую врезается луч из точки взлёта; null — открыто. */
+    val blockingPeak: RadioHorizonPeak? = null,
     val hasShadow: Boolean,
     val hasMissing: Boolean,
     val samePoint: Boolean = false,
@@ -330,6 +332,16 @@ object RadioHorizonMath {
         val requiredAbsolute = requiredAbove?.let { startAlt + it }
         // M — прицел/конец кривой; при полном профиле он совпадает с чипом «УДАЛЕНИЕ».
         val requiredHorizon = if (requiredAbove != null) distance else null
+        var blockingPeak: RadioHorizonPeak? = null
+        if (requiredAbove != null) {
+            for (peak in allPeaksRaw.sortedBy { it.sampleIndex }) {
+                val rayHeight = startAlt + requiredAbove * (peak.distanceM / distance)
+                if (peak.altitudeM > rayHeight + 0.001) {
+                    blockingPeak = peak
+                    break
+                }
+            }
+        }
         return RadioHorizonResult(
             start = start,
             end = end,
@@ -341,6 +353,7 @@ object RadioHorizonMath {
             peaks = topPeaks,
             startPeaks = startPeaks,
             significantPeaks = significantPeaks,
+            blockingPeak = blockingPeak,
             hasShadow = samples.any { it.shadow },
             hasMissing = samples.any { it.missing },
             requiredCurve = requiredCurve,

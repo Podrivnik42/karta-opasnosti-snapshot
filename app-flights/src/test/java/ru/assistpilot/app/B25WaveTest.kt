@@ -594,6 +594,33 @@ class B25WaveTest {
         assertTrue("Луч обязан пройти над вершиной с запасом", atPeak > peak.altitudeM + 50.0)
         // Уровень бегунка H = верхняя точка луча, но луч из неё не выходит.
         assertEquals(profile.requiredAbsoluteAltM ?: -1.0, atEnd, 1e-9)
+        assertNull(profile.blockingPeak)
+    }
+
+    @Test
+    fun blockingPeakIsFirstHillForFrame1523() {
+        // ДОП-20 финал, кадр 15:23: старт 183, ближний бугор ~200–205 на 2,9 км,
+        // дальняя вершина 221 на ~12 км, прицел 20,8 км. Блокирует именно ближний бугор.
+        val start = LatLon(55.0, 82.0)
+        val distance = 20_800.0
+        val end = RadioHorizonMath.destination(start, 90.0, distance)
+        val sampler: (LatLon) -> Double? = { p ->
+            val x = RadioHorizonMath.distanceMeters(start, p)
+            val base = 183.0 + (200.0 - 183.0) * (x / distance)
+            base + 22.0 * exp(-((x - 2_900.0) / 300.0).pow(2)) +
+                28.0 * exp(-((x - 12_000.0) / 1_000.0).pow(2))
+        }
+        val profile = RadioHorizonMath.buildProfile(start, end, sampler, sampleCount = 180)
+        val blocking = profile.blockingPeak
+        assertNotNull(blocking)
+        assertTrue(abs(blocking!!.distanceM - 2_900.0) < 450.0)
+        assertTrue(blocking.altitudeM in 198.0..208.0)
+        assertTrue("Дальняя вершина 221 не должна быть блокирующей", blocking.altitudeM < 215.0)
+        assertTrue(profile.startPeaks.any { it.altitudeM > 215.0 })
+        // Цепочка разведки: перенос старта на блокирующую вершину — новая точка расчёта.
+        val newStart = profile.samples[blocking.sampleIndex].point
+        val moved = RadioHorizonMath.buildProfile(newStart, end, sampler, sampleCount = 180)
+        assertTrue(abs((moved.startAltM ?: 0.0) - blocking.altitudeM) < 1.0)
     }
 
     @Test
@@ -710,7 +737,7 @@ class B25WaveTest {
         assertTrue(manifest.contains("android:icon=\"@mipmap/ic_launcher\""))
         assertTrue(manifest.contains("android:roundIcon=\"@mipmap/ic_launcher_round\""))
         assertTrue(manifest.contains("android:label=\"@string/app_name\""))
-        assertEquals("0.1.9", BuildConfig.VERSION_NAME)
-        assertEquals(10, BuildConfig.VERSION_CODE)
+        assertEquals("0.1.10", BuildConfig.VERSION_NAME)
+        assertEquals(11, BuildConfig.VERSION_CODE)
     }
 }

@@ -21,8 +21,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Surface
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -56,6 +59,7 @@ import ru.assistpilot.app.geo.LatLon
 import ru.assistpilot.app.geo.Sk42Converter
 import ru.assistpilot.app.offline.RadioHorizonMath
 import ru.assistpilot.app.offline.RadioHorizonPalette
+import ru.assistpilot.app.offline.RadioHorizonPeak
 import ru.assistpilot.app.offline.RadioHorizonResult
 import ru.assistpilot.app.ui.theme.AssistColors
 import kotlin.math.max
@@ -80,6 +84,7 @@ fun RadioHorizonOverlay(
     gpsEnabled: Boolean,
     positioningPoint: LatLon?,
     profile: RadioHorizonResult?,
+    onMoveStartToPeak: (LatLon) -> Unit,
 ) {
     val measurer = rememberTextMeasurer()
     val targetScale = remember(profile) { profile?.let { RadioHorizonMath.verticalScale(it) } }
@@ -93,6 +98,10 @@ fun RadioHorizonOverlay(
         animationSpec = tween(300),
         label = "radio_horizon_bottom",
     )
+    var dialogPeak by remember { mutableStateOf<RadioHorizonPeak?>(null) }
+    LaunchedEffect(profile?.blockingPeak?.sampleIndex, profile?.blockingPeak?.altitudeM, profile?.distanceM) {
+        dialogPeak = profile?.blockingPeak
+    }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         // ДОП-3: панель +12–15% к прежним габаритам, позиция прежняя (нижний левый угол).
         val panelWidth = (maxWidth * 0.38f).coerceIn(214.dp, 440.dp)
@@ -135,6 +144,28 @@ fun RadioHorizonOverlay(
             }
         }
     }
+    val blockingForDialog = dialogPeak
+    if (blockingForDialog != null && profile != null) {
+        AlertDialog(
+            onDismissRequest = { dialogPeak = null },
+            title = { Text("РАДИО-ГОРИЗОНТА НЕТ") },
+            text = {
+                Text(
+                    "Переместить точку старта на высоту ${RadioHorizonMath.formatAltitude(blockingForDialog.altitudeM)} " +
+                        "(удаление ${RadioHorizonMath.formatDistance(blockingForDialog.distanceM)})?",
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    profile.samples.getOrNull(blockingForDialog.sampleIndex)?.let { onMoveStartToPeak(it.point) }
+                    dialogPeak = null
+                }) { Text("Переместить") }
+            },
+            dismissButton = {
+                TextButton(onClick = { dialogPeak = null }) { Text("Отмена") }
+            },
+        )
+    }
 }
 
 private fun DrawScope.drawRadioHorizonGraph(
@@ -162,8 +193,10 @@ private fun DrawScope.drawRadioHorizonGraph(
     val reqAbs = profile.requiredAbsoluteAltM
     val reqAbove = profile.requiredFlightAboveStartM
     val curve = profile.requiredCurve
-    // ДОП-17 п.2: на графике — только текущий потолок (последняя работающая вершина).
-    val ceilingPeak = profile.significantPeaks.lastOrNull()
+    val blockingPeak = profile.blockingPeak
+    val closed = blockingPeak != null
+    // ДОП-17/20: в закрытом состоянии подписывается первая блокирующая вершина.
+    val ceilingPeak = blockingPeak ?: profile.significantPeaks.lastOrNull()
     // ДОП-12: связка не показывается при неполных данных DEM; вместо неё честная строка.
     val pairText = if (!profile.hasMissing && curve.isNotEmpty()) RadioHorizonMath.formatRequiredPair(profile) else null
     val showRequired = reqAbs != null && reqAbove != null && pairText != null && curve.isNotEmpty()
@@ -209,18 +242,23 @@ private fun DrawScope.drawRadioHorizonGraph(
         )
 
         val endAlt = profile.endAltM ?: startAlt
-        // ДОП-20: коридор РГ — между кривой h_треб(d) и лучом из точки взлёта
-        // (0, DEM старта) в верхнюю точку (M, старт + N).
+        val endIdx = if (closed) blockingPeak!!.sampleIndex.coerceIn(0, curve.lastIndex) else curve.lastIndex
+        val sightEndX = if (closed) px(blockingPeak!!.distanceM) else rightX
+        val sightEndAlt = if (closed) blockingPeak!!.altitudeM else (reqAbs ?: startAlt)
+        val sightEndD = if (closed) blockingPeak!!.distanceM else profile.distanceM
+        // ДОП-20: коридор РГ — между кривой h_треб(d) и лучом из точки взлёта.
         if (showRequired && reqAbs != null) {
             val corridor = Path()
-            curve.forEachIndexed { index, point ->
+            for (index in 0..endIdx) {
+                val point = curve[index]
                 val x = px(point.distanceM)
                 if (index == 0) corridor.moveTo(x, py(point.absoluteAltM)) else corridor.lineTo(x, py(point.absoluteAltM))
             }
-            for (index in curve.indices.reversed()) {
+            for (index in endIdx downTo 0) {
                 val point = curve[index]
                 val x = px(point.distanceM)
-                val y = py(startAlt + (reqAbove ?: 0.0) * (point.distanceM / profile.distanceM))
+                val ray = startAlt + (sightEndAlt - startAlt) * (point.distanceM / sightEndD)
+                val y = py(ray)
                 corridor.lineTo(x, y)
             }
             corridor.close()
@@ -230,21 +268,45 @@ private fun DrawScope.drawRadioHorizonGraph(
         // Стартовая линия — оранжевая, непунктирная, на высоте точки старта (константа).
         drawLine(StartOrange, Offset(left, startY), Offset(rightX, startY), 1.7.dp.toPx())
 
-        // ДОП-20: луч радио-горизонта — из точки взлёта к верхней точке (M, старт+N).
+        // ДОП-20: зелёный луч до верхней точки (открыто) или до блокирующей вершины (закрыто).
         if (showRequired && reqAbs != null) {
             drawLine(
                 color = HreqGreen,
                 start = Offset(left, startY),
-                end = Offset(rightX, py(reqAbs)),
+                end = Offset(sightEndX, py(sightEndAlt)),
                 strokeWidth = 1.5.dp.toPx(),
                 pathEffect = PathEffect.dashPathEffect(floatArrayOf(7.dp.toPx(), 4.dp.toPx())),
+            )
+        }
+        if (closed && blockingPeak != null) {
+            // ДОП-20: за блокирующей вершиной — красный пунктир к прицелу и надпись.
+            drawLine(
+                color = AxisRed,
+                start = Offset(sightEndX, py(blockingPeak.altitudeM)),
+                end = Offset(rightX, py(endAlt)),
+                strokeWidth = 1.5.dp.toPx(),
+                pathEffect = PathEffect.dashPathEffect(floatArrayOf(7.dp.toPx(), 4.dp.toPx())),
+            )
+            val label = "РАДИО-ГОРИЗОНТА НЕТ"
+            val layout = measureOutlined(measurer, label, 8.5f, AxisRed)
+            val midX = (sightEndX + rightX) / 2f
+            val midY = (py(blockingPeak.altitudeM) + py(endAlt)) / 2f - layout.size.height - 2.dp.toPx()
+            drawOutlinedText(
+                measurer,
+                label,
+                midX,
+                midY.coerceIn(top + 2.dp.toPx(), bottomY - layout.size.height - 2.dp.toPx()),
+                8.5f,
+                "center",
+                color = AxisRed,
             )
         }
 
         // ДОП-12: зелёная пунктирная КРИВАЯ h_треб(d) от старта (d=0) до прицела (d=M).
         if (showRequired) {
             val curvePath = Path()
-            curve.forEachIndexed { index, point ->
+            for (index in 0..endIdx) {
+                val point = curve[index]
                 val x = px(point.distanceM)
                 val y = py(point.absoluteAltM)
                 if (index == 0) curvePath.moveTo(x, y) else curvePath.lineTo(x, y)
@@ -386,7 +448,8 @@ private fun DrawScope.drawRadioHorizonGraph(
 
     // ДОП-18 B5: удаления ВСЕХ работающих вершин над полосой L; текущее — чёрным, прошлые — приглушённо.
     if (showRequired) {
-        for ((index, peak) in profile.significantPeaks.withIndex()) {
+        val distancePeaks = if (closed) listOfNotNull(blockingPeak) else profile.significantPeaks
+        for ((index, peak) in distancePeaks.withIndex()) {
             val s = samples.getOrNull(peak.sampleIndex) ?: continue
             val x = px(s.distanceM)
             val text = RadioHorizonMath.formatDistance(peak.distanceM)
@@ -399,13 +462,13 @@ private fun DrawScope.drawRadioHorizonGraph(
                 aboveOnly = true,
             ) ?: continue
             reserved += rectFor(layout, x, ly, "center")
-            val color = if (index == profile.significantPeaks.lastIndex) AxisBlack else TerrainBrown.copy(alpha = 0.58f)
+            val color = if (index == distancePeaks.lastIndex) AxisBlack else TerrainBrown.copy(alpha = 0.58f)
             drawOutlinedText(measurer, text, x, ly, 8f, "center", color = color)
         }
     }
 
     // ДОП-12: зелёные цифры требуемой высоты над кривой в местах пробивающих вершин.
-    if (showRequired) {
+    if (showRequired && !closed) {
         for (peak in listOfNotNull(ceilingPeak)) {
             val s = samples.getOrNull(peak.sampleIndex) ?: continue
             val curvePoint = curve.getOrNull(peak.sampleIndex) ?: continue

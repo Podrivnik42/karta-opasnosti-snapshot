@@ -434,6 +434,10 @@ fun FlightsApp(repo: AppRepository) {
                         gpsEnabled = gpsEnabled,
                         positioningPoint = positioningPoint,
                         profile = radioHorizonProfile,
+                        onMoveStartToPeak = { p ->
+                            boundStartPoint = p
+                            message = "Точка старта перенесена на блокирующую вершину"
+                        },
                     )
                 }
 
