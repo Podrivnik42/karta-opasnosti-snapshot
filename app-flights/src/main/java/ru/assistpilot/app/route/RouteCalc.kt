@@ -303,12 +303,23 @@ object RouteCalc {
         val b = LatLon(end.lat, end.lon)
         val bearing = RadioHorizonMath.bearingDeg(a, b)
         val mid = RadioHorizonMath.destination(a, bearing, RadioHorizonMath.distanceMeters(a, b) / 2.0)
-        for (side in listOf(90.0, -90.0)) {
-            val p = RadioHorizonMath.destination(mid, bearing + side, offsetKm * 1000.0)
-            val wp = RouteWaypoint(p.lat, p.lon, "Обход")
-            if (!segmentHitsZones(start, wp, polygons) && !segmentHitsZones(wp, end, polygons)) return wp
+        var best: RouteWaypoint? = null
+        var bestKm = Double.POSITIVE_INFINITY
+        val offsets = listOf(offsetKm, offsetKm * 2.0, offsetKm * 3.3, offsetKm * 5.5)
+        for (km in offsets) {
+            for (side in listOf(90.0, -90.0)) {
+                val p = RadioHorizonMath.destination(mid, bearing + side, km * 1000.0)
+                val wp = RouteWaypoint(p.lat, p.lon, "Обход")
+                if (!segmentHitsZones(start, wp, polygons) && !segmentHitsZones(wp, end, polygons)) {
+                    val total = RadioHorizonMath.distanceMeters(a, p) + RadioHorizonMath.distanceMeters(p, b)
+                    if (total < bestKm) {
+                        bestKm = total
+                        best = wp
+                    }
+                }
+            }
         }
-        return null
+        return best
     }
 
     /** 11.4: пример-вектор «прямой 2 км → обход 4 км → батарея 3,5 км». */

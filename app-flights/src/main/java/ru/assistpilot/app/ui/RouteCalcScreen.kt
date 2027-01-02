@@ -79,6 +79,7 @@ fun RouteCalcScreen(
     var useWeather by remember { mutableStateOf(initialSaved?.inputs?.useWeatherCorrection ?: false) }
     var routeName by remember { mutableStateOf(initialSaved?.name ?: "") }
     var result by remember { mutableStateOf(initialSaved?.result) }
+    var helpOpen by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<String?>(null) }
     val active = cabinetRepo.activeConfiguration()
     val cfg = active?.second
@@ -277,6 +278,23 @@ fun RouteCalcScreen(
                     } else {
                         radiusResult.filter { it.reason != null }.forEach { s ->
                             Text("${s.azimuthDeg.roundToInt()}° · ${s.reason} · требуется ${s.requiredAltitudeM.takeIf { it.isFinite() }?.roundToInt() ?: "—"} м", color = AssistColors.Warning, fontSize = 10.sp)
+                        }
+                    }
+                }
+                if (result != null) {
+                    TextButton(onClick = { helpOpen = !helpOpen }) { Text("СПРАВКА ПОЛЁТА") }
+                    if (helpOpen) {
+                        result?.let { r ->
+                            Text("СПРАВКА ПОЛЁТА · все аспекты расчёта", color = AssistColors.TextPrimary, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                            Text("Маршрут: ${r.mode} · точек ${2 + extras.size} · дистанция ${"%.2f".format(r.totalDistanceKm)} км", color = AssistColors.TextSecondary, fontSize = 10.sp)
+                            Text("Время: ${RouteCalc.formatMinutes(r.timeMinutes)} · энергия ${"%.1f".format(r.energyWh)} Вт·ч · резерв ${"%.1f".format(r.reserveWh)} Вт·ч · средняя мощность ${"%.1f".format(r.avgPowerW)} Вт", color = AssistColors.TextSecondary, fontSize = 10.sp)
+                            Text("Коридор: ${r.corridorAltitudeM.roundToInt()} м MSL · ветер на коридоре ${"%.1f".format(r.windAtCorridorMs)} м/с", color = AssistColors.TextSecondary, fontSize = 10.sp)
+                            r.segments.forEach { s ->
+                                Text("на отрезке ${s.fromName} → ${s.toName} снижаться не ниже ${s.requiredAltitudeM.roundToInt()} м", color = AssistColors.TextSecondary, fontSize = 10.sp)
+                            }
+                            Text("Метео: ${r.weatherLine} · ${r.weatherHint ?: "поправка не требуется"}", color = AssistColors.TextSecondary, fontSize = 10.sp)
+                            Text("Бесполётные зоны: ${if (repo.prefs.zonesLayerEnabled) "слой включён" else "слой выключен"} · ${r.legalZoneLine}", color = AssistColors.Warning, fontSize = 10.sp)
+                            Text("Штраф за нарушение зон: 20–50 тыс. ₽. Решение всегда за пилотом.", color = AssistColors.Warning, fontSize = 10.sp)
                         }
                     }
                 }
