@@ -1,6 +1,243 @@
 {
-  "generated_at": "2027-01-01T23:36:07.942305+00:00",
+  "generated_at": "2027-01-02T00:12:37.918874+00:00",
   "r_signals": [
+    {
+      "id": "RU-LNR:drone:1798848662",
+      "region": "RU-LNR",
+      "type": "drone",
+      "place": "Светлодарск",
+      "source_ids": [
+        "lpr1_LDPR_alarm"
+      ],
+      "confirmations": 1,
+      "confidence": "weak",
+      "first_at": "2027-01-02T00:11:02+00:00",
+      "last_at": "2027-01-02T00:11:02+00:00",
+      "display_until": "2027-01-02T02:11:02+00:00",
+      "link_until": "2027-01-02T03:11:02+00:00",
+      "status": "active",
+      "confirmed_by": null,
+      "confirmed_at": null,
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      },
+      "source_text": "Светлодарск, Дебальцево и далее в направлении Попасная, Стаханов, Брянка, Первомайск, Алчевск тревога по БПЛА \nИ далее пойдут на Красный Луч, Ровеньки ЛНР, Свердловск, Краснодон, Луганск \n\nИ Ростовскую область"
+    },
+    {
+      "id": "RU-BEL:drone:1798848544",
+      "region": "RU-BEL",
+      "type": "drone",
+      "place": "Старый Оскол",
+      "source_ids": [
+        "lpr1_Belgorod_alarm"
+      ],
+      "confirmations": 1,
+      "confidence": "weak",
+      "first_at": "2027-01-02T00:09:04+00:00",
+      "last_at": "2027-01-02T00:09:04+00:00",
+      "display_until": "2027-01-02T02:09:04+00:00",
+      "link_until": "2027-01-02T03:09:04+00:00",
+      "status": "active",
+      "confirmed_by": null,
+      "confirmed_at": null,
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      },
+      "source_text": "Старый Оскол в направлении Воронежской области, тревога по БПЛА\nБелгородская область"
+    },
+    {
+      "id": "RU-KHER:drone:1798848055",
+      "region": "RU-KHER",
+      "type": "drone",
+      "place": "Скадовск",
+      "source_ids": [
+        "lpr1_Kherson_alarm"
+      ],
+      "confirmations": 1,
+      "confidence": "weak",
+      "first_at": "2027-01-02T00:00:55+00:00",
+      "last_at": "2027-01-02T00:00:55+00:00",
+      "display_until": "2027-01-02T02:00:55+00:00",
+      "link_until": "2027-01-02T03:00:55+00:00",
+      "status": "active",
+      "confirmed_by": null,
+      "confirmed_at": null,
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      },
+      "source_text": "Скадовск и близлежащие, тревога по БПЛА\nХерсонская область РФ"
+    },
+    {
+      "id": "RU-ZAP:drone:1798847783",
+      "region": "RU-ZAP",
+      "type": "drone",
+      "place": "Акимовка",
+      "source_ids": [
+        "lpr1_Kherson_alarm"
+      ],
+      "confirmations": 1,
+      "confidence": "weak",
+      "first_at": "2027-01-01T23:56:23+00:00",
+      "last_at": "2027-01-02T00:03:37+00:00",
+      "display_until": "2027-01-02T02:03:37+00:00",
+      "link_until": "2027-01-02T02:56:23+00:00",
+      "status": "confirmed_official",
+      "confirmed_by": "Херсон/Запорожье оповещения (@lpr1Kherson_alarm)",
+      "confirmed_at": "2027-01-02T03:05:04+03:00",
+      "delay_minutes": 8.7,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      },
+      "source_text": "Акимовка и близлежащие, тревога по БПЛА\nЗапорожская область РФ"
+    },
+    {
+      "id": "RU-LNR:drone:1798847599",
+      "region": "RU-LNR",
+      "type": "drone",
+      "place": "Шахтёрск",
+      "source_ids": [
+        "lpr1_LDPR_alarm"
+      ],
+      "confirmations": 1,
+      "confidence": "weak",
+      "first_at": "2027-01-01T23:53:19+00:00",
+      "last_at": "2027-01-01T23:53:19+00:00",
+      "display_until": "2027-01-02T01:53:19+00:00",
+      "link_until": "2027-01-02T02:53:19+00:00",
+      "status": "confirmed_official",
+      "confirmed_by": "ЛНР/ДНР оповещения (@Lpr1LDPR_alarm)",
+      "confirmed_at": "2027-01-02T03:09:29+03:00",
+      "delay_minutes": 16.2,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      },
+      "source_text": "Харцызск - Зугрэс - Шахтёрск - Снежное тревога по БПЛА ДНР \nИ далее в возможных направлениях:\n- Красный Луч ЛНР - Ростовская область \n- Матвеев Курган, Куйбышево, Таганрог"
+    },
+    {
+      "id": "RU-BEL:missile:1798847496",
+      "region": "RU-BEL",
+      "type": "missile",
+      "place": null,
+      "source_ids": [
+        "lpr1_Belgorod_alarm"
+      ],
+      "confirmations": 1,
+      "confidence": "weak",
+      "first_at": "2027-01-01T23:51:36+00:00",
+      "last_at": "2027-01-01T23:51:36+00:00",
+      "display_until": "2027-01-02T01:51:36+00:00",
+      "link_until": "2027-01-02T02:51:36+00:00",
+      "status": "active",
+      "confirmed_by": null,
+      "confirmed_at": null,
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      },
+      "source_text": "Курская область и близлежащие авиационная, ракетная, бомбовая опасность"
+    },
+    {
+      "id": "RU-KUR:missile:1798847496",
+      "region": "RU-KUR",
+      "type": "missile",
+      "place": null,
+      "source_ids": [
+        "lpr1_Kursk_alarm"
+      ],
+      "confirmations": 1,
+      "confidence": "weak",
+      "first_at": "2027-01-01T23:51:36+00:00",
+      "last_at": "2027-01-01T23:51:36+00:00",
+      "display_until": "2027-01-02T01:51:36+00:00",
+      "link_until": "2027-01-02T02:51:36+00:00",
+      "status": "active",
+      "confirmed_by": null,
+      "confirmed_at": null,
+      "delay_minutes": null,
+      "corroboration": {
+        "types": [
+          "primary"
+        ],
+        "strength": "none"
+      },
+      "source_text": "Курская область и близлежащие авиационная, ракетная, бомбовая опасность"
+    },
+    {
+      "id": "RU-BEL:drone:1798847257",
+      "region": "RU-BEL",
+      "type": "drone",
+      "place": "Белгород",
+      "source_ids": [
+        "operativno31",
+        "BelgorodDRONE"
+      ],
+      "confirmations": 2,
+      "confidence": "confident",
+      "first_at": "2027-01-01T23:47:37+00:00",
+      "last_at": "2027-01-01T23:47:52+00:00",
+      "display_until": "2027-01-02T01:47:52+00:00",
+      "link_until": "2027-01-02T02:47:37+00:00",
+      "status": "confirmed_official",
+      "confirmed_by": "МЧС Белгородской области",
+      "confirmed_at": "2027-01-02T02:47:37+03:00",
+      "delay_minutes": 0.0,
+      "corroboration": {
+        "types": [
+          "official",
+          "primary"
+        ],
+        "strength": "strong"
+      },
+      "source_text": "УГРОЗА ПОВТОРНОЙ АТАКИ БПЛА в Белгородском МО 02:47. Оставайтесь дома, не подходите к окнам или пройдите в укрытие."
+    },
+    {
+      "id": "RU-BEL:drone:1798846817",
+      "region": "RU-BEL",
+      "type": "drone",
+      "place": "Валуйки",
+      "source_ids": [
+        "lpr1_Belgorod_alarm"
+      ],
+      "confirmations": 1,
+      "confidence": "weak",
+      "first_at": "2027-01-01T23:40:17+00:00",
+      "last_at": "2027-01-01T23:40:17+00:00",
+      "display_until": "2027-01-02T01:40:17+00:00",
+      "link_until": "2027-01-02T02:40:17+00:00",
+      "status": "confirmed_official",
+      "confirmed_by": "МЧС Белгородской области",
+      "confirmed_at": "2027-01-02T02:47:37+03:00",
+      "delay_minutes": 7.3,
+      "corroboration": {
+        "types": [
+          "official",
+          "primary"
+        ],
+        "strength": "strong"
+      },
+      "source_text": "Белгородская область, Валуйский МО, меры безопасности\nТревога по БПЛА сохраняется"
+    },
     {
       "id": "RU-KUR:drone:1798846302",
       "region": "RU-KUR",
@@ -43,8 +280,8 @@
       "link_until": "2027-01-02T02:26:56+00:00",
       "status": "confirmed_official",
       "confirmed_by": "ЛНР/ДНР оповещения (@Lpr1LDPR_alarm)",
-      "confirmed_at": "2027-01-02T02:33:27+03:00",
-      "delay_minutes": 6.5,
+      "confirmed_at": "2027-01-02T02:37:24+03:00",
+      "delay_minutes": 10.5,
       "corroboration": {
         "types": [
           "primary"
@@ -121,8 +358,8 @@
       "link_until": "2027-01-02T02:13:46+00:00",
       "status": "confirmed_official",
       "confirmed_by": "Херсон/Запорожье оповещения (@lpr1Kherson_alarm)",
-      "confirmed_at": "2027-01-02T02:27:44+03:00",
-      "delay_minutes": 14.0,
+      "confirmed_at": "2027-01-02T02:36:31+03:00",
+      "delay_minutes": 22.8,
       "corroboration": {
         "types": [
           "primary"
@@ -303,15 +540,15 @@
       "display_until": "2027-01-02T01:04:15+00:00",
       "link_until": "2027-01-02T01:55:41+00:00",
       "status": "confirmed_official",
-      "confirmed_by": "Радар⚡️Россия (@radar_russia_monitor)",
-      "confirmed_at": "2027-01-02T02:22:25+03:00",
-      "delay_minutes": 26.7,
+      "confirmed_by": "МЧС Белгородской области",
+      "confirmed_at": "2027-01-02T02:47:37+03:00",
+      "delay_minutes": 51.9,
       "corroboration": {
         "types": [
-          "primary",
-          "aggregator"
+          "official",
+          "primary"
         ],
-        "strength": "weak"
+        "strength": "strong"
       },
       "source_text": "Внимание. Чайки. Бессоновка. Займите укрытие. Вашем направление. Летит ударное БПЛА. ‼ ‼ ‼ ‼",
       "cleared_at": "2027-01-01T23:02:43+00:00"
@@ -358,9 +595,9 @@
       "display_until": "2027-01-02T00:53:08+00:00",
       "link_until": "2027-01-02T01:53:08+00:00",
       "status": "confirmed_official",
-      "confirmed_by": "Оперштаб Белгородской области",
-      "confirmed_at": "2027-01-02T01:53:14+03:00",
-      "delay_minutes": 0.1,
+      "confirmed_by": "МЧС Белгородской области",
+      "confirmed_at": "2027-01-02T02:47:37+03:00",
+      "delay_minutes": 54.5,
       "corroboration": {
         "types": [
           "official",
@@ -386,8 +623,8 @@
       "link_until": "2027-01-02T01:52:40+00:00",
       "status": "confirmed_official",
       "confirmed_by": "МЧС Белгородской области",
-      "confirmed_at": "2027-01-02T01:53:06+03:00",
-      "delay_minutes": 0.4,
+      "confirmed_at": "2027-01-02T02:47:37+03:00",
+      "delay_minutes": 55.0,
       "corroboration": {
         "types": [
           "official",
@@ -621,8 +858,8 @@
       "link_until": "2027-01-02T01:27:33+00:00",
       "status": "confirmed_official",
       "confirmed_by": "ЛНР/ДНР оповещения (@Lpr1LDPR_alarm)",
-      "confirmed_at": "2027-01-02T01:32:14+03:00",
-      "delay_minutes": 4.7,
+      "confirmed_at": "2027-01-02T02:06:28+03:00",
+      "delay_minutes": 38.9,
       "corroboration": {
         "types": [
           "primary"
@@ -673,8 +910,8 @@
       "link_until": "2027-01-02T01:25:17+00:00",
       "status": "confirmed_official",
       "confirmed_by": "МЧС Белгородской области",
-      "confirmed_at": "2027-01-02T01:53:06+03:00",
-      "delay_minutes": 27.8,
+      "confirmed_at": "2027-01-02T02:47:37+03:00",
+      "delay_minutes": 82.3,
       "corroboration": {
         "types": [
           "official",
@@ -683,6 +920,36 @@
         "strength": "strong"
       },
       "source_text": "Томаровка, Ивня, тревога по БПЛА. Меры безопасности\nБелгородская область"
+    },
+    {
+      "id": "RU-BEL:drone:1798842092",
+      "region": "RU-BEL",
+      "type": "drone",
+      "place": null,
+      "source_ids": [
+        "BelgorodDRONE",
+        "operativno31",
+        "lpr1_Belgorod_alarm"
+      ],
+      "confirmations": 3,
+      "confidence": "confident",
+      "first_at": "2027-01-01T22:21:32+00:00",
+      "last_at": "2027-01-01T22:40:38+00:00",
+      "display_until": "2027-01-02T00:40:38+00:00",
+      "link_until": "2027-01-02T01:21:32+00:00",
+      "status": "confirmed_official",
+      "confirmed_by": "МЧС Белгородской области",
+      "confirmed_at": "2027-01-02T02:47:37+03:00",
+      "delay_minutes": 86.1,
+      "corroboration": {
+        "types": [
+          "official",
+          "primary"
+        ],
+        "strength": "strong"
+      },
+      "source_text": "Внимание. Ясные Зори Черемошное, Ровенек. Займите укрытие. В вашем направлении летит ударное БПЛА. ‼ ‼ ‼",
+      "cleared_at": "2027-01-01T22:42:38+00:00"
     },
     {
       "id": "RU-KHER:drone:1798842053",
@@ -753,8 +1020,8 @@
       "link_until": "2027-01-02T01:17:33+00:00",
       "status": "confirmed_official",
       "confirmed_by": "Херсон/Запорожье оповещения (@lpr1Kherson_alarm)",
-      "confirmed_at": "2027-01-02T01:18:13+03:00",
-      "delay_minutes": 0.7,
+      "confirmed_at": "2027-01-02T01:27:29+03:00",
+      "delay_minutes": 9.9,
       "corroboration": {
         "types": [
           "primary"
@@ -833,8 +1100,8 @@
       "link_until": "2027-01-02T01:14:58+00:00",
       "status": "confirmed_official",
       "confirmed_by": "ЛНР/ДНР оповещения (@Lpr1LDPR_alarm)",
-      "confirmed_at": "2027-01-02T01:32:14+03:00",
-      "delay_minutes": 17.3,
+      "confirmed_at": "2027-01-02T02:06:28+03:00",
+      "delay_minutes": 51.5,
       "corroboration": {
         "types": [
           "primary"
@@ -842,36 +1109,6 @@
         "strength": "none"
       },
       "source_text": "Сватово группа БПЛА в направлении Новопсков и далее Марковка, Кантемировка Воронежская область"
-    },
-    {
-      "id": "RU-BEL:drone:1798841549",
-      "region": "RU-BEL",
-      "type": "drone",
-      "place": null,
-      "source_ids": [
-        "BelgorodDRONE",
-        "operativno31",
-        "lpr1_Belgorod_alarm"
-      ],
-      "confirmations": 3,
-      "confidence": "confident",
-      "first_at": "2027-01-01T22:12:29+00:00",
-      "last_at": "2027-01-01T22:40:38+00:00",
-      "display_until": "2027-01-02T00:40:38+00:00",
-      "link_until": "2027-01-02T01:12:29+00:00",
-      "status": "confirmed_official",
-      "confirmed_by": "МЧС Белгородской области",
-      "confirmed_at": "2027-01-02T01:19:48+03:00",
-      "delay_minutes": 7.3,
-      "corroboration": {
-        "types": [
-          "official",
-          "primary"
-        ],
-        "strength": "strong"
-      },
-      "source_text": "Внимание. Поляна. Крутой Лог. Разумное 71, Займите укрытие. Ваше направление. Летит ударное БПЛА. ‼ ‼ ‼",
-      "cleared_at": "2027-01-01T22:42:38+00:00"
     },
     {
       "id": "RU-BEL:drone:1798841356",
@@ -915,7 +1152,7 @@
       "last_at": "2027-01-01T22:09:02+00:00",
       "display_until": "2027-01-02T00:09:02+00:00",
       "link_until": "2027-01-02T01:09:02+00:00",
-      "status": "active",
+      "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
       "delay_minutes": null,
@@ -968,7 +1205,7 @@
       "last_at": "2027-01-01T22:06:32+00:00",
       "display_until": "2027-01-02T00:06:32+00:00",
       "link_until": "2027-01-02T01:06:32+00:00",
-      "status": "active",
+      "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
       "delay_minutes": null,
@@ -994,7 +1231,7 @@
       "last_at": "2027-01-01T22:06:32+00:00",
       "display_until": "2027-01-02T00:06:32+00:00",
       "link_until": "2027-01-02T01:06:32+00:00",
-      "status": "active",
+      "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
       "delay_minutes": null,
@@ -1063,6 +1300,36 @@
       "source_text": "ОПАСНОСТЬ АТАКИ БПЛА в Шебекинском МО 00:59. Оставайтесь дома, не подходите к окнам или пройдите в укрытие."
     },
     {
+      "id": "RU-BEL:drone:1798840101",
+      "region": "RU-BEL",
+      "type": "drone",
+      "place": null,
+      "source_ids": [
+        "lpr1_Belgorod_alarm",
+        "info_bpla_borisovka",
+        "operativno31"
+      ],
+      "confirmations": 3,
+      "confidence": "confident",
+      "first_at": "2027-01-01T21:48:21+00:00",
+      "last_at": "2027-01-01T21:51:38+00:00",
+      "display_until": "2027-01-01T23:51:38+00:00",
+      "link_until": "2027-01-02T00:48:21+00:00",
+      "status": "confirmed_official",
+      "confirmed_by": "МЧС Белгородской области",
+      "confirmed_at": "2027-01-02T01:19:48+03:00",
+      "delay_minutes": 31.4,
+      "corroboration": {
+        "types": [
+          "official",
+          "primary"
+        ],
+        "strength": "strong"
+      },
+      "source_text": "Белгородская область, тревога по БПЛА\nМеры безопасности",
+      "cleared_at": "2027-01-01T22:01:38+00:00"
+    },
+    {
       "id": "RU-BEL:drone:1798840065",
       "region": "RU-BEL",
       "type": "drone",
@@ -1103,7 +1370,7 @@
       "last_at": "2027-01-01T21:46:30+00:00",
       "display_until": "2027-01-01T23:46:30+00:00",
       "link_until": "2027-01-02T00:46:30+00:00",
-      "status": "active",
+      "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
       "delay_minutes": null,
@@ -1158,8 +1425,8 @@
       "link_until": "2027-01-02T00:41:06+00:00",
       "status": "confirmed_official",
       "confirmed_by": "Херсон/Запорожье оповещения (@lpr1Kherson_alarm)",
-      "confirmed_at": "2027-01-02T00:41:16+03:00",
-      "delay_minutes": 0.2,
+      "confirmed_at": "2027-01-02T01:12:19+03:00",
+      "delay_minutes": 31.2,
       "corroboration": {
         "types": [
           "primary"
@@ -1182,7 +1449,7 @@
       "last_at": "2027-01-01T21:39:44+00:00",
       "display_until": "2027-01-01T23:39:44+00:00",
       "link_until": "2027-01-02T00:39:44+00:00",
-      "status": "active",
+      "status": "expired_unconfirmed",
       "confirmed_by": null,
       "confirmed_at": null,
       "delay_minutes": null,
@@ -1193,36 +1460,6 @@
         "strength": "none"
       },
       "source_text": "Курская область \nОпасность по БПЛА"
-    },
-    {
-      "id": "RU-BEL:drone:1798839545",
-      "region": "RU-BEL",
-      "type": "drone",
-      "place": null,
-      "source_ids": [
-        "lpr1_Belgorod_alarm",
-        "info_bpla_borisovka",
-        "operativno31"
-      ],
-      "confirmations": 3,
-      "confidence": "confident",
-      "first_at": "2027-01-01T21:39:05+00:00",
-      "last_at": "2027-01-01T21:51:38+00:00",
-      "display_until": "2027-01-01T23:51:38+00:00",
-      "link_until": "2027-01-02T00:39:05+00:00",
-      "status": "confirmed_official",
-      "confirmed_by": "МЧС Белгородской области",
-      "confirmed_at": "2027-01-02T01:19:48+03:00",
-      "delay_minutes": 40.7,
-      "corroboration": {
-        "types": [
-          "official",
-          "primary"
-        ],
-        "strength": "strong"
-      },
-      "source_text": "Октябрьский и близлежащие, тревога по БПЛА Хорнет\nБелгородская область",
-      "cleared_at": "2027-01-01T22:01:38+00:00"
     },
     {
       "id": "RU-KUR:drone:1798839384",
@@ -1257,14 +1494,13 @@
       "type": "drone",
       "place": "Ивня",
       "source_ids": [
-        "operativno31",
-        "lpr1_Belgorod_alarm"
+        "operativno31"
       ],
-      "confirmations": 2,
-      "confidence": "confident",
+      "confirmations": 1,
+      "confidence": "weak",
       "first_at": "2027-01-01T21:35:31+00:00",
-      "last_at": "2027-01-01T21:36:24+00:00",
-      "display_until": "2027-01-01T23:36:24+00:00",
+      "last_at": "2027-01-01T21:35:31+00:00",
+      "display_until": "2027-01-01T23:35:31+00:00",
       "link_until": "2027-01-02T00:35:31+00:00",
       "status": "confirmed_official",
       "confirmed_by": "МЧС Белгородской области",
@@ -1278,6 +1514,33 @@
         "strength": "strong"
       },
       "source_text": "ОПАСНОСТЬ АТАКИ БПЛА в Ивнянском МО 00:35. Оставайтесь дома, не подходите к окнам или пройдите в укрытие."
+    },
+    {
+      "id": "RU-BEL:drone:1798838870",
+      "region": "RU-BEL",
+      "type": "drone",
+      "place": "Белгород",
+      "source_ids": [
+        "operativno31"
+      ],
+      "confirmations": 1,
+      "confidence": "weak",
+      "first_at": "2027-01-01T21:27:50+00:00",
+      "last_at": "2027-01-01T21:27:50+00:00",
+      "display_until": "2027-01-01T23:27:50+00:00",
+      "link_until": "2027-01-02T00:27:50+00:00",
+      "status": "confirmed_official",
+      "confirmed_by": "МЧС Белгородской области",
+      "confirmed_at": "2027-01-02T01:19:48+03:00",
+      "delay_minutes": 52.0,
+      "corroboration": {
+        "types": [
+          "official",
+          "primary"
+        ],
+        "strength": "strong"
+      },
+      "source_text": "УГРОЗА ПОВТОРНОЙ АТАКИ БПЛА в Белгородском МО 00:27. Оставайтесь дома, не подходите к окнам или пройдите в укрытие."
     },
     {
       "id": "RU-KHER:drone:1798838716",
@@ -1295,8 +1558,8 @@
       "link_until": "2027-01-02T00:25:16+00:00",
       "status": "confirmed_official",
       "confirmed_by": "Херсон/Запорожье оповещения (@lpr1Kherson_alarm)",
-      "confirmed_at": "2027-01-02T00:41:16+03:00",
-      "delay_minutes": 16.0,
+      "confirmed_at": "2027-01-02T01:12:19+03:00",
+      "delay_minutes": 47.0,
       "corroboration": {
         "types": [
           "primary"
@@ -1321,8 +1584,8 @@
       "link_until": "2027-01-02T00:23:16+00:00",
       "status": "confirmed_official",
       "confirmed_by": "Херсон/Запорожье оповещения (@lpr1Kherson_alarm)",
-      "confirmed_at": "2027-01-02T00:41:16+03:00",
-      "delay_minutes": 18.0,
+      "confirmed_at": "2027-01-02T01:12:19+03:00",
+      "delay_minutes": 49.0,
       "corroboration": {
         "types": [
           "primary"
@@ -1356,62 +1619,6 @@
         "strength": "none"
       },
       "source_text": "Запуски БПЛА из Николаевской области"
-    },
-    {
-      "id": "RU-BEL:drone:1798838564",
-      "region": "RU-BEL",
-      "type": "drone",
-      "place": null,
-      "source_ids": [
-        "lpr1_Belgorod_alarm"
-      ],
-      "confirmations": 1,
-      "confidence": "weak",
-      "first_at": "2027-01-01T21:22:44+00:00",
-      "last_at": "2027-01-01T21:22:44+00:00",
-      "display_until": "2027-01-01T23:22:44+00:00",
-      "link_until": "2027-01-02T00:22:44+00:00",
-      "status": "confirmed_official",
-      "confirmed_by": "МЧС Белгородской области",
-      "confirmed_at": "2027-01-02T01:19:48+03:00",
-      "delay_minutes": 57.1,
-      "corroboration": {
-        "types": [
-          "official",
-          "primary"
-        ],
-        "strength": "strong"
-      },
-      "source_text": "Белгородская область, по стыку с ЛНР, тревога по БПЛА в том числе реактивным\nМеры безопасности.",
-      "cleared_at": "2027-01-01T22:01:38+00:00"
-    },
-    {
-      "id": "RU-BEL:drone:1798838164",
-      "region": "RU-BEL",
-      "type": "drone",
-      "place": "Белгород",
-      "source_ids": [
-        "lpr1_Belgorod_alarm",
-        "operativno31"
-      ],
-      "confirmations": 2,
-      "confidence": "confident",
-      "first_at": "2027-01-01T21:16:04+00:00",
-      "last_at": "2027-01-01T21:27:50+00:00",
-      "display_until": "2027-01-01T23:27:50+00:00",
-      "link_until": "2027-01-02T00:16:04+00:00",
-      "status": "confirmed_official",
-      "confirmed_by": "МЧС Белгородской области",
-      "confirmed_at": "2027-01-02T01:19:48+03:00",
-      "delay_minutes": 63.7,
-      "corroboration": {
-        "types": [
-          "official",
-          "primary"
-        ],
-        "strength": "strong"
-      },
-      "source_text": "Группа БПЛА по стыку ЛНР и Белгородской области\nТревога по БПЛА"
     },
     {
       "id": "RU-DNR:drone:1798837918",
@@ -1533,8 +1740,8 @@
       "link_until": "2027-01-02T00:03:10+00:00",
       "status": "confirmed_official",
       "confirmed_by": "ЛНР/ДНР оповещения (@Lpr1LDPR_alarm)",
-      "confirmed_at": "2027-01-02T01:32:14+03:00",
-      "delay_minutes": 89.1,
+      "confirmed_at": "2027-01-02T02:06:28+03:00",
+      "delay_minutes": 123.3,
       "corroboration": {
         "types": [
           "primary"
@@ -1753,32 +1960,6 @@
       "source_text": "Донецк Куйбышевский, Киевский районы и близлежащие \nОпасность по БПЛА \nМеры безопасности \nДНР"
     },
     {
-      "id": "RU-DNR:drone:1798832246",
-      "region": "RU-DNR",
-      "type": "drone",
-      "place": null,
-      "source_ids": [
-        "lpr1_LDPR_alarm"
-      ],
-      "confirmations": 1,
-      "confidence": "weak",
-      "first_at": "2027-01-01T19:37:26+00:00",
-      "last_at": "2027-01-01T19:37:26+00:00",
-      "display_until": "2027-01-01T21:37:26+00:00",
-      "link_until": "2027-01-01T22:37:26+00:00",
-      "status": "expired_unconfirmed",
-      "confirmed_by": null,
-      "confirmed_at": null,
-      "delay_minutes": null,
-      "corroboration": {
-        "types": [
-          "primary"
-        ],
-        "strength": "none"
-      },
-      "source_text": "Ровное, Димитров и близлежащие \nОпасность по БПЛА Баба Яга с с-з \nДНР"
-    },
-    {
       "id": "RU-BEL:fpv:1798824676",
       "region": "RU-BEL",
       "type": "fpv",
@@ -1886,58 +2067,6 @@
       "cleared_at": "2027-01-01T14:48:58+00:00"
     },
     {
-      "id": "RU-KHER:fpv:1798814269",
-      "region": "RU-KHER",
-      "type": "fpv",
-      "place": "Каховка",
-      "source_ids": [
-        "lpr1_Kherson_alarm"
-      ],
-      "confirmations": 1,
-      "confidence": "weak",
-      "first_at": "2027-01-01T14:37:49+00:00",
-      "last_at": "2027-01-01T14:37:49+00:00",
-      "display_until": "2027-01-01T16:37:49+00:00",
-      "link_until": "2027-01-01T17:37:49+00:00",
-      "status": "expired_unconfirmed",
-      "confirmed_by": null,
-      "confirmed_at": null,
-      "delay_minutes": null,
-      "corroboration": {
-        "types": [
-          "primary"
-        ],
-        "strength": "none"
-      },
-      "source_text": "Каховка тревога по фпв"
-    },
-    {
-      "id": "RU-KUR:drone:1798811230",
-      "region": "RU-KUR",
-      "type": "drone",
-      "place": "Обоянь",
-      "source_ids": [
-        "lpr1_Kursk_alarm"
-      ],
-      "confirmations": 1,
-      "confidence": "weak",
-      "first_at": "2027-01-01T13:47:10+00:00",
-      "last_at": "2027-01-01T13:47:10+00:00",
-      "display_until": "2027-01-01T15:47:10+00:00",
-      "link_until": "2027-01-01T16:47:10+00:00",
-      "status": "expired_unconfirmed",
-      "confirmed_by": null,
-      "confirmed_at": null,
-      "delay_minutes": null,
-      "corroboration": {
-        "types": [
-          "primary"
-        ],
-        "strength": "none"
-      },
-      "source_text": "Обоянский район\nОпасность по БПЛА\nКурская область"
-    },
-    {
       "id": "RU-BEL:drone:1798806200",
       "region": "RU-BEL",
       "type": "drone",
@@ -1962,65 +2091,13 @@
         "strength": "none"
       },
       "source_text": "УГРОЗА ПОВТОРНОЙ АТАКИ БПЛА в Белгородском МО 15:23. Оставайтесь дома, не подходите к окнам или пройдите в укрытие."
-    },
-    {
-      "id": "RU-ZAP:drone:1798804313",
-      "region": "RU-ZAP",
-      "type": "drone",
-      "place": "Ивановка",
-      "source_ids": [
-        "lpr1_Kherson_alarm"
-      ],
-      "confirmations": 1,
-      "confidence": "weak",
-      "first_at": "2027-01-01T11:51:53+00:00",
-      "last_at": "2027-01-01T11:51:53+00:00",
-      "display_until": "2027-01-01T13:51:53+00:00",
-      "link_until": "2027-01-01T14:51:53+00:00",
-      "status": "expired_unconfirmed",
-      "confirmed_by": null,
-      "confirmed_at": null,
-      "delay_minutes": null,
-      "corroboration": {
-        "types": [
-          "primary"
-        ],
-        "strength": "none"
-      },
-      "source_text": "Ивановка, Анновка, Воскресенка\nОпасность по БПЛА\nЗапорожская область РФ"
-    },
-    {
-      "id": "RU-BEL:drone:1798802416",
-      "region": "RU-BEL",
-      "type": "drone",
-      "place": "Белгород",
-      "source_ids": [
-        "operativno31"
-      ],
-      "confirmations": 1,
-      "confidence": "weak",
-      "first_at": "2027-01-01T11:20:16+00:00",
-      "last_at": "2027-01-01T11:20:16+00:00",
-      "display_until": "2027-01-01T13:20:16+00:00",
-      "link_until": "2027-01-01T14:20:16+00:00",
-      "status": "expired_unconfirmed",
-      "confirmed_by": null,
-      "confirmed_at": null,
-      "delay_minutes": null,
-      "corroboration": {
-        "types": [
-          "primary"
-        ],
-        "strength": "none"
-      },
-      "source_text": "УГРОЗА ПОВТОРНОЙ АТАКИ БПЛА в Белгородском МО 14:20. Оставайтесь дома, не подходите к окнам или пройдите в укрытие."
     }
   ],
   "stats": {
-    "total": 76,
-    "confident": 9,
-    "weak": 67,
-    "confirmed_official": 36,
+    "total": 79,
+    "confident": 8,
+    "weak": 71,
+    "confirmed_official": 39,
     "cleared_by_source": 5,
     "expired_unconfirmed": 17,
     "active": 18
