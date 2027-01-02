@@ -23,10 +23,10 @@ class SettingsAccTest {
 
     @Test
     fun developerEmailIntentSpecMasksAddressAndBuildsSubject() {
-        val spec = ContactDeveloper.intentSpec("0.1.15")
+        val spec = ContactDeveloper.intentSpec("0.2.0")
         assertEquals("android.intent.action.SENDTO", spec.action)
         assertEquals("mailto:karta.opasnosti@yandex.ru", spec.mailtoUri)
-        assertEquals("Ассистент пилота v0.1.15", spec.subject)
+        assertEquals("Ассистент пилота v0.2.0", spec.subject)
         assertEquals("karta.opasnosti@yandex.ru", ContactDeveloper.EMAIL)
         assertEquals("k***@yandex.ru", ContactDeveloper.maskEmail())
         assertNotEquals(ContactDeveloper.EMAIL, ContactDeveloper.maskEmail())
@@ -40,8 +40,8 @@ class SettingsAccTest {
             "Раздел готовится — реквизиты поддержки появятся в ближайшем обновлении. Развитие проекта продолжается и без поддержки.",
             SUPPORT_STUB_TEXT,
         )
-        assertEquals("0.1.15", BuildConfig.VERSION_NAME)
-        assertEquals(16, BuildConfig.VERSION_CODE)
+        assertEquals("0.2.0", BuildConfig.VERSION_NAME)
+        assertEquals(17, BuildConfig.VERSION_CODE)
     }
 
     @Test

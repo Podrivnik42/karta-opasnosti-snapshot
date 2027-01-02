@@ -1,0 +1,198 @@
+package ru.assistpilot.app.ui
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import ru.assistpilot.app.cabinet.CabinetRepository
+import ru.assistpilot.app.data.AppRepository
+import ru.assistpilot.app.geo.LatLon
+import ru.assistpilot.app.offline.DemSample
+import ru.assistpilot.app.offline.RadioHorizonMath
+import ru.assistpilot.app.route.RouteCalc
+import ru.assistpilot.app.route.RouteCalcInputs
+import ru.assistpilot.app.route.RouteCalcResult
+import ru.assistpilot.app.route.RoutePlanCodec
+import ru.assistpilot.app.route.RouteWaypoint
+import ru.assistpilot.app.route.RouteWeather
+import ru.assistpilot.app.route.SavedRoute
+import ru.assistpilot.app.ui.theme.AssistColors
+import java.util.UUID
+import kotlin.math.roundToInt
+
+@Composable
+fun RouteCalcScreen(
+    repo: AppRepository,
+    cabinetRepo: CabinetRepository,
+    initialPoint: LatLon,
+    initialMode: String,
+    onDismiss: () -> Unit,
+) {
+    var mode by remember { mutableStateOf(if (initialMode == "RADIUS") "RADIUS" else "AB") }
+    var latA by remember { mutableStateOf("%.6f".format(initialPoint.lat)) }
+    var lonA by remember { mutableStateOf("%.6f".format(initialPoint.lon)) }
+    val second = remember(initialPoint) { RadioHorizonMath.destination(initialPoint, 90.0, 2_000.0) }
+    var latB by remember { mutableStateOf("%.6f".format(second.lat)) }
+    var lonB by remember { mutableStateOf("%.6f".format(second.lon)) }
+    var tempText by remember { mutableStateOf("15") }
+    var windText by remember { mutableStateOf("0") }
+    var humidityText by remember { mutableStateOf("50") }
+    var pressureText by remember { mutableStateOf("1013") }
+    var useWeather by remember { mutableStateOf(false) }
+    var routeName by remember { mutableStateOf("") }
+    var result by remember { mutableStateOf<RouteCalcResult?>(null) }
+    var message by remember { mutableStateOf<String?>(null) }
+    val active = cabinetRepo.activeConfiguration()
+    val cfg = active?.second
+    val battery = cfg?.energy?.battery
+    val capacity = battery?.capacityMah?.toDoubleOrNull() ?: 5000.0
+    val cells = battery?.cellsS?.toIntOrNull() ?: 6
+
+    Dialog(onDismissRequest = onDismiss) {
+        Surface(color = AssistColors.Panel, shape = androidx.compose.foundation.shape.RoundedCornerShape(20.dp)) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text("КАЛЬКУЛЯЦИЯ МАРШРУТА", color = AssistColors.TextPrimary, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
+                Text("Режим: $mode", color = AssistColors.TextSecondary, fontSize = 11.sp)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TextButton(onClick = { mode = "RADIUS" }) { Text("РАДИУС") }
+                    TextButton(onClick = { mode = "AB" }) { Text("А→Б") }
+                }
+                Text(
+                    "Дрон: ${active?.first?.name?.ifBlank { "из кабинета" } ?: "нет активного"} · АКБ ${capacity.roundToInt()} мАч ${cells}S",
+                    color = AssistColors.TextSecondary, fontSize = 10.sp,
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(latA, { latA = it }, label = { Text("Широта A") }, modifier = Modifier.weight(1f), singleLine = true)
+                    OutlinedTextField(lonA, { lonA = it }, label = { Text("Долгота A") }, modifier = Modifier.weight(1f), singleLine = true)
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(latB, { latB = it }, label = { Text("Широта Б") }, modifier = Modifier.weight(1f), singleLine = true)
+                    OutlinedTextField(lonB, { lonB = it }, label = { Text("Долгота Б") }, modifier = Modifier.weight(1f), singleLine = true)
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(tempText, { tempText = it }, label = { Text("Температура, °C") }, modifier = Modifier.weight(1f), singleLine = true)
+                    OutlinedTextField(windText, { windText = it }, label = { Text("Ветер, м/с") }, modifier = Modifier.weight(1f), singleLine = true)
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(humidityText, { humidityText = it }, label = { Text("Влажность, %") }, modifier = Modifier.weight(1f), singleLine = true)
+                    OutlinedTextField(pressureText, { pressureText = it }, label = { Text("Давление, гПа") }, modifier = Modifier.weight(1f), singleLine = true)
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Checkbox(useWeather, onCheckedChange = { useWeather = it })
+                    Text("Поправка на метеоусловия", color = AssistColors.TextPrimary, fontSize = 11.sp)
+                }
+                Text(
+                    "Слой бесполётных зон: ${if (repo.prefs.zonesLayerEnabled) "ВКЛ" else "ВЫКЛ"} (меняется в настройках)",
+                    color = AssistColors.TextSecondary, fontSize = 10.sp,
+                )
+                Button(onClick = {
+                    val la = latA.toDoubleOrNull(); val lo = lonA.toDoubleOrNull()
+                    val lb = latB.toDoubleOrNull(); val lob = lonB.toDoubleOrNull()
+                    if (la == null || lo == null || lb == null || lob == null) {
+                        message = "Проверьте координаты точек"
+                    } else {
+                        val weather = RouteWeather(
+                            temperatureC = tempText.toDoubleOrNull() ?: 15.0,
+                            windMs = windText.toDoubleOrNull() ?: 0.0,
+                            humidityPct = humidityText.toDoubleOrNull() ?: 50.0,
+                            pressureHpa = pressureText.toDoubleOrNull() ?: 1013.0,
+                        )
+                        val inputs = RouteCalcInputs(
+                            mode = mode,
+                            waypoints = listOf(RouteWaypoint(la, lo, "A"), RouteWaypoint(lb, lob, "Б")),
+                            batteryCapacityMah = capacity,
+                            cellsS = cells,
+                            nominalV = cells * 3.7,
+                            reserveFraction = 0.2,
+                            zonesEnabled = repo.prefs.zonesLayerEnabled,
+                            useWeatherCorrection = useWeather,
+                            weather = weather,
+                        )
+                        val r = RouteCalc.calculate(inputs) { p ->
+                            val sample = repo.elevationLocalAt(p.lat, p.lon, repo.prefs.selectedRegionCode)
+                            (sample as? DemSample.Height)?.meters
+                        }
+                        result = r
+                        message = r.weatherHint ?: "Расчёт выполнен офлайн"
+                    }
+                }, modifier = Modifier.fillMaxWidth()) { Text("РАССЧИТАТЬ") }
+                result?.let { r ->
+                    Text("Время: ${RouteCalc.formatMinutes(r.timeMinutes)} · Энергия: ${"%.1f".format(r.energyWh)} Вт·ч", color = AssistColors.TextPrimary, fontWeight = FontWeight.Bold)
+                    Text("Коридор: не ниже ${r.corridorAltitudeM.roundToInt()} м MSL · ветер ${"%.1f".format(r.windAtCorridorMs)} м/с", color = AssistColors.TextPrimary)
+                    r.segments.forEach { s ->
+                        Text("на отрезке ${s.fromName} → ${s.toName} (${"%.1f".format(s.distanceKm)} км) снижаться не ниже ${s.requiredAltitudeM.roundToInt()} м", color = AssistColors.TextSecondary, fontSize = 10.sp)
+                    }
+                    Text(r.weatherLine, color = AssistColors.TextSecondary, fontSize = 10.sp)
+                    Text(r.legalZoneLine, color = AssistColors.Warning, fontSize = 10.sp)
+                }
+                message?.let { Text(it, color = AssistColors.Accent, fontSize = 10.sp) }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    OutlinedTextField(routeName, { routeName = it }, label = { Text("Название маршрута") }, modifier = Modifier.weight(1f), singleLine = true)
+                    TextButton(onClick = {
+                        val r = result
+                        if (r == null) {
+                            message = "Сначала выполните расчёт"
+                        } else {
+                            val name = routeName.ifBlank { "Маршрут ${RouteCalc.formatTime(System.currentTimeMillis())}" }
+                            val inputs = RouteCalcInputs(
+                                mode = mode,
+                                waypoints = listOf(
+                                    RouteWaypoint(latA.toDoubleOrNull() ?: 0.0, lonA.toDoubleOrNull() ?: 0.0, "A"),
+                                    RouteWaypoint(latB.toDoubleOrNull() ?: 0.0, lonB.toDoubleOrNull() ?: 0.0, "Б"),
+                                ),
+                                batteryCapacityMah = capacity,
+                                cellsS = cells,
+                                nominalV = cells * 3.7,
+                                zonesEnabled = repo.prefs.zonesLayerEnabled,
+                                useWeatherCorrection = useWeather,
+                                weather = RouteWeather(
+                                    temperatureC = tempText.toDoubleOrNull() ?: 15.0,
+                                    windMs = windText.toDoubleOrNull() ?: 0.0,
+                                    humidityPct = humidityText.toDoubleOrNull() ?: 50.0,
+                                    pressureHpa = pressureText.toDoubleOrNull() ?: 1013.0,
+                                ),
+                            )
+                            val list = RoutePlanCodec.upsert(
+                                RoutePlanCodec.decode(repo.prefs.savedRoutesJson),
+                                SavedRoute(UUID.randomUUID().toString(), name, inputs, r, System.currentTimeMillis()),
+                            )
+                            repo.prefs.savedRoutesJson = RoutePlanCodec.encode(list)
+                            message = "Маршрут сохранён: $name"
+                        }
+                    }) { Text("СОХРАНИТЬ") }
+                }
+                TextButton(onClick = onDismiss, modifier = Modifier.align(Alignment.End)) { Text("ЗАКРЫТЬ") }
+            }
+        }
+    }
+}

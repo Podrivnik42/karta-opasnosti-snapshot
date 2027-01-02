@@ -137,6 +137,8 @@ fun FlightsApp(repo: AppRepository) {
     var unlocked by remember { mutableStateOf(!repo.pinManager.state().enabled) }
     var importMessages by remember { mutableStateOf<List<Pair<Boolean, String>>>(emptyList()) }
     var highlightedChip by remember { mutableStateOf<String?>(null) }
+    var routeCalcOpen by remember { mutableStateOf(false) }
+    var routeCalcMode by remember { mutableStateOf("AB") }
     var hangarExpanded by remember { mutableStateOf(false) }
     var zonesLayerEnabled by remember { mutableStateOf(repo.prefs.zonesLayerEnabled) }
     var radioHorizonOpen by remember { mutableStateOf(false) }
@@ -540,7 +542,8 @@ fun FlightsApp(repo: AppRepository) {
                     RoundChipButton(
                         onClick = {
                             highlightedChip = "radius"
-                            message = "РАЗДЕЛ В РАЗРАБОТКЕ · чип «Радиус» появится в В3а"
+                            routeCalcMode = "RADIUS"
+                            routeCalcOpen = true
                         },
                         contentDescription = "Радиус",
                         active = highlightedChip == "radius",
@@ -550,7 +553,8 @@ fun FlightsApp(repo: AppRepository) {
                     RoundChipButton(
                         onClick = {
                             highlightedChip = "trajectory"
-                            message = "РАЗДЕЛ В РАЗРАБОТКЕ · чип «Траектория» появится в В3а"
+                            routeCalcMode = "AB"
+                            routeCalcOpen = true
                         },
                         contentDescription = "Траектория",
                         active = highlightedChip == "trajectory",
@@ -659,6 +663,15 @@ fun FlightsApp(repo: AppRepository) {
                 }
             }
 
+            if (routeCalcOpen) {
+                RouteCalcScreen(
+                    repo = repo,
+                    cabinetRepo = cabinetRepo,
+                    initialPoint = basePoint,
+                    initialMode = routeCalcMode,
+                    onDismiss = { routeCalcOpen = false },
+                )
+            }
             if (settingsOpen) {
                 AssistSettingsSheet(
                     repo = repo,

@@ -62,6 +62,7 @@ import ru.assistpilot.app.offline.OfflinePolicy
 import ru.assistpilot.app.offline.OfflineStatus
 import ru.assistpilot.app.offline.RegionDemRecord
 import ru.assistpilot.app.settings.ContactDeveloper
+import ru.assistpilot.app.route.RoutePlanCodec
 import ru.assistpilot.app.ui.theme.AssistColors
 
 const val AP_STUB_DIALOG =
@@ -179,6 +180,7 @@ fun AssistSettingsSheet(
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val context = LocalContext.current
     var calculatorsExpanded by remember { mutableStateOf(false) }
+    var savedRoutesExpanded by remember { mutableStateOf(false) }
     var settingsNotice by remember { mutableStateOf<String?>(null) }
     var supportStubOpen by remember { mutableStateOf(false) }
     var pendingLogExport by remember { mutableStateOf<LogExport.Payload?>(null) }
@@ -343,9 +345,23 @@ fun AssistSettingsSheet(
                 )
                 SettingRow(
                     title = "АРХИВ КАЛЬКУЛЯЦИЙ",
-                    subtitle = "До 5 последних · заглушка до В3а",
-                    onClick = { notify("РАЗДЕЛ В РАЗРАБОТКЕ · Архив калькуляций появится в В3а") },
+                    subtitle = "До 5 последних · сохранённые маршруты В3а",
+                    onClick = { savedRoutesExpanded = !savedRoutesExpanded },
                 )
+                if (savedRoutesExpanded) {
+                    val saved = RoutePlanCodec.decode(repo.prefs.savedRoutesJson)
+                    if (saved.isEmpty()) {
+                        Text("Сохранённых маршрутов пока нет", color = AssistColors.TextMuted, fontSize = 10.sp)
+                    } else {
+                        saved.forEach { route ->
+                            Text(
+                                "${route.name} · ${route.result.totalDistanceKm.toString().take(4)} км · ${RoutePlanCodec.decode(repo.prefs.savedRoutesJson).size} сохран.",
+                                color = AssistColors.TextSecondary,
+                                fontSize = 10.sp,
+                            )
+                        }
+                    }
+                }
                 SettingRow(
                     title = "БЕЗОПАСНОСТЬ",
                     subtitle = "Пин-код на приложение: " + (if (pinEnabled) "включён" else "отключён") + " · по умолчанию отключён",

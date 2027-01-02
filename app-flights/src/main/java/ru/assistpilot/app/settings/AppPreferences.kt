@@ -37,6 +37,15 @@ class AppPreferences(context: Context) {
         get() = prefs.getBoolean("zones_layer_enabled", false)
         set(value) { prefs.edit().putBoolean("zones_layer_enabled", value).commit() }
 
+    /** TZ-AP-V3A: сохранённые маршруты и последний метео-срез. */
+    var savedRoutesJson: String
+        get() = prefs.getString("saved_routes_json", "[]") ?: "[]"
+        set(value) { prefs.edit().putString("saved_routes_json", value).commit() }
+
+    var weatherCacheJson: String
+        get() = prefs.getString("weather_cache_json", "") ?: ""
+        set(value) { prefs.edit().putString("weather_cache_json", value).commit() }
+
     /** Ручная точка старта (REV.3, без GPS): WGS-84, хранится в сеансе/настройках. */
     var manualStartLat: Double?
         get() = prefs.getString("manual_start_lat", null)?.toDoubleOrNull()
