@@ -598,9 +598,9 @@ class B25WaveTest {
     }
 
     @Test
-    fun blockingPeakIsFirstHillForFrame1523() {
-        // ДОП-20 финал, кадр 15:23: старт 183, ближний бугор ~200–205 на 2,9 км,
-        // дальняя вершина 221 на ~12 км, прицел 20,8 км. Блокирует именно ближний бугор.
+    fun ordinaryStateForFrame1523IgnoresNearHillIntersection() {
+        // ДОП-21: кадр 15:23 — обычное состояние: пересечение луча с бугром не закрывает РГ,
+        // если расчёт нашёл N (кривая учитывает все высоты до прицела).
         val start = LatLon(55.0, 82.0)
         val distance = 20_800.0
         val end = RadioHorizonMath.destination(start, 90.0, distance)
@@ -611,16 +611,24 @@ class B25WaveTest {
                 28.0 * exp(-((x - 12_000.0) / 1_000.0).pow(2))
         }
         val profile = RadioHorizonMath.buildProfile(start, end, sampler, sampleCount = 180)
-        val blocking = profile.blockingPeak
-        assertNotNull(blocking)
-        assertTrue(abs(blocking!!.distanceM - 2_900.0) < 450.0)
-        assertTrue(blocking.altitudeM in 198.0..208.0)
-        assertTrue("Дальняя вершина 221 не должна быть блокирующей", blocking.altitudeM < 215.0)
+        assertNotNull(profile.requiredFlightAboveStartM)
+        assertNull(profile.blockingPeak)
         assertTrue(profile.startPeaks.any { it.altitudeM > 215.0 })
-        // Цепочка разведки: перенос старта на блокирующую вершину — новая точка расчёта.
-        val newStart = profile.samples[blocking.sampleIndex].point
-        val moved = RadioHorizonMath.buildProfile(newStart, end, sampler, sampleCount = 180)
-        assertTrue(abs((moved.startAltM ?: 0.0) - blocking.altitudeM) < 1.0)
+    }
+
+    @Test
+    fun solverFailureActivatesClosedBranchAtNearestPeak() {
+        // ДОП-21: красная ветка — только при отсутствии решения (дефект/несходимость).
+        val start = LatLon(55.0, 82.0)
+        val end = RadioHorizonMath.destination(start, 90.0, 10_000.0)
+        val sampler: (LatLon) -> Double? = { p ->
+            val x = RadioHorizonMath.distanceMeters(start, p)
+            if (abs(x - 3_000.0) < 500.0) 100_000_000.0 else 100.0
+        }
+        val profile = RadioHorizonMath.buildProfile(start, end, sampler, sampleCount = 180)
+        assertNull(profile.requiredFlightAboveStartM)
+        assertNotNull(profile.blockingPeak)
+        assertTrue(profile.blockingPeak!!.altitudeM > 90_000_000.0)
     }
 
     @Test
@@ -737,7 +745,7 @@ class B25WaveTest {
         assertTrue(manifest.contains("android:icon=\"@mipmap/ic_launcher\""))
         assertTrue(manifest.contains("android:roundIcon=\"@mipmap/ic_launcher_round\""))
         assertTrue(manifest.contains("android:label=\"@string/app_name\""))
-        assertEquals("0.1.10", BuildConfig.VERSION_NAME)
-        assertEquals(11, BuildConfig.VERSION_CODE)
+        assertEquals("0.1.11", BuildConfig.VERSION_NAME)
+        assertEquals(12, BuildConfig.VERSION_CODE)
     }
 }

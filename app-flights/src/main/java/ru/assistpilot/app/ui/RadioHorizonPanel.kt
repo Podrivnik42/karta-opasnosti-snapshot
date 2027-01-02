@@ -84,6 +84,7 @@ fun RadioHorizonOverlay(
     gpsEnabled: Boolean,
     positioningPoint: LatLon?,
     profile: RadioHorizonResult?,
+    cameraMoving: Boolean,
     onMoveStartToPeak: (LatLon) -> Unit,
 ) {
     val measurer = rememberTextMeasurer()
@@ -99,8 +100,12 @@ fun RadioHorizonOverlay(
         label = "radio_horizon_bottom",
     )
     var dialogPeak by remember { mutableStateOf<RadioHorizonPeak?>(null) }
-    LaunchedEffect(profile?.blockingPeak?.sampleIndex, profile?.blockingPeak?.altitudeM, profile?.distanceM) {
-        dialogPeak = profile?.blockingPeak
+    LaunchedEffect(cameraMoving, profile?.blockingPeak?.sampleIndex, profile?.blockingPeak?.altitudeM, profile?.distanceM) {
+        dialogPeak = when {
+            cameraMoving -> null
+            profile?.blockingPeak != null -> profile.blockingPeak
+            else -> null
+        }
     }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         // ДОП-3: панель +12–15% к прежним габаритам, позиция прежняя (нижний левый угол).
@@ -290,7 +295,9 @@ private fun DrawScope.drawRadioHorizonGraph(
             val label = "РАДИО-ГОРИЗОНТА НЕТ"
             val layout = measureOutlined(measurer, label, 8.5f, AxisRed)
             val midX = (sightEndX + rightX) / 2f
-            val midY = (py(blockingPeak.altitudeM) + py(endAlt)) / 2f - layout.size.height - 2.dp.toPx()
+            val lineMidY = (py(blockingPeak.altitudeM) + py(endAlt)) / 2f
+            // ДОП-21: надпись строго НА красной пунктирной линии, не на стартовой.
+            val midY = lineMidY - layout.size.height / 2f
             drawOutlinedText(
                 measurer,
                 label,

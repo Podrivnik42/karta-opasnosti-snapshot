@@ -145,6 +145,7 @@ fun FlightsApp(repo: AppRepository) {
     // ДОП-13: точка старта существует только при включённой РГ и только автоматическая.
     var boundStartPoint by remember { mutableStateOf<LatLon?>(null) }
     var brandPlaqueBounds by remember { mutableStateOf<Rect?>(null) }
+    var cameraMoving by remember { mutableStateOf(false) }
     var selectedRegionCode by remember { mutableStateOf(repo.prefs.selectedRegionCode) }
     var demoOfferRegion by remember { mutableStateOf<FlightRegion?>(null) }
     var regionPromptShown by remember { mutableStateOf(false) }
@@ -267,10 +268,12 @@ fun FlightsApp(repo: AppRepository) {
 
     SideEffect {
         controller.onCameraMove = { p, z ->
+            cameraMoving = true
             basePoint = p
             zoom = z
         }
         controller.onCameraIdle = { p, z ->
+            cameraMoving = false
             basePoint = p
             elevationQuery = p
             repo.prefs.lastRegionLat = p.lat
@@ -434,6 +437,7 @@ fun FlightsApp(repo: AppRepository) {
                         gpsEnabled = gpsEnabled,
                         positioningPoint = positioningPoint,
                         profile = radioHorizonProfile,
+                        cameraMoving = cameraMoving,
                         onMoveStartToPeak = { p ->
                             boundStartPoint = p
                             message = "Точка старта перенесена на блокирующую вершину"

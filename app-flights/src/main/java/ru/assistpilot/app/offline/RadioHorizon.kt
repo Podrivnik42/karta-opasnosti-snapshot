@@ -332,15 +332,21 @@ object RadioHorizonMath {
         val requiredAbsolute = requiredAbove?.let { startAlt + it }
         // M — прицел/конец кривой; при полном профиле он совпадает с чипом «УДАЛЕНИЕ».
         val requiredHorizon = if (requiredAbove != null) distance else null
-        var blockingPeak: RadioHorizonPeak? = null
-        if (requiredAbove != null) {
-            for (peak in allPeaksRaw.sortedBy { it.sampleIndex }) {
-                val rayHeight = startAlt + requiredAbove * (peak.distanceM / distance)
-                if (peak.altitudeM > rayHeight + 0.001) {
-                    blockingPeak = peak
-                    break
-                }
-            }
+        // ДОП-21: обычное состояние всегда, если расчёт дал N. Закрытое состояние —
+        // только при отсутствии решения (несходимость/дефект данных); тогда зелёный
+        // участок обрывается на ближайшей вершине выше старта.
+        val blockingPeak = if (requiredAbove == null) {
+            allPeaksRaw.sortedBy { it.sampleIndex }.firstOrNull { it.altitudeM > startAlt + 0.001 }
+                ?: samples.indexOfFirst { (it.terrainM ?: Double.NEGATIVE_INFINITY) > startAlt + 0.001 }
+                    .takeIf { it >= 0 }?.let { idx ->
+                        RadioHorizonPeak(
+                            sampleIndex = idx,
+                            distanceM = samples[idx].distanceM,
+                            altitudeM = samples[idx].terrainM ?: startAlt,
+                        )
+                    }
+        } else {
+            null
         }
         return RadioHorizonResult(
             start = start,
