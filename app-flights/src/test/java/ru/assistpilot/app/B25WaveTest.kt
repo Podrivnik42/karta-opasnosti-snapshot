@@ -632,6 +632,28 @@ class B25WaveTest {
     }
 
     @Test
+    fun redTrajectoryGoesThroughSignificantPeaksOnlyUp() {
+        val start = LatLon(55.0, 82.0)
+        val end = RadioHorizonMath.destination(start, 90.0, 9_000.0)
+        val sampler: (LatLon) -> Double? = { p ->
+            val x = RadioHorizonMath.distanceMeters(start, p)
+            100.0 + 220.0 * exp(-((x - 3000.0) / 500.0).pow(2)) +
+                150.0 * exp(-((x - 6000.0) / 500.0).pow(2))
+        }
+        val profile = RadioHorizonMath.buildProfile(start, end, sampler, sampleCount = 180)
+        val red = RadioHorizonMath.redTrajectory(profile)
+        assertTrue(red.size >= 2)
+        assertEquals(profile.startAltM ?: -1.0, red.first().absoluteAltM, 1e-9)
+        assertEquals(profile.distanceM, red.last().distanceM, 1e-6)
+        for (i in 1 until red.size) {
+            assertTrue("Красная траектория не должна идти вниз", red[i].absoluteAltM + 1e-9 >= red[i - 1].absoluteAltM)
+        }
+        for (peak in profile.significantPeaks) {
+            assertTrue(red.any { abs(it.distanceM - peak.distanceM) < 1e-6 && it.absoluteAltM >= peak.altitudeM - 1e-6 })
+        }
+    }
+
+    @Test
     fun kmlPolygonAndMultiGeometryParsed() {
         val kml = """<?xml version="1.0" encoding="UTF-8"?>
 <kml xmlns="http://www.opengis.net/kml/2.2"><Document>
@@ -745,7 +767,7 @@ class B25WaveTest {
         assertTrue(manifest.contains("android:icon=\"@mipmap/ic_launcher\""))
         assertTrue(manifest.contains("android:roundIcon=\"@mipmap/ic_launcher_round\""))
         assertTrue(manifest.contains("android:label=\"@string/app_name\""))
-        assertEquals("0.1.11", BuildConfig.VERSION_NAME)
-        assertEquals(12, BuildConfig.VERSION_CODE)
+        assertEquals("0.1.12", BuildConfig.VERSION_NAME)
+        assertEquals(13, BuildConfig.VERSION_CODE)
     }
 }

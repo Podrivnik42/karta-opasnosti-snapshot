@@ -247,54 +247,119 @@ private fun DrawScope.drawRadioHorizonGraph(
         )
 
         val endAlt = profile.endAltM ?: startAlt
-        val endIdx = if (closed) blockingPeak!!.sampleIndex.coerceIn(0, curve.lastIndex) else curve.lastIndex
-        val sightEndX = if (closed) px(blockingPeak!!.distanceM) else rightX
-        val sightEndAlt = if (closed) blockingPeak!!.altitudeM else (reqAbs ?: startAlt)
-        val sightEndD = if (closed) blockingPeak!!.distanceM else profile.distanceM
-        // ДОП-20: коридор РГ — между кривой h_треб(d) и лучом из точки взлёта.
-        if (showRequired && reqAbs != null) {
-            val corridor = Path()
-            for (index in 0..endIdx) {
-                val point = curve[index]
-                val x = px(point.distanceM)
-                if (index == 0) corridor.moveTo(x, py(point.absoluteAltM)) else corridor.lineTo(x, py(point.absoluteAltM))
+        val redPoints = RadioHorizonMath.redTrajectory(profile)
+        val sig = profile.significantPeaks
+        val greenStartAlt = startAlt + maxOf(20.0, reqAbove ?: 0.0)
+        fun greenAlt(d: Double): Double = greenStartAlt + (endAlt - greenStartAlt) * (d / profile.distanceM)
+        fun redAlt(d: Double): Double {
+            if (redPoints.isEmpty()) return startAlt
+            if (d <= redPoints.first().distanceM) return redPoints.first().absoluteAltM
+            for (i in 1 until redPoints.size) {
+                val a = redPoints[i - 1]
+                val b = redPoints[i]
+                if (d <= b.distanceM) {
+                    val f = if (b.distanceM > a.distanceM) (d - a.distanceM) / (b.distanceM - a.distanceM) else 0.0
+                    return a.absoluteAltM + (b.absoluteAltM - a.absoluteAltM) * f
+                }
             }
-            for (index in endIdx downTo 0) {
-                val point = curve[index]
-                val x = px(point.distanceM)
-                val ray = startAlt + (sightEndAlt - startAlt) * (point.distanceM / sightEndD)
-                val y = py(ray)
-                corridor.lineTo(x, y)
+            return redPoints.last().absoluteAltM
+        }
+        fun drawZone(color: Color, top: (Int) -> Double, bottom: (Int) -> Double) {
+            var path: Path? = null
+            var startX = 0f
+            var startBottom = 0f
+            for (i in samples.indices) {
+                val t = top(i)
+                val b = bottom(i)
+                val terrain = samples[i].terrainM
+                if (terrain != null && t > b + 0.01) {
+                    val x = px(samples[i].distanceM)
+                    if (path == null) {
+                        path = Path()
+                        startX = x
+                        startBottom = py(b)
+                        path.moveTo(x, startBottom)
+                    }
+                    path.lineTo(x, py(t))
+                } else {
+                    path?.let {
+                        it.lineTo(px(samples[i - 1].distanceM), startBottom)
+                        it.close()
+                        drawPath(it, color)
+                        path = null
+                    }
+                }
             }
-            corridor.close()
-            drawPath(corridor, color = HreqGreen.copy(alpha = 0.20f))
+            path?.let {
+                it.lineTo(px(samples.last().distanceM), startBottom)
+                it.close()
+                drawPath(it, color)
+            }
+        }
+        if (!closed && reqAbove != null) {
+            // ДОП-23: красная зона под красной траекторией, зелёная — между красной и зелёной.
+            if (sig.isNotEmpty()) {
+                drawZone(
+                    AxisRed.copy(alpha = 0.18f),
+                    top = { i -> redAlt(samples[i].distanceM) },
+                    bottom = { i -> maxOf(startAlt, samples[i].terrainM ?: startAlt) },
+                )
+            }
+            drawZone(
+                HreqGreen.copy(alpha = 0.20f),
+                top = { i -> greenAlt(samples[i].distanceM) },
+                bottom = { i ->
+                    maxOf(
+                        startAlt,
+                        samples[i].terrainM ?: startAlt,
+                        if (sig.isNotEmpty()) redAlt(samples[i].distanceM) else startAlt,
+                    )
+                },
+            )
         }
 
         // Стартовая линия — оранжевая, непунктирная, на высоте точки старта (константа).
         drawLine(StartOrange, Offset(left, startY), Offset(rightX, startY), 1.7.dp.toPx())
 
-        // ДОП-20: зелёный луч до верхней точки (открыто) или до блокирующей вершины (закрыто).
-        if (showRequired && reqAbs != null) {
+        // ДОП-23: зелёная рекомендуемая LOS от старт+max(20,N) к прицелу.
+        if (!closed && showRequired && reqAbove != null) {
             drawLine(
                 color = HreqGreen,
-                start = Offset(left, startY),
-                end = Offset(sightEndX, py(sightEndAlt)),
+                start = Offset(left, py(greenStartAlt)),
+                end = Offset(rightX, py(endAlt)),
                 strokeWidth = 1.5.dp.toPx(),
                 pathEffect = PathEffect.dashPathEffect(floatArrayOf(7.dp.toPx(), 4.dp.toPx())),
+            )
+        }
+        // ДОП-23: красная траектория по значимым пикам + продолжение по наклону.
+        if (!closed && sig.isNotEmpty() && redPoints.size >= 2) {
+            val redPath = Path()
+            redPoints.forEachIndexed { index, point ->
+                val x = px(point.distanceM)
+                val y = py(point.absoluteAltM)
+                if (index == 0) redPath.moveTo(x, y) else redPath.lineTo(x, y)
+            }
+            drawPath(
+                path = redPath,
+                color = AxisRed,
+                style = Stroke(
+                    width = 1.5.dp.toPx(),
+                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(7.dp.toPx(), 4.dp.toPx())),
+                ),
             )
         }
         if (closed && blockingPeak != null) {
             // ДОП-20: за блокирующей вершиной — красный пунктир к прицелу и надпись.
             drawLine(
                 color = AxisRed,
-                start = Offset(sightEndX, py(blockingPeak.altitudeM)),
+                start = Offset(px(blockingPeak.distanceM), py(blockingPeak.altitudeM)),
                 end = Offset(rightX, py(endAlt)),
                 strokeWidth = 1.5.dp.toPx(),
                 pathEffect = PathEffect.dashPathEffect(floatArrayOf(7.dp.toPx(), 4.dp.toPx())),
             )
             val label = "РАДИО-ГОРИЗОНТА НЕТ"
             val layout = measureOutlined(measurer, label, 8.5f, AxisRed)
-            val midX = (sightEndX + rightX) / 2f
+            val midX = (px(blockingPeak.distanceM) + rightX) / 2f
             val lineMidY = (py(blockingPeak.altitudeM) + py(endAlt)) / 2f
             // ДОП-21: надпись строго НА красной пунктирной линии, не на стартовой.
             val midY = lineMidY - layout.size.height / 2f
@@ -309,24 +374,6 @@ private fun DrawScope.drawRadioHorizonGraph(
             )
         }
 
-        // ДОП-12: зелёная пунктирная КРИВАЯ h_треб(d) от старта (d=0) до прицела (d=M).
-        if (showRequired) {
-            val curvePath = Path()
-            for (index in 0..endIdx) {
-                val point = curve[index]
-                val x = px(point.distanceM)
-                val y = py(point.absoluteAltM)
-                if (index == 0) curvePath.moveTo(x, y) else curvePath.lineTo(x, y)
-            }
-            drawPath(
-                path = curvePath,
-                color = HreqGreen,
-                style = Stroke(
-                    width = 1.6.dp.toPx(),
-                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(5.dp.toPx(), 4.dp.toPx())),
-                ),
-            )
-        }
     }
 
     // Оси: H — красная (ДОП-7), L — чёрная; тонкая белая обводка для тёмной карты.
@@ -475,7 +522,7 @@ private fun DrawScope.drawRadioHorizonGraph(
     }
 
     // ДОП-12: зелёные цифры требуемой высоты над кривой в местах пробивающих вершин.
-    if (showRequired && !closed) {
+    if (false) {
         for (peak in listOfNotNull(ceilingPeak)) {
             val s = samples.getOrNull(peak.sampleIndex) ?: continue
             val curvePoint = curve.getOrNull(peak.sampleIndex) ?: continue

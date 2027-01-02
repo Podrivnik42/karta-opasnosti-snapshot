@@ -198,6 +198,31 @@ object RadioHorizonMath {
     /** ДОП-12: зелёная цифра набора высоты от старта. */
     fun formatClimb(m: Double): String = "+${m.roundToInt()} м"
 
+    /** ДОП-23: красная траектория — старт → значимые пики → продолжение по наклону. */
+    fun redTrajectory(profile: RadioHorizonResult): List<RadioHorizonCurvePoint> {
+        val start = profile.startAltM ?: return emptyList()
+        val sig = profile.significantPeaks
+        if (sig.isEmpty()) return listOf(RadioHorizonCurvePoint(0.0, start, start))
+        val points = ArrayList<RadioHorizonCurvePoint>()
+        points += RadioHorizonCurvePoint(0.0, start, start)
+        var prevAlt = start
+        for (p in sig.sortedBy { it.distanceM }) {
+            val alt = maxOf(prevAlt, p.altitudeM)
+            points += RadioHorizonCurvePoint(p.distanceM, alt, alt)
+            prevAlt = alt
+        }
+        val last = points.last()
+        val before = points.getOrNull(points.size - 2) ?: points[0]
+        if (profile.distanceM > last.distanceM) {
+            val slope = if (last.distanceM > before.distanceM) {
+                (last.absoluteAltM - before.absoluteAltM) / (last.distanceM - before.distanceM)
+            } else 0.0
+            val alt = maxOf(last.absoluteAltM, last.absoluteAltM + slope * (profile.distanceM - last.distanceM))
+            points += RadioHorizonCurvePoint(profile.distanceM, alt, alt)
+        }
+        return points
+    }
+
     /**
      * Строит профиль от точки стояния (GPS-фикс) к прицелу. Высота старта — из DEM-кэша;
      * отсутствующие точки честно помечаются (missing), линия визирования считается с k=4/3.
