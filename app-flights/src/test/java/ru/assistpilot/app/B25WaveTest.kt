@@ -104,6 +104,7 @@ class B25WaveTest {
         assertTrue(reqAbove!! > 0.0)
         val d = profile.distanceM
         val startAlt = profile.startAltM!!
+        val endAlt = profile.endAltM!!
         val curve = profile.requiredCurve
         assertEquals(startAlt, curve.first().absoluteAltM, 1e-9)
         assertTrue(curve.all { abs(it.absoluteAltM - (startAlt + it.aboveStartM)) < 1e-9 })
@@ -112,14 +113,14 @@ class B25WaveTest {
         }
         for (s in profile.samples) {
             val t = s.terrainM ?: continue
-            // ДОП-12: луч на постоянной абсолютной высоте reqAbs.
-            val los = RadioHorizonMath.losHeightMeters(reqAbs!!, reqAbs, s.distanceM, d)
+            // ДОП-17: луч из старта (start + H) к прицелу (endAlt), полная бисекция.
+            val los = RadioHorizonMath.losHeightMeters(reqAbs!!, endAlt, s.distanceM, d)
             assertTrue(los >= t - 0.02)
         }
         val below = reqAbs!! - 2.0
         assertTrue(profile.samples.any { s ->
             val t = s.terrainM
-            t != null && RadioHorizonMath.losHeightMeters(below, below, s.distanceM, d) < t - 0.01
+            t != null && RadioHorizonMath.losHeightMeters(below, endAlt, s.distanceM, d) < t - 0.01
         })
     }
 
@@ -189,7 +190,7 @@ class B25WaveTest {
         assertEquals(0xFF8B5E3CL, RadioHorizonPalette.TERRAIN_BROWN)
         assertEquals(0xFFE53935L, RadioHorizonPalette.AXIS_H_RED)
         val backingAlpha = ((RadioHorizonPalette.PANEL_BACKING shr 24) and 0xFF).toInt()
-        assertTrue(backingAlpha in 38..52) // 15–20% по ДОП-14
+        assertTrue(backingAlpha in 56..72) // ~25% по ДОП-17
     }
 
     @Test
@@ -246,13 +247,10 @@ class B25WaveTest {
         for (i in 1 until curve.size) {
             assertTrue("Кривая h_треб(d) не должна убывать", curve[i].aboveStartM + 1e-9 >= curve[i - 1].aboveStartM)
         }
-        // Независимая огибающая плоского рельефа: max(рельеф + sag(x, d)).
-        val expectedEnd = profile.samples.mapNotNull { s ->
-            s.terrainM?.let { it + RadioHorizonMath.earthSagMeters(s.distanceM, vectorD) }
-        }.maxOf { it } - 100.0
-        assertEquals(expectedEnd, curve.last().aboveStartM, 0.01)
-        // Вектор radio_horizon_001 (82,4 км, 100 м) даёт подъём около 100 м.
-        assertEquals(100.0, curve.last().aboveStartM, 1.0)
+        assertEquals(profile.requiredFlightAboveStartM ?: -1.0, curve.last().aboveStartM, 0.02)
+        // Вектор radio_horizon_001 (82,4 км, 100 м): на плоском рельефе наклонный
+        // луч к цели 100 м требует подъёма около 397 м (полная бисекция, не 78/100).
+        assertEquals(397.2, curve.last().aboveStartM, 3.0)
         assertEquals(vectorD, profile.distanceM, 1.0)
         val n = profile.requiredFlightAboveStartM
         val m = profile.requiredHorizonDistanceM
@@ -265,6 +263,74 @@ class B25WaveTest {
         assertEquals(RadioHorizonMath.formatClimb(n), parts!!.first)
         assertEquals(" → ${RadioHorizonMath.formatDistance(m)}", parts.second)
         assertEquals(parts.first + parts.second, RadioHorizonMath.formatRequiredPair(profile))
+    }
+
+    @Test
+    fun canonicalNMatchesFullSlopedBisectionForLowAndHighTarget() {
+        val start = LatLon(55.0, 82.0)
+        val dMax = 10_700.0
+        val end = RadioHorizonMath.destination(start, 90.0, dMax)
+        val lowSampler: (LatLon) -> Double? = { p ->
+            val x = RadioHorizonMath.distanceMeters(start, p)
+            150.0 + 10.0 * exp(-(x / 500.0).pow(2)) +
+                86.0 * exp(-((x - 6800.0) / 800.0).pow(2))
+        }
+        val highSampler: (LatLon) -> Double? = { p ->
+            val x = RadioHorizonMath.distanceMeters(start, p)
+            val base = 150.0 + 10.0 * exp(-(x / 500.0).pow(2)) +
+                86.0 * exp(-((x - 6800.0) / 800.0).pow(2))
+            if (x > 9_500.0) base + 90.0 * (x - 9_500.0) / (dMax - 9_500.0) else base
+        }
+        fun independent(profile: ru.assistpilot.app.offline.RadioHorizonResult): Double {
+            val startAlt = profile.startAltM!!
+            val endAlt = profile.endAltM!!
+            val d = profile.distanceM
+            val terrain = profile.samples.filter { it.terrainM != null }
+            fun visible(hAbove: Double): Boolean {
+                val s0 = startAlt + hAbove
+                return terrain.all { s ->
+                    RadioHorizonMath.losHeightMeters(s0, endAlt, s.distanceM, d) >= (s.terrainM ?: 0.0) - 0.001
+                }
+            }
+            var lo = -10_000.0
+            var hi = terrain.maxOf { it.terrainM ?: 0.0 } + 100.0
+            var guard = 0
+            while (!visible(hi) && guard < 80) {
+                hi += 1000.0 * (guard + 1)
+                guard++
+            }
+            repeat(80) {
+                val mid = (lo + hi) / 2.0
+                if (visible(mid)) hi = mid else lo = mid
+            }
+            // hi — это H над стартом (visible принимает H, а не абсолютную высоту).
+            return hi.coerceAtLeast(0.0)
+        }
+        val low = RadioHorizonMath.buildProfile(start, end, lowSampler, sampleCount = 180)
+        val high = RadioHorizonMath.buildProfile(start, end, highSampler, sampleCount = 180)
+        val nLow = low.requiredFlightAboveStartM!!
+        val nHigh = high.requiredFlightAboveStartM!!
+        // ДОП-17: N — полная бисекция наклонного луча, а не «вершина − старт».
+        assertEquals(independent(low), nLow, 0.05)
+        assertEquals(independent(high), nHigh, 0.05)
+        assertTrue("N низкого прицела должен быть ~215–235 м, а не ~78", nLow in 215.0..235.0)
+        assertTrue(abs(nLow - 78.0) > 100.0)
+        assertTrue(nHigh < nLow)
+        for (profile in listOf(low, high)) {
+            val curve = profile.requiredCurve
+            assertEquals(profile.requiredFlightAboveStartM ?: -1.0, curve.last().aboveStartM, 0.02)
+            for (i in 1 until curve.size) {
+                assertTrue(curve[i].aboveStartM + 1e-9 >= curve[i - 1].aboveStartM)
+            }
+        }
+        // Кривая на [0, 6,8] у работающей вершины выше «вершина − старт + Δ(d)».
+        val peak = low.startPeaks.first()
+        val peakCurve = low.requiredCurve[peak.sampleIndex].aboveStartM
+        val d = peak.distanceM
+        val delta = d * d / (2.0 * RadioHorizonMath.K_FACTOR * RadioHorizonMath.EARTH_RADIUS_M)
+        assertTrue(peakCurve >= peak.altitudeM - (low.startAltM ?: 0.0) + delta - 0.01)
+        // После горы кривая продолжает расти до N(M), а не плоский хвост.
+        assertTrue(low.requiredCurve.last().aboveStartM > peakCurve + 0.1)
     }
 
     @Test
@@ -294,11 +360,7 @@ class B25WaveTest {
         // ДОП-16: вторая (более низкая) вершина не подписывается.
         assertEquals(1, profile.significantPeaks.size)
         assertEquals(first.sampleIndex, profile.significantPeaks[0].sampleIndex)
-        // Независимая проверка огибающей в точке второй вершины.
-        val expectedSecond = profile.samples.take(second.sampleIndex + 1).mapNotNull { s ->
-            s.terrainM?.let { it + RadioHorizonMath.earthSagMeters(s.distanceM, second.distanceM) }
-        }.maxOf { it } - 100.0
-        assertEquals(expectedSecond, secondCurve.aboveStartM, 0.01)
+        assertEquals(profile.requiredFlightAboveStartM ?: -1.0, curve.last().aboveStartM, 0.02)
         // Коричневая высота вершины и зелёная цифра кривой — разные числа.
         assertTrue(abs(secondCurve.absoluteAltM - second.altitudeM) > 0.5)
         assertTrue(RadioHorizonMath.formatClimb(secondCurve.aboveStartM).startsWith("+"))
@@ -537,7 +599,7 @@ class B25WaveTest {
         assertTrue(manifest.contains("android:icon=\"@mipmap/ic_launcher\""))
         assertTrue(manifest.contains("android:roundIcon=\"@mipmap/ic_launcher_round\""))
         assertTrue(manifest.contains("android:label=\"@string/app_name\""))
-        assertEquals("0.1.6", BuildConfig.VERSION_NAME)
-        assertEquals(7, BuildConfig.VERSION_CODE)
+        assertEquals("0.1.7", BuildConfig.VERSION_NAME)
+        assertEquals(8, BuildConfig.VERSION_CODE)
     }
 }

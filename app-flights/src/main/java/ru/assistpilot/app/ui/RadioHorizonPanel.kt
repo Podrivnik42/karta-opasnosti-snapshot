@@ -69,7 +69,7 @@ private val HreqGreen = Color(RadioHorizonPalette.HREQ_GREEN)
 private val TerrainBrown = Color(RadioHorizonPalette.TERRAIN_BROWN)
 
 /**
- * REV.3 + ДОП-5/8/14: РГ — полупрозрачная подложка (15–20% серого чипов) поверх карты.
+ * REV.3 + ДОП-5/8/14/17: РГ — подложка (~25% серого чипов) поверх карты.
  * Только оси L/H, стартовая линия, коричневый рельеф, зелёный пунктир h_треб,
  * метка удаления и азимут (ДОП-6 — в строке удаления). Тексты — по цветовому протоколу
  * ДОП-7, с белой обводкой для читаемости.
@@ -97,7 +97,9 @@ fun RadioHorizonOverlay(
         // ДОП-3: панель +12–15% к прежним габаритам, позиция прежняя (нижний левый угол).
         val panelWidth = (maxWidth * 0.38f).coerceIn(214.dp, 440.dp)
         val panelHeight = (maxHeight * 0.34f).coerceIn(170.dp, 250.dp)
-        val startPad = if (maxHeight < 800.dp) 60.dp else 10.dp
+        // ДОП-17: в обычном ландшафте левая кромка панели совпадает с X бренд-чипа (10dp);
+        // только на очень низких экранах оставляем 60dp, чтобы не перекрыть рабочие кнопки.
+        val startPad = if (maxHeight < 520.dp) 60.dp else 10.dp
         Box(
             modifier = Modifier
                 .align(Alignment.BottomStart)
@@ -160,6 +162,8 @@ private fun DrawScope.drawRadioHorizonGraph(
     val reqAbs = profile.requiredAbsoluteAltM
     val reqAbove = profile.requiredFlightAboveStartM
     val curve = profile.requiredCurve
+    // ДОП-17 п.2: на графике — только текущий потолок (последняя работающая вершина).
+    val ceilingPeak = profile.significantPeaks.lastOrNull()
     // ДОП-12: связка не показывается при неполных данных DEM; вместо неё честная строка.
     val pairText = if (!profile.hasMissing && curve.isNotEmpty()) RadioHorizonMath.formatRequiredPair(profile) else null
     val showRequired = reqAbs != null && reqAbove != null && pairText != null && curve.isNotEmpty()
@@ -303,7 +307,7 @@ private fun DrawScope.drawRadioHorizonGraph(
 
     // ДОП-11/16: удаление работающих вершин — чёрным над полосой L.
     if (showRequired) {
-        for (peak in profile.significantPeaks) {
+        for (peak in listOfNotNull(ceilingPeak)) {
             val s = samples.getOrNull(peak.sampleIndex) ?: continue
             val x = px(s.distanceM)
             val text = RadioHorizonMath.formatDistance(peak.distanceM)
@@ -322,7 +326,7 @@ private fun DrawScope.drawRadioHorizonGraph(
 
     // ДОП-12: зелёные цифры требуемой высоты над кривой в местах пробивающих вершин.
     if (showRequired) {
-        for (peak in profile.significantPeaks) {
+        for (peak in listOfNotNull(ceilingPeak)) {
             val s = samples.getOrNull(peak.sampleIndex) ?: continue
             val curvePoint = curve.getOrNull(peak.sampleIndex) ?: continue
             val x = px(s.distanceM)
@@ -364,7 +368,7 @@ private fun DrawScope.drawRadioHorizonGraph(
     }
 
     // Подписи высот вершин (коричневые) — ТОЛЬКО у вершин, пробивающих стартовую линию.
-    for (peak in profile.significantPeaks) {
+    for (peak in listOfNotNull(ceilingPeak)) {
         val s = samples.getOrNull(peak.sampleIndex) ?: continue
         val x = px(s.distanceM)
         val y = py(peak.altitudeM)
