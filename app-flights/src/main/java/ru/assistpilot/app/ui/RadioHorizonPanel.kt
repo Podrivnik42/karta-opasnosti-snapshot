@@ -209,7 +209,8 @@ private fun DrawScope.drawRadioHorizonGraph(
         )
 
         val endAlt = profile.endAltM ?: startAlt
-        // ДОП-18: коридор РГ — между кривой h_треб(d) и линией прицеливания.
+        // ДОП-20: коридор РГ — между кривой h_треб(d) и лучом из точки взлёта
+        // (0, DEM старта) в верхнюю точку (M, старт + N).
         if (showRequired && reqAbs != null) {
             val corridor = Path()
             curve.forEachIndexed { index, point ->
@@ -219,29 +220,22 @@ private fun DrawScope.drawRadioHorizonGraph(
             for (index in curve.indices.reversed()) {
                 val point = curve[index]
                 val x = px(point.distanceM)
-                val y = py(
-                    RadioHorizonMath.losHeightMeters(
-                        reqAbs,
-                        endAlt,
-                        point.distanceM,
-                        profile.distanceM,
-                    ),
-                )
+                val y = py(startAlt + (reqAbove ?: 0.0) * (point.distanceM / profile.distanceM))
                 corridor.lineTo(x, y)
             }
             corridor.close()
-            drawPath(corridor, color = HreqGreen.copy(alpha = 0.27f))
+            drawPath(corridor, color = HreqGreen.copy(alpha = 0.20f))
         }
 
         // Стартовая линия — оранжевая, непунктирная, на высоте точки старта (константа).
         drawLine(StartOrange, Offset(left, startY), Offset(rightX, startY), 1.7.dp.toPx())
 
-        // ДОП-18: линия прицеливания — от (0, старт+N) к прицелу (M, DEM прицела).
+        // ДОП-20: луч радио-горизонта — из точки взлёта к верхней точке (M, старт+N).
         if (showRequired && reqAbs != null) {
             drawLine(
                 color = HreqGreen,
-                start = Offset(left, py(reqAbs)),
-                end = Offset(rightX, py(endAlt)),
+                start = Offset(left, startY),
+                end = Offset(rightX, py(reqAbs)),
                 strokeWidth = 1.5.dp.toPx(),
                 pathEffect = PathEffect.dashPathEffect(floatArrayOf(7.dp.toPx(), 4.dp.toPx())),
             )

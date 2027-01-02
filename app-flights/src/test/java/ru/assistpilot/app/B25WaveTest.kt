@@ -567,6 +567,36 @@ class B25WaveTest {
     }
 
     @Test
+    fun horizonRayStartsAtTakeoffAndClearsFrame1504() {
+        // ДОП-20 финал, кадр 15:04: старт 159, вершина ~211 на 2,6 км, M=3,2 км.
+        // Луч идёт из точки взлёта (159) в (M, старт+N), а не из бегунка H.
+        val start = LatLon(55.0, 82.0)
+        val distance = 3_200.0
+        val end = RadioHorizonMath.destination(start, 90.0, distance)
+        val sampler: (LatLon) -> Double? = { p ->
+            val x = RadioHorizonMath.distanceMeters(start, p)
+            159.0 + (180.0 - 159.0) * (x / distance) +
+                35.0 * exp(-((x - 2_600.0) / 300.0).pow(2))
+        }
+        val profile = RadioHorizonMath.buildProfile(start, end, sampler, sampleCount = 180)
+        val startAlt = profile.startAltM!!
+        val n = profile.requiredFlightAboveStartM!!
+        val peak = profile.startPeaks.maxByOrNull { it.altitudeM }!!
+        assertTrue(abs(peak.altitudeM - 211.0) < 2.0)
+        assertTrue(abs(peak.distanceM - 2_600.0) < 250.0)
+        assertTrue("N кадра 15:04 должен быть около 189–200 м", n in 180.0..210.0)
+        // Луч: startAlt + N * x / M; в начале — стартовая линия, в конце — старт+N.
+        val atStart = startAlt + n * 0.0
+        val atEnd = startAlt + n * (profile.distanceM / profile.distanceM)
+        assertEquals(startAlt, atStart, 1e-9)
+        assertEquals(startAlt + n, atEnd, 1e-9)
+        val atPeak = startAlt + n * (peak.distanceM / profile.distanceM)
+        assertTrue("Луч обязан пройти над вершиной с запасом", atPeak > peak.altitudeM + 50.0)
+        // Уровень бегунка H = верхняя точка луча, но луч из неё не выходит.
+        assertEquals(profile.requiredAbsoluteAltM ?: -1.0, atEnd, 1e-9)
+    }
+
+    @Test
     fun kmlPolygonAndMultiGeometryParsed() {
         val kml = """<?xml version="1.0" encoding="UTF-8"?>
 <kml xmlns="http://www.opengis.net/kml/2.2"><Document>
@@ -680,7 +710,7 @@ class B25WaveTest {
         assertTrue(manifest.contains("android:icon=\"@mipmap/ic_launcher\""))
         assertTrue(manifest.contains("android:roundIcon=\"@mipmap/ic_launcher_round\""))
         assertTrue(manifest.contains("android:label=\"@string/app_name\""))
-        assertEquals("0.1.8", BuildConfig.VERSION_NAME)
-        assertEquals(9, BuildConfig.VERSION_CODE)
+        assertEquals("0.1.9", BuildConfig.VERSION_NAME)
+        assertEquals(10, BuildConfig.VERSION_CODE)
     }
 }
