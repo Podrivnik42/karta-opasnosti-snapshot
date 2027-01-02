@@ -142,17 +142,9 @@ fun FlightsApp(repo: AppRepository) {
     var radioHorizonOpen by remember { mutableStateOf(false) }
     var radioHorizonIconVariant by remember { mutableStateOf("arc") }
     var radioHorizonProfile by remember { mutableStateOf<RadioHorizonResult?>(null) }
-    var manualStartPoint by remember {
-        val lat = repo.prefs.manualStartLat
-        val lon = repo.prefs.manualStartLon
-        mutableStateOf(
-            if (lat != null && lon != null && lat in -90.0..90.0 && lon in -180.0..180.0) LatLon(lat, lon) else null,
-        )
-    }
-    var startPointPickMode by remember { mutableStateOf(false) }
-    var startPointDialogOpen by remember { mutableStateOf(false) }
-    var leftColumnBounds by remember { mutableStateOf<Rect?>(null) }
-    var coordinatesBounds by remember { mutableStateOf<Rect?>(null) }
+    // ДОП-13: точка старта существует только при включённой РГ и только автоматическая.
+    var boundStartPoint by remember { mutableStateOf<LatLon?>(null) }
+    var brandPlaqueBounds by remember { mutableStateOf<Rect?>(null) }
     var selectedRegionCode by remember { mutableStateOf(repo.prefs.selectedRegionCode) }
     var demoOfferRegion by remember { mutableStateOf<FlightRegion?>(null) }
     var regionPromptShown by remember { mutableStateOf(false) }
@@ -178,11 +170,14 @@ fun FlightsApp(repo: AppRepository) {
     val regionDem = regionDemRecords.firstOrNull { it.regionCode == selectedRegionCode }
     val regionDemReady = regionDem?.isReady == true
     val regionSelected = selectedRegionCode != null
-    val positioningPoint = if (gpsEnabled) gpsPoint else manualStartPoint
-    val coordsOverlapsLeftButtons = leftColumnBounds?.let { left ->
-        coordinatesBounds?.let { c -> c.top < left.bottom && c.bottom > left.top }
-    } == true
-    val coordsStartX = if (coordsOverlapsLeftButtons) 60.dp else 10.dp
+    // При открытой РГ точка старта — снимок привязки; при закрытой РГ с GPS работает
+    // прежняя точка позиционирования (для чипа «УДАЛЕНИЕ»), без GPS точки нет.
+    val positioningPoint = if (radioHorizonOpen) boundStartPoint else if (gpsEnabled) gpsPoint else null
+    val density = LocalDensity.current
+    // ДОП-8: рабочие чипы — сразу под брендированным чипом «АССИСТЕНТ ПИЛОТА».
+    val leftColumnTop = brandPlaqueBounds?.let { b ->
+        with(density) { (b.bottom + 6.dp.toPx()).toDp() }
+    } ?: 80.dp
     val toggleRadioHorizonIcon: () -> Unit = {
         radioHorizonIconVariant = if (radioHorizonIconVariant == "arc") "terrain" else "arc"
         message = if (radioHorizonIconVariant == "terrain") {
@@ -270,14 +265,6 @@ fun FlightsApp(repo: AppRepository) {
         }
     }
 
-    fun applyManualStart(point: LatLon, how: String) {
-        manualStartPoint = point
-        repo.prefs.setManualStart(point.lat, point.lon)
-        startPointPickMode = false
-        startPointDialogOpen = false
-        message = "Точка старта установлена ($how): ${point.formatWgs84()}"
-    }
-
     SideEffect {
         controller.onCameraMove = { p, z ->
             basePoint = p
@@ -291,16 +278,10 @@ fun FlightsApp(repo: AppRepository) {
             repo.prefs.lastZoom = z
         }
         controller.onStyleError = { message = "Карта: $it" }
-        controller.onMapTap = if (startPointPickMode) {
-            { p -> applyManualStart(p, "тап по карте") }
-        } else null
+        controller.onMapTap = null
     }
 
     LaunchedEffect(gpsEnabled) {
-        if (gpsEnabled) {
-            startPointPickMode = false
-            startPointDialogOpen = false
-        }
         if (gpsEnabled) {
             val started = gpsTracker.start { lat, lon ->
                 val p = LatLon(lat, lon)
@@ -324,6 +305,12 @@ fun FlightsApp(repo: AppRepository) {
             gpsTracker.stop()
             gpsPoint = null
             gpsCenteredOnFirstFix = false
+        }
+    }
+    // ДОП-13: если РГ включили с GPS до первого фикса — привязываем старт к первому фиксу.
+    LaunchedEffect(radioHorizonOpen, gpsEnabled, gpsPoint) {
+        if (radioHorizonOpen && gpsEnabled && boundStartPoint == null) {
+            gpsPoint?.let { boundStartPoint = it }
         }
     }
     DisposableEffect(Unit) {
@@ -435,7 +422,7 @@ fun FlightsApp(repo: AppRepository) {
                     controller, layers, repo, Modifier.fillMaxSize(),
                     showZones = zonesLayerEnabled,
                     gpsPoint = gpsPoint,
-                    manualStartPoint = if (!gpsEnabled) manualStartPoint else null,
+                    manualStartPoint = boundStartPoint,
                 )
 
                 Reticle(Modifier.align(Alignment.Center))
@@ -446,15 +433,7 @@ fun FlightsApp(repo: AppRepository) {
                     RadioHorizonOverlay(
                         gpsEnabled = gpsEnabled,
                         positioningPoint = positioningPoint,
-                        manualStartPoint = manualStartPoint,
                         profile = radioHorizonProfile,
-                        startPointPickMode = startPointPickMode,
-                        onPickByTap = {
-                            startPointDialogOpen = false
-                            startPointPickMode = true
-                            message = "Тапните по карте — точка старта"
-                        },
-                        onOpenCoords = { startPointDialogOpen = true },
                     )
                 }
 
@@ -466,7 +445,13 @@ fun FlightsApp(repo: AppRepository) {
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    BrandPlaque(logoTextMaxWidth = logoMax)
+                    BrandPlaque(
+                        logoTextMaxWidth = logoMax,
+                        modifier = Modifier.onGloballyPositioned { c ->
+                            val p = c.positionInRoot()
+                            brandPlaqueBounds = Rect(p.x, p.y, p.x + c.size.width, p.y + c.size.height)
+                        },
+                    )
                     CompassRose()
                 }
 
@@ -514,22 +499,25 @@ fun FlightsApp(repo: AppRepository) {
 
                 Column(
                     modifier = Modifier
-                        .align(Alignment.CenterStart)
-                        .padding(start = 10.dp)
-                        .onGloballyPositioned { c ->
-                            val p = c.positionInRoot()
-                            leftColumnBounds = Rect(p.x, p.y, p.x + c.size.width, p.y + c.size.height)
-                        },
+                        .align(Alignment.TopStart)
+                        .padding(start = 10.dp, top = leftColumnTop),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     RoundChipButton(
                         onClick = {
                             if (radioHorizonOpen) {
                                 radioHorizonOpen = false
-                                startPointPickMode = false
+                                boundStartPoint = null
                             } else {
                                 hangarExpanded = false
                                 radioHorizonOpen = true
+                                // ДОП-9/13: единственная логика — автоматическая привязка в момент включения РГ.
+                                boundStartPoint = RadioHorizonMath.startPointWhileHorizonOpen(
+                                    open = true,
+                                    gpsEnabled = gpsEnabled,
+                                    gpsFix = gpsPoint,
+                                    crosshair = basePoint,
+                                )
                             }
                         },
                         contentDescription = if (radioHorizonOpen) "Радио-горизонт: закрыть" else "Радио-горизонт",
@@ -579,14 +567,10 @@ fun FlightsApp(repo: AppRepository) {
                     regionSelected = regionSelected,
                     gpsPoint = positioningPoint,
                     modifier = Modifier
-                        // ДОП-3: столбец данных под бренд-логотипом, слева сверху.
-                        .align(Alignment.TopStart)
-                        .statusBarsPadding()
-                        .padding(start = coordsStartX, top = 60.dp)
-                        .onGloballyPositioned { c ->
-                            val p = c.positionInRoot()
-                            coordinatesBounds = Rect(p.x, p.y, p.x + c.size.width, p.y + c.size.height)
-                        },
+                        // ДОП-8: чипы данных возвращены в правый нижний угол, с зазором до ленты АНГАР.
+                        .align(Alignment.BottomEnd)
+                        .navigationBarsPadding()
+                        .padding(end = 10.dp, bottom = 92.dp),
                 )
 
                 // Модальные слои не наслаиваются: при открытой быстрой правке шторка Ангара
@@ -667,18 +651,6 @@ fun FlightsApp(repo: AppRepository) {
                 }
             }
 
-            if (startPointDialogOpen && !gpsEnabled) {
-                StartPointCoordsDialog(
-                    onDismiss = { startPointDialogOpen = false },
-                    onPickByTap = {
-                        startPointDialogOpen = false
-                        startPointPickMode = true
-                        message = "Тапните по карте — точка старта"
-                    },
-                    onApplyWgs = { p -> applyManualStart(p, "WGS-84") },
-                    onApplySk42 = { p -> applyManualStart(p, "СК-42") },
-                )
-            }
             if (settingsOpen) {
                 AssistSettingsSheet(
                     repo = repo,
@@ -1187,9 +1159,10 @@ private fun CoordinatesPanel(
         else -> null
     }
     val skRowWidth = skSize?.let { with(density) { it.width.toDp() } }
+    val skRowHeight = skSize?.let { with(density) { it.height.toDp() } }
     Column(
         modifier = modifier,
-        horizontalAlignment = Alignment.Start,
+        horizontalAlignment = Alignment.End,
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         CoordWindow(label = "WGS-84", value = point.formatWgs84(), note = "широта, долгота · 6 знаков")
@@ -1199,19 +1172,31 @@ private fun CoordinatesPanel(
             note = "зональная СК-42, метры",
             modifier = Modifier.onGloballyPositioned { skSize = it.size },
         )
-        // ДОП-3: все четыре чипа данных — вертикальным столбцом под логотипом.
-        if (skRowWidth != null) {
-            SingleLineCoordChip(
-                text = heightChipText,
-                textColor = heightColor,
-                modifier = Modifier.widthIn(max = skRowWidth),
-            )
+        // ДОП-8: «ВЫСОТА (DEM)» и «УДАЛЕНИЕ» — в одной строке; WGS-84 и СК-42 — столбиком над ними.
+        if (skRowWidth != null && skRowHeight != null) {
             if (gpsPoint != null) {
                 val km = haversineKm(point, gpsPoint)
                 val distanceText = RadioHorizonMath.formatDistance(km * 1000.0)
+                Row(
+                    modifier = Modifier.width(skRowWidth).height(IntrinsicSize.Min),
+                    horizontalArrangement = Arrangement.spacedBy(3.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    SingleLineCoordChip(
+                        text = heightChipText,
+                        textColor = heightColor,
+                        modifier = Modifier.weight(1f).fillMaxHeight(),
+                    )
+                    SingleLineCoordChip(
+                        text = "УДАЛЕНИЕ: $distanceText",
+                        textColor = AssistColors.Accent,
+                        modifier = Modifier.weight(1f).fillMaxHeight(),
+                    )
+                }
+            } else {
                 SingleLineCoordChip(
-                    text = "УДАЛЕНИЕ: $distanceText",
-                    textColor = AssistColors.Accent,
+                    text = heightChipText,
+                    textColor = heightColor,
                     modifier = Modifier.widthIn(max = skRowWidth),
                 )
             }

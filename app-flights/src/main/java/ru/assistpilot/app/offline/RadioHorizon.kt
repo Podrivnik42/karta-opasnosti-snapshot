@@ -20,8 +20,8 @@ object RadioHorizonPalette {
     const val TEXT_HALO = 0xFFFFFFFFL
     const val LIGHT_BG = 0xFFFFFFFFL
     const val DARK_BG = 0xFF0B1725L
-    /** Лёгкая подложка графика: светло-серый тон палитры чипов, alpha ~8%. */
-    const val PANEL_BACKING = 0x14A7BCD1L
+    /** ДОП-8/14: подложка графика — светло-серый тон палитры чипов, alpha 46/255 ≈ 18,0%. */
+    const val PANEL_BACKING = 0x2EA7BCD1L
 
     // ДОП-7: цветовая карта «элемент → цвет линии → цвет цифры».
     const val AXIS_L_COLOR = AXIS_BLACK
@@ -62,6 +62,13 @@ data class RadioHorizonPeak(
     val altitudeM: Double,
 )
 
+/** ДОП-12: точка кривой требуемой высоты h_треб(d) — набор от старта и абсолютная H. */
+data class RadioHorizonCurvePoint(
+    val distanceM: Double,
+    val aboveStartM: Double,
+    val absoluteAltM: Double,
+)
+
 data class RadioHorizonResult(
     val start: LatLon,
     val end: LatLon,
@@ -73,14 +80,18 @@ data class RadioHorizonResult(
     val peaks: List<RadioHorizonPeak>,
     /** Вершины, пробивающие стартовую линию (только они подписываются на графике REV.3). */
     val startPeaks: List<RadioHorizonPeak> = emptyList(),
+    /** ДОП-16: работающие вершины — исправленная высота строго выше предыдущего потолка. */
+    val significantPeaks: List<RadioHorizonPeak> = emptyList(),
     val hasShadow: Boolean,
     val hasMissing: Boolean,
     val samePoint: Boolean = false,
-    /** Минимальная высота полёта над точкой старта, при которой луч до прицела выше рельефа. */
+    /** ДОП-12: кривая h_треб(d) по всей трассе; h_треб(0)=0, не убывает. */
+    val requiredCurve: List<RadioHorizonCurvePoint> = emptyList(),
+    /** ДОП-12: N — значение кривой в конце трассы (у прицела), набор от старта. */
     val requiredFlightAboveStartM: Double? = null,
-    /** Та же требуемая высота как абсолютная H (над уровнем моря). */
+    /** Абсолютная H кривой в конце трассы. */
     val requiredAbsoluteAltM: Double? = null,
-    /** M: дистанция до предела удержания горизонта на высоте пунктира (первое превышение рельефом). */
+    /** ДОП-12: M — дистанция до прицела, в конце кривой (равна удалению прицела). */
     val requiredHorizonDistanceM: Double? = null,
 )
 
@@ -182,6 +193,9 @@ object RadioHorizonMath {
 
     fun formatAltitude(m: Double): String = "${m.roundToInt()} м"
 
+    /** ДОП-12: зелёная цифра набора высоты от старта. */
+    fun formatClimb(m: Double): String = "+${m.roundToInt()} м"
+
     /**
      * Строит профиль от точки стояния (GPS-фикс) к прицелу. Высота старта — из DEM-кэша;
      * отсутствующие точки честно помечаются (missing), линия визирования считается с k=4/3.
@@ -250,35 +264,56 @@ object RadioHorizonMath {
         }
         val topPeaks = peaks.sortedByDescending { it.altitudeM }.take(4).sortedBy { it.sampleIndex }
         val startPeaksRaw = mutableListOf<RadioHorizonPeak>()
+        val allPeaksRaw = mutableListOf<RadioHorizonPeak>()
         for (i in 1 until count - 1) {
             val h = terrain[i] ?: continue
             val prev = terrain[i - 1]
             val next = terrain[i + 1]
             val localMax = (prev == null || h > prev) && (next == null || h > next)
-            if (localMax && h > startAlt + 0.001) {
-                startPeaksRaw += RadioHorizonPeak(sampleIndex = i, distanceM = distances[i], altitudeM = h)
+            if (localMax) {
+                val peak = RadioHorizonPeak(sampleIndex = i, distanceM = distances[i], altitudeM = h)
+                allPeaksRaw += peak
+                if (h > startAlt + 0.001) startPeaksRaw += peak
             }
         }
         val startPeaks = startPeaksRaw.sortedByDescending { it.altitudeM }.take(6).sortedBy { it.sampleIndex }
-        val rawRequired = requiredStartAltitudeMeters(samples, endAlt, k)
-        val requiredAbove = rawRequired?.let { (it - startAlt).coerceAtLeast(0.0) }
-        val requiredAbsolute = requiredAbove?.let { startAlt + it }
-        val requiredHorizon = requiredAbsolute?.let { hReq ->
-            var crossing: Double? = null
-            for (i in 1 until samples.size) {
-                val tCur = samples[i].terrainM ?: continue
-                if (tCur > hReq + 0.001) {
-                    val tPrev = samples[i - 1].terrainM
-                    val xPrev = samples[i - 1].distanceM
-                    val xCur = samples[i].distanceM
-                    crossing = if (tPrev != null && tCur > tPrev) {
-                        val frac = ((hReq - tPrev) / (tCur - tPrev)).coerceIn(0.0, 1.0)
-                        xPrev + (xCur - xPrev) * frac
-                    } else xCur
-                    break
-                }
+        // ДОП-12: h_треб(d) — огибающая по накапливающемуся отрезку [0, d].
+        // Горизонтальный луч на абсолютной высоте H даёт в выборке x высоту H − sag(x, d),
+        // поэтому минимум H = max_{x≤d}(рельеф(x) + sag(x, d)); это предел той же бисекции.
+        val requiredCurve = ArrayList<RadioHorizonCurvePoint>(count)
+        var previousAbove = 0.0
+        for (i in 0 until count) {
+            val d = distances[i]
+            var maxH = Double.NEGATIVE_INFINITY
+            for (j in 0..i) {
+                val t = terrain[j] ?: continue
+                val h = t + earthSagMeters(distances[j], d, k)
+                if (h > maxH) maxH = h
             }
-            crossing ?: distance
+            val hAbs = if (maxH.isFinite()) maxOf(maxH - 0.001, startAlt) else startAlt
+            // Огибающая не убывает; явная защита от накопленной погрешности double.
+            val above = maxOf((hAbs - startAlt).coerceAtLeast(0.0), previousAbove)
+            previousAbove = above
+            requiredCurve += RadioHorizonCurvePoint(
+                distanceM = d,
+                aboveStartM = above,
+                absoluteAltM = startAlt + above,
+            )
+        }
+        val requiredAbove = requiredCurve.lastOrNull()?.aboveStartM
+        val requiredAbsolute = requiredCurve.lastOrNull()?.absoluteAltM
+        // M — прицел/конец кривой; при полном профиле он совпадает с чипом «УДАЛЕНИЕ».
+        val requiredHorizon = if (requiredAbove != null) distance else null
+        // ДОП-16: работающая вершина — исправленная высота DEM(x)+sag(x, M) строго выше
+        // потолка всех предыдущих вершин; потолок стартует от высоты старта (h_треб(0)=0).
+        var ceiling = startAlt!!
+        val significantPeaks = mutableListOf<RadioHorizonPeak>()
+        for (peak in allPeaksRaw.sortedBy { it.sampleIndex }) {
+            val corrected = peak.altitudeM + earthSagMeters(peak.distanceM, distance, k)
+            if (corrected > ceiling + 0.001) {
+                significantPeaks += peak
+                ceiling = corrected
+            }
         }
         return RadioHorizonResult(
             start = start,
@@ -290,8 +325,10 @@ object RadioHorizonMath {
             samples = samples,
             peaks = topPeaks,
             startPeaks = startPeaks,
+            significantPeaks = significantPeaks,
             hasShadow = samples.any { it.shadow },
             hasMissing = samples.any { it.missing },
+            requiredCurve = requiredCurve,
             requiredFlightAboveStartM = requiredAbove,
             requiredAbsoluteAltM = requiredAbsolute,
             requiredHorizonDistanceM = requiredHorizon,
@@ -309,16 +346,31 @@ object RadioHorizonMath {
         if (profile.hasMissing) return null
         val n = profile.requiredFlightAboveStartM ?: return null
         val m = profile.requiredHorizonDistanceM ?: return null
-        return "+${n.roundToInt()} м" to " → ${formatDistance(m)}"
+        return formatClimb(n) to " → ${formatDistance(m)}"
     }
 
     /** Полная строка связки для тестов/совместимости. */
     fun formatRequiredPair(profile: RadioHorizonResult): String? =
         formatRequiredPairParts(profile)?.let { it.first + it.second }
 
-    /** ДОП-6: единый блок у конца оси L — «M · румб градусы». */
+    /** ДОП-6/10: единый блок у конца оси L — «M · румб N° · азимут A°». */
     fun formatEndBlock(profile: RadioHorizonResult): String =
-        "${formatDistance(profile.distanceM)} · ${profile.bearing.display}"
+        "${formatDistance(profile.distanceM)} · ${profile.bearing.display} · ${profile.bearing.azimuthDisplay}"
+
+    /**
+     * ДОП-9: точка привязки старта в момент включения РГ.
+     * С GPS — только GPS-фикс (до фикса null); без GPS — текущий прицел.
+     */
+    fun bindingPointForHorizonOpen(gpsEnabled: Boolean, gpsFix: LatLon?, crosshair: LatLon): LatLon? =
+        if (gpsEnabled) gpsFix else crosshair
+
+    /** ДОП-13: жизненный цикл — РГ включён → точка есть (по п.2), РГ выключен → точки нет. */
+    fun startPointWhileHorizonOpen(
+        open: Boolean,
+        gpsEnabled: Boolean,
+        gpsFix: LatLon?,
+        crosshair: LatLon,
+    ): LatLon? = if (!open) null else bindingPointForHorizonOpen(gpsEnabled, gpsFix, crosshair)
 
     /** Округление верхней границы вверх до круглого деления (м). */
     fun niceCeil(value: Double): Double {

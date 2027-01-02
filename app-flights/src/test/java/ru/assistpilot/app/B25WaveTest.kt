@@ -102,17 +102,24 @@ class B25WaveTest {
         assertNotNull(reqAbs)
         assertNotNull(reqAbove)
         assertTrue(reqAbove!! > 0.0)
-        val endAlt = profile.endAltM!!
         val d = profile.distanceM
+        val startAlt = profile.startAltM!!
+        val curve = profile.requiredCurve
+        assertEquals(startAlt, curve.first().absoluteAltM, 1e-9)
+        assertTrue(curve.all { abs(it.absoluteAltM - (startAlt + it.aboveStartM)) < 1e-9 })
+        for (i in 1 until curve.size) {
+            assertTrue(curve[i].aboveStartM + 1e-9 >= curve[i - 1].aboveStartM)
+        }
         for (s in profile.samples) {
             val t = s.terrainM ?: continue
-            val los = RadioHorizonMath.losHeightMeters(reqAbs!!, endAlt, s.distanceM, d)
+            // ДОП-12: луч на постоянной абсолютной высоте reqAbs.
+            val los = RadioHorizonMath.losHeightMeters(reqAbs!!, reqAbs, s.distanceM, d)
             assertTrue(los >= t - 0.02)
         }
         val below = reqAbs!! - 2.0
         assertTrue(profile.samples.any { s ->
             val t = s.terrainM
-            t != null && RadioHorizonMath.losHeightMeters(below, endAlt, s.distanceM, d) < t - 0.01
+            t != null && RadioHorizonMath.losHeightMeters(below, below, s.distanceM, d) < t - 0.01
         })
     }
 
@@ -182,7 +189,7 @@ class B25WaveTest {
         assertEquals(0xFF8B5E3CL, RadioHorizonPalette.TERRAIN_BROWN)
         assertEquals(0xFFE53935L, RadioHorizonPalette.AXIS_H_RED)
         val backingAlpha = ((RadioHorizonPalette.PANEL_BACKING shr 24) and 0xFF).toInt()
-        assertTrue(backingAlpha in 13..26) // 5–10% по ДОП-5
+        assertTrue(backingAlpha in 38..52) // 15–20% по ДОП-14
     }
 
     @Test
@@ -218,91 +225,173 @@ class B25WaveTest {
     }
 
     @Test
-    fun pairAnnotationMatchesIndependentHorizonLimitAndVectorFixture() {
-        fun independentPair(p: ru.assistpilot.app.offline.RadioHorizonResult): Pair<Double, Double> {
-            val startAlt = p.startAltM!!
-            val endAlt = p.endAltM!!
-            val d = p.distanceM
-            val terrain = p.samples.filter { it.terrainM != null }
-            fun visible(droneAlt: Double): Boolean = terrain.all { s ->
-                RadioHorizonMath.losHeightMeters(droneAlt, endAlt, s.distanceM, d) >= (s.terrainM ?: 0.0) - 0.001
-            }
-            var lo = -10_000.0
-            var hi = maxOf(terrain.maxOf { it.terrainM ?: 0.0 }, endAlt) + 100.0
-            var guard = 0
-            while (!visible(hi) && guard < 80) {
-                hi += 1000.0 * (guard + 1)
-                guard++
-            }
-            repeat(80) {
-                val mid = (lo + hi) / 2.0
-                if (visible(mid)) hi = mid else lo = mid
-            }
-            val n = (hi - startAlt).coerceAtLeast(0.0)
-            val hReq = startAlt + n
-            var m = d
-            for (i in 1 until p.samples.size) {
-                val tCur = p.samples[i].terrainM ?: continue
-                if (tCur > hReq + 0.001) {
-                    val tPrev = p.samples[i - 1].terrainM
-                    val xPrev = p.samples[i - 1].distanceM
-                    val xCur = p.samples[i].distanceM
-                    m = if (tPrev != null && tCur > tPrev) {
-                        val frac = ((hReq - tPrev) / (tCur - tPrev)).coerceIn(0.0, 1.0)
-                        xPrev + (xCur - xPrev) * frac
-                    } else xCur
-                    break
-                }
-            }
-            return n to m
-        }
-
+    fun curveOnFlatTerrainGrowsWithCurvatureAndMatchesVectorDistance() {
         val start = LatLon(55.0, 82.0)
-        val d = 1_000.0
-        val end = RadioHorizonMath.destination(start, 90.0, d)
-        // Высокий прицел за промежуточной вершиной: пунктир ниже вершины, M < удаления прицела.
-        val sampler: (LatLon) -> Double? = { p ->
-            val x = RadioHorizonMath.distanceMeters(start, p)
-            if (x < 0.5) 100.0
-            else 40.0 + 60.0 * exp(-(x / 120.0).pow(2)) + 460.0 * (x / d).pow(2) +
-                260.0 * exp(-((x - 500.0) / 150.0).pow(2))
-        }
-        val profile = RadioHorizonMath.buildProfile(start, end, sampler, sampleCount = 180)
-        val n = profile.requiredFlightAboveStartM
-        val m = profile.requiredHorizonDistanceM
-        assertNotNull(n)
-        assertNotNull(m)
-        assertFalse(profile.hasMissing)
-        val (nInd, mInd) = independentPair(profile)
-        assertEquals(nInd, n!!, 0.05)
-        assertEquals(mInd, m!!, 0.001)
-        assertTrue(m < d)
-        val parts = RadioHorizonMath.formatRequiredPairParts(profile)
-        assertNotNull(parts)
-        assertEquals("+${n.roundToInt()} м", parts!!.first)
-        assertEquals(" → ${RadioHorizonMath.formatDistance(m)}", parts.second)
-        assertEquals(parts.first + parts.second, RadioHorizonMath.formatRequiredPair(profile))
-
-        // Контроль по test_vectors_v01.json: берём radio_horizon_001 как эталонную дальность.
         val vectorText = file("src/test/resources/fixtures/test_vectors_v01_2027-01-01.json").readText()
         val rangeMatch = Regex("\"id\"\\s*:\\s*\"radio_horizon_001\"[\\s\\S]*?\"range_km\"\\s*:\\s*([0-9.]+)")
             .find(vectorText)
         assertNotNull(rangeMatch)
         val vectorD = rangeMatch!!.groupValues[1].toDouble() * 1000.0
-        val vectorProfile = RadioHorizonMath.buildProfile(
+        val profile = RadioHorizonMath.buildProfile(
             start,
             RadioHorizonMath.destination(start, 90.0, vectorD),
             { 100.0 },
             sampleCount = 180,
         )
-        val (vnInd, vmInd) = independentPair(vectorProfile)
-        assertEquals(vnInd, vectorProfile.requiredFlightAboveStartM!!, 0.05)
-        assertEquals(vmInd, vectorProfile.requiredHorizonDistanceM!!, 0.001)
-        assertEquals(vectorProfile.distanceM, vectorD, 1.0)
-        assertEquals(
-            RadioHorizonMath.formatRequiredPair(vectorProfile),
-            RadioHorizonMath.formatRequiredPairParts(vectorProfile)!!.let { it.first + it.second },
+        assertFalse(profile.hasMissing)
+        val curve = profile.requiredCurve
+        assertEquals(180, curve.size)
+        assertEquals(0.0, curve.first().aboveStartM, 1e-9)
+        assertTrue(curve.all { abs(it.absoluteAltM - (100.0 + it.aboveStartM)) < 1e-9 })
+        for (i in 1 until curve.size) {
+            assertTrue("Кривая h_треб(d) не должна убывать", curve[i].aboveStartM + 1e-9 >= curve[i - 1].aboveStartM)
+        }
+        // Независимая огибающая плоского рельефа: max(рельеф + sag(x, d)).
+        val expectedEnd = profile.samples.mapNotNull { s ->
+            s.terrainM?.let { it + RadioHorizonMath.earthSagMeters(s.distanceM, vectorD) }
+        }.maxOf { it } - 100.0
+        assertEquals(expectedEnd, curve.last().aboveStartM, 0.01)
+        // Вектор radio_horizon_001 (82,4 км, 100 м) даёт подъём около 100 м.
+        assertEquals(100.0, curve.last().aboveStartM, 1.0)
+        assertEquals(vectorD, profile.distanceM, 1.0)
+        val n = profile.requiredFlightAboveStartM
+        val m = profile.requiredHorizonDistanceM
+        assertNotNull(n)
+        assertNotNull(m)
+        assertEquals(curve.last().aboveStartM, n!!, 1e-9)
+        assertEquals(profile.distanceM, m!!, 1e-9)
+        val parts = RadioHorizonMath.formatRequiredPairParts(profile)
+        assertNotNull(parts)
+        assertEquals(RadioHorizonMath.formatClimb(n), parts!!.first)
+        assertEquals(" → ${RadioHorizonMath.formatDistance(m)}", parts.second)
+        assertEquals(parts.first + parts.second, RadioHorizonMath.formatRequiredPair(profile))
+    }
+
+    @Test
+    fun curveIsMonotoneAtTwoPeaksAndSecondGreenValueNotLower() {
+        val start = LatLon(55.0, 82.0)
+        val d = 9_000.0
+        val end = RadioHorizonMath.destination(start, 90.0, d)
+        val sampler: (LatLon) -> Double? = { p ->
+            val x = RadioHorizonMath.distanceMeters(start, p)
+            100.0 + 220.0 * exp(-((x - 3000.0) / 500.0).pow(2)) +
+                150.0 * exp(-((x - 6000.0) / 500.0).pow(2))
+        }
+        val profile = RadioHorizonMath.buildProfile(start, end, sampler, sampleCount = 180)
+        val curve = profile.requiredCurve
+        for (i in 1 until curve.size) {
+            assertTrue("Кривая h_треб(d) не должна убывать", curve[i].aboveStartM + 1e-9 >= curve[i - 1].aboveStartM)
+        }
+        val peaks = profile.startPeaks.sortedBy { it.sampleIndex }
+        assertTrue(peaks.size >= 2)
+        val first = peaks[0]
+        val second = peaks[1]
+        assertTrue(first.altitudeM > second.altitudeM)
+        val firstCurve = curve[first.sampleIndex]
+        val secondCurve = curve[second.sampleIndex]
+        // Вторая вершина ниже первой, но кумулятивная требуемая высота — не ниже.
+        assertTrue(secondCurve.aboveStartM + 1e-9 >= firstCurve.aboveStartM)
+        // ДОП-16: вторая (более низкая) вершина не подписывается.
+        assertEquals(1, profile.significantPeaks.size)
+        assertEquals(first.sampleIndex, profile.significantPeaks[0].sampleIndex)
+        // Независимая проверка огибающей в точке второй вершины.
+        val expectedSecond = profile.samples.take(second.sampleIndex + 1).mapNotNull { s ->
+            s.terrainM?.let { it + RadioHorizonMath.earthSagMeters(s.distanceM, second.distanceM) }
+        }.maxOf { it } - 100.0
+        assertEquals(expectedSecond, secondCurve.aboveStartM, 0.01)
+        // Коричневая высота вершины и зелёная цифра кривой — разные числа.
+        assertTrue(abs(secondCurve.absoluteAltM - second.altitudeM) > 0.5)
+        assertTrue(RadioHorizonMath.formatClimb(secondCurve.aboveStartM).startsWith("+"))
+    }
+
+    @Test
+    fun significantPeaksFollowCorrectedHeightCeiling() {
+        fun sequence(vararg pairs: Pair<Double, Double>): (LatLon) -> Double? {
+            val start = LatLon(55.0, 82.0)
+            return { p ->
+                val d = RadioHorizonMath.distanceMeters(start, p)
+                var h = 100.0
+                for ((center, top) in pairs) {
+                    val delta = abs(d - center)
+                    if (delta < 400.0) h = maxOf(h, 100.0 + (top - 100.0) * (1.0 - delta / 400.0))
+                }
+                h
+            }
+        }
+        val start = LatLon(55.0, 82.0)
+        val end = RadioHorizonMath.destination(start, 90.0, 7_000.0)
+        // «141 → 133 → 134 → 135 → 150»: работают только 141 и 150.
+        val rising = RadioHorizonMath.buildProfile(
+            start,
+            end,
+            sequence(
+                2_000.0 to 141.0,
+                3_000.0 to 133.0,
+                4_000.0 to 134.0,
+                5_000.0 to 135.0,
+                6_000.0 to 150.0,
+            ),
+            sampleCount = 180,
         )
+        val risingSig = rising.significantPeaks
+        assertEquals(2, risingSig.size)
+        assertEquals(141.0, risingSig[0].altitudeM, 2.5)
+        assertEquals(150.0, risingSig[1].altitudeM, 2.5)
+        // Инверсный случай «150 → 141»: работает только 150.
+        val falling = RadioHorizonMath.buildProfile(
+            start,
+            end,
+            sequence(2_000.0 to 150.0, 6_000.0 to 141.0),
+            sampleCount = 180,
+        )
+        assertEquals(1, falling.significantPeaks.size)
+        assertEquals(150.0, falling.significantPeaks[0].altitudeM, 2.5)
+    }
+
+    @Test
+    fun rhStartBindsToCrosshairStaysConstantOnMoveAndRebindsOnReopen() {
+        // ДОП-9: при включении РГ без GPS старт = DEM в текущем прицеле.
+        val sampler: (LatLon) -> Double? = { p ->
+            100.0 + 1000.0 * (p.lat - 55.0) + 500.0 * (p.lon - 82.0)
+        }
+        val crosshair1 = LatLon(55.0, 82.0)
+        assertNull(RadioHorizonMath.bindingPointForHorizonOpen(true, null, crosshair1))
+        assertEquals(crosshair1, RadioHorizonMath.bindingPointForHorizonOpen(false, null, crosshair1))
+        val gpsFix = LatLon(54.9, 82.2)
+        assertEquals(gpsFix, RadioHorizonMath.bindingPointForHorizonOpen(true, gpsFix, crosshair1))
+        // ДОП-13: РГ выключен → точки нет; РГ включён → точка по правилу GPS/прицела.
+        assertNull(RadioHorizonMath.startPointWhileHorizonOpen(false, false, null, crosshair1))
+        assertEquals(crosshair1, RadioHorizonMath.startPointWhileHorizonOpen(true, false, null, crosshair1))
+        assertNull(RadioHorizonMath.startPointWhileHorizonOpen(true, true, null, crosshair1))
+        assertEquals(gpsFix, RadioHorizonMath.startPointWhileHorizonOpen(true, true, gpsFix, crosshair1))
+        val targetA = RadioHorizonMath.destination(crosshair1, 90.0, 5_000.0)
+        val targetB = RadioHorizonMath.destination(crosshair1, 45.0, 7_000.0)
+        val pA = RadioHorizonMath.buildProfile(crosshair1, targetA, sampler, sampleCount = 180)
+        assertEquals(sampler(crosshair1) ?: -1.0, pA.startAltM ?: -1.0, 1e-9)
+        // Прицел движется — стартовая линия остаётся на месте.
+        val pB = RadioHorizonMath.buildProfile(crosshair1, targetB, sampler, sampleCount = 180)
+        assertEquals(pA.startAltM ?: -1.0, pB.startAltM ?: -1.0, 1e-9)
+        // Перепривязка выкл/вкл: новый старт = DEM в новом прицеле.
+        val crosshair2 = targetA
+        val targetC = RadioHorizonMath.destination(crosshair2, 200.0, 6_000.0)
+        val pRebind = RadioHorizonMath.buildProfile(crosshair2, targetC, sampler, sampleCount = 180)
+        assertEquals(sampler(crosshair2) ?: -1.0, pRebind.startAltM ?: -1.0, 1e-9)
+        assertTrue(abs((pRebind.startAltM ?: 0.0) - (pA.startAltM ?: 0.0)) > 1.0)
+    }
+
+    @Test
+    fun endBlockHasDistanceRumbAndAzimuthInOrder() {
+        // ДОП-10: «M км · румб N° · азимут A°».
+        val start = LatLon(55.0, 82.0)
+        val end = RadioHorizonMath.destination(start, 45.0, 5_000.0)
+        val profile = RadioHorizonMath.buildProfile(start, end, { 100.0 }, sampleCount = 180)
+        val block = RadioHorizonMath.formatEndBlock(profile)
+        assertEquals("5,0 км · СВ 45° · азимут 45°", block)
+        val parts = block.split(" · ")
+        assertEquals(3, parts.size)
+        assertEquals(RadioHorizonMath.formatDistance(profile.distanceM), parts[0])
+        assertEquals(profile.bearing.display, parts[1])
+        assertEquals(profile.bearing.azimuthDisplay, parts[2])
     }
 
     @Test
@@ -448,7 +537,7 @@ class B25WaveTest {
         assertTrue(manifest.contains("android:icon=\"@mipmap/ic_launcher\""))
         assertTrue(manifest.contains("android:roundIcon=\"@mipmap/ic_launcher_round\""))
         assertTrue(manifest.contains("android:label=\"@string/app_name\""))
-        assertEquals("0.1.5", BuildConfig.VERSION_NAME)
-        assertEquals(6, BuildConfig.VERSION_CODE)
+        assertEquals("0.1.6", BuildConfig.VERSION_NAME)
+        assertEquals(7, BuildConfig.VERSION_CODE)
     }
 }

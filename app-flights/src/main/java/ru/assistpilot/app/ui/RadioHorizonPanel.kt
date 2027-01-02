@@ -69,7 +69,7 @@ private val HreqGreen = Color(RadioHorizonPalette.HREQ_GREEN)
 private val TerrainBrown = Color(RadioHorizonPalette.TERRAIN_BROWN)
 
 /**
- * REV.3 + ДОП-5: РГ — лёгкая полупрозрачная подложка (5–10% серого чипов) поверх карты.
+ * REV.3 + ДОП-5/8/14: РГ — полупрозрачная подложка (15–20% серого чипов) поверх карты.
  * Только оси L/H, стартовая линия, коричневый рельеф, зелёный пунктир h_треб,
  * метка удаления и азимут (ДОП-6 — в строке удаления). Тексты — по цветовому протоколу
  * ДОП-7, с белой обводкой для читаемости.
@@ -79,11 +79,7 @@ private val TerrainBrown = Color(RadioHorizonPalette.TERRAIN_BROWN)
 fun RadioHorizonOverlay(
     gpsEnabled: Boolean,
     positioningPoint: LatLon?,
-    manualStartPoint: LatLon?,
     profile: RadioHorizonResult?,
-    startPointPickMode: Boolean,
-    onPickByTap: () -> Unit,
-    onOpenCoords: () -> Unit,
 ) {
     val measurer = rememberTextMeasurer()
     val targetScale = remember(profile) { profile?.let { RadioHorizonMath.verticalScale(it) } }
@@ -113,10 +109,8 @@ fun RadioHorizonOverlay(
         ) {
             Canvas(Modifier.fillMaxSize()) {
                 val state = when {
-                    !gpsEnabled && startPointPickMode -> "Тапните по карте — точка старта"
-                    !gpsEnabled && manualStartPoint == null -> "Установите точку старта"
                     gpsEnabled && positioningPoint == null -> "Ожидание GPS-фикса"
-                    positioningPoint == null -> "Установите точку старта"
+                    positioningPoint == null -> "Привязка к прицелу…"
                     profile == null -> "Расчёт профиля по локальному DEM…"
                     profile.samePoint -> "Прицел в точке старта — выберите направление"
                     profile.startAltM == null -> "Нет высоты точки старта в DEM"
@@ -135,47 +129,6 @@ fun RadioHorizonOverlay(
                     val hMin = animatedBottom.toDouble()
                     val hMax = animatedTop.toDouble()
                     if (hMax > hMin) drawRadioHorizonGraph(profile, measurer, hMin, hMax)
-                }
-            }
-            if (!gpsEnabled) {
-                // Управление точкой старта (п.7 REV.3); поверх лёгкой подложки, чёрный текст с обводкой.
-                Row(
-                    modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .padding(top = 2.dp, end = 2.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        text = "СТАРТ",
-                        color = Color.Black,
-                        fontSize = 8.5.sp,
-                        fontWeight = FontWeight.Bold,
-                        style = TextStyle(shadow = Shadow(Color.White, Offset.Zero, 5f)),
-                    )
-                    Spacer(Modifier.width(6.dp))
-                    Text(
-                        text = "ТАП",
-                        color = Color.Black,
-                        fontSize = 8.5.sp,
-                        fontWeight = FontWeight.Bold,
-                        style = TextStyle(shadow = Shadow(Color.White, Offset.Zero, 5f)),
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(4.dp))
-                            .clickable(onClick = onPickByTap)
-                            .padding(horizontal = 4.dp, vertical = 3.dp),
-                    )
-                    Spacer(Modifier.width(4.dp))
-                    Text(
-                        text = "КООРД",
-                        color = Color.Black,
-                        fontSize = 8.5.sp,
-                        fontWeight = FontWeight.Bold,
-                        style = TextStyle(shadow = Shadow(Color.White, Offset.Zero, 5f)),
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(4.dp))
-                            .clickable(onClick = onOpenCoords)
-                            .padding(horizontal = 4.dp, vertical = 3.dp),
-                    )
                 }
             }
         }
@@ -206,20 +159,16 @@ private fun DrawScope.drawRadioHorizonGraph(
     val halo = 1.2.dp.toPx()
     val reqAbs = profile.requiredAbsoluteAltM
     val reqAbove = profile.requiredFlightAboveStartM
-    // ДОП-4: связка не показывается при неполных данных DEM; вместо неё честная строка.
-    val pairText = if (!profile.hasMissing) RadioHorizonMath.formatRequiredPair(profile) else null
-    val showRequired = reqAbs != null && reqAbove != null && pairText != null
+    val curve = profile.requiredCurve
+    // ДОП-12: связка не показывается при неполных данных DEM; вместо неё честная строка.
+    val pairText = if (!profile.hasMissing && curve.isNotEmpty()) RadioHorizonMath.formatRequiredPair(profile) else null
+    val showRequired = reqAbs != null && reqAbove != null && pairText != null && curve.isNotEmpty()
     val pairParts = pairText?.let { RadioHorizonMath.formatRequiredPairParts(profile) }
     val pairHeightLayout = pairParts?.let { measureOutlined(measurer, it.first, 10f) }
-    val reqY = reqAbs?.let { py(it) } ?: 0f
     val pairLayout = pairText?.let { measureOutlined(measurer, it, 10f) }
-    val pairX = left + plotW * 0.30f
-    val pairY = if (pairLayout != null) {
-        if (reqY - pairLayout.size.height - 2.dp.toPx() >= top) {
-            reqY - pairLayout.size.height - 2.dp.toPx()
-        } else {
-            (reqY + 2.dp.toPx()).coerceAtMost(bottomY - pairLayout.size.height)
-        }
+    val curveEndY = curve.lastOrNull()?.let { py(it.absoluteAltM) } ?: 0f
+    val pairXLeft = if (pairLayout != null) {
+        (rightX - 4.dp.toPx() - pairLayout.size.width).coerceAtLeast(left + 2.dp.toPx())
     } else 0f
 
     // Рельеф: коричневый контур + лёгкая прозрачная коричневая заливка (сквозь видна карта).
@@ -258,14 +207,21 @@ private fun DrawScope.drawRadioHorizonGraph(
         // Стартовая линия — оранжевая, непунктирная, на высоте точки старта (константа).
         drawLine(StartOrange, Offset(left, startY), Offset(rightX, startY), 1.7.dp.toPx())
 
-        // Пунктир h_треб — зелёный; позиция = старт + набор, цифра = фактическая высота от старта.
+        // ДОП-12: зелёная пунктирная КРИВАЯ h_треб(d) от старта (d=0) до прицела (d=M).
         if (showRequired) {
-            drawLine(
+            val curvePath = Path()
+            curve.forEachIndexed { index, point ->
+                val x = px(point.distanceM)
+                val y = py(point.absoluteAltM)
+                if (index == 0) curvePath.moveTo(x, y) else curvePath.lineTo(x, y)
+            }
+            drawPath(
+                path = curvePath,
                 color = HreqGreen,
-                start = Offset(left, reqY),
-                end = Offset(rightX, reqY),
-                strokeWidth = 1.6.dp.toPx(),
-                pathEffect = PathEffect.dashPathEffect(floatArrayOf(5.dp.toPx(), 4.dp.toPx())),
+                style = Stroke(
+                    width = 1.6.dp.toPx(),
+                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(5.dp.toPx(), 4.dp.toPx())),
+                ),
             )
         }
     }
@@ -289,20 +245,26 @@ private fun DrawScope.drawRadioHorizonGraph(
     }
     fun overlaps(a: Rect, b: Rect): Boolean =
         a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top
-    fun placePeakLabel(layout: TextLayoutResult, x: Float, yAbove: Float, yBelow: Float): Float {
+    fun placeLabel(
+        layout: TextLayoutResult,
+        x: Float,
+        yAbove: Float,
+        yBelow: Float,
+        anchor: String,
+    ): Float {
         val step = layout.size.height + 2.dp.toPx()
         val minY = 2.dp.toPx()
         val maxY = (size.height - layout.size.height - 2.dp.toPx()).coerceAtLeast(minY)
         var y = yAbove
         var guard = 0
-        while (guard < 12 && (y < minY || reserved.any { overlaps(rectFor(layout, x, y, "center"), it) })) {
+        while (guard < 12 && (y < minY || reserved.any { overlaps(rectFor(layout, x, y, anchor), it) })) {
             y -= step
             guard++
         }
         if (guard >= 12) {
             y = yBelow
             var g2 = 0
-            while (g2 < 10 && (y > maxY || reserved.any { overlaps(rectFor(layout, x, y, "center"), it) })) {
+            while (g2 < 10 && (y > maxY || reserved.any { overlaps(rectFor(layout, x, y, anchor), it) })) {
                 y += step
                 g2++
             }
@@ -327,48 +289,95 @@ private fun DrawScope.drawRadioHorizonGraph(
     drawOutlinedText(measurer, startText, left + 5.dp.toPx(), startLabelY, 10f, "left", color = StartOrange)
     reserved += rectFor(startLayout, left + 5.dp.toPx(), startLabelY, "left")
 
-    // ДОП-4: «+N м → M км» — одна пара у пунктира.
-    if (showRequired && pairLayout != null) {
-        if (pairParts != null && pairHeightLayout != null) {
-            drawOutlinedText(measurer, pairParts.first, pairX, pairY, 10f, "left", color = HreqGreen)
-            drawOutlinedText(
-                measurer,
-                pairParts.second,
-                pairX + pairHeightLayout.size.width,
-                pairY,
-                10f,
-                "left",
-                color = AxisBlack,
-            )
-        }
-        reserved += rectFor(pairLayout, pairX, pairY, "left")
+    // ДОП-6/10: единый блок у конца оси L — «M · румб N° · азимут A°».
+    val endText = RadioHorizonMath.formatEndBlock(profile)
+    var endFont = 9.5f
+    var endLayout = measureOutlined(measurer, endText, endFont)
+    while (endLayout.size.width > plotW - 8.dp.toPx() && endFont > 7.5f) {
+        endFont -= 0.5f
+        endLayout = measureOutlined(measurer, endText, endFont)
     }
-
-    // ДОП-6: единый блок у конца оси L — «M · румб градусы» (дистанция → направление).
-    val endText = "${RadioHorizonMath.formatDistance(profile.distanceM)} · ${profile.bearing.display}"
-    val endLayout = measureOutlined(measurer, endText, 9.5f)
     val endX = rightX - 4.dp.toPx()
     val endY = bottomY + 3.dp.toPx()
     reserved += rectFor(endLayout, endX, endY, "right")
 
-    // Подписи высот — ТОЛЬКО у вершин, пробивающих стартовую линию.
-    for (peak in profile.startPeaks) {
+    // ДОП-11/16: удаление работающих вершин — чёрным над полосой L.
+    if (showRequired) {
+        for (peak in profile.significantPeaks) {
+            val s = samples.getOrNull(peak.sampleIndex) ?: continue
+            val x = px(s.distanceM)
+            val text = RadioHorizonMath.formatDistance(peak.distanceM)
+            val layout = measureOutlined(measurer, text, 8f)
+            val ly = placeLabel(
+                layout,
+                x,
+                bottomY - layout.size.height - 2.dp.toPx(),
+                bottomY + 2.dp.toPx(),
+                "center",
+            )
+            reserved += rectFor(layout, x, ly, "center")
+            drawOutlinedText(measurer, text, x, ly, 8f, "center", color = AxisBlack)
+        }
+    }
+
+    // ДОП-12: зелёные цифры требуемой высоты над кривой в местах пробивающих вершин.
+    if (showRequired) {
+        for (peak in profile.significantPeaks) {
+            val s = samples.getOrNull(peak.sampleIndex) ?: continue
+            val curvePoint = curve.getOrNull(peak.sampleIndex) ?: continue
+            val x = px(s.distanceM)
+            val curveY = py(curvePoint.absoluteAltM)
+            val text = RadioHorizonMath.formatClimb(curvePoint.aboveStartM)
+            val layout = measureOutlined(measurer, text, 9.5f)
+            val ly = placeLabel(
+                layout,
+                x,
+                curveY - layout.size.height - 2.dp.toPx(),
+                curveY + 2.dp.toPx(),
+                "center",
+            )
+            reserved += rectFor(layout, x, ly, "center")
+            drawOutlinedText(measurer, text, x, ly, 9.5f, "center", color = HreqGreen)
+        }
+    }
+
+    // ДОП-12: связка «+N м → M км» — в конце кривой, у прицела (после зелёных цифр).
+    if (showRequired && pairLayout != null && pairParts != null && pairHeightLayout != null) {
+        val pairY = placeLabel(
+            pairLayout,
+            pairXLeft,
+            curveEndY - pairLayout.size.height - 2.dp.toPx(),
+            curveEndY + 2.dp.toPx(),
+            "left",
+        )
+        drawOutlinedText(measurer, pairParts.first, pairXLeft, pairY, 10f, "left", color = HreqGreen)
+        drawOutlinedText(
+            measurer,
+            pairParts.second,
+            pairXLeft + pairHeightLayout.size.width,
+            pairY,
+            10f,
+            "left",
+            color = AxisBlack,
+        )
+        reserved += rectFor(pairLayout, pairXLeft, pairY, "left")
+    }
+
+    // Подписи высот вершин (коричневые) — ТОЛЬКО у вершин, пробивающих стартовую линию.
+    for (peak in profile.significantPeaks) {
         val s = samples.getOrNull(peak.sampleIndex) ?: continue
         val x = px(s.distanceM)
         val y = py(peak.altitudeM)
         drawCircle(TerrainBrown, radius = 2.2.dp.toPx(), center = Offset(x, y))
         val text = RadioHorizonMath.formatAltitude(peak.altitudeM)
         val layout = measureOutlined(measurer, text, 9.5f)
-        val ly = placePeakLabel(layout, x, y - layout.size.height - 2.dp.toPx(), y + 2.dp.toPx())
+        val ly = placeLabel(layout, x, y - layout.size.height - 2.dp.toPx(), y + 2.dp.toPx(), "center")
         reserved += rectFor(layout, x, ly, "center")
         drawOutlinedText(measurer, text, x, ly, 9.5f, "center", color = TerrainBrown)
     }
 
-    // Метка удаления у конца оси L: засечка со стрелкой вниз; строка = чип «УДАЛЕНИЕ» + направление.
-    drawHaloLine(Offset(rightX, bottomY), Offset(rightX, bottomY + 7.dp.toPx()), 1.5.dp.toPx(), halo)
-    drawHaloLine(Offset(rightX, bottomY + 7.dp.toPx()), Offset(rightX - 3.dp.toPx(), bottomY + 3.dp.toPx()), 1.5.dp.toPx(), halo)
-    drawHaloLine(Offset(rightX, bottomY + 7.dp.toPx()), Offset(rightX + 3.dp.toPx(), bottomY + 3.dp.toPx()), 1.5.dp.toPx(), halo)
-    drawOutlinedText(measurer, endText, endX, endY, 9.5f, "right")
+    // ДОП-10: у конца оси L — только обычная стрелка (выше) и подпись L; без засечки/лишнего глифа.
+    drawOutlinedText(measurer, endText, endX, endY, endFont, "right")
 
     if (profile.hasMissing) {
         drawOutlinedText(
@@ -425,102 +434,4 @@ private fun DrawScope.drawOutlinedText(
     }
     drawText(layout, topLeft = Offset(ox, y))
     return layout
-}
-
-/** Диалог ввода точки старта (п.7 REV.3): WGS-84 (6 знаков) и/или СК-42 (зона, X, Y). */
-@Composable
-fun StartPointCoordsDialog(
-    onDismiss: () -> Unit,
-    onPickByTap: () -> Unit,
-    onApplyWgs: (LatLon) -> Unit,
-    onApplySk42: (LatLon) -> Unit,
-) {
-    var latText by remember { mutableStateOf("") }
-    var lonText by remember { mutableStateOf("") }
-    var zoneText by remember { mutableStateOf("") }
-    var xText by remember { mutableStateOf("") }
-    var yText by remember { mutableStateOf("") }
-    var error by remember { mutableStateOf<String?>(null) }
-
-    fun number(raw: String): Double? =
-        raw.trim().replace(" ", "").replace(",", ".").toDoubleOrNull()
-
-    Dialog(onDismissRequest = onDismiss) {
-        Surface(
-            shape = RoundedCornerShape(22.dp),
-            color = AssistColors.Panel,
-            border = androidx.compose.foundation.BorderStroke(1.dp, AssistColors.BorderBright.copy(alpha = 0.7f)),
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Column(
-                modifier = Modifier
-                    .verticalScroll(rememberScrollState())
-                    .padding(16.dp),
-            ) {
-                SectionLabel("ТОЧКА СТАРТА")
-                Spacer(Modifier.height(6.dp))
-                InfoCallout("GPS выключен. Установите точку старта тапом по карте или введите координаты WGS-84 / СК-42.", color = AssistColors.TextSecondary)
-                Spacer(Modifier.height(8.dp))
-                ActionButton(text = "УСТАНОВИТЬ ТАПОМ ПО КАРТЕ", onClick = onPickByTap, modifier = Modifier.fillMaxWidth(), selected = false)
-                Spacer(Modifier.height(10.dp))
-                SectionLabel("WGS-84 · 6 ЗНАКОВ")
-                Spacer(Modifier.height(4.dp))
-                CabinetField("Широта", latText, { latText = it }, "Диапазон -90…90, например 55.255478.")
-                CabinetField("Долгота", lonText, { lonText = it }, "Диапазон -180…180, например 84.299774.")
-                Spacer(Modifier.height(4.dp))
-                ActionButton(
-                    text = "ПРИМЕНИТЬ WGS-84",
-                    onClick = {
-                        val lat = number(latText)
-                        val lon = number(lonText)
-                        if (lat == null || lon == null || lat !in -90.0..90.0 || lon !in -180.0..180.0) {
-                            error = "Проверьте широту и долготу WGS-84"
-                        } else {
-                            error = null
-                            onApplyWgs(LatLon(lat, lon))
-                            onDismiss()
-                        }
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                Spacer(Modifier.height(10.dp))
-                SectionLabel("СК-42 · ЗОНА, X, Y")
-                Spacer(Modifier.height(4.dp))
-                CabinetField("Зона", zoneText, { zoneText = it }, "1…60, например 15.")
-                CabinetField("X, м", xText, { xText = it }, "Например: 6 129 032.7 (север).")
-                CabinetField("Y, м (с номером зоны)", yText, { yText = it }, "Например: 15 328 355.6 (восток).")
-                Spacer(Modifier.height(4.dp))
-                ActionButton(
-                    text = "ПРИМЕНИТЬ СК-42",
-                    onClick = {
-                        val zone = zoneText.trim().toIntOrNull()
-                        val x = number(xText)
-                        val y = number(yText)
-                        if (zone == null || zone !in 1..60 || x == null || y == null || !x.isFinite() || !y.isFinite()) {
-                            error = "Проверьте зону, X и Y СК-42"
-                        } else {
-                            try {
-                                val p = Sk42Converter.fromSk42(zone, x, y)
-                                error = null
-                                onApplySk42(p)
-                                onDismiss()
-                            } catch (t: Throwable) {
-                                error = "СК-42: ${t.message ?: "не удалось пересчитать координаты"}"
-                            }
-                        }
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                    selected = false,
-                )
-                error?.let {
-                    Spacer(Modifier.height(6.dp))
-                    Text(text = it, color = AssistColors.Warning, fontSize = 10.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Start)
-                }
-                Spacer(Modifier.height(8.dp))
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.End) {
-                    ActionButton(text = "ОТМЕНА", onClick = onDismiss, selected = false)
-                }
-            }
-        }
-    }
 }
