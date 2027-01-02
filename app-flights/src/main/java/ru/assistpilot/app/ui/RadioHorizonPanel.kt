@@ -1,5 +1,7 @@
 package ru.assistpilot.app.ui
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -29,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -60,14 +63,17 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 
 private val AxisBlack = Color(RadioHorizonPalette.AXIS_BLACK)
+private val AxisRed = Color(RadioHorizonPalette.AXIS_H_RED)
 private val StartOrange = Color(RadioHorizonPalette.START_ORANGE)
 private val HreqGreen = Color(RadioHorizonPalette.HREQ_GREEN)
 private val TerrainBrown = Color(RadioHorizonPalette.TERRAIN_BROWN)
 
 /**
- * REV.3: РГ — чистый полупрозрачный (без подложки) график поверх карты.
+ * REV.3 + ДОП-5: РГ — лёгкая полупрозрачная подложка (5–10% серого чипов) поверх карты.
  * Только оси L/H, стартовая линия, коричневый рельеф, зелёный пунктир h_треб,
- * метка удаления и азимут. Тексты — чёрные с белой обводкой. Закрытие — тап чипа РГ.
+ * метка удаления и азимут (ДОП-6 — в строке удаления). Тексты — по цветовому протоколу
+ * ДОП-7, с белой обводкой для читаемости.
+ * Закрытие — тап чипа РГ.
  */
 @Composable
 fun RadioHorizonOverlay(
@@ -80,17 +86,30 @@ fun RadioHorizonOverlay(
     onOpenCoords: () -> Unit,
 ) {
     val measurer = rememberTextMeasurer()
+    val targetScale = remember(profile) { profile?.let { RadioHorizonMath.verticalScale(it) } }
+    val animatedTop by animateFloatAsState(
+        targetValue = targetScale?.top?.toFloat() ?: 0f,
+        animationSpec = tween(300),
+        label = "radio_horizon_top",
+    )
+    val animatedBottom by animateFloatAsState(
+        targetValue = targetScale?.bottom?.toFloat() ?: 0f,
+        animationSpec = tween(300),
+        label = "radio_horizon_bottom",
+    )
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val panelWidth = (maxWidth * 0.34f).coerceIn(190.dp, 390.dp)
-        val panelHeight = (maxHeight * 0.30f).coerceIn(150.dp, 220.dp)
-        val startPad = if (maxHeight < 700.dp) 60.dp else 10.dp
+        // ДОП-3: панель +12–15% к прежним габаритам, позиция прежняя (нижний левый угол).
+        val panelWidth = (maxWidth * 0.38f).coerceIn(214.dp, 440.dp)
+        val panelHeight = (maxHeight * 0.34f).coerceIn(170.dp, 250.dp)
+        val startPad = if (maxHeight < 800.dp) 60.dp else 10.dp
         Box(
             modifier = Modifier
                 .align(Alignment.BottomStart)
                 .navigationBarsPadding()
                 .padding(start = startPad, bottom = 64.dp)
                 .width(panelWidth)
-                .height(panelHeight),
+                .height(panelHeight)
+                .background(Color(RadioHorizonPalette.PANEL_BACKING), RoundedCornerShape(17.dp)),
         ) {
             Canvas(Modifier.fillMaxSize()) {
                 val state = when {
@@ -113,11 +132,13 @@ fun RadioHorizonOverlay(
                         anchor = "left",
                     )
                 } else if (profile != null) {
-                    drawRadioHorizonGraph(profile, measurer)
+                    val hMin = animatedBottom.toDouble()
+                    val hMax = animatedTop.toDouble()
+                    if (hMax > hMin) drawRadioHorizonGraph(profile, measurer, hMin, hMax)
                 }
             }
             if (!gpsEnabled) {
-                // Управление точкой старта (п.7 REV.3); без подложки, только чёрный текст с обводкой.
+                // Управление точкой старта (п.7 REV.3); поверх лёгкой подложки, чёрный текст с обводкой.
                 Row(
                     modifier = Modifier
                         .align(Alignment.TopEnd)
@@ -161,7 +182,12 @@ fun RadioHorizonOverlay(
     }
 }
 
-private fun DrawScope.drawRadioHorizonGraph(profile: RadioHorizonResult, measurer: TextMeasurer) {
+private fun DrawScope.drawRadioHorizonGraph(
+    profile: RadioHorizonResult,
+    measurer: TextMeasurer,
+    hMin: Double,
+    hMax: Double,
+) {
     val samples = profile.samples
     if (samples.isEmpty()) return
     val startAlt = profile.startAltM ?: return
@@ -173,13 +199,28 @@ private fun DrawScope.drawRadioHorizonGraph(profile: RadioHorizonResult, measure
     val plotH = (size.height - top - bottom).coerceAtLeast(1f)
     val bottomY = top + plotH
     val rightX = left + plotW
-    // Фиксированная шкала H от старта: стартовая линия не двигается при движении прицела.
-    val hMin = min(0.0, startAlt - 200.0)
-    val hMax = startAlt + 3000.0
+    // Линейная шкала H «для глаза»; стартовая линия при этом всегда на 25% снизу.
     fun px(distanceM: Double): Float = left + (distanceM / profile.distanceM).toFloat() * plotW
     fun py(heightM: Double): Float = top + ((hMax - heightM) / (hMax - hMin)).toFloat() * plotH
     val startY = py(startAlt)
     val halo = 1.2.dp.toPx()
+    val reqAbs = profile.requiredAbsoluteAltM
+    val reqAbove = profile.requiredFlightAboveStartM
+    // ДОП-4: связка не показывается при неполных данных DEM; вместо неё честная строка.
+    val pairText = if (!profile.hasMissing) RadioHorizonMath.formatRequiredPair(profile) else null
+    val showRequired = reqAbs != null && reqAbove != null && pairText != null
+    val pairParts = pairText?.let { RadioHorizonMath.formatRequiredPairParts(profile) }
+    val pairHeightLayout = pairParts?.let { measureOutlined(measurer, it.first, 10f) }
+    val reqY = reqAbs?.let { py(it) } ?: 0f
+    val pairLayout = pairText?.let { measureOutlined(measurer, it, 10f) }
+    val pairX = left + plotW * 0.30f
+    val pairY = if (pairLayout != null) {
+        if (reqY - pairLayout.size.height - 2.dp.toPx() >= top) {
+            reqY - pairLayout.size.height - 2.dp.toPx()
+        } else {
+            (reqY + 2.dp.toPx()).coerceAtMost(bottomY - pairLayout.size.height)
+        }
+    } else 0f
 
     // Рельеф: коричневый контур + лёгкая прозрачная коричневая заливка (сквозь видна карта).
     clipRect(left = left, top = top, right = rightX, bottom = bottomY) {
@@ -218,10 +259,7 @@ private fun DrawScope.drawRadioHorizonGraph(profile: RadioHorizonResult, measure
         drawLine(StartOrange, Offset(left, startY), Offset(rightX, startY), 1.7.dp.toPx())
 
         // Пунктир h_треб — зелёный; позиция = старт + набор, цифра = фактическая высота от старта.
-        val reqAbs = profile.requiredAbsoluteAltM
-        val reqAbove = profile.requiredFlightAboveStartM
-        if (reqAbs != null && reqAbove != null) {
-            val reqY = py(reqAbs)
+        if (showRequired) {
             drawLine(
                 color = HreqGreen,
                 start = Offset(left, reqY),
@@ -229,29 +267,54 @@ private fun DrawScope.drawRadioHorizonGraph(profile: RadioHorizonResult, measure
                 strokeWidth = 1.6.dp.toPx(),
                 pathEffect = PathEffect.dashPathEffect(floatArrayOf(5.dp.toPx(), 4.dp.toPx())),
             )
-            val reqText = "+${reqAbove.roundToInt()} м"
-            val reqStyle = TextStyle(fontSize = 10.sp, fontWeight = FontWeight.Bold)
-            val reqLayout = measurer.measure(reqText, reqStyle)
-            val ry = if (reqY - reqLayout.size.height - 2.dp.toPx() >= top) {
-                reqY - reqLayout.size.height - 2.dp.toPx()
-            } else {
-                reqY + 2.dp.toPx()
-            }
-            drawOutlinedText(measurer, reqText, left + plotW * 0.30f, ry, 10f, "left")
         }
     }
 
-    // Оси H/L — чёрные, с тонкой белой обводкой для тёмной карты.
-    drawHaloLine(Offset(left, bottomY), Offset(left, top), 1.6.dp.toPx(), halo)
-    drawHaloLine(Offset(left, top), Offset(left - 4.dp.toPx(), top + 7.dp.toPx()), 1.6.dp.toPx(), halo)
-    drawHaloLine(Offset(left, top), Offset(left + 4.dp.toPx(), top + 7.dp.toPx()), 1.6.dp.toPx(), halo)
+    // Оси: H — красная (ДОП-7), L — чёрная; тонкая белая обводка для тёмной карты.
+    drawHaloLine(Offset(left, bottomY), Offset(left, top), 1.6.dp.toPx(), halo, AxisRed)
+    drawHaloLine(Offset(left, top), Offset(left - 4.dp.toPx(), top + 7.dp.toPx()), 1.6.dp.toPx(), halo, AxisRed)
+    drawHaloLine(Offset(left, top), Offset(left + 4.dp.toPx(), top + 7.dp.toPx()), 1.6.dp.toPx(), halo, AxisRed)
     drawHaloLine(Offset(left, bottomY), Offset(rightX, bottomY), 1.6.dp.toPx(), halo)
     drawHaloLine(Offset(rightX, bottomY), Offset(rightX - 7.dp.toPx(), bottomY - 4.dp.toPx()), 1.6.dp.toPx(), halo)
     drawHaloLine(Offset(rightX, bottomY), Offset(rightX - 7.dp.toPx(), bottomY + 4.dp.toPx()), 1.6.dp.toPx(), halo)
 
+    val reserved = mutableListOf<Rect>()
+    fun rectFor(layout: TextLayoutResult, x: Float, y: Float, anchor: String): Rect {
+        val ox = when (anchor) {
+            "center" -> x - layout.size.width / 2f
+            "right" -> x - layout.size.width
+            else -> x
+        }
+        return Rect(ox, y, ox + layout.size.width, y + layout.size.height)
+    }
+    fun overlaps(a: Rect, b: Rect): Boolean =
+        a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top
+    fun placePeakLabel(layout: TextLayoutResult, x: Float, yAbove: Float, yBelow: Float): Float {
+        val step = layout.size.height + 2.dp.toPx()
+        val minY = 2.dp.toPx()
+        val maxY = (size.height - layout.size.height - 2.dp.toPx()).coerceAtLeast(minY)
+        var y = yAbove
+        var guard = 0
+        while (guard < 12 && (y < minY || reserved.any { overlaps(rectFor(layout, x, y, "center"), it) })) {
+            y -= step
+            guard++
+        }
+        if (guard >= 12) {
+            y = yBelow
+            var g2 = 0
+            while (g2 < 10 && (y > maxY || reserved.any { overlaps(rectFor(layout, x, y, "center"), it) })) {
+                y += step
+                g2++
+            }
+        }
+        return y.coerceIn(minY, maxY)
+    }
+
     // Подписи осей.
-    drawOutlinedText(measurer, "H", 2.dp.toPx(), 1.dp.toPx(), 11f, "left")
-    drawOutlinedText(measurer, "L", rightX - 4.dp.toPx(), bottomY - 14.dp.toPx(), 11f, "right")
+    val hLayout = drawOutlinedText(measurer, "H", 2.dp.toPx(), 1.dp.toPx(), 11f, "left", color = AxisRed)
+    reserved += rectFor(hLayout, 2.dp.toPx(), 1.dp.toPx(), "left")
+    val lLayout = drawOutlinedText(measurer, "L", rightX - 4.dp.toPx(), bottomY - 14.dp.toPx(), 11f, "right")
+    reserved += rectFor(lLayout, rightX - 4.dp.toPx(), bottomY - 14.dp.toPx(), "right")
 
     // Цифра стартовой линии (высота старта над у.м.) — чёрная с обводкой.
     val startText = RadioHorizonMath.formatAltitude(startAlt)
@@ -261,18 +324,32 @@ private fun DrawScope.drawRadioHorizonGraph(profile: RadioHorizonResult, measure
     } else {
         startY + 2.dp.toPx()
     }
-    drawOutlinedText(measurer, startText, left + 5.dp.toPx(), startLabelY, 10f, "left")
+    drawOutlinedText(measurer, startText, left + 5.dp.toPx(), startLabelY, 10f, "left", color = StartOrange)
+    reserved += rectFor(startLayout, left + 5.dp.toPx(), startLabelY, "left")
 
-    // Азимут — на стартовой линии; румб+градус и истинный азимут, только чёрные цифры.
-    val az1 = profile.bearing.display
-    val az2 = profile.bearing.azimuthDisplay
-    val az1Layout = measureOutlined(measurer, az1, 10f)
-    val az2Layout = measureOutlined(measurer, az2, 8f)
-    val azHeight = az1Layout.size.height + az2Layout.size.height
-    val azY = if (startY - azHeight - 2.dp.toPx() >= top) startY - azHeight - 2.dp.toPx() else startY + 2.dp.toPx()
-    val azX = left + plotW * 0.55f
-    drawOutlinedText(measurer, az1, azX, azY, 10f, "center")
-    drawOutlinedText(measurer, az2, azX, azY + az1Layout.size.height, 8f, "center")
+    // ДОП-4: «+N м → M км» — одна пара у пунктира.
+    if (showRequired && pairLayout != null) {
+        if (pairParts != null && pairHeightLayout != null) {
+            drawOutlinedText(measurer, pairParts.first, pairX, pairY, 10f, "left", color = HreqGreen)
+            drawOutlinedText(
+                measurer,
+                pairParts.second,
+                pairX + pairHeightLayout.size.width,
+                pairY,
+                10f,
+                "left",
+                color = AxisBlack,
+            )
+        }
+        reserved += rectFor(pairLayout, pairX, pairY, "left")
+    }
+
+    // ДОП-6: единый блок у конца оси L — «M · румб градусы» (дистанция → направление).
+    val endText = "${RadioHorizonMath.formatDistance(profile.distanceM)} · ${profile.bearing.display}"
+    val endLayout = measureOutlined(measurer, endText, 9.5f)
+    val endX = rightX - 4.dp.toPx()
+    val endY = bottomY + 3.dp.toPx()
+    reserved += rectFor(endLayout, endX, endY, "right")
 
     // Подписи высот — ТОЛЬКО у вершин, пробивающих стартовую линию.
     for (peak in profile.startPeaks) {
@@ -282,16 +359,16 @@ private fun DrawScope.drawRadioHorizonGraph(profile: RadioHorizonResult, measure
         drawCircle(TerrainBrown, radius = 2.2.dp.toPx(), center = Offset(x, y))
         val text = RadioHorizonMath.formatAltitude(peak.altitudeM)
         val layout = measureOutlined(measurer, text, 9.5f)
-        val ly = (y - layout.size.height - 2.dp.toPx()).coerceAtLeast(top + 2.dp.toPx())
-        drawOutlinedText(measurer, text, x, ly, 9.5f, "center")
+        val ly = placePeakLabel(layout, x, y - layout.size.height - 2.dp.toPx(), y + 2.dp.toPx())
+        reserved += rectFor(layout, x, ly, "center")
+        drawOutlinedText(measurer, text, x, ly, 9.5f, "center", color = TerrainBrown)
     }
 
-    // Метка удаления у конца оси L: засечка со стрелкой вниз и цифра = чип «УДАЛЕНИЕ».
+    // Метка удаления у конца оси L: засечка со стрелкой вниз; строка = чип «УДАЛЕНИЕ» + направление.
     drawHaloLine(Offset(rightX, bottomY), Offset(rightX, bottomY + 7.dp.toPx()), 1.5.dp.toPx(), halo)
     drawHaloLine(Offset(rightX, bottomY + 7.dp.toPx()), Offset(rightX - 3.dp.toPx(), bottomY + 3.dp.toPx()), 1.5.dp.toPx(), halo)
     drawHaloLine(Offset(rightX, bottomY + 7.dp.toPx()), Offset(rightX + 3.dp.toPx(), bottomY + 3.dp.toPx()), 1.5.dp.toPx(), halo)
-    val distText = RadioHorizonMath.formatDistance(profile.distanceM)
-    drawOutlinedText(measurer, distText, rightX - 4.dp.toPx(), bottomY + 3.dp.toPx(), 9.5f, "right")
+    drawOutlinedText(measurer, endText, endX, endY, 9.5f, "right")
 
     if (profile.hasMissing) {
         drawOutlinedText(
@@ -305,13 +382,24 @@ private fun DrawScope.drawRadioHorizonGraph(profile: RadioHorizonResult, measure
     }
 }
 
-private fun DrawScope.drawHaloLine(start: Offset, end: Offset, width: Float, halo: Float) {
+private fun DrawScope.drawHaloLine(
+    start: Offset,
+    end: Offset,
+    width: Float,
+    halo: Float,
+    color: Color = AxisBlack,
+) {
     drawLine(Color.White, start, end, width + halo * 2f, StrokeCap.Round)
-    drawLine(AxisBlack, start, end, width, StrokeCap.Round)
+    drawLine(color, start, end, width, StrokeCap.Round)
 }
 
-private fun measureOutlined(measurer: TextMeasurer, text: String, fontSize: Float): TextLayoutResult =
-    measurer.measure(text, TextStyle(color = Color.Black, fontSize = fontSize.sp, fontWeight = FontWeight.Bold))
+private fun measureOutlined(
+    measurer: TextMeasurer,
+    text: String,
+    fontSize: Float,
+    color: Color = Color.Black,
+): TextLayoutResult =
+    measurer.measure(text, TextStyle(color = color, fontSize = fontSize.sp, fontWeight = FontWeight.Bold))
 
 private fun DrawScope.drawOutlinedText(
     measurer: TextMeasurer,
@@ -320,8 +408,9 @@ private fun DrawScope.drawOutlinedText(
     y: Float,
     fontSize: Float,
     anchor: String = "left",
+    color: Color = Color.Black,
 ): TextLayoutResult {
-    val style = TextStyle(color = Color.Black, fontSize = fontSize.sp, fontWeight = FontWeight.Bold)
+    val style = TextStyle(color = color, fontSize = fontSize.sp, fontWeight = FontWeight.Bold)
     val layout = measurer.measure(text, style)
     val haloLayout = measurer.measure(text, style.copy(color = Color.White))
     val ox = when (anchor) {

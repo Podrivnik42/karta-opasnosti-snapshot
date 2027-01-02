@@ -63,12 +63,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -149,6 +151,8 @@ fun FlightsApp(repo: AppRepository) {
     }
     var startPointPickMode by remember { mutableStateOf(false) }
     var startPointDialogOpen by remember { mutableStateOf(false) }
+    var leftColumnBounds by remember { mutableStateOf<Rect?>(null) }
+    var coordinatesBounds by remember { mutableStateOf<Rect?>(null) }
     var selectedRegionCode by remember { mutableStateOf(repo.prefs.selectedRegionCode) }
     var demoOfferRegion by remember { mutableStateOf<FlightRegion?>(null) }
     var regionPromptShown by remember { mutableStateOf(false) }
@@ -175,6 +179,10 @@ fun FlightsApp(repo: AppRepository) {
     val regionDemReady = regionDem?.isReady == true
     val regionSelected = selectedRegionCode != null
     val positioningPoint = if (gpsEnabled) gpsPoint else manualStartPoint
+    val coordsOverlapsLeftButtons = leftColumnBounds?.let { left ->
+        coordinatesBounds?.let { c -> c.top < left.bottom && c.bottom > left.top }
+    } == true
+    val coordsStartX = if (coordsOverlapsLeftButtons) 60.dp else 10.dp
     val toggleRadioHorizonIcon: () -> Unit = {
         radioHorizonIconVariant = if (radioHorizonIconVariant == "arc") "terrain" else "arc"
         message = if (radioHorizonIconVariant == "terrain") {
@@ -507,7 +515,11 @@ fun FlightsApp(repo: AppRepository) {
                 Column(
                     modifier = Modifier
                         .align(Alignment.CenterStart)
-                        .padding(start = 10.dp),
+                        .padding(start = 10.dp)
+                        .onGloballyPositioned { c ->
+                            val p = c.positionInRoot()
+                            leftColumnBounds = Rect(p.x, p.y, p.x + c.size.width, p.y + c.size.height)
+                        },
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     RoundChipButton(
@@ -567,10 +579,14 @@ fun FlightsApp(repo: AppRepository) {
                     regionSelected = regionSelected,
                     gpsPoint = positioningPoint,
                     modifier = Modifier
-                        .align(Alignment.BottomEnd)
-                        .navigationBarsPadding()
-                        // Поднято выше: при font_scale 1.3 правый столбец не наезжает на ленту АНГАР.
-                        .padding(end = 10.dp, bottom = 92.dp),
+                        // ДОП-3: столбец данных под бренд-логотипом, слева сверху.
+                        .align(Alignment.TopStart)
+                        .statusBarsPadding()
+                        .padding(start = coordsStartX, top = 60.dp)
+                        .onGloballyPositioned { c ->
+                            val p = c.positionInRoot()
+                            coordinatesBounds = Rect(p.x, p.y, p.x + c.size.width, p.y + c.size.height)
+                        },
                 )
 
                 // Модальные слои не наслаиваются: при открытой быстрой правке шторка Ангара
@@ -1171,10 +1187,9 @@ private fun CoordinatesPanel(
         else -> null
     }
     val skRowWidth = skSize?.let { with(density) { it.width.toDp() } }
-    val skRowHeight = skSize?.let { with(density) { it.height.toDp() } }
     Column(
         modifier = modifier,
-        horizontalAlignment = Alignment.End,
+        horizontalAlignment = Alignment.Start,
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         CoordWindow(label = "WGS-84", value = point.formatWgs84(), note = "широта, долгота · 6 знаков")
@@ -1184,34 +1199,19 @@ private fun CoordinatesPanel(
             note = "зональная СК-42, метры",
             modifier = Modifier.onGloballyPositioned { skSize = it.size },
         )
-        // «ВЫСОТА (DEM)» и «УДАЛЕНИЕ» — в одном горизонтальном ряду:
-        // суммарная ширина = ширине чипа СК-42 над ними, высота = высоте чипа СК-42.
-        if (skRowWidth != null && skRowHeight != null) {
+        // ДОП-3: все четыре чипа данных — вертикальным столбцом под логотипом.
+        if (skRowWidth != null) {
+            SingleLineCoordChip(
+                text = heightChipText,
+                textColor = heightColor,
+                modifier = Modifier.widthIn(max = skRowWidth),
+            )
             if (gpsPoint != null) {
                 val km = haversineKm(point, gpsPoint)
                 val distanceText = RadioHorizonMath.formatDistance(km * 1000.0)
-                Row(
-                    modifier = Modifier.width(skRowWidth).height(IntrinsicSize.Min),
-                    horizontalArrangement = Arrangement.spacedBy(3.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    SingleLineCoordChip(
-                        text = heightChipText,
-                        textColor = heightColor,
-                        modifier = Modifier.weight(1f).fillMaxHeight(),
-                    )
-                    SingleLineCoordChip(
-                        text = "УДАЛЕНИЕ: $distanceText",
-                        textColor = AssistColors.Accent,
-                        modifier = Modifier.weight(1f).fillMaxHeight(),
-                    )
-                }
-            } else {
-                // GPS выключен: «УДАЛЕНИЕ» исчезает, «ВЫСОТА» остаётся естественной ширины
-                // (с ограничением не шире СК-42), ряд не растягивается.
                 SingleLineCoordChip(
-                    text = heightChipText,
-                    textColor = heightColor,
+                    text = "УДАЛЕНИЕ: $distanceText",
+                    textColor = AssistColors.Accent,
                     modifier = Modifier.widthIn(max = skRowWidth),
                 )
             }

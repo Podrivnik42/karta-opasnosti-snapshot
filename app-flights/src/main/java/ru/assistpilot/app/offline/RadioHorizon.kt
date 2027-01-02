@@ -13,12 +13,26 @@ import kotlin.math.sqrt
 /** Фиксированная палитра графики РГ REV.3. Цифры всегда чёрные с белой обводкой. */
 object RadioHorizonPalette {
     const val AXIS_BLACK = 0xFF000000L
+    const val AXIS_H_RED = 0xFFE53935L
     const val START_ORANGE = 0xFFE67E22L
     const val HREQ_GREEN = 0xFF27AE60L
     const val TERRAIN_BROWN = 0xFF8B5E3CL
     const val TEXT_HALO = 0xFFFFFFFFL
     const val LIGHT_BG = 0xFFFFFFFFL
     const val DARK_BG = 0xFF0B1725L
+    /** Лёгкая подложка графика: светло-серый тон палитры чипов, alpha ~8%. */
+    const val PANEL_BACKING = 0x14A7BCD1L
+
+    // ДОП-7: цветовая карта «элемент → цвет линии → цвет цифры».
+    const val AXIS_L_COLOR = AXIS_BLACK
+    const val AXIS_H_COLOR = AXIS_H_RED
+    const val START_LINE_COLOR = START_ORANGE
+    const val START_LABEL_COLOR = START_ORANGE
+    const val TERRAIN_COLOR = TERRAIN_BROWN
+    const val PEAK_LABEL_COLOR = TERRAIN_BROWN
+    const val REQ_LINE_COLOR = HREQ_GREEN
+    const val REQ_HEIGHT_LABEL_COLOR = HREQ_GREEN
+    const val END_LABEL_COLOR = AXIS_BLACK
 }
 
 data class RadioHorizonBearing(
@@ -66,7 +80,15 @@ data class RadioHorizonResult(
     val requiredFlightAboveStartM: Double? = null,
     /** Та же требуемая высота как абсолютная H (над уровнем моря). */
     val requiredAbsoluteAltM: Double? = null,
+    /** M: дистанция до предела удержания горизонта на высоте пунктира (первое превышение рельефом). */
+    val requiredHorizonDistanceM: Double? = null,
 )
+
+data class RadioHorizonScale(val top: Double, val bottom: Double) {
+    /** Доля стартовой линии снизу (по построению — 25%). */
+    fun startFraction(startAltM: Double): Double =
+        if (top > bottom) (startAltM - bottom) / (top - bottom) else 0.25
+}
 
 object RadioHorizonMath {
     const val EARTH_RADIUS_M = 6_371_000.0
@@ -241,6 +263,23 @@ object RadioHorizonMath {
         val rawRequired = requiredStartAltitudeMeters(samples, endAlt, k)
         val requiredAbove = rawRequired?.let { (it - startAlt).coerceAtLeast(0.0) }
         val requiredAbsolute = requiredAbove?.let { startAlt + it }
+        val requiredHorizon = requiredAbsolute?.let { hReq ->
+            var crossing: Double? = null
+            for (i in 1 until samples.size) {
+                val tCur = samples[i].terrainM ?: continue
+                if (tCur > hReq + 0.001) {
+                    val tPrev = samples[i - 1].terrainM
+                    val xPrev = samples[i - 1].distanceM
+                    val xCur = samples[i].distanceM
+                    crossing = if (tPrev != null && tCur > tPrev) {
+                        val frac = ((hReq - tPrev) / (tCur - tPrev)).coerceIn(0.0, 1.0)
+                        xPrev + (xCur - xPrev) * frac
+                    } else xCur
+                    break
+                }
+            }
+            crossing ?: distance
+        }
         return RadioHorizonResult(
             start = start,
             end = end,
@@ -255,6 +294,7 @@ object RadioHorizonMath {
             hasMissing = samples.any { it.missing },
             requiredFlightAboveStartM = requiredAbove,
             requiredAbsoluteAltM = requiredAbsolute,
+            requiredHorizonDistanceM = requiredHorizon,
         )
     }
 
@@ -262,6 +302,57 @@ object RadioHorizonMath {
     fun linearTerrainHeight(startAltM: Double, endAltM: Double, x: Double, distanceM: Double): Double {
         if (distanceM <= 0.0) return startAltM
         return startAltM + (endAltM - startAltM) * (x / distanceM)
+    }
+
+    /** Аннотация пунктира «+N м → M км» (ДОП-4/7): высотная часть и дальностная часть разделены по цвету. */
+    fun formatRequiredPairParts(profile: RadioHorizonResult): Pair<String, String>? {
+        if (profile.hasMissing) return null
+        val n = profile.requiredFlightAboveStartM ?: return null
+        val m = profile.requiredHorizonDistanceM ?: return null
+        return "+${n.roundToInt()} м" to " → ${formatDistance(m)}"
+    }
+
+    /** Полная строка связки для тестов/совместимости. */
+    fun formatRequiredPair(profile: RadioHorizonResult): String? =
+        formatRequiredPairParts(profile)?.let { it.first + it.second }
+
+    /** ДОП-6: единый блок у конца оси L — «M · румб градусы». */
+    fun formatEndBlock(profile: RadioHorizonResult): String =
+        "${formatDistance(profile.distanceM)} · ${profile.bearing.display}"
+
+    /** Округление верхней границы вверх до круглого деления (м). */
+    fun niceCeil(value: Double): Double {
+        if (!value.isFinite()) return 0.0
+        val a = abs(value)
+        if (a == 0.0) return 0.0
+        val step = when {
+            a < 50.0 -> 5.0
+            a < 100.0 -> 10.0
+            a < 500.0 -> 25.0
+            a < 2000.0 -> 100.0
+            a < 5000.0 -> 250.0
+            a < 10000.0 -> 500.0
+            else -> 1000.0
+        }
+        return kotlin.math.ceil(value / step) * step
+    }
+
+    /**
+     * Масштаб «для глаза» (ДОП-3): верх = max(пунктир, максимальная пробивающая вершина, старт) × 1,15
+     * с округлением вверх до круглого деления; низ = старт − 25% высоты панели (старт на 25% снизу).
+     * Шкала линейная и единая на всю трассу.
+     */
+    fun verticalScale(profile: RadioHorizonResult): RadioHorizonScale? {
+        val start = profile.startAltM ?: return null
+        val peak = maxOf(
+            start,
+            profile.startPeaks.maxOfOrNull { it.altitudeM } ?: Double.NEGATIVE_INFINITY,
+            profile.requiredAbsoluteAltM ?: Double.NEGATIVE_INFINITY,
+        )
+        val rawTop = maxOf(peak * 1.15, peak + 10.0)
+        val top = niceCeil(rawTop)
+        val bottom = start - (top - start) / 3.0
+        return RadioHorizonScale(top = top, bottom = bottom)
     }
 
     /**
